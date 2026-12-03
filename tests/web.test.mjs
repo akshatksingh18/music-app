@@ -1,0 +1,132 @@
+// Tests for the page scripts' pure logic and the JSON.parse wrapper, in a plain Node context.
+// Run: node --test tests/web.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const read = (name) => readFileSync(new URL(`../Web/${name}`, import.meta.url), 'utf8');
+
+// Runs a script in a fresh context and returns the value of `expression` evaluated after it.
+function load(files, expression, extra = {}) {
+  const context = vm.createContext({ ...extra });
+  context.window = context;
+  let result;
+  for (const [index, file] of files.entries()) {
+    const tail = index === files.length - 1 ? `\n;${expression}` : '';
+    result = vm.runInContext(read(file) + tail, context, { filename: file });
+  }
+  return { context, result };
+}
+
+const playerResponse = () => ({
+  responseContext: {},
+  playabilityStatus: { status: 'OK' },
+  streamingData: { adaptiveFormats: [] },
+  videoDetails: { videoId: 'synthetic01' },
+  adPlacements: [{ kind: 'preroll' }],
+  playerAds: [{ kind: 'overlay' }],
+  adSlots: [{ kind: 'slot' }],
+});
+
+test('pruneAds removes the three ad keys from a player response', () => {
+  const { result: prune } = load(['adprune.js'], 'MusicAppPrune');
+  const response = playerResponse();
+  assert.equal(prune.pruneAds(response), 3);
+  for (const key of prune.AD_KEYS) assert.equal(key in response, false);
+  assert.deepEqual(response.videoDetails, { videoId: 'synthetic01' });
+});
+
+test('pruneAds reaches a nested playerResponse and arrays of responses', () => {
+  const { result: prune } = load(['adprune.js'], 'MusicAppPrune');
+  const wrapped = { playerResponse: playerResponse(), response: {} };
+  assert.equal(prune.pruneAds(wrapped), 3);
+  assert.equal('adPlacements' in wrapped.playerResponse, false);
+  const batch = [playerResponse(), { other: true }];
+  assert.equal(prune.pruneAds(batch), 3);
+});
+
+test('pruneAds leaves objects that are not player responses alone', () => {
+  const { result: prune } = load(['adprune.js'], 'MusicAppPrune');
+  const other = { adPlacements: ['kept'], contents: {} };
+  assert.equal(prune.pruneAds(other), 0);
+  assert.deepEqual(other.adPlacements, ['kept']);
+  assert.equal(prune.pruneAds(null), 0);
+  assert.equal(prune.pruneAds('text'), 0);
+});
+
+test('installed JSON.parse strips ads, reports them and still looks native', () => {
+  const events = [];
+  const channel = { postMessage: (message) => events.push(message) };
+  const { result } = load(
+    ['core.js', 'adprune.js'],
+    `[JSON.parse(${JSON.stringify(JSON.stringify(playerResponse()))}), JSON.parse.toString()]`,
+    { webkit: { messageHandlers: { musicApp: channel } } },
+  );
+  const [parsed, source] = result;
+  assert.equal('adPlacements' in parsed, false);
+  assert.equal(parsed.videoDetails.videoId, 'synthetic01');
+  assert.match(source, /\[native code\]/);
+  assert.deepEqual(events.map((event) => [event.type, event.name, event.detail.count]), [['event', 'adDataRemoved', 3]]);
+});
+
+test('installed JSON.parse returns ordinary values unchanged', () => {
+  const { result } = load(['core.js', 'adprune.js'], 'JSON.parse(\'{"a":[1,2],"adSlots":1}\')');
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), { a: [1, 2], adSlots: 1 });
+});
+
+test('ytInitialPlayerResponse is pruned when the page assigns it', () => {
+  const { result } = load(
+    ['core.js', 'adprune.js'],
+    `window.ytInitialPlayerResponse = ${JSON.stringify(playerResponse())}; 'adPlacements' in window.ytInitialPlayerResponse`,
+  );
+  assert.equal(result, false);
+});
+
+test('background rules resume and unmute only when the page did it in the background', () => {
+  const { result: background } = load(['background.js'], 'MusicAppBackground');
+  const api = { background: true, adMuting: false, hasUserIntent: () => false };
+  assert.equal(background.shouldResume({ paused: true, ended: false }, api), true);
+  assert.equal(background.shouldResume({ paused: true, ended: true }, api), false);
+  assert.equal(background.shouldResume({ paused: true, ended: false }, { ...api, background: false }), false);
+  assert.equal(background.shouldResume({ paused: true, ended: false }, { ...api, hasUserIntent: () => true }), false);
+  assert.equal(background.shouldUnmute({ muted: true }, api), true);
+  assert.equal(background.shouldUnmute({ muted: true }, { ...api, adMuting: true }), false);
+});
+
+test('bestArtwork picks the largest image', () => {
+  const { result: bridge } = load(['bridge.js'], 'MusicAppBridge');
+  const art = [
+    { src: 'https://example.invalid/small.jpg', sizes: '60x60' },
+    { src: 'https://example.invalid/large.jpg', sizes: '544x544' },
+    { src: 'https://example.invalid/mid.jpg', sizes: '226x226' },
+  ];
+  assert.equal(bridge.bestArtwork(art), 'https://example.invalid/large.jpg');
+  assert.equal(bridge.bestArtwork([]), null);
+  assert.equal(bridge.bestArtwork(undefined), null);
+});
+
+test('stateKey ignores position but not play state', () => {
+  const { result: bridge } = load(['bridge.js'], 'MusicAppBridge');
+  const base = { title: 'T', artist: 'A', album: '', artwork: null, duration: 200.2, playing: true, adShowing: false };
+  assert.equal(bridge.stateKey({ ...base, position: 1 }), bridge.stateKey({ ...base, position: 90 }));
+  assert.notEqual(bridge.stateKey(base), bridge.stateKey({ ...base, playing: false }));
+});
+
+test('seekTarget ends an ad unless it is already at its end', () => {
+  const { result: skip } = load(['adskip.js'], 'MusicAppAdSkip');
+  assert.equal(skip.seekTarget(15, 2), 14.9);
+  assert.equal(skip.seekTarget(15, 14.88), null);
+  assert.equal(skip.seekTarget(NaN, 0), null);
+  assert.equal(skip.seekTarget(0, 0), null);
+});
+
+test('blocklist is valid content-blocker JSON with block actions', () => {
+  const rules = JSON.parse(read('blocklist.json'));
+  assert.ok(Array.isArray(rules) && rules.length > 0);
+  for (const rule of rules) {
+    assert.equal(typeof rule.trigger['url-filter'], 'string');
+    assert.equal(rule.action.type, 'block');
+    assert.doesNotMatch(rule.trigger['url-filter'], /\|/, 'WebKit rules have no alternation');
+  }
+});

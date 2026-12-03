@@ -1,0 +1,45 @@
+# Music App
+
+Akshat's personal iPhone music app: YouTube Music without ads, in a Spotify-style app. It
+runs YouTube Music's own web player inside the app, removes the ads and keeps playing in the
+background the way Brave does, and (from phase 1) draws its own native screens on top. Sideloaded
+with a free Apple ID; for Akshat's own use only, never distributed.
+
+**Status:** Phase 0 test build (0.1.0, build 1) is written and builds in CI, not yet on the phone.
+It moves to phase 1 once the four device checks in `todo.md` pass.
+
+## Files
+
+- `architecture.md` — read before any design or code choice: how it works, the decisions and
+  why, and the code map.
+- `features.md` — read before adding or changing a feature: accepted scope and what is out.
+- `todo.md` — read before planning work: the phase 0 device checks, then the phases after it.
+- `setup.md` — read before building, signing or installing: identity, CI, sideloading, the test
+  procedure and the current build.
+- `project.yml` — XcodeGen spec: target, bundle ID, version, Info.plist keys. CI generates the
+  Xcode project from it; never commit a generated `.xcodeproj`.
+- `MusicApp/` — Swift source: `App/` (entry, screens), `Player/` (web player, bridge, lock
+  screen, test counters).
+- `Web/` — the scripts injected into the YouTube Music page and the request blocklist; bundled
+  into the app as a folder.
+- `Support/Info.plist` — the keys Xcode cannot generate (background audio).
+- `scripts/check-app.py` — bundle and IPA check; runs in CI.
+- `tests/web.test.mjs` — Node tests for the page scripts; runs in CI on Linux.
+- `.github/workflows/ios.yml` — workflow lint and web tests on Linux, then the macOS build that
+  uploads the IPA.
+
+## Working agreement
+
+- **Personal use only:** this goes against YouTube's terms. Never publish the app, its IPA or
+  the repository; the repository stays private.
+- **Spare Google account only:** never sign Akshat's main Google account into the app. Cookies,
+  account names and the on-phone test log never go into the repository, docs or chat.
+- **Cloud builds:** there is no local Mac. Builds run on GitHub Actions macOS; the repository is
+  private, so keep macOS jobs short (minutes count ten times).
+- **Mockups before UI:** phase 1 screens and every later screen change are shown as full-page
+  mockups with synthetic data first; build only after Akshat picks.
+- **Ask first** before adding a dependency or a new network request beyond YouTube Music's own
+  page and the artwork it names (remote script updates, lyrics and similar are each a decision).
+- Page-script changes keep `tests/web.test.mjs` passing and add tests for new pure logic.
+- Index every new working file under `## Files` in the same edit, and update the owning doc with
+  each material change.
