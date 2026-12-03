@@ -1,6 +1,8 @@
 # Setup
 
-No build has been installed yet. The phase 0 IPA comes from CI (below).
+Nothing installed yet. Candidate: 0.1.0 build 1 from `d838983`, run `47197240782`, SHA-256
+`bbf7ce731e38693c66015f66295acf0c7f8b8073a17baac7337521cd410d0e48`, in
+`../final-ipas/music-app/testing/`. CI checks and the downloaded checksum pass.
 
 ## Identity
 
