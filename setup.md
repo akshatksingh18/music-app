@@ -1,9 +1,12 @@
 # Setup
 
-Nothing installed yet. Candidate: 0.2.0 build 2 from `1bb0f89`, run `47492773271`, release
-`build-2`, SHA-256 `3de8a469169dfd490bab99438f3aa560df4229353381d03eb9a22013884a25c1`, in
-`../final-ipas/music-app/testing/`. CI checks (13 page-script and 8 MusicCore tests) and the
-downloaded checksum pass. Build 1 (`d838983`, SHA-256 `bbf7ce73…0e48`) was never installed.
+Installed: build 2 (Sideloadly). It never finished loading YouTube Music: its `play` and
+`setActionHandler` wrappers called themselves, so the page broke at start-up. Candidate: 0.3.0
+build 3 from `58036fc`, run `47583938272`, release `build-3`, SHA-256
+`f846f48cbece7554d339f17132f2f93ace3dc1d65fb0bc76ee8048d77e5b04a3`, in
+`../final-ipas/music-app/testing/` and staged in Downloads. CI checks (17 page-script and 8
+MusicCore tests) and the downloaded checksum pass. Earlier hashes: build 1 `bbf7ce73…0e48`
+(never installed), build 2 `3de8a469…25c1`.
 
 ## Identity
 
