@@ -52,4 +52,19 @@
   };
 
   Object.defineProperty(win, '__musicApp', { value: api, enumerable: false, configurable: false });
+
+  // The first page errors of each load go to the Tests log, so a broken page explains itself.
+  let errorsSent = 0;
+  const reportError = (text) => {
+    if (errorsSent >= 20) return;
+    errorsSent += 1;
+    api.log(`Page error: ${String(text).slice(0, 200)}`);
+  };
+  if (typeof win.addEventListener === 'function') {
+    win.addEventListener('error', (event) => reportError(event && (event.message || event.type)), true);
+    win.addEventListener('unhandledrejection', (event) => {
+      const reason = event && event.reason;
+      reportError(`unhandled rejection: ${reason && reason.message ? reason.message : reason}`);
+    }, true);
+  }
 })();

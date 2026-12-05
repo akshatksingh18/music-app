@@ -76,12 +76,17 @@ const MusicAppBackground = (() => {
     };
     api.watchMedia = watch;
 
+    // A named function expression sees its own name, so the wrapper must not be called `play`.
     const MediaProto = win.HTMLMediaElement.prototype;
-    const play = MediaProto.play;
-    MediaProto.play = api.disguise(function play() {
-      watch(this);
-      return play.apply(this, arguments);
-    }, play);
+    const originalPlay = MediaProto.play;
+    MediaProto.play = api.disguise(function playWatched() {
+      try {
+        watch(this);
+      } catch (_) {
+        // Watching is extra; the page's play must always go through.
+      }
+      return originalPlay.apply(this, arguments);
+    }, originalPlay);
 
     const scan = () => doc.querySelectorAll('video, audio').forEach(watch);
     new win.MutationObserver(scan).observe(doc, { childList: true, subtree: true });

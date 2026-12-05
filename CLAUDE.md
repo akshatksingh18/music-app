@@ -42,6 +42,8 @@ It moves to phase 1 once the four device checks in `todo.md` pass.
   mockups with synthetic data first; build only after Akshat picks.
 - **Ask first** before adding a dependency or a new network request beyond YouTube Music's own
   page and the artwork it names (remote script updates, lyrics and similar are each a decision).
-- Page-script changes keep `tests/web.test.mjs` passing and add tests for new pure logic.
+- Page-script changes keep `tests/web.test.mjs` passing and add tests for new logic. Every
+  wrapper of a page function is tested by calling through it in the fake page there; a named
+  function expression sees its own name, so a wrapper never shares the original's name.
 - Index every new working file under `## Files` in the same edit, and update the owning doc with
   each material change.

@@ -113,6 +113,82 @@ test('claim drops a second press of the same group within the window only', () =
   assert.equal(bridge.claim(lastRun, 'play', 1000 + bridge.DEDUPE_MS), true);
 });
 
+// A minimal page: enough DOM for background.js and bridge.js to install, with originals that
+// count their calls, so a wrapper that calls itself (or never calls through) fails here.
+const FAKE_PAGE = `
+  class Target { addEventListener(type, fn) { (this.listeners ||= {})[type] = fn; } }
+  class Document extends Target {}
+  Object.defineProperty(Document.prototype, 'visibilityState', { configurable: true, get() { return 'hidden'; } });
+  Object.defineProperty(Document.prototype, 'hidden', { configurable: true, get() { return true; } });
+  Document.prototype.hasFocus = function hasFocus() { return false; };
+  Document.prototype.querySelectorAll = function () { return []; };
+  Document.prototype.querySelector = function () { return null; };
+  class HTMLMediaElement extends Target {}
+  HTMLMediaElement.prototype.play = function play() { this.plays = (this.plays || 0) + 1; return Promise.resolve(); };
+  class MediaSession {}
+  MediaSession.prototype.setActionHandler = function setActionHandler(action, handler) {
+    (this.registered ||= {})[action] = handler;
+  };
+  class MutationObserver { observe() {} }
+  window.Document = Document;
+  window.HTMLMediaElement = HTMLMediaElement;
+  window.MediaSession = MediaSession;
+  window.MutationObserver = MutationObserver;
+  window.document = new Document();
+  window.navigator = { mediaSession: new MediaSession() };
+  window.location = { href: 'https://music.youtube.com/watch?v=synthetic01' };
+  window.addEventListener = function () {};
+  window.setInterval = function () { return 0; };
+  window.setTimeout = function () { return 0; };
+  window.__events = [];
+  window.webkit = { messageHandlers: { musicApp: { postMessage: (m) => window.__events.push(m) } } };
+`;
+
+function loadPage(files, expression) {
+  const context = vm.createContext({});
+  context.window = context;
+  vm.runInContext(FAKE_PAGE, context, { filename: 'fake-page.js' });
+  for (const file of files) vm.runInContext(read(file), context, { filename: file });
+  return vm.runInContext(expression, context);
+}
+
+test('the play wrapper calls the real play once and keeps its source text', () => {
+  const result = loadPage(['core.js', 'background.js'], `
+    const media = new HTMLMediaElement();
+    media.play();
+    media.play();
+    [media.plays, HTMLMediaElement.prototype.play.toString().includes('this.plays')]
+  `);
+  assert.deepEqual(Array.from(result), [2, true]);
+});
+
+test('the page always looks visible and focused', () => {
+  const result = loadPage(['core.js', 'background.js'],
+    '[document.visibilityState, document.hidden, document.hasFocus()]');
+  assert.deepEqual(Array.from(result), ['visible', false, true]);
+});
+
+test('setActionHandler registers a wrapper that runs the page handler once per press', () => {
+  const result = loadPage(['core.js', 'background.js', 'bridge.js'], `
+    let calls = 0;
+    navigator.mediaSession.setActionHandler('nexttrack', () => { calls += 1; });
+    const registered = navigator.mediaSession.registered.nexttrack;
+    registered({ action: 'nexttrack' });
+    registered({ action: 'nexttrack' });
+    window.__musicApp.command('next');
+    [calls, window.__events.filter((e) => e.name === 'remoteAction').length]
+  `);
+  assert.deepEqual(Array.from(result), [1, 1]);
+});
+
+test('a null action handler passes straight through', () => {
+  const result = loadPage(['core.js', 'background.js', 'bridge.js'], `
+    navigator.mediaSession.setActionHandler('pause', null);
+    navigator.mediaSession.registered.pause
+  `);
+  assert.equal(result, null);
+});
+
 test('bestArtwork picks the largest image', () => {
   const { result: bridge } = load(['bridge.js'], 'MusicAppBridge');
   const art = [

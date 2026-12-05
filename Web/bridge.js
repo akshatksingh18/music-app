@@ -51,8 +51,9 @@ const MusicAppBridge = (() => {
     const lastRun = {};
     const SessionClass = win.MediaSession;
     if (SessionClass && SessionClass.prototype.setActionHandler) {
-      const setActionHandler = SessionClass.prototype.setActionHandler;
-      SessionClass.prototype.setActionHandler = api.disguise(function setActionHandler(action, handler) {
+      // A named function expression sees its own name, so the wrapper has a different one.
+      const originalSetActionHandler = SessionClass.prototype.setActionHandler;
+      SessionClass.prototype.setActionHandler = api.disguise(function setActionHandlerWatched(action, handler) {
         handlers[action] = handler;
         // WebKit calls the registered handler for its own lock-screen controls.
         const fromWebKit = typeof handler === 'function' ? function (details) {
@@ -61,8 +62,8 @@ const MusicAppBridge = (() => {
           api.event('remoteAction', action);
           return handler.call(this, details);
         } : handler;
-        return setActionHandler.call(this, action, fromWebKit);
-      }, setActionHandler);
+        return originalSetActionHandler.call(this, action, fromWebKit);
+      }, originalSetActionHandler);
     }
 
     const media = () => {
