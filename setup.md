@@ -1,8 +1,9 @@
 # Setup
 
-Nothing installed yet. Candidate: 0.1.0 build 1 from `d838983`, run `47197240782`, SHA-256
-`bbf7ce731e38693c66015f66295acf0c7f8b8073a17baac7337521cd410d0e48`, in
-`../final-ipas/music-app/testing/`. CI checks and the downloaded checksum pass.
+Nothing installed yet. Candidate: 0.2.0 build 2 from `1bb0f89`, run `47492773271`, release
+`build-2`, SHA-256 `3de8a469169dfd490bab99438f3aa560df4229353381d03eb9a22013884a25c1`, in
+`../final-ipas/music-app/testing/`. CI checks (13 page-script and 8 MusicCore tests) and the
+downloaded checksum pass. Build 1 (`d838983`, SHA-256 `bbf7ce73…0e48`) was never installed.
 
 ## Identity
 
