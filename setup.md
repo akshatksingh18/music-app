@@ -18,8 +18,11 @@ Nothing installed yet. Candidate: 0.1.0 build 1 from `d838983`, run `47197240782
     (the runner's Node), `swift test --package-path MusicCore` (the runner's Swift).
   - `macos-26`, Xcode 26.6 and XcodeGen 2.46.0 (pinned in the workflow): generate the project,
     build the Release device app unsigned, ad-hoc sign it without entitlements, check bundle and
-    IPA with `scripts/check-app.py`, upload `musicapp-ipa-<run>` (IPA, `SHA256SUMS`,
-    `build-info.txt`; kept 14 days).
+    IPA with `scripts/check-app.py`, and on pushes to `main` publish IPA, `SHA256SUMS` and
+    `build-info.txt` as the private prerelease `build-<build number>` (a rerun replaces its
+    files). Not an Actions artifact: the account's artifact storage quota is shared with the
+    other private repositories and was full. Download with
+    `gh release download build-<n> --repo akshatksingh18/music-app`.
 - `origin` is the private `akshatksingh18/music-app`. Private macOS minutes count ten times
   against the free monthly allowance; a build takes a few minutes, so avoid pushes that only
   trigger rebuilds. Commits use the GitHub noreply address, set in this repo's local Git config.

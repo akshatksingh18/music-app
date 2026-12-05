@@ -50,6 +50,9 @@ jobs:
     needs: checks
     runs-on: macos-26
     timeout-minutes: 30
+    # Write access only to publish the IPA as a release of this private repository.
+    permissions:
+      contents: write
     steps:
       - name: Check out source
         uses: actions/checkout@v6.0.2
@@ -115,11 +118,22 @@ jobs:
             xcodebuild -version
           } > "$out/build-info.txt"
 
-      - name: Upload the IPA
-        uses: actions/upload-artifact@v6.0.0
-        with:
-          name: musicapp-ipa-${{ github.run_number }}
-          path: dist/
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
+      # A release of this private repository, not an Actions artifact: the account's artifact
+      # storage quota is shared with other private repositories and can be full. Pushes to main
+      # only; the tag is build-<CFBundleVersion>, so a rerun replaces that build's files.
+      - name: Publish the IPA as a private release
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          build=$(plutil -extract CFBundleVersion raw "$APP_PATH/Info.plist")
+          version=$(plutil -extract CFBundleShortVersionString raw "$APP_PATH/Info.plist")
+          tag="build-$build"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$tag" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --prerelease --title "Music App $version (build $build)" \
+              --notes "Unsigned test build from ${GITHUB_SHA:0:7}. Sideload with Impactor; see setup.md."
+          fi
