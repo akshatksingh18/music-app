@@ -22,7 +22,7 @@ env:
 
 jobs:
   checks:
-    name: Lint workflows and test page scripts
+    name: Lint workflows, test page scripts and MusicCore
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -39,6 +39,11 @@ jobs:
           node --version
           for file in Web/*.js; do node --check "$file"; done
           node --test tests/web.test.mjs
+      - name: MusicCore tests
+        run: |
+          set -euo pipefail
+          swift --version
+          swift test --package-path MusicCore
 
   build:
     name: Build and package

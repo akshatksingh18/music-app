@@ -14,6 +14,11 @@ const MusicAppBackground = (() => {
     return api.background && !api.hasUserIntent() && !api.adMuting && media.muted;
   }
 
+  // Was this pause Akshat's own? A pause during a track change (no data loaded yet) is not.
+  function isUserPause(media, api) {
+    return api.hasUserIntent() && !media.ended && media.readyState >= 2;
+  }
+
   function install(win, api) {
     const doc = win.document;
     const docProto = win.Document.prototype;
@@ -52,6 +57,7 @@ const MusicAppBackground = (() => {
       if (!media || watched.has(media)) return;
       watched.add(media);
       media.addEventListener('pause', () => {
+        if (isUserPause(media, api)) api.event('userPause');
         if (!shouldResume(media, api)) return;
         // Give a track change a moment; resume only if it is still paused.
         win.setTimeout(() => {
@@ -81,7 +87,7 @@ const MusicAppBackground = (() => {
     new win.MutationObserver(scan).observe(doc, { childList: true, subtree: true });
   }
 
-  return { shouldResume, shouldUnmute, install };
+  return { shouldResume, shouldUnmute, isUserPause, install };
 })();
 
 if (typeof window !== 'undefined' && window.__musicApp) {

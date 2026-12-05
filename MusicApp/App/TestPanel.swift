@@ -29,6 +29,10 @@ struct TestPanel: View {
 
     private var counters: TestCounters { player.counters }
 
+    private func minutes(_ seconds: Double) -> String {
+        seconds < 60 ? "\(Int(seconds)) s" : "\(Int(seconds / 60)) min"
+    }
+
     private var nowPlaying: some View {
         Section("Now playing") {
             if player.state.title.isEmpty {
@@ -60,24 +64,33 @@ struct TestPanel: View {
 
     private var backgroundSection: some View {
         Section {
-            LabeledContent("Background resumes", value: "\(counters.backgroundResumes)")
+            LabeledContent("Longest unbroken background play", value: minutes(counters.longestBackgroundPlay))
+            LabeledContent("Keep-alive audio", value: player.keepAliveRunning ? "Running" : "Off")
+            LabeledContent("Page pauses resumed", value: "\(counters.backgroundResumes)")
             LabeledContent("Resumes that failed", value: "\(counters.resumeFailures)")
             LabeledContent("Mutes undone", value: "\(counters.unmuteFixes)")
-            LabeledContent("Page reloads after a crash", value: "\(counters.pageReloads)")
+            LabeledContent("Watchdog play presses", value: "\(counters.watchdogNudges)")
+            LabeledContent("Page stopped answering", value: "\(counters.pageUnresponsive)")
+            LabeledContent("Page ended by iOS", value: "\(counters.pageReloads)")
+            LabeledContent("Reopened at the last song", value: "\(counters.restores)")
+            if counters.keepAliveFailures > 0 {
+                LabeledContent("Keep-alive failures", value: "\(counters.keepAliveFailures)")
+            }
         } header: {
             Text("2. Plays while locked")
         } footer: {
-            Text("Start a playlist, lock the phone for 30 minutes or more, and switch to other apps. Passing: the music never stops on its own.")
+            Text("Start a playlist, lock the phone for 30 minutes or more, and switch to other apps. Passing: the longest unbroken play passes 30 minutes and the music never stops on its own. Also unplug headphones once: it should pause.")
         }
     }
 
     private var lockScreenSection: some View {
         Section {
-            LabeledContent("Lock-screen presses", value: "\(counters.lockScreenCommands)")
+            LabeledContent("Presses through the app", value: "\(counters.lockScreenCommands)")
+            LabeledContent("Presses through WebKit", value: "\(counters.webKitLockScreenCommands)")
         } header: {
             Text("3. Lock-screen buttons")
         } footer: {
-            Text("Try play/pause, next, previous and scrubbing from the lock screen and Control Center. Passing: each works and the artwork shows.")
+            Text("Try play/pause, next, previous and scrubbing from the lock screen and Control Center. Passing: each works once (next skips one song, not two) and the artwork shows.")
         }
     }
 
@@ -109,10 +122,18 @@ struct TestPanel: View {
                     player.updateSettings(settings)
                 }
             ))
+            Toggle("Silent keep-alive audio", isOn: Binding(
+                get: { player.settings.keepAlive },
+                set: { value in
+                    var settings = player.settings
+                    settings.keepAlive = value
+                    player.updateSettings(settings)
+                }
+            ))
         } header: {
             Text("Compare")
         } footer: {
-            Text("Ad removal off shows what YouTube normally plays; changing it reloads the page. Lock-screen off leaves the controls to WebKit.")
+            Text("Ad removal off shows what YouTube normally plays; changing it reloads the page. Lock-screen off leaves the controls to WebKit. Keep-alive off shows whether background play holds without it.")
         }
     }
 

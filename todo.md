@@ -8,10 +8,12 @@ Install the phase 0 IPA (setup.md), sign in with the spare Google account, then:
    still started* at 0, or every one ended muted and skipped. Compare once with Ad removal off to
    confirm ads normally appear.
 2. **Plays while locked:** start a playlist, lock the phone and leave it 30+ minutes, including
-   song changes. Also switch to other apps. Note *Background resumes* and *Unmute fixes*.
+   song changes; also switch to other apps. Passing: *Longest unbroken background play* passes
+   30 min. Unplug headphones once (it should pause and stay paused). If it fails, repeat with
+   *Silent keep-alive audio* off to see which layer matters.
 3. **Lock-screen buttons:** play/pause, next, previous and scrubbing from the lock screen and
-   Control Center, with artwork. If they misbehave, turn off *App's own lock-screen controls*,
-   reload, and try WebKit's.
+   Control Center, with artwork; next skips exactly one song. If they misbehave, turn off
+   *App's own lock-screen controls* and try WebKit's.
 4. **Sign-in:** the spare Google account signs in inside the app and stays signed in after the
    app is closed and reopened.
 

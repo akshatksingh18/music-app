@@ -1,8 +1,24 @@
 // Sends playback state to Swift and carries out Swift's commands (play, pause, next, previous,
 // seek). Commands go through YouTube's own Media Session handlers first, then the player-bar
-// buttons, then the media element.
+// buttons, then the media element. A lock-screen press can reach the page twice, through
+// WebKit's own controls and through the app's; the second within DEDUPE_MS is dropped.
 const MusicAppBridge = (() => {
   'use strict';
+  const DEDUPE_MS = 800;
+  const GROUPS = {
+    play: 'playpause', pause: 'playpause', toggle: 'playpause',
+    nexttrack: 'next', next: 'next',
+    previoustrack: 'previous', previous: 'previous',
+    seekto: 'seek', seek: 'seek',
+  };
+
+  // Records the press and says whether it should run (false for a repeat of the same group).
+  function claim(lastRun, action, now) {
+    const group = GROUPS[action] || action;
+    if (lastRun[group] !== undefined && now - lastRun[group] < DEDUPE_MS) return false;
+    lastRun[group] = now;
+    return true;
+  }
 
   // Picks the largest artwork entry from Media Session metadata.
   function bestArtwork(artwork) {
@@ -32,12 +48,20 @@ const MusicAppBridge = (() => {
   function install(win, api) {
     const doc = win.document;
     const handlers = {};
+    const lastRun = {};
     const SessionClass = win.MediaSession;
     if (SessionClass && SessionClass.prototype.setActionHandler) {
       const setActionHandler = SessionClass.prototype.setActionHandler;
       SessionClass.prototype.setActionHandler = api.disguise(function setActionHandler(action, handler) {
         handlers[action] = handler;
-        return setActionHandler.call(this, action, handler);
+        // WebKit calls the registered handler for its own lock-screen controls.
+        const fromWebKit = typeof handler === 'function' ? function (details) {
+          if (!claim(lastRun, action, Date.now())) return undefined;
+          api.markUserIntent();
+          api.event('remoteAction', action);
+          return handler.call(this, details);
+        } : handler;
+        return setActionHandler.call(this, action, fromWebKit);
       }, setActionHandler);
     }
 
@@ -74,8 +98,10 @@ const MusicAppBridge = (() => {
     };
 
     api.command = (name, value) => {
-      api.markUserIntent();
       const element = media();
+      // toggle resolves to play or pause, which claim the group themselves.
+      if (name !== 'toggle' && !claim(lastRun, name, Date.now())) return;
+      api.markUserIntent();
       switch (name) {
         case 'play':
           if (!callHandler('play') && element) element.play().catch(() => {});
@@ -116,6 +142,7 @@ const MusicAppBridge = (() => {
         playing: Boolean(element && !element.paused && !element.ended),
         muted: Boolean(element && element.muted),
         adShowing: adShowing(),
+        url: String(win.location && win.location.href || ''),
       };
     };
 
@@ -140,7 +167,7 @@ const MusicAppBridge = (() => {
     win.setInterval(() => send(false), 1000);
   }
 
-  return { bestArtwork, stateKey, install };
+  return { DEDUPE_MS, bestArtwork, stateKey, claim, install };
 })();
 
 if (typeof window !== 'undefined' && window.__musicApp) {

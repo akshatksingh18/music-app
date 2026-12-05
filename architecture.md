@@ -21,8 +21,35 @@
 │ └───────────────────────────────────────────────────────────┘ │
 │ Lock screen: MPNowPlayingInfoCenter + MPRemoteCommandCenter  │
 │ AVAudioSession .playback + UIBackgroundModes audio           │
+│ Keep-alive: silent AVAudioPlayer loop while music is wanted  │
+│ Watchdog (every 5 s in the background): ping, press play,    │
+│   or reopen the last song page at its position               │
 └──────────────────────────────────────────────────────────────┘
 ```
+
+## Background playback
+
+- **Sideloading is not the limit.** Background audio is the `UIBackgroundModes` `audio`
+  Info.plist key, not an entitlement, and a free Apple ID's profile allows Background Modes;
+  CI's `check-app.py` confirms the key in every build.
+- **The real risk is WebKit's process.** The music plays in WebKit's own web-content and media
+  processes, which iOS can suspend in the background, most often between songs; standalone web
+  apps (PWAs) are known for it. Akshat's Brave, also a WKWebView app, keeps playing, so the
+  method works on his phone; the layers below add margin.
+- **Layers, from the page out:** the page always looks visible and its own pauses and mutes are
+  undone (`background.js`); a silent native loop keeps the app itself running and the Now
+  Playing app (`KeepAlive`), from first play until ten minutes after the last; a watchdog asks a
+  quiet page for its state, presses play after six seconds of an unwanted pause (three times at
+  most), and after three unanswered pings, or when iOS ends the page's process, reopens the last
+  song page and seeks back (`BackgroundWatchdog`, `RestorePoint`).
+- **Akshat's pauses win.** `PlaybackIntent` turns off only on an explicit pause: his tap with
+  data loaded, a lock-screen or AirPods pause, headphones or a speaker disconnecting, or a call
+  that ends without "resume". Any time the page plays turns it back on.
+- **One press, one action.** WebKit publishes its own lock-screen controls for the page's Media
+  Session as well as the app's; `bridge.js` drops a second press of the same group (play/pause,
+  next, previous, seek) within 800 ms, so next never skips two songs.
+- **If this still fails on the phone,** the next options are Picture in Picture for the video
+  element, then native playback of streams (the Spotless route), in that order.
 
 ## Decisions
 
@@ -69,7 +96,9 @@
 | `MusicApp/App/MusicApp.swift` | App entry; passes scene phase to the player |
 | `MusicApp/App/RootView.swift` | Phase 0 screen: header and the page |
 | `MusicApp/App/TestPanel.swift` | The four checks, counters, options and the on-phone log |
-| `MusicApp/Player/PlayerController.swift` | Owns the web view, scripts, audio session, lock screen and counters |
+| `MusicApp/Player/PlayerController.swift` | Owns the web view, scripts, audio session, keep-alive, watchdog, lock screen and counters |
+| `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio` |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI |
 | `MusicApp/Player/NowPlayingCenter.swift` | Lock-screen info, artwork and remote commands |

@@ -19,7 +19,9 @@ It moves to phase 1 once the four device checks in `todo.md` pass.
 - `project.yml` — XcodeGen spec: target, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.
 - `MusicApp/` — Swift source: `App/` (entry, screens), `Player/` (web player, bridge, lock
-  screen, test counters).
+  screen, keep-alive, test counters).
+- `MusicCore/` — Swift package of pure playback logic (intent, keep-alive policy, background
+  watchdog, restore point); its tests run on Linux in CI.
 - `Web/` — the scripts injected into the YouTube Music page and the request blocklist; bundled
   into the app as a folder.
 - `Support/Info.plist` — the keys Xcode cannot generate (background audio).

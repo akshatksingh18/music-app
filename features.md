@@ -4,12 +4,16 @@
 
 - YouTube Music's mobile site in the app, signed in with a spare Google account.
 - Ad removal in four layers (architecture.md), switchable for comparison.
-- Plays on with the phone locked or another app open; resumes pauses and undoes mutes the page
-  did not ask for.
+- Plays on with the phone locked or another app open: resumes pauses and undoes mutes the page
+  did not ask for, keeps the app running with a silent loop, presses play when music stops on its
+  own, and reopens the last song where it was if iOS ends the page. Pauses for headphones out,
+  calls that do not resume, and his own pauses.
 - Lock-screen and Control Center title, artist, artwork, play/pause, next, previous and scrubbing,
   switchable against WebKit's own.
-- Tests panel: songs started, ad data removed, ads detected and how they ended, background
-  resumes, unmute fixes, lock-screen presses, page reloads, and a log kept on the phone.
+- Tests panel: songs started, ad data removed, ads detected and how they ended, the longest
+  unbroken background play, keep-alive state, resumes, unmute fixes, watchdog presses, page
+  reloads and reopenings, lock-screen presses (app and WebKit), switches for ad removal, own
+  lock-screen controls and keep-alive, and a log kept on the phone.
 
 ## Accepted scope after phase 0
 

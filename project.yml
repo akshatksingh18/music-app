@@ -11,6 +11,10 @@ configs:
   Debug: debug
   Release: release
 
+packages:
+  MusicCore:
+    path: MusicCore
+
 settings:
   base:
     IPHONEOS_DEPLOYMENT_TARGET: "26.0"
@@ -27,12 +31,14 @@ targets:
       - path: Web
         type: folder
         buildPhase: resources
+    dependencies:
+      - package: MusicCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.musicapp
         PRODUCT_NAME: MusicApp
-        MARKETING_VERSION: "0.1.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "2"
         GENERATE_INFOPLIST_FILE: "YES"
         # Merged with the generated keys: holds UIBackgroundModes, which has no INFOPLIST_KEY_.
         INFOPLIST_FILE: Support/Info.plist

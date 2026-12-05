@@ -15,7 +15,7 @@ Nothing installed yet. Candidate: 0.1.0 build 1 from `d838983`, run `47197240782
 - No local Mac. Windows for editing; GitHub Actions for builds. `.github/workflows/ios.yml` runs
   on every push except docs-only ones, on pull requests and on demand:
   - Linux: actionlint, `node --check` on every page script, `node --test tests/web.test.mjs`
-    (the runner's Node).
+    (the runner's Node), `swift test --package-path MusicCore` (the runner's Swift).
   - `macos-26`, Xcode 26.6 and XcodeGen 2.46.0 (pinned in the workflow): generate the project,
     build the Release device app unsigned, ad-hoc sign it without entitlements, check bundle and
     IPA with `scripts/check-app.py`, upload `musicapp-ipa-<run>` (IPA, `SHA256SUMS`,

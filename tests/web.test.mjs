@@ -94,6 +94,25 @@ test('background rules resume and unmute only when the page did it in the backgr
   assert.equal(background.shouldUnmute({ muted: true }, { ...api, adMuting: true }), false);
 });
 
+test('a pause is the user\'s only with intent, data loaded and the song not over', () => {
+  const { result: background } = load(['background.js'], 'MusicAppBackground');
+  const intent = { hasUserIntent: () => true };
+  assert.equal(background.isUserPause({ ended: false, readyState: 4 }, intent), true);
+  assert.equal(background.isUserPause({ ended: false, readyState: 0 }, intent), false, 'track change');
+  assert.equal(background.isUserPause({ ended: true, readyState: 4 }, intent), false);
+  assert.equal(background.isUserPause({ ended: false, readyState: 4 }, { hasUserIntent: () => false }), false);
+});
+
+test('claim drops a second press of the same group within the window only', () => {
+  const { result: bridge } = load(['bridge.js'], 'MusicAppBridge');
+  const lastRun = {};
+  assert.equal(bridge.claim(lastRun, 'pause', 1000), true);
+  assert.equal(bridge.claim(lastRun, 'play', 1500), false, 'play and pause share a group');
+  assert.equal(bridge.claim(lastRun, 'nexttrack', 1500), true);
+  assert.equal(bridge.claim(lastRun, 'next', 1600), false, 'WebKit and app names share a group');
+  assert.equal(bridge.claim(lastRun, 'play', 1000 + bridge.DEDUPE_MS), true);
+});
+
 test('bestArtwork picks the largest image', () => {
   const { result: bridge } = load(['bridge.js'], 'MusicAppBridge');
   const art = [

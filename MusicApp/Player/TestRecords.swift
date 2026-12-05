@@ -10,6 +10,7 @@ struct PlaybackState: Equatable {
     var duration: Double = 0
     var isPlaying = false
     var adShowing = false
+    var pageURL = ""
 
     var trackKey: String { "\(title)\u{1}\(artist)" }
 
@@ -27,6 +28,7 @@ struct PlaybackState: Equatable {
         duration = (message["duration"] as? NSNumber)?.doubleValue ?? 0
         isPlaying = (message["playing"] as? NSNumber)?.boolValue ?? false
         adShowing = (message["adShowing"] as? NSNumber)?.boolValue ?? false
+        pageURL = message["url"] as? String ?? ""
     }
 }
 
@@ -43,7 +45,13 @@ struct TestCounters: Codable, Equatable {
     var resumeFailures = 0
     var unmuteFixes = 0
     var lockScreenCommands = 0
+    var webKitLockScreenCommands = 0
     var pageReloads = 0
+    var watchdogNudges = 0
+    var pageUnresponsive = 0
+    var restores = 0
+    var keepAliveFailures = 0
+    var longestBackgroundPlay = 0.0
 
     private static let key = "testCounters"
 
@@ -62,6 +70,7 @@ struct TestCounters: Codable, Equatable {
 struct TestSettings: Codable, Equatable {
     var adRemoval = true
     var ownLockScreen = true
+    var keepAlive = true
 
     private static let key = "testSettings"
 
