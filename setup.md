@@ -31,16 +31,21 @@ downloaded checksum pass. Build 1 (`d838983`, SHA-256 `bbf7ce73…0e48`) was nev
 
 ## Signing and install
 
-- Free Apple Personal Team; no entitlements are needed, so Impactor or Sideloadly both work.
-  Impactor (`../installers/impactor-2.7.3/`, setup in `../flowstate/setup.md`) is the default, so
-  every app shares one signer and certificate.
+- Free Apple Personal Team; no entitlements are needed, so Sideloadly and Impactor both work.
+- **Signer: Sideloadly**, with its automatic refresh, the setup WHOOP already uses (daemon at
+  Windows sign-in, Wi-Fi sync; `../whoop/build/research-local/audit-3200c154-source/guides/IOS_SIDELOAD.md`).
+  A music app is used daily, and a lapsed seven-day signature means no music, so the refresh
+  that already works for WHOOP wins over Impactor's manual re-sign; Impactor stays only for
+  FlowState, which needs it for HealthKit. Default automatic bundle ID; record the final signed
+  ID only in local, untracked notes. Fallback: Impactor (`../flowstate/setup.md`).
 - Free signing allows three apps at once: FlowState, WHOOP and Music App fill all three.
-  Re-sign every seven days.
-- Candidate IPAs go to `../final-ipas/music-app/testing/` (its README owns promotion).
+- Candidate IPAs go to `../final-ipas/music-app/testing/` and are staged in Downloads (its
+  README owns promotion and staging).
 
 ## Phase 0 test procedure
 
-1. Install the IPA with Impactor (Mode Install, same Apple ID as FlowState).
+1. Install `MusicApp-…ipa` from Downloads with Sideloadly (same Apple ID as WHOOP), keep
+   automatic refresh on, and say when it is installed so the Downloads copy is cleared.
 2. Open Music App, sign in on the page with the spare Google account.
 3. Open **Tests** and run the four checks in `todo.md`; each section of the panel names its
    passing condition.
