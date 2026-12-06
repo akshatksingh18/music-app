@@ -4,17 +4,21 @@
 
 ```
 ┌──────────── Music App (SwiftUI) ─────────────────────────────┐
-│ Phase 0: a header with Tests, then the YouTube Music page     │
-│ Phase 1: own screens (home, search, player, queue, library)   │
-│     ▲ state: track, position, playing, ad showing             │
-│     │ events: ad data removed, ad detected, resumes           │
-│     │                         │ commands: play, pause, next…  │
+│ Own screens: Home, Search, Library tabs, mini and full player,│
+│   queue, settings (Settings → Tests keeps the phase 0 panel)  │
+│     ▲ state: track, position, playing, ad, repeat, signed in  │
+│     │ events: ad data removed, ad detected, up-next started   │
+│     │ API answers (browse, search, next) as JSON text         │
+│     │                │ commands: play, pause, next, play(id), │
+│     │                │ set up-next, API request               │
 │ ┌── WKWebView: music.youtube.com (Google's own player) ─────┐ │
 │ │ blocklist.json  ad and ad-tracking requests blocked       │ │
 │ │ core.js         message channel to Swift                  │ │
 │ │ adprune.js      ad entries removed from player responses  │ │
 │ │ background.js   page always "visible"; resumes system     │ │
 │ │                 pauses and mutes while in the background  │ │
+│ │ api.js          InnerTube requests with the page session; │ │
+│ │                 starts songs and lists; the app's up-next │ │
 │ │ bridge.js       state out, commands in                    │ │
 │ │ adskip.js       last resort: an ad that plays is muted,   │ │
 │ │                 skipped or run to its end                 │ │
@@ -51,6 +55,32 @@
 - **If this still fails on the phone,** the next options are Picture in Picture for the video
   element, then native playback of streams (the Spotless route), in that order.
 
+## Phase 1: native screens
+
+- **The page stays, out of sight.** The web view sits in the window behind the tabs (never
+  removed, so playback and background play are unchanged); Settings brings it to the front for
+  signing in, with a Done bar.
+- **Catalogue through the page's own session.** `api.js` calls YouTube Music's InnerTube API
+  (`/youtubei/v1/browse|search|next`) from inside the page with its cookies, the `SAPISIDHASH`
+  header and the page's own client context (`ytcfg`), so results are the signed-in account's.
+  Only those three endpoints, and only on music.youtube.com. Swift receives the JSON text and
+  `MusicCore`'s `CatalogParser` turns it into shelves, items, search groups, the queue and moods
+  off the main thread. The parser approach and search filter params follow Kaset
+  (`sozercan/kaset`, MIT), written fresh; fixture tests pin the response shapes.
+- **Starting playback** dispatches the page's own `yt-navigate` event with a watch endpoint
+  (song plus its radio, or a list); if the address has not changed after 2.5 s it loads
+  `/watch?v=…&list=…` instead.
+- **The app's own up-next.** "Play next", "Add to queue" and lists from the phone (liked songs,
+  history, local playlists, shelves) are kept in Swift (`UpNext`); the first one is handed to the
+  page, which swaps it in during the last 0.8 s of a song or on a next press (app, lock screen or
+  WebKit's control). After the app's songs, the page's own queue (radio, album) carries on.
+- **Library on the phone.** Likes, local playlists, 90 days of history (up to 5,000 plays),
+  recent searches and most-played artists are one JSON file in Application Support
+  (`LibraryStore`); nothing is sent to the account. Saved playlists and albums of the signed-in
+  account are read from the account and shown beside them.
+- **Look:** dark, one teal accent (#14A38B), shelves on Home and a big-artwork player (mockup
+  picks A, A, teal, dark from `mockups/phase1.html`).
+
 ## Decisions
 
 - **YouTube Music's own web player, not stream extraction.** Google's page handles the stream
@@ -79,7 +109,7 @@
 - **Wrapped functions keep their native `toString`**, so the page cannot tell a wrapper by its
   source text.
 - **Reference:** Kaset (`sozercan/kaset`, MIT) is a macOS YouTube Music client with the same
-  hidden-web-player design; its data parsers and bridge are a source for phase 1, with credit.
+  hidden-web-player design; the phase 1 parser approach and search params are credited to it.
 
 ## Rejected
 
@@ -93,15 +123,18 @@
 
 | Path | Job |
 |---|---|
-| `MusicApp/App/MusicApp.swift` | App entry; passes scene phase to the player |
-| `MusicApp/App/RootView.swift` | Phase 0 screen: header and the page |
-| `MusicApp/App/TestPanel.swift` | The four checks, counters, options and the on-phone log |
+| `MusicApp/App/MusicApp.swift` | App entry: creates the player, library, music service and screen state; dark, teal tint |
+| `MusicApp/App/RootView.swift` | Tabs (Home, Search, Library) with the mini player, the page behind them, player and settings sheets |
+| `MusicApp/App/TestPanel.swift` | The four phase 0 checks, counters, options and the on-phone log (Settings → Tests and log) |
+| `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page, parsing, what to play, the app's up-next |
+| `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON |
+| `MusicApp/Screens/` | Components (artwork, rows, cards, item menu), Home, Search (moods, artist songs), Library (history, local playlists), Player and mini player, Queue, Settings |
 | `MusicApp/Player/PlayerController.swift` | Owns the web view, scripts, audio session, keep-alive, watchdog, lock screen and counters |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
-| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio` |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses, with anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext` |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
 | `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |
 | `MusicApp/Player/NowPlayingCenter.swift` | Lock-screen info, artwork and remote commands |
-| `MusicApp/Player/TestRecords.swift` | Playback state, test counters, options and the event log |
+| `MusicApp/Player/TestRecords.swift` | Playback state (with the song's ID and list), today's ad tally, test counters, options and the event log |
 | `Web/*.js`, `Web/blocklist.json` | Page scripts and request rules (above) |

@@ -1,17 +1,18 @@
 # Setup
 
-Installed: build 4 (Sideloadly) on iOS 27.2.1: taps no longer crash, the spare Google
-account signs in and music plays; the four phase 0 checks have not been reported yet. Build 3 loaded YouTube Music, then crashed on
-the first tap: an `NSInvalidArgumentException` inside UIKit's touch delivery
-(`-[UIGestureRecognizer _delayTouchesForEvent:inPhase:]`), with no app frames; it was built
-with Xcode 26.6. Build 2 broke the page at start-up (its `play` and `setActionHandler`
-wrappers called themselves). Build 4 is 0.4.0 from `45440b5`, run `47585729036`,
-release `build-4`, built with Xcode 27.2, swipe-back gestures off, web view in a plain UIKit
-container, crash recorder on; SHA-256
-`431ab589171e55cc68f2176b40d740a2efd3f9fdfa03433a8d4c62193860025a`, dSYM UUID
-`733E4E0B-A0AD-3622-93AF-5727FCFA57D5`, in `../final-ipas/music-app/testing/` (Downloads copy
-cleared). CI checks and the downloaded checksums pass. Earlier hashes: build 1
-`bbf7ce73…0e48`, build 2 `3de8a469…25c1`, build 3 `f846f48c…04a3`.
+Current: build 5 (0.5.0, phase 1 native screens) from `0ad0eaa`, run `47709693110`, release
+`build-5`, Xcode 27.2; SHA-256 `d46711da2ecb0d452cc64f007676f4fe828720e626f0add527039ab681e9eb67`,
+dSYM UUID `DC79E3C8-FD9D-311E-96A6-74897CA0D405`, in `../final-ipas/music-app/testing/` and
+staged in Downloads; CI checks (22 MusicCore tests, 24 page-script tests) and the downloaded
+checksums pass; not installed yet. Install it over build 4 with Sideloadly; sign-in should carry
+over (same bundle ID). Build 4 (0.4.0, `45440b5`, SHA-256 `431ab589…025a`) was installed on
+iOS 27.2.1: taps worked, the spare Google account signed in and music played; the four phase 0
+checks were not reported. Build 3 crashed on the first tap inside UIKit's touch delivery
+(`-[UIGestureRecognizer _delayTouchesForEvent:inPhase:]`, Xcode 26.6 build on iOS 27); build 4
+fixed it with Xcode 27.2, swipe-back gestures off and the web view in a plain UIKit container.
+Build 2 broke the page at start-up (its `play` and `setActionHandler` wrappers called
+themselves). Earlier hashes: build 1 `bbf7ce73…0e48`, build 2 `3de8a469…25c1`, build 3
+`f846f48c…04a3`.
 
 ## Identity
 

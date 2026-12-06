@@ -17,16 +17,26 @@ Install the phase 0 IPA (setup.md), sign in with the spare Google account, then:
 4. **Sign-in:** the spare Google account signs in inside the app and stays signed in after the
    app is closed and reopened.
 
-Report the counters and anything odd; a failed check gets a fix build before phase 1.
+Report the counters and anything odd; a failed check gets a fix build first. The same checks
+apply to build 5 (Settings → Tests and log).
 
 ## Phase 1: core app
 
-- Mockups of home, search, full player, queue and library beside the YouTube Music page, with
-  synthetic data (`mockups/phase1.html`, waiting for Akshat's picks: home layout, player
-  layout, accent, appearance); build after Akshat picks.
-- Hide the page behind the native screens, keeping it in the window hierarchy.
-- Search, browse and radio through the page's own session; parsers from Kaset with credit.
-- Local library: likes, playlists, history on the phone.
+Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
+
+- **Akshat on the phone:** Home and Search load; tapping a song plays it with its radio; Play
+  next / Add to queue songs play in order (also from the lock screen's next); liked songs and a
+  local playlist play through; the player scrubber, shuffle and repeat work; Settings → page →
+  sign-in still works. Report anything that does not.
+- **Not built yet, from the mockups:**
+  - Album, playlist and artist detail pages: tapping an album or playlist plays it, and an
+    artist opens a songs search; "More" on card shelves is left out until these exist.
+  - Reordering or removing songs in YouTube Music's own queue (only the app's queued songs);
+    the page's queue has no reliable edit control on mobile.
+  - "Keep playing similar songs" switch: the page's autoplay control on mobile is unverified.
+  - Swipe right on a row for Play next; the menu and long press do it for now.
+  - Shuffle as an on/off state: it shuffles the page's queue once (the page's own button).
+  - Lyrics: phase 2 (the button is shown disabled).
 
 ## Phase 2: extras (features.md)
 

@@ -15,6 +15,25 @@
   reloads and reopenings, lock-screen presses (app and WebKit), switches for ad removal, own
   lock-screen controls and keep-alive, and a log kept on the phone.
 
+## Phase 1 core app (built, build 5 in testing)
+
+- Dark app with a teal accent; Home, Search and Library tabs, a mini player above the tab bar,
+  and the YouTube Music page kept behind them (Settings shows it for signing in).
+- **Home:** the account's YouTube Music home shelves (song lists as rows with Play all, the rest
+  as cards), then local and saved playlists.
+- **Search:** recent searches, moods and genres pages, grouped results (top result with Play and
+  Radio, songs, albums, playlists, artists, videos) and filters for songs, albums, artists and
+  playlists; an artist opens their songs with Play and Shuffle.
+- **Every song's menu:** play, play next, add to queue, start radio, like, add to playlist.
+- **Full player:** playing-from, big artwork, like, scrubber, shuffle, previous, play/pause, next,
+  repeat (off, all, one), output picker, queue, and today's removed-ad count.
+- **Queue:** the song playing, the app's queued songs (reorder, remove, clear), then the rest of
+  the phone list or YouTube Music's own queue (tap to jump).
+- **Library on the phone:** liked songs, history (90 days), local playlists (create, rename,
+  reorder, remove, delete), the artists played most; plus the account's saved playlists and albums.
+- **Settings:** account state, the page, ad removal, keep-alive and lock-screen switches with
+  today's ad counts, and Tests and log.
+
 ## Accepted scope after phase 0
 
 - **Phase 1, core:** own screens in a plain style: home, search, full player, queue, library
