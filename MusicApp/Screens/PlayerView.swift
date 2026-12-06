@@ -96,7 +96,7 @@ struct PlayerView: View {
                     in: 0...length,
                     onEditingChanged: { editing in
                         if !editing, let target = scrubbing {
-                            player.send(.seek(target))
+                            player.control(.seek(target))
                             scrubbing = nil
                         }
                     })
@@ -118,16 +118,16 @@ struct PlayerView: View {
             Button("Shuffle", systemImage: "shuffle") { player.command("shuffle") }
                 .font(.title3)
             Spacer()
-            Button("Previous", systemImage: "backward.fill") { player.send(.previous) }
+            Button("Previous", systemImage: "backward.fill") { player.control(.previous) }
                 .font(.title)
             Spacer()
             Button(state.isPlaying ? "Pause" : "Play", systemImage: state.isPlaying ? "pause.circle.fill" : "play.circle.fill") {
-                player.send(.toggle)
+                player.control(.toggle)
             }
             .font(.system(size: 68))
             .foregroundStyle(Color.appAccent)
             Spacer()
-            Button("Next", systemImage: "forward.fill") { player.send(.next) }
+            Button("Next", systemImage: "forward.fill") { player.control(.next) }
                 .font(.title)
             Spacer()
             Button("Repeat", systemImage: state.repeatMode == "one" ? "repeat.1" : "repeat") { player.command("repeat") }
@@ -183,10 +183,10 @@ struct MiniPlayer: View {
             }
             Spacer(minLength: 0)
             Button(state.isPlaying ? "Pause" : "Play", systemImage: state.isPlaying ? "pause.fill" : "play.fill") {
-                player.send(.toggle)
+                player.control(.toggle)
             }
             .font(.title3)
-            Button("Next", systemImage: "forward.fill") { player.send(.next) }
+            Button("Next", systemImage: "forward.fill") { player.control(.next) }
                 .font(.body)
         }
         .labelStyle(.iconOnly)

@@ -295,9 +295,12 @@ test('the queued song takes over in the last moment of a song, not before', () =
   assert.deepEqual(JSON.parse(JSON.stringify(result)), [0, 1, null]);
 });
 
-test('request refuses endpoints other than browse, search and next', async () => {
+test('request refuses endpoints other than browse, search, next and suggestions', async () => {
   const promise = loadApiPage(`window.__musicApp.request('account/account_menu', {})`);
   await assert.rejects(promise, /Unknown endpoint/);
+  const allowed = await loadApiPage(
+    `window.__musicApp.request('music/get_search_suggestions', { input: 'a' }).then(() => 'sent', (error) => String(error))`);
+  assert.doesNotMatch(String(allowed), /Unknown endpoint/);
 });
 
 test('repeatMode reads the repeat button title', () => {

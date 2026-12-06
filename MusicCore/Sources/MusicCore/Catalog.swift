@@ -19,11 +19,14 @@ public struct MediaItem: Codable, Hashable, Sendable, Identifiable {
     public var playlistId: String?
     public var browseId: String?
     public var duration: TimeInterval?
+    /// The pages of the song's artist and album, when YouTube Music links them.
+    public var artistId: String?
+    public var albumId: String?
 
     public init(
         kind: ItemKind, title: String, subtitle: String = "", artist: String = "", album: String = "",
         thumbnail: URL? = nil, videoId: String? = nil, playlistId: String? = nil, browseId: String? = nil,
-        duration: TimeInterval? = nil
+        duration: TimeInterval? = nil, artistId: String? = nil, albumId: String? = nil
     ) {
         self.kind = kind
         self.title = title
@@ -35,6 +38,8 @@ public struct MediaItem: Codable, Hashable, Sendable, Identifiable {
         self.playlistId = playlistId
         self.browseId = browseId
         self.duration = duration
+        self.artistId = artistId
+        self.albumId = albumId
     }
 
     public var id: String { videoId ?? playlistId ?? browseId ?? "\(kind.rawValue):\(title)" }
@@ -134,11 +139,17 @@ public struct QueueEntry: Hashable, Sendable, Identifiable {
 public struct QueuePage: Hashable, Sendable {
     public var playlistId: String?
     public var entries: [QueueEntry]
+    /// The song's lyrics page, when it has one.
+    public var lyricsBrowseId: String?
 
-    public init(playlistId: String?, entries: [QueueEntry]) {
+    public init(playlistId: String?, entries: [QueueEntry], lyricsBrowseId: String? = nil) {
         self.playlistId = playlistId
         self.entries = entries
+        self.lyricsBrowseId = lyricsBrowseId
     }
+
+    /// The entry playing, as a library item with its artist and album links.
+    public var current: MediaItem? { entries.first(where: \.isCurrent)?.item }
 
     /// The entries after the one playing (all of them if none is marked).
     public var upcoming: [QueueEntry] {
@@ -175,4 +186,85 @@ public struct MoodGroup: Hashable, Sendable, Identifiable {
     }
 
     public var id: String { title }
+}
+
+/// An album or playlist page: its header and tracks, then any shelves under them.
+public struct CollectionPage: Hashable, Sendable {
+    public var kind: ItemKind
+    public var title: String
+    /// "Album • 2000", "Playlist • 2026".
+    public var subtitle: String
+    public var artist: String
+    public var artistId: String?
+    /// "10 songs • 42 minutes".
+    public var detail: String
+    public var thumbnail: URL?
+    public var playlistId: String?
+    public var tracks: [MediaItem]
+    public var more: [Shelf]
+
+    public init(
+        kind: ItemKind, title: String, subtitle: String = "", artist: String = "", artistId: String? = nil,
+        detail: String = "", thumbnail: URL? = nil, playlistId: String? = nil, tracks: [MediaItem] = [], more: [Shelf] = []
+    ) {
+        self.kind = kind
+        self.title = title
+        self.subtitle = subtitle
+        self.artist = artist
+        self.artistId = artistId
+        self.detail = detail
+        self.thumbnail = thumbnail
+        self.playlistId = playlistId
+        self.tracks = tracks
+        self.more = more
+    }
+}
+
+/// An artist page: header, shuffle and mix, then its shelves (top songs first).
+public struct ArtistPage: Hashable, Sendable {
+    public var name: String
+    public var thumbnail: URL?
+    /// "28.7M monthly audience" and similar.
+    public var detail: String
+    /// Plays the artist's songs shuffled, and the artist's mix (radio).
+    public var shuffle: MediaItem?
+    public var radio: MediaItem?
+    /// The full top-songs list, as a playlist page.
+    public var songsBrowseId: String?
+    public var shelves: [Shelf]
+
+    public init(
+        name: String, thumbnail: URL? = nil, detail: String = "", shuffle: MediaItem? = nil, radio: MediaItem? = nil,
+        songsBrowseId: String? = nil, shelves: [Shelf] = []
+    ) {
+        self.name = name
+        self.thumbnail = thumbnail
+        self.detail = detail
+        self.shuffle = shuffle
+        self.radio = radio
+        self.songsBrowseId = songsBrowseId
+        self.shelves = shelves
+    }
+}
+
+/// A song's lyrics as YouTube Music shows them (plain text) and where they come from.
+public struct Lyrics: Hashable, Sendable {
+    public var text: String
+    public var source: String
+
+    public init(text: String, source: String) {
+        self.text = text
+        self.source = source
+    }
+}
+
+/// What YouTube Music suggests while typing: searches to run and items to open.
+public struct SearchSuggestions: Hashable, Sendable {
+    public var queries: [String]
+    public var items: [MediaItem]
+
+    public init(queries: [String] = [], items: [MediaItem] = []) {
+        self.queries = queries
+        self.items = items
+    }
 }

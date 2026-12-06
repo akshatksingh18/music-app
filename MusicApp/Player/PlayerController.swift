@@ -462,6 +462,13 @@ final class PlayerController {
     private func lockScreen(_ command: NowPlayingCenter.Command) {
         counters.lockScreenCommands += 1
         counters.save()
+        record("Lock screen: \(command.name)")
+        control(command)
+    }
+
+    /// A press of the app's own play, pause, next, previous or scrubber: Akshat's pause stops the
+    /// background layers from resuming, the same as a lock-screen pause.
+    func control(_ command: NowPlayingCenter.Command) {
         switch command {
         case .pause: intent.userPaused()
         case .play: intent.userPlayed(now: Date())
@@ -469,7 +476,6 @@ final class PlayerController {
             if state.isPlaying { intent.userPaused() } else { intent.userPlayed(now: Date()) }
         default: break
         }
-        record("Lock screen: \(command.name)")
         send(command)
     }
 

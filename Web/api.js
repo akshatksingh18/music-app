@@ -1,10 +1,10 @@
 // Lets the app's own screens use YouTube Music through the page: API requests signed with the
-// page's session (the same browse, search and next calls the page makes itself), starting
+// page's session (the same browse, search, next and search-suggestion calls the page makes itself), starting
 // songs and lists, and playing the app's queued song in place of the page's next one.
 const MusicAppApi = (() => {
   'use strict';
   const ORIGIN = 'https://music.youtube.com';
-  const ENDPOINTS = new Set(['browse', 'search', 'next']);
+  const ENDPOINTS = new Set(['browse', 'search', 'next', 'music/get_search_suggestions']);
   // How close to the end of a song the app's queued song takes over (seconds).
   const HANDOFF_SECONDS = 0.8;
 
