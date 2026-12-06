@@ -22,7 +22,8 @@ Report the counters and anything odd; a failed check gets a fix build before pha
 ## Phase 1: core app
 
 - Mockups of home, search, full player, queue and library beside the YouTube Music page, with
-  synthetic data; build after Akshat picks.
+  synthetic data (`mockups/phase1.html`, waiting for Akshat's picks: home layout, player
+  layout, accent, appearance); build after Akshat picks.
 - Hide the page behind the native screens, keeping it in the window hierarchy.
 - Search, browse and radio through the page's own session; parsers from Kaset with credit.
 - Local library: likes, playlists, history on the phone.

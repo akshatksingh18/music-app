@@ -4,6 +4,7 @@ on:
   push:
     paths-ignore:
       - "**.md"
+      - "mockups/**"
   pull_request:
   workflow_dispatch:
 

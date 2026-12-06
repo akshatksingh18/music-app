@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music App: phase 1 mockups</title>
+<!-- Synthetic data only: every song, artist and playlist name here is made up. -->
+<style>
+  :root {
+    --accent: #14a38b;
+    --page: #e9e9ec;
+    --ink-page: #1c1c1e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    background: var(--page);
+    color: var(--ink-page);
+  }
+  header.bar {
+    position: sticky; top: 0; z-index: 10;
+    background: #fff; border-bottom: 1px solid #d4d4d8;
+    padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
+  }
+  header.bar h1 { font-size: 17px; margin: 0 12px 0 0; }
+  .choice { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .choice span.label { color: #6b6b70; }
+  .seg { display: inline-flex; border: 1px solid #c7c7cc; border-radius: 8px; overflow: hidden; }
+  .seg button {
+    border: 0; background: #fff; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer;
+    border-right: 1px solid #c7c7cc;
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: #1c1c1e; color: #fff; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; vertical-align: -1px; margin-right: 4px; }
+  .note-top { font-size: 13px; color: #6b6b70; padding: 10px 20px 0; max-width: 1100px; }
+
+  .row { display: flex; gap: 28px; padding: 20px; overflow-x: auto; align-items: flex-start; }
+  .col { flex: 0 0 auto; width: 390px; }
+  .col h2 { font-size: 14px; margin: 0 0 4px; }
+  .col p.why { font-size: 12px; color: #6b6b70; margin: 0 0 10px; min-height: 48px; line-height: 1.35; }
+  .col p.src { font-size: 12px; color: #6b6b70; margin: 10px 0 0; line-height: 1.35; }
+  .current img { width: 390px; border-radius: 28px; display: block; border: 1px solid #c7c7cc; }
+  .missing { width: 390px; height: 640px; border-radius: 28px; border: 1px dashed #a1a1aa; display: grid; place-items: center; color: #6b6b70; font-size: 13px; padding: 30px; text-align: center; }
+
+  /* The phone: full-length, so every screen shows top to bottom. */
+  .phone {
+    --bg: #000; --surface: #1c1c1e; --surface2: #2c2c2e; --ink: #fff; --ink2: #a1a1a6; --line: #38383a;
+    width: 390px; border-radius: 28px; overflow: hidden; background: var(--bg); color: var(--ink);
+    border: 1px solid #c7c7cc; position: relative; font-size: 15px;
+  }
+  body.light .phone {
+    --bg: #f2f2f7; --surface: #fff; --surface2: #e5e5ea; --ink: #000; --ink2: #6c6c70; --line: #d1d1d6;
+  }
+  .status { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 15px; font-weight: 600; }
+  .scr { padding: 0 16px 16px; }
+  .big { font-size: 32px; font-weight: 700; margin: 4px 0 14px; display: flex; justify-content: space-between; align-items: center; }
+  .sec { font-size: 20px; font-weight: 700; margin: 22px 0 10px; display: flex; justify-content: space-between; align-items: baseline; }
+  .sec small { font-size: 14px; font-weight: 400; color: var(--accent); }
+  .muted { color: var(--ink2); }
+  .tiny { font-size: 12px; }
+  .hscroll { display: flex; gap: 12px; overflow: hidden; }
+  .card { width: 140px; flex: 0 0 auto; }
+  .card .t { font-size: 14px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .s { font-size: 12px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .art { border-radius: 8px; overflow: hidden; display: block; flex: 0 0 auto; }
+  .art svg { display: block; }
+  .songrow { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+  .songrow .meta { flex: 1; min-width: 0; }
+  .songrow .meta .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .songrow .meta .s { font-size: 13px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .songrow.playing .meta .t { color: var(--accent); }
+  .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+  .ic.fill { fill: currentColor; stroke: none; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 6px; overflow: hidden; height: 52px; font-size: 13px; font-weight: 600; padding-right: 8px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { padding: 7px 13px; border-radius: 16px; background: var(--surface2); font-size: 14px; }
+  .chip.on { background: var(--accent); color: #fff; }
+  .field { background: var(--surface2); border-radius: 10px; padding: 9px 12px; display: flex; gap: 8px; align-items: center; color: var(--ink2); }
+  .moods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mood { height: 64px; border-radius: 8px; padding: 10px; font-weight: 700; display: flex; justify-content: space-between; align-items: flex-end; background: var(--surface); border-left: 4px solid var(--c); }
+  .top { background: var(--surface); border-radius: 12px; padding: 14px; display: flex; gap: 14px; align-items: center; }
+  .btn { background: var(--accent); color: #fff; border-radius: 18px; padding: 7px 14px; font-size: 14px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+  .btn.ghost { background: var(--surface2); color: var(--ink); }
+  .list { background: var(--surface); border-radius: 12px; padding: 2px 14px; }
+  .list .item { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .list .item:last-child { border-bottom: 0; }
+  .list .item .grow { flex: 1; min-width: 0; }
+  .toggle { width: 46px; height: 28px; border-radius: 14px; background: var(--surface2); position: relative; flex: 0 0 auto; }
+  .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 12px; background: #fff; }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { left: 20px; }
+  .group-h { font-size: 13px; color: var(--ink2); text-transform: uppercase; margin: 22px 4px 6px; }
+
+  .mini { margin: 0 8px; background: var(--surface2); border-radius: 12px; overflow: hidden; }
+  .mini .in { display: flex; align-items: center; gap: 10px; padding: 7px 10px; }
+  .mini .bar { height: 2px; background: var(--line); }
+  .mini .bar i { display: block; height: 2px; width: 38%; background: var(--accent); }
+  .tabs { display: flex; justify-content: space-around; padding: 8px 0 26px; font-size: 11px; color: var(--ink2); }
+  .tabs div { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .tabs .on { color: var(--accent); }
+
+  .player .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 6px auto 10px; }
+  .player .ctx { text-align: center; font-size: 13px; color: var(--ink2); margin-bottom: 14px; }
+  .scrub { height: 4px; border-radius: 2px; background: var(--surface2); position: relative; margin: 18px 0 6px; }
+  .scrub i { position: absolute; left: 0; top: 0; bottom: 0; width: 38%; background: var(--ink); border-radius: 2px; }
+  .scrub b { position: absolute; left: 38%; top: -4px; width: 12px; height: 12px; border-radius: 6px; background: var(--ink); margin-left: -6px; }
+  .times { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink2); }
+  .ctrls { display: flex; justify-content: space-between; align-items: center; margin: 14px 6px; }
+  .ctrls .play { width: 68px; height: 68px; border-radius: 34px; background: var(--ink); color: var(--bg); display: grid; place-items: center; }
+  .ctrls .play .ic { width: 30px; height: 30px; }
+  .ctrls .ic { width: 28px; height: 28px; }
+  .ctrls .on { color: var(--accent); }
+  .under { display: flex; justify-content: space-between; color: var(--ink2); margin: 8px 6px 0; font-size: 12px; }
+  .under div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .under .off { opacity: .45; }
+  .status-line { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--ink2); margin-top: 16px; }
+  .status-line span { display: inline-flex; gap: 4px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 4px; background: var(--accent); display: inline-block; }
+  .handle { color: var(--ink2); }
+  .upnext-h { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 4px; }
+  .sheet-h { display: flex; justify-content: space-between; align-items: center; padding: 6px 0 12px; font-weight: 600; }
+  .sheet-h .done { color: var(--accent); }
+  .pill { font-size: 11px; padding: 2px 7px; border-radius: 9px; background: var(--surface2); color: var(--ink2); }
+  .count { font-variant-numeric: tabular-nums; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>Music App · phase 1 mockups</h1>
+  <div class="choice"><span class="label">Home</span><div class="seg" data-key="home"><button data-v="shelves" class="on">A · Shelves</button><button data-v="grid">B · Recent grid first</button></div></div>
+  <div class="choice"><span class="label">Player</span><div class="seg" data-key="player"><button data-v="art" class="on">A · Big artwork</button><button data-v="queue">B · Queue below</button></div></div>
+  <div class="choice"><span class="label">Accent</span><div class="seg" data-key="accent">
+    <button data-v="#14a38b" class="on"><i class="swatch" style="background:#14a38b"></i>Teal</button>
+    <button data-v="#3b82f6"><i class="swatch" style="background:#3b82f6"></i>Blue</button>
+    <button data-v="#e2664a"><i class="swatch" style="background:#e2664a"></i>Coral</button></div></div>
+  <div class="choice"><span class="label">Appearance</span><div class="seg" data-key="mode"><button data-v="dark" class="on">Dark</button><button data-v="light">Light</button></div></div>
+</header>
+<p class="note-top">Every screen is shown full length. Songs, artists and playlists are made up. The YouTube Music page keeps running behind these screens and plays the music; Settings can still show it (for sign-in, or when something looks wrong).</p>
+<div class="row" id="row"></div>
+
+<script>
+// ---------- Synthetic data ----------
+const SONGS = [
+  ['Neon Harbor', 'Lumen Coast', 'Low Tide', 214],
+  ['Paper Satellites', 'The Quiet Ones', 'Orbit Songs', 187],
+  ['Slow Fade', 'Mira Vale', 'Slow Fade', 242],
+  ['Glass Rivers', 'Northbound', 'Meridian', 201],
+  ['Late Platform', 'Kite & Sail', 'Commuter', 229],
+  ['Copper Sky', 'Ada Rhyne', 'Weather', 196],
+  ['Midnight Grammar', 'Low Static', 'Syntax', 254],
+  ['Orchard Lights', 'Fen & Field', 'Harvest', 178],
+  ['Static Bloom', 'Velvet Index', 'Bloom', 233],
+  ['Long Way North', 'Harbor Kids', 'Compass', 265],
+];
+const MIXES = [['My Supermix', 'Lumen Coast, Mira Vale, Northbound'], ['Discover mix', 'New to you, picked from your listening'], ['New release mix', 'Fresh songs from artists you play'], ['Chill mix', 'Fen & Field, Kite & Sail and more']];
+const PLAYLISTS = [['Late drives', 42, 'You'], ['Gym 2026', 31, 'You'], ['Focus deep', 58, 'You'], ['Sunday kitchen', 24, 'YouTube Music'], ['Rainy commute', 19, 'You']];
+const PALETTE = ['#5b7c99', '#8a6f5a', '#6d8b74', '#9a6b7f', '#7a7fa8', '#a3845b', '#5f8f8f', '#8c7a9c', '#6f7d5c', '#9b6a5a', '#56708a', '#8f8a6a'];
+
+// Flat two-colour artwork with a simple shape: no gradients, distinct per item.
+function art(seed, size, radius = 8) {
+  const c1 = PALETTE[seed % PALETTE.length], c2 = PALETTE[(seed * 5 + 3) % PALETTE.length];
+  const s = size, k = seed % 4;
+  const shape = [
+    `<circle cx="${s * .62}" cy="${s * .42}" r="${s * .26}" fill="${c2}"/>`,
+    `<rect x="${s * .18}" y="${s * .55}" width="${s * .64}" height="${s * .16}" fill="${c2}"/><rect x="${s * .18}" y="${s * .3}" width="${s * .4}" height="${s * .16}" fill="${c2}" opacity=".7"/>`,
+    `<polygon points="${s * .2},${s * .8} ${s * .55},${s * .2} ${s * .85},${s * .8}" fill="${c2}"/>`,
+    `<circle cx="${s * .35}" cy="${s * .62}" r="${s * .18}" fill="${c2}"/><circle cx="${s * .66}" cy="${s * .38}" r="${s * .14}" fill="${c2}" opacity=".7"/>`,
+  ][k];
+  return `<span class="art" style="width:${s}px;height:${s}px;border-radius:${radius}px"><svg width="${s}" height="${s}"><rect width="${s}" height="${s}" fill="${c1}"/>${shape}</svg></span>`;
+}
+
+// ---------- Icons (stroke) ----------
+const P = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  lib: '<path d="M4 4v16M9 4v16M14 5l5 15"/>',
+  play: '<path d="M7 4l13 8-13 8z"/>',
+  pause: '<path d="M7 4h3v16H7zM14 4h3v16h-3z"/>',
+  next: '<path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/>',
+  prev: '<path d="M19 5L9 12l10 7z"/><path d="M5 5v14"/>',
+  shuffle: '<path d="M3 7h3l9 10h6M3 17h3l3-3.3M15 7h6M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+  repeat: '<path d="M4 11V9a2 2 0 0 1 2-2h13l-3-3M20 13v2a2 2 0 0 1-2 2H5l3 3"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
+  queue: '<path d="M4 6h12M4 12h12M4 18h8M18 15v6M15 18h6"/>',
+  lyrics: '<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
+  airplay: '<path d="M5 17H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-1"/><path d="M12 15l5 6H7z"/>',
+  handle: '<path d="M5 9h14M5 15h14"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  radio: '<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+};
+const ic = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24">${P[name]}</svg>`;
+const icf = (name) => `<svg class="ic fill" viewBox="0 0 24 24">${P[name]}</svg>`;
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+// ---------- Shared pieces ----------
+const statusBar = () => `<div class="status"><span>9:41</span><span class="tiny">●●● ▲ ▮</span></div>`;
+const mini = () => `<div class="mini"><div class="bar"><i></i></div><div class="in">${art(0, 40, 6)}<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">Neon Harbor</div><div class="muted" style="font-size:12px">Lumen Coast</div></div>${icf('pause')}${icf('next')}</div></div>`;
+const tabs = (on) => `<div class="tabs">${[['home', 'Home'], ['search', 'Search'], ['lib', 'Library']].map(([k, l]) => `<div class="${k === on ? 'on' : ''}">${ic(k)}${l}</div>`).join('')}</div>`;
+const songRow = (i, extra = '', opts = {}) => {
+  const [t, a, al, d] = SONGS[i];
+  return `<div class="songrow ${opts.playing ? 'playing' : ''}">${opts.handle ? '' : ''}${art(i, 48, 6)}<div class="meta"><div class="t">${t}</div><div class="s">${opts.album ? `${a} · ${al}` : a}${opts.dur ? ` · ${mmss(d)}` : ''}</div></div>${extra || `<span class="muted">${ic('more')}</span>`}</div>`;
+};
+const card = (seed, t, s, size = 140) => `<div class="card" style="width:${size}px">${art(seed, size)}<div class="t">${t}</div><div class="s">${s}</div></div>`;
+
+// ---------- Screens ----------
+function home(layout) {
+  const listenAgain = `<div class="sec">Listen again <small>More</small></div><div class="hscroll">${[0, 3, 6, 8, 2].map((i) => card(i, SONGS[i][0], SONGS[i][1], 120)).join('')}</div>`;
+  const quick = `<div class="sec">Quick picks <small>Play all</small></div>${[1, 4, 5, 7].map((i) => songRow(i)).join('')}`;
+  const mixes = `<div class="sec">Mixed for you</div><div class="hscroll">${MIXES.map(([t, s], i) => card(20 + i, t, s, 150)).join('')}</div>`;
+  const playlists = `<div class="sec">Your playlists <small>Library</small></div><div class="hscroll">${PLAYLISTS.slice(0, 4).map(([t, n], i) => card(30 + i, t, `${n} songs`, 120)).join('')}</div>`;
+  const grid = `<div class="grid2">${[['Liked songs', 40], ['Late drives', 30], ['My Supermix', 20], ['Glass Rivers', 3], ['Focus deep', 32], ['Discover mix', 21]].map(([t, s]) => `<div class="tile">${art(s, 52, 0)}<span>${t}</span></div>`).join('')}</div>`;
+  const body = layout === 'grid'
+    ? `${grid}${quick}${mixes}${listenAgain}${playlists}`
+    : `${listenAgain}${quick}${mixes}${playlists}`;
+  return `${statusBar()}<div class="scr"><div class="big">Home <span class="muted">${ic('gear')}</span></div>${body}</div>${mini()}${tabs('home')}`;
+}
+
+function searchEmpty() {
+  const moods = [['Chill', '#5f8f8f'], ['Focus', '#7a7fa8'], ['Workout', '#a3845b'], ['Commute', '#56708a'], ['Sleep', '#8c7a9c'], ['Party', '#9b6a5a'], ['Feel good', '#6d8b74'], ['Romance', '#9a6b7f']];
+  return `${statusBar()}<div class="scr"><div class="big">Search</div><div class="field">${ic('search')}Songs, artists, albums, playlists</div>
+    <div class="sec">Recent searches <small>Clear</small></div>
+    ${['night drive', 'Mira Vale', 'focus instrumental'].map((q) => `<div class="songrow"><span class="muted">${ic('clock')}</span><div class="meta"><div class="t">${q}</div></div><span class="muted">${ic('chev')}</span></div>`).join('')}
+    <div class="sec">Moods and genres</div><div class="moods">${moods.map(([m, c]) => `<div class="mood" style="--c:${c}"><span>${m}</span></div>`).join('')}</div></div>${mini()}${tabs('search')}`;
+}
+
+function searchResults() {
+  return `${statusBar()}<div class="scr"><div class="big">Search</div><div class="field" style="color:var(--ink)">${ic('search')}night drive</div>
+    <div class="chips" style="margin-top:12px"><span class="chip on">All</span><span class="chip">Songs</span><span class="chip">Albums</span><span class="chip">Artists</span><span class="chip">Playlists</span></div>
+    <div class="sec">Top result</div><div class="top">${art(0, 84)}<div style="flex:1"><div style="font-size:18px;font-weight:700">Neon Harbor</div><div class="muted tiny">Song · Lumen Coast · 3:34</div><div style="margin-top:10px;display:flex;gap:8px"><span class="btn">${icf('play')}Play</span><span class="btn ghost">${ic('radio')}Radio</span></div></div></div>
+    <div class="sec">Songs <small>More</small></div>${[4, 6, 9].map((i) => songRow(i, '', { album: true })).join('')}
+    <div class="sec">Albums</div><div class="hscroll">${[[3, 'Meridian', 'Northbound · 2025'], [5, 'Weather', 'Ada Rhyne · 2024'], [8, 'Bloom', 'Velvet Index · 2026']].map(([s, t, a]) => card(s, t, a, 120)).join('')}</div>
+    <div class="sec">Playlists</div><div class="hscroll">${[[40, 'Night Drive Essentials', 'YouTube Music'], [41, 'Midnight city', 'Playlist · 80 songs'], [42, 'Late drives', 'Your playlist']].map(([s, t, a]) => card(s, t, a, 120)).join('')}</div>
+  </div>${mini()}${tabs('search')}`;
+}
+
+function player(style) {
+  const controls = `
+    <div class="scrub"><i></i><b></b></div><div class="times"><span>1:21</span><span>-2:13</span></div>
+    <div class="ctrls"><span class="on">${ic('shuffle')}</span>${icf('prev')}<span class="play">${icf('pause')}</span>${icf('next')}<span>${ic('repeat')}</span></div>`;
+  const titleRow = `<div style="display:flex;align-items:center;gap:10px;margin-top:${style === 'art' ? 22 : 14}px"><div style="flex:1"><div style="font-size:22px;font-weight:700">Neon Harbor</div><div class="muted">Lumen Coast · Low Tide</div></div><span style="color:var(--accent)">${icf('heart')}</span><span class="muted">${ic('more')}</span></div>`;
+  const statusLine = `<div class="status-line"><span><i class="dot"></i>Ad-free · 2 ads removed today</span><span>${ic('lock')} Plays when locked</span></div>`;
+  if (style === 'queue') {
+    return `${statusBar()}<div class="scr player"><div class="grab"></div><div class="ctx">Playing from <b style="color:var(--ink)">Night drive radio</b></div>
+      <div style="display:flex;gap:16px;align-items:center">${art(0, 132, 10)}<div class="muted tiny" style="line-height:1.6">Up next is built from<br>the radio and your queue.<br>Drag to reorder.</div></div>
+      ${titleRow}${controls}
+      <div class="upnext-h"><b>Up next</b><span class="chips"><span class="chip on">Autoplay</span></span></div>
+      ${[3, 7, 2, 9, 5, 1].map((i) => songRow(i, `<span class="handle">${ic('handle')}</span>`, { dur: true })).join('')}
+      ${statusLine}</div>`;
+  }
+  return `${statusBar()}<div class="scr player"><div class="grab"></div><div class="ctx">Playing from <b style="color:var(--ink)">Night drive radio</b></div>
+    <div style="display:flex;justify-content:center">${art(0, 340, 14)}</div>
+    ${titleRow}${controls}
+    <div class="under"><div>${ic('airplay')}Output</div><div class="off">${ic('lyrics')}Lyrics · phase 2</div><div>${ic('queue')}Queue</div></div>
+    ${statusLine}</div>`;
+}
+
+function queue() {
+  return `${statusBar()}<div class="scr"><div class="sheet-h"><span>${ic('down')}</span><span>Queue</span><span class="done">Edit</span></div>
+    <div class="group-h">Now playing</div>${songRow(0, `<span style="color:var(--accent)">${icf('heart')}</span>`, { playing: true, dur: true })}
+    <div class="group-h">Next from your queue</div>${[6, 8].map((i) => songRow(i, `<span class="handle">${ic('handle')}</span>`, { dur: true })).join('')}
+    <div class="group-h" style="display:flex;justify-content:space-between"><span>Next from Night drive radio</span><span>Clear</span></div>
+    ${[3, 7, 2, 9, 5, 1, 4].map((i) => songRow(i, `<span class="handle">${ic('handle')}</span>`, { dur: true })).join('')}
+    <div class="list" style="margin-top:18px">
+      <div class="item">${ic('shuffle')}<div class="grow">Shuffle</div><span class="toggle on"></span></div>
+      <div class="item">${ic('repeat')}<div class="grow">Repeat</div><span class="muted tiny">Off · All · One</span></div>
+      <div class="item">${ic('radio')}<div class="grow">Keep playing similar songs<div class="muted tiny">When the queue ends</div></div><span class="toggle on"></span></div>
+    </div>
+    <p class="muted tiny" style="margin-top:10px">Swipe left on a song to remove it; swipe right to play it next.</p></div>`;
+}
+
+function library() {
+  return `${statusBar()}<div class="scr"><div class="big">Library <span class="muted">${ic('gear')}</span></div>
+    <div class="chips"><span class="chip on">Playlists</span><span class="chip">Songs</span><span class="chip">Albums</span><span class="chip">Artists</span></div>
+    <div style="display:flex;justify-content:space-between;margin:16px 0 4px" class="muted tiny"><span>Recently played ▾</span><span>${ic('plus')}</span></div>
+    <div class="songrow"><span class="art" style="width:56px;height:56px;background:var(--accent);display:grid;place-items:center;color:#fff">${icf('heart')}</span><div class="meta"><div class="t">Liked songs</div><div class="s"><span class="count">248</span> songs · on this phone</div></div></div>
+    <div class="songrow"><span class="art" style="width:56px;height:56px;background:var(--surface2);display:grid;place-items:center">${ic('clock')}</span><div class="meta"><div class="t">History</div><div class="s">1,312 plays · last 90 days</div></div></div>
+    ${PLAYLISTS.map(([t, n, by], i) => `<div class="songrow">${art(30 + i, 56, 6)}<div class="meta"><div class="t">${t}</div><div class="s">${n} songs · ${by === 'You' ? 'your playlist' : 'saved from YouTube Music'}</div></div></div>`).join('')}
+    <div class="sec">Artists you play most</div>
+    <div class="hscroll">${[[0, 'Lumen Coast'], [2, 'Mira Vale'], [3, 'Northbound'], [5, 'Ada Rhyne']].map(([s, n]) => `<div style="width:84px;text-align:center">${art(s, 84, 42)}<div class="tiny" style="margin-top:6px">${n}</div></div>`).join('')}</div>
+  </div>${mini()}${tabs('lib')}`;
+}
+
+function settings() {
+  const row = (icon, title, right, sub = '') => `<div class="item">${ic(icon)}<div class="grow">${title}${sub ? `<div class="muted tiny">${sub}</div>` : ''}</div>${right}</div>`;
+  return `${statusBar()}<div class="scr"><div class="sheet-h"><span></span><span>Settings</span><span class="done">Done</span></div>
+    <div class="group-h">Account</div><div class="list">
+      ${row('globe', 'YouTube Music', '<span class="pill">Signed in</span>', 'Spare account. Name and email stay hidden.')}
+      ${row('globe', 'Show the YouTube Music page', ic('chev'), 'For signing in, or when something looks wrong')}
+    </div>
+    <div class="group-h">Playback</div><div class="list">
+      ${row('shield', 'Remove ads', '<span class="toggle on"></span>', '2 removed today · 0 played')}
+      ${row('lock', 'Keep playing when locked', '<span class="toggle on"></span>', 'Silent keep-alive audio')}
+      ${row('airplay', 'Lock-screen controls from this app', '<span class="toggle on"></span>')}
+    </div>
+    <div class="group-h">Testing</div><div class="list">
+      ${row('flask', 'Tests and log', ic('chev'), 'The phase 0 counters and the on-phone log, as today')}
+    </div>
+    <div class="group-h">About</div><div class="list">${row('more', 'Version', '<span class="muted">0.5.0 (5)</span>')}</div>
+  </div>`;
+}
+
+// ---------- Layout ----------
+const state = { home: 'shelves', player: 'art', accent: '#14a38b', mode: 'dark' };
+const COLUMNS = [
+  ['Today (phase 0)', 'The YouTube Music page with the slim Tests header. Phase 1 hides the page behind the screens to the right; it keeps playing the music.', null, 'Your screenshot from build 3.'],
+  ['Home', 'Shelves come from YouTube Music\'s own home feed, read through the page\'s signed-in session. Mini player and three tabs on every screen.', () => home(state.home), 'Data: the page\'s home feed (Listen again, Quick picks, mixes). Your playlists: this phone and YouTube Music.'],
+  ['Search: empty', 'Recent searches stay on the phone. Moods open YouTube Music\'s own mood pages.', searchEmpty, 'Data: local history; moods from the page.'],
+  ['Search: results', 'Results grouped like YouTube Music; filter chips narrow them. Radio starts an endless mix from the song.', searchResults, 'Data: YouTube Music search through the page.'],
+  ['Full player', 'Slides up from the mini player. The line at the bottom shows the two things this app exists for.', () => player(state.player), 'Lyrics arrive in phase 2 (synced lyrics need a request you approve).'],
+  ['Queue', 'Your own additions first, then the radio that keeps going. Reorder, remove, play next.', queue, 'Data: the page\'s own queue, mirrored here and kept in step.'],
+  ['Library', 'Liked songs and history live on this phone (accepted scope); playlists are yours and those saved from YouTube Music.', library, 'Data: on the phone, plus YouTube Music playlists.'],
+  ['Settings (gear on Home and Library)', 'Nothing from phase 0 is removed: the Tests panel, its log and the three switches move here.', settings, 'The page stays reachable here for sign-in and troubleshooting.'],
+];
+
+function render() {
+  document.documentElement.style.setProperty('--accent', state.accent);
+  document.body.classList.toggle('light', state.mode === 'light');
+  document.getElementById('row').innerHTML = COLUMNS.map(([title, why, fn, src]) => {
+    const body = fn
+      ? `<div class="phone">${fn()}</div>`
+      : `<div class="current"><img src="../local/mockup-refs/current-home.png" alt="Current YouTube Music page in the app" onerror="this.outerHTML='<div class=missing>The current-page screenshot is kept outside Git (local/mockup-refs/current-home.png).</div>'"></div>`;
+    return `<section class="col"><h2>${title}</h2><p class="why">${why}</p>${body}<p class="src">${src}</p></section>`;
+  }).join('');
+}
+
+document.querySelectorAll('.seg').forEach((seg) => {
+  seg.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === button));
+    state[seg.dataset.key] = button.dataset.v;
+    render();
+  });
+});
+render();
+</script>
+</body>
+</html>

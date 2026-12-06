@@ -5,9 +5,10 @@ runs YouTube Music's own web player inside the app, removes the ads and keeps pl
 background the way Brave does, and (from phase 1) draws its own native screens on top. Sideloaded
 with a free Apple ID; for Akshat's own use only, never distributed.
 
-**Status:** Phase 0 test build 0.4.0 (build 4) is installed: the page loads and taps work
-(build 3 crashed on the first tap; `setup.md`). The four device checks have not run yet.
-It moves to phase 1 once the four device checks in `todo.md` pass.
+**Status:** Phase 0 test build 0.4.0 (build 4) is installed: the page loads, the spare account
+signs in and music plays (`setup.md`); the four device checks have not been reported yet.
+Phase 1 has started with mockups (`mockups/`), built only after Akshat picks; the device checks
+in `todo.md` run alongside it, and a failed check gets a fix build first.
 
 ## Files
 
@@ -26,6 +27,8 @@ It moves to phase 1 once the four device checks in `todo.md` pass.
 - `Web/` — the scripts injected into the YouTube Music page and the request blocklist; bundled
   into the app as a folder.
 - `Support/Info.plist` — the keys Xcode cannot generate (background audio).
+- `mockups/phase1.html` — phase 1 screen mockups with synthetic data and switchable choices; open
+  it in a browser. The current-page screenshot beside them stays in untracked `local/`.
 - `scripts/check-app.py` — bundle and IPA check; runs in CI.
 - `tests/web.test.mjs` — Node tests for the page scripts; runs in CI on Linux.
 - `.github/workflows/ios.yml` — workflow lint and web tests on Linux, then the macOS build that

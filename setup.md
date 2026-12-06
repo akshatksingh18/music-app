@@ -1,7 +1,7 @@
 # Setup
 
-Installed: build 4 (Sideloadly) on iOS 27.2.1: taps no longer crash and the sign-in page
-opens; the four phase 0 checks have not run yet. Build 3 loaded YouTube Music, then crashed on
+Installed: build 4 (Sideloadly) on iOS 27.2.1: taps no longer crash, the spare Google
+account signs in and music plays; the four phase 0 checks have not been reported yet. Build 3 loaded YouTube Music, then crashed on
 the first tap: an `NSInvalidArgumentException` inside UIKit's touch delivery
 (`-[UIGestureRecognizer _delayTouchesForEvent:inPhase:]`), with no app frames; it was built
 with Xcode 26.6. Build 2 broke the page at start-up (its `play` and `setActionHandler`
