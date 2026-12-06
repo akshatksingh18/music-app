@@ -13,7 +13,7 @@ final class PlayerController {
     static let homeURL = URL(string: "https://music.youtube.com/")!
     /// Appended to WebKit's user agent so it reads exactly like Safari's.
     static let safariSuffix = "Version/26.0 Mobile/15E148 Safari/604.1"
-    static let scriptFiles = ["core", "adprune", "background", "bridge", "adskip"]
+    static let scriptFiles = ["core", "adprune", "background", "api", "bridge", "adskip"]
     static let adScriptFiles: Set<String> = ["adprune", "adskip"]
     static let tickInterval: TimeInterval = 5
 
@@ -25,6 +25,14 @@ final class PlayerController {
     private(set) var settings: TestSettings
     private(set) var keepAliveRunning = false
     private(set) var isBackground = false
+    private(set) var adTally = DailyAdTally.load()
+
+    /// A new song started (for history). Set by MusicService.
+    @ObservationIgnored var onTrackStarted: ((MediaItem) -> Void)?
+    /// The page played the app's queued song in place of its own next one.
+    @ObservationIgnored var onUpNextStarted: ((String) -> Void)?
+    /// A page load finished: the page scripts start empty, so the app's queue is sent again.
+    @ObservationIgnored var onPageReady: (() -> Void)?
 
     let webView: WKWebView
 
@@ -37,7 +45,9 @@ final class PlayerController {
     @ObservationIgnored private var intent = PlaybackIntent()
     @ObservationIgnored private var watchdog = BackgroundWatchdog()
     @ObservationIgnored private var backgroundRun: BackgroundRun
-    @ObservationIgnored private var lastStateAt: Date?
+    @ObservationIgnored private(set) var lastStateAt: Date?
+    @ObservationIgnored private var lastRecordedVideoId: String?
+    @ObservationIgnored private var lastRecordedTrackKey: String?
     @ObservationIgnored private var restorePoint: RestorePoint?
     @ObservationIgnored private var pendingRestore: RestorePoint?
     @ObservationIgnored private var crashRecorder: CrashRecorder?
@@ -68,6 +78,7 @@ final class PlayerController {
         proxy.onFinish = { [weak self] in
             self?.isLoading = false
             self?.loadError = nil
+            self?.onPageReady?()
         }
         proxy.onFail = { [weak self] error in
             self?.isLoading = false
@@ -219,6 +230,66 @@ final class PlayerController {
         }
     }
 
+    /// Shuffle and repeat: the page's own buttons.
+    func command(_ name: String) {
+        call(name)
+    }
+
+    /// Starts a song (with its list or radio) or a list in the page.
+    func play(videoId: String?, playlistId: String?) {
+        var target: [String: Any] = [:]
+        if let videoId { target["videoId"] = videoId }
+        if let playlistId { target["playlistId"] = playlistId }
+        guard !target.isEmpty else { return }
+        intent.userPlayed(now: Date())
+        Task {
+            do {
+                _ = try await webView.callAsyncJavaScript(
+                    "return Boolean(window.__musicApp && window.__musicApp.play(target))",
+                    arguments: ["target": target], in: nil, contentWorld: .page)
+            } catch {
+                record("Could not start playback: \(Self.describe(error))")
+            }
+        }
+    }
+
+    /// The song the page plays in place of its own next one; nil clears it.
+    func setUpNext(_ item: MediaItem?) {
+        let target: Any = item?.videoId.map { ["videoId": $0] as [String: Any] } ?? NSNull()
+        Task {
+            _ = try? await webView.callAsyncJavaScript(
+                "if (window.__musicApp && window.__musicApp.setUpNext) window.__musicApp.setUpNext(target)",
+                arguments: ["target": target], in: nil, contentWorld: .page)
+        }
+    }
+
+    /// A YouTube Music API call made by the page with its session; returns the response text.
+    func request(_ endpoint: String, body: [String: Any]) async throws -> String {
+        let result = try await webView.callAsyncJavaScript(
+            "return await window.__musicApp.request(endpoint, body)",
+            arguments: ["endpoint": endpoint, "body": body], in: nil, contentWorld: .page)
+        guard let text = result as? String else { throw PageError.noAnswer }
+        return text
+    }
+
+    /// Where the song is now: the last reported position plus the time since, while playing.
+    func position(at date: Date) -> Double {
+        guard state.isPlaying, let lastStateAt else { return state.position }
+        let moved = state.position + date.timeIntervalSince(lastStateAt)
+        return state.duration > 0 ? min(moved, state.duration) : moved
+    }
+
+    /// The message a page script error carries, or the error's own description.
+    static func describe(_ error: Error) -> String {
+        let info = (error as NSError).userInfo
+        return info["WKJavaScriptExceptionMessage"] as? String ?? error.localizedDescription
+    }
+
+    enum PageError: LocalizedError {
+        case noAnswer
+        var errorDescription: String? { "The page did not answer" }
+    }
+
     private func call(_ name: String, value: Double = 0) {
         run("window.__musicApp && window.__musicApp.command && window.__musicApp.command('\(name)', \(value))")
     }
@@ -316,6 +387,12 @@ final class PlayerController {
             counters.save()
             record("Song \(counters.songsStarted): \(new.title) — \(new.artist)")
         }
+        // Address and metadata change at slightly different moments: record once both have.
+        if let item = new.item, item.videoId != lastRecordedVideoId, new.trackKey != lastRecordedTrackKey {
+            lastRecordedVideoId = item.videoId
+            lastRecordedTrackKey = new.trackKey
+            onTrackStarted?(item)
+        }
         nowPlaying.update(new)
     }
 
@@ -325,9 +402,13 @@ final class PlayerController {
         case "adDataRemoved":
             let count = (info?["count"] as? NSNumber)?.intValue ?? 1
             counters.adDataRemoved += count
+            adTally.add(removed: count, on: Date())
+            adTally.save()
             record("Removed \(count) ad entr\(count == 1 ? "y" : "ies") (\(info?["source"] as? String ?? "?"))")
         case "adDetected":
             counters.adsDetected += 1
+            adTally.add(played: 1, on: Date())
+            adTally.save()
             record("An ad started; muting it")
         case "adEnded":
             let how = info?["how"] as? String ?? "ran out"
@@ -351,6 +432,10 @@ final class PlayerController {
         case "userPause":
             intent.userPaused()
             record("You paused")
+        case "upNextStarted":
+            let videoId = detail as? String ?? ""
+            record("Playing your queued song \(videoId)")
+            onUpNextStarted?(videoId)
         case "remoteAction":
             let action = detail as? String ?? "?"
             counters.webKitLockScreenCommands += 1

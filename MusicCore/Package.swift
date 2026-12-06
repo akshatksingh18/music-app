@@ -8,6 +8,7 @@ let package = Package(
     products: [.library(name: "MusicCore", targets: ["MusicCore"])],
     targets: [
         .target(name: "MusicCore"),
-        .testTarget(name: "MusicCoreTests", dependencies: ["MusicCore"]),
+        // Fixtures: anonymous YouTube Music API responses, trimmed (menus and tracking removed).
+        .testTarget(name: "MusicCoreTests", dependencies: ["MusicCore"], resources: [.copy("Fixtures")]),
     ]
 )

@@ -1,0 +1,94 @@
+import Foundation
+import XCTest
+@testable import MusicCore
+
+final class CatalogParserTests: XCTestCase {
+    private func fixture(_ name: String) throws -> Any {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))
+        return try CatalogParser.object(from: Data(contentsOf: url))
+    }
+
+    func testHomeShelvesKeepPageOrderAndPlayableLists() throws {
+        let shelves = CatalogParser.shelves(in: try fixture("home"))
+        XCTAssertEqual(shelves.map(\.title), ["Today's biggest hits", "Trending community playlists"])
+        XCTAssertEqual(shelves[0].items.count, 10)
+        XCTAssertEqual(shelves[0].style, .cards)
+        let first = shelves[0].items[0]
+        XCTAssertEqual(first.kind, .playlist)
+        XCTAssertEqual(first.title, "I Don't Usually Like Country, But...")
+        XCTAssertEqual(first.playlistId, "RDCLAK5uy_lh9j06SFv0SNONsFwBtUqWDyqFZLIfMAE")
+        XCTAssertNotNil(first.thumbnail)
+        XCTAssertEqual(shelves[1].items[0].artist, "SHUBH9899", "the view count is not a name")
+    }
+
+    func testSongShelfIsRowsWithArtistAlbumAndDuration() throws {
+        let shelves = CatalogParser.shelves(in: try fixture("search-songs"))
+        XCTAssertEqual(shelves.count, 1)
+        XCTAssertEqual(shelves[0].style, .rows)
+        XCTAssertEqual(shelves[0].items.count, 20)
+        let song = shelves[0].items[0]
+        XCTAssertEqual(song.kind, .song)
+        XCTAssertEqual(song.title, "Night Drive")
+        XCTAssertEqual(song.artist, "24herbs")
+        XCTAssertEqual(song.album, "Night Drive")
+        XCTAssertEqual(song.duration, 234)
+        XCTAssertEqual(song.videoId, "j8Xniwz3pmY")
+        XCTAssertEqual(song.radioPlaylistId, "RDAMVMj8Xniwz3pmY")
+    }
+
+    func testSearchGroupsResultsUnderATopResult() throws {
+        let results = CatalogParser.searchResults(in: try fixture("search"))
+        let top = try XCTUnwrap(results.top)
+        XCTAssertEqual(top.kind, .song)
+        XCTAssertEqual(top.videoId, "4elrJ_jp0AI")
+        XCTAssertFalse(results.songs.contains { $0.id == top.id }, "the top result is not repeated")
+        XCTAssertGreaterThanOrEqual(results.songs.count, 3)
+        XCTAssertFalse(results.albums.isEmpty)
+        XCTAssertFalse(results.playlists.isEmpty)
+        XCTAssertFalse(results.artists.isEmpty)
+        XCTAssertFalse(results.videos.isEmpty)
+        let album = try XCTUnwrap(results.albums.first)
+        XCTAssertNotNil(album.playlistId, "albums play from their own list")
+        XCTAssertTrue(album.browseId?.hasPrefix("MPRE") ?? false)
+        let artist = try XCTUnwrap(results.artists.first)
+        XCTAssertEqual(artist.artist, artist.title)
+    }
+
+    func testQueueMarksTheCurrentSongAndListsTheRest() throws {
+        let queue = try XCTUnwrap(CatalogParser.queue(in: try fixture("next")))
+        XCTAssertEqual(queue.playlistId, "RDAMVMdQw4w9WgXcQ")
+        XCTAssertEqual(queue.entries.count, 10)
+        XCTAssertTrue(queue.entries[0].isCurrent)
+        XCTAssertEqual(queue.entries[0].item.title, "Never Gonna Give You Up")
+        XCTAssertEqual(queue.entries[0].item.artist, "Rick Astley")
+        XCTAssertEqual(queue.entries[0].item.duration, 214)
+        XCTAssertEqual(queue.upcoming.count, 9)
+        XCTAssertTrue(queue.upcoming.allSatisfy { $0.item.videoId != nil })
+    }
+
+    func testMoodsComeInTwoGroupsWithPagesAndColours() throws {
+        let groups = CatalogParser.moodGroups(in: try fixture("moods"))
+        XCTAssertEqual(groups.map(\.title), ["Moods & moments", "Genres"])
+        let chill = try XCTUnwrap(groups[0].moods.first { $0.title == "Chill" })
+        XCTAssertEqual(chill.browseId, "FEmusic_moods_and_genres_category")
+        XCTAssertEqual(chill.params, "ggMPOg1uX1JOQWZFeDByc2Jm")
+        XCTAssertEqual(chill.color, 4_288_988_671)
+    }
+
+    func testMoodPageReadsLikeHome() throws {
+        let shelves = CatalogParser.shelves(in: try fixture("mood-category"))
+        XCTAssertEqual(shelves.map(\.title), ["Coffee shop blends", "Unwind + explore", "Mindfulness & meditation"])
+        XCTAssertTrue(shelves.allSatisfy { $0.items.allSatisfy { $0.playlistId != nil } })
+    }
+
+    func testReadingHelpers() {
+        XCTAssertEqual(CatalogParser.seconds("3:54"), 234)
+        XCTAssertEqual(CatalogParser.seconds("1:02:10"), 3730)
+        XCTAssertNil(CatalogParser.seconds("2026"))
+        XCTAssertNil(CatalogParser.seconds("3:5"))
+        XCTAssertTrue(CatalogParser.isCount("1.4M views"))
+        XCTAssertFalse(CatalogParser.isCount("Mira Vale"))
+        let item = MediaItem(kind: .song, title: "T", thumbnail: URL(string: "https://lh3.googleusercontent.com/abc=w120-h120-l90-rj"))
+        XCTAssertEqual(item.artwork(size: 544)?.absoluteString, "https://lh3.googleusercontent.com/abc=w544-h544-l90-rj")
+    }
+}

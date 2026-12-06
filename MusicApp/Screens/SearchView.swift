@@ -1,0 +1,333 @@
+import MusicCore
+import SwiftUI
+
+/// Search: recent searches and moods when empty; grouped results with filter chips.
+struct SearchView: View {
+    @Environment(MusicService.self) private var music
+    @Environment(LibraryStore.self) private var library
+
+    @State private var query = ""
+    @State private var submitted = ""
+    @State private var filter: SearchFilter = .all
+    @State private var results: SearchResults?
+    @State private var filtered: [MediaItem] = []
+    @State private var moods: [MoodGroup] = []
+    @State private var loading = false
+    @State private var problem: String?
+    @FocusState private var fieldFocused: Bool
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                field
+                if submitted.isEmpty {
+                    recent
+                    moodGrid
+                } else {
+                    chips
+                    if loading {
+                        ProgressView().frame(maxWidth: .infinity).padding(.vertical, 40)
+                    } else if let problem {
+                        LoadProblem(message: problem) { run() }
+                    } else if filter == .all {
+                        allResults
+                    } else {
+                        ForEach(filtered) { item in row(item, in: filtered) }
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.immediately)
+        .navigationTitle("Search")
+        .task { if moods.isEmpty { moods = (try? await loadWithRetry { try await music.moods() }) ?? [] } }
+    }
+
+    private var field: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField("Songs, artists, albums, playlists", text: $query)
+                .focused($fieldFocused)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+                .onSubmit { run() }
+            if !query.isEmpty {
+                Button("Clear", systemImage: "xmark.circle.fill") {
+                    query = ""
+                    submitted = ""
+                }
+                .labelStyle(.iconOnly)
+                .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    @ViewBuilder
+    private var recent: some View {
+        if !library.library.recentSearches.isEmpty {
+            SectionHeader(title: "Recent searches") {
+                Button("Clear") { library.clearRecentSearches() }
+            }
+            ForEach(library.library.recentSearches, id: \.self) { text in
+                Button {
+                    query = text
+                    run()
+                } label: {
+                    HStack {
+                        Image(systemName: "clock").foregroundStyle(.secondary)
+                        Text(text)
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(.secondary).font(.footnote)
+                    }
+                    .padding(.vertical, 8)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var moodGrid: some View {
+        ForEach(moods) { group in
+            SectionHeader(group.title)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                ForEach(group.moods) { mood in
+                    NavigationLink(value: Route.mood(mood)) {
+                        HStack(spacing: 0) {
+                            Rectangle().fill(Color(argb: mood.color)).frame(width: 4)
+                            Text(mood.title).font(.headline).lineLimit(1).padding(.leading, 10)
+                            Spacer(minLength: 0)
+                        }
+                        .frame(height: 56)
+                        .background(Color.surface, in: RoundedRectangle(cornerRadius: 8))
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var chips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(SearchFilter.allCases, id: \.self) { option in
+                    Button(option.title) {
+                        filter = option
+                        run()
+                    }
+                    .padding(.horizontal, 13)
+                    .padding(.vertical, 7)
+                    .background(option == filter ? Color.appAccent : Color.surfaceRaised, in: Capsule())
+                    .foregroundStyle(option == filter ? Color.white : Color.primary)
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(.top, 12)
+    }
+
+    @ViewBuilder
+    private var allResults: some View {
+        if let results, results.isEmpty {
+            Text("Nothing found.").foregroundStyle(.secondary).padding(.vertical, 30)
+        } else if let results {
+            if let top = results.top {
+                SectionHeader("Top result")
+                TopResult(item: top)
+            }
+            if !results.songs.isEmpty {
+                SectionHeader(title: "Songs") { Button("More") { filter = .songs; run() } }
+                ForEach(Array(results.songs.prefix(3))) { item in row(item, in: results.songs) }
+            }
+            cards("Albums", results.albums)
+            cards("Playlists", results.playlists)
+            if !results.artists.isEmpty {
+                SectionHeader("Artists")
+                ForEach(Array(results.artists.prefix(3))) { item in row(item, in: results.artists) }
+            }
+            if !results.videos.isEmpty {
+                SectionHeader("Videos")
+                ForEach(Array(results.videos.prefix(3))) { item in row(item, in: results.videos) }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func cards(_ title: String, _ items: [MediaItem]) -> some View {
+        if !items.isEmpty {
+            SectionHeader(title)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(items) { item in ItemCard(item: item, size: 120) { music.play(item) } }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ item: MediaItem, in list: [MediaItem]) -> some View {
+        if item.kind == .artist {
+            NavigationLink(value: Route.artist(item.title)) {
+                ItemRow(item: item) {}.allowsHitTesting(false)
+            }
+            .buttonStyle(.plain)
+        } else {
+            ItemRow(item: item, showsDuration: true) {
+                if item.isTrack, let index = list.firstIndex(of: item), filter == .songs {
+                    music.play(list: list, startingAt: index, name: "Search: \(submitted)")
+                } else {
+                    music.play(item)
+                }
+            }
+        }
+    }
+
+    private func run() {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        fieldFocused = false
+        submitted = text
+        library.recordSearch(text)
+        loading = true
+        problem = nil
+        let chosen = filter
+        Task {
+            do {
+                if chosen == .all {
+                    results = try await music.search(text)
+                } else {
+                    filtered = try await music.search(text, filter: chosen)
+                }
+            } catch {
+                problem = "Search did not work: \(PlayerController.describe(error))"
+            }
+            loading = false
+        }
+    }
+}
+
+/// The top search result with Play and Radio.
+private struct TopResult: View {
+    let item: MediaItem
+    @Environment(MusicService.self) private var music
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Artwork(url: item.artwork(size: 300), size: 84, corner: item.kind == .artist ? 42 : 8, circle: item.kind == .artist)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.title).font(.headline).lineLimit(2)
+                Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                HStack(spacing: 8) {
+                    if item.kind == .artist {
+                        NavigationLink("Songs", value: Route.artist(item.title)).buttonStyle(.borderedProminent)
+                    } else {
+                        Button("Play", systemImage: "play.fill") { music.play(item) }.buttonStyle(.borderedProminent)
+                    }
+                    if item.isTrack {
+                        Button("Radio", systemImage: "dot.radiowaves.left.and.right") { music.startRadio(item) }.buttonStyle(.bordered)
+                    }
+                }
+                .controlSize(.small)
+                .padding(.top, 6)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 12))
+        .contextMenu { ItemActions(item: item) }
+    }
+}
+
+/// A mood or genre page: YouTube Music's own shelves for it.
+struct MoodView: View {
+    let mood: Mood
+    @Environment(MusicService.self) private var music
+    @State private var shelves: [Shelf] = []
+    @State private var problem: String?
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if let problem {
+                    LoadProblem(message: problem) { Task { await load() } }
+                } else if shelves.isEmpty {
+                    ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
+                }
+                ForEach(shelves) { ShelfView(shelf: $0) }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
+        }
+        .navigationTitle(mood.title)
+        .task { if shelves.isEmpty { await load() } }
+    }
+
+    private func load() async {
+        do {
+            shelves = try await music.shelves(for: mood)
+            problem = nil
+        } catch {
+            problem = "This page did not load: \(PlayerController.describe(error))"
+        }
+    }
+}
+
+/// An artist's songs, from a songs-only search for their name.
+struct ArtistSongsView: View {
+    let name: String
+    @Environment(MusicService.self) private var music
+    @State private var songs: [MediaItem] = []
+    @State private var problem: String?
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if let problem {
+                    LoadProblem(message: problem) { Task { await load() } }
+                } else if songs.isEmpty {
+                    ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
+                } else {
+                    HStack(spacing: 10) {
+                        Button("Play", systemImage: "play.fill") { music.play(list: songs, startingAt: 0, name: name) }
+                            .buttonStyle(.borderedProminent)
+                        Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: songs, name: name) }
+                            .buttonStyle(.bordered)
+                    }
+                    .padding(.vertical, 12)
+                }
+                ForEach(Array(songs.enumerated()), id: \.element.id) { index, item in
+                    ItemRow(item: item, showsDuration: true) { music.play(list: songs, startingAt: index, name: name) }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
+        }
+        .navigationTitle(name)
+        .task { if songs.isEmpty { await load() } }
+    }
+
+    private func load() async {
+        do {
+            songs = try await music.search(name, filter: .songs).filter(\.isTrack)
+            problem = songs.isEmpty ? "No songs found for \(name)." : nil
+        } catch {
+            problem = "Songs did not load: \(PlayerController.describe(error))"
+        }
+    }
+}
+
+extension Color {
+    /// A colour from YouTube Music's 0xAARRGGBB value.
+    init(argb: UInt32) {
+        self.init(
+            red: Double((argb >> 16) & 0xFF) / 255,
+            green: Double((argb >> 8) & 0xFF) / 255,
+            blue: Double(argb & 0xFF) / 255)
+    }
+}

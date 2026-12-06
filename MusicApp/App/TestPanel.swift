@@ -1,30 +1,23 @@
 import SwiftUI
 
 /// The four phase 0 checks with their counters, the comparison switches and the on-phone log.
+/// Opened from Settings → Tests and log.
 struct TestPanel: View {
     let player: PlayerController
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            Form {
-                nowPlaying
-                adsSection
-                backgroundSection
-                lockScreenSection
-                signInSection
-                optionsSection
-                pageSection
-                logSection
-            }
-            .navigationTitle("Tests")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
+        Form {
+            nowPlaying
+            adsSection
+            backgroundSection
+            lockScreenSection
+            signInSection
+            optionsSection
+            pageSection
+            logSection
         }
+        .navigationTitle("Tests")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var counters: TestCounters { player.counters }

@@ -1,0 +1,195 @@
+import Foundation
+
+/// A playlist kept on the phone.
+public struct LocalPlaylist: Codable, Hashable, Sendable, Identifiable {
+    public var id: UUID
+    public var name: String
+    public var items: [MediaItem]
+    public var updated: Date
+
+    public init(id: UUID = UUID(), name: String, items: [MediaItem] = [], updated: Date) {
+        self.id = id
+        self.name = name
+        self.items = items
+        self.updated = updated
+    }
+}
+
+/// One play of a song, for history and the most-played artists.
+public struct Play: Codable, Hashable, Sendable {
+    public var item: MediaItem
+    public var at: Date
+
+    public init(item: MediaItem, at: Date) {
+        self.item = item
+        self.at = at
+    }
+}
+
+public struct ArtistPlays: Hashable, Sendable, Identifiable {
+    public var name: String
+    public var plays: Int
+    /// A recent song by the artist, for its artwork.
+    public var sample: MediaItem
+
+    public var id: String { name }
+}
+
+/// Likes, playlists, history and recent searches, kept only on the phone (no account sync).
+public struct LocalLibrary: Codable, Equatable, Sendable {
+    public static let historyDays = 90
+    public static let historyLimit = 5000
+    public static let searchLimit = 10
+    /// A song reported again within this many seconds is the same play.
+    public static let repeatWindow: TimeInterval = 60
+
+    /// Newest first.
+    public var liked: [MediaItem] = []
+    public var playlists: [LocalPlaylist] = []
+    /// Newest first.
+    public var history: [Play] = []
+    public var recentSearches: [String] = []
+
+    public init() {}
+
+    public func isLiked(_ videoId: String?) -> Bool {
+        guard let videoId else { return false }
+        return liked.contains { $0.videoId == videoId }
+    }
+
+    /// Likes or unlikes a song; returns whether it is now liked.
+    @discardableResult
+    public mutating func toggleLike(_ item: MediaItem) -> Bool {
+        guard let videoId = item.videoId else { return false }
+        if let index = liked.firstIndex(where: { $0.videoId == videoId }) {
+            liked.remove(at: index)
+            return false
+        }
+        liked.insert(item, at: 0)
+        return true
+    }
+
+    /// Records a play unless it repeats the newest one; keeps 90 days and at most 5,000 plays.
+    public mutating func recordPlay(_ item: MediaItem, at date: Date) {
+        guard item.videoId != nil else { return }
+        if let newest = history.first, newest.item.videoId == item.videoId,
+           date.timeIntervalSince(newest.at) < Self.repeatWindow { return }
+        history.insert(Play(item: item, at: date), at: 0)
+        let cutoff = date.addingTimeInterval(-Double(Self.historyDays) * 86_400)
+        history.removeAll { $0.at < cutoff }
+        if history.count > Self.historyLimit { history.removeLast(history.count - Self.historyLimit) }
+    }
+
+    /// The artists played most, most first; ties go to the one played more recently.
+    public func topArtists(limit: Int) -> [ArtistPlays] {
+        var order: [String] = []
+        var counts: [String: (Int, MediaItem)] = [:]
+        for play in history {
+            let name = play.item.artist.trimmingCharacters(in: .whitespaces)
+            guard !name.isEmpty else { continue }
+            if let existing = counts[name] {
+                counts[name] = (existing.0 + 1, existing.1)
+            } else {
+                counts[name] = (1, play.item)
+                order.append(name)
+            }
+        }
+        return order.enumerated()
+            .sorted { counts[$0.element]!.0 != counts[$1.element]!.0 ? counts[$0.element]!.0 > counts[$1.element]!.0 : $0.offset < $1.offset }
+            .prefix(limit)
+            .map { ArtistPlays(name: $0.element, plays: counts[$0.element]!.0, sample: counts[$0.element]!.1) }
+    }
+
+    public mutating func recordSearch(_ query: String) {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        recentSearches.removeAll { $0.caseInsensitiveCompare(trimmed) == .orderedSame }
+        recentSearches.insert(trimmed, at: 0)
+        if recentSearches.count > Self.searchLimit { recentSearches.removeLast(recentSearches.count - Self.searchLimit) }
+    }
+
+    @discardableResult
+    public mutating func createPlaylist(named name: String, at date: Date) -> UUID {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let playlist = LocalPlaylist(name: trimmed.isEmpty ? "New playlist" : trimmed, updated: date)
+        playlists.insert(playlist, at: 0)
+        return playlist.id
+    }
+
+    /// Adds a song to a playlist unless it is already there.
+    public mutating func add(_ item: MediaItem, toPlaylist id: UUID, at date: Date) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }), item.videoId != nil,
+              !playlists[index].items.contains(where: { $0.videoId == item.videoId }) else { return }
+        playlists[index].items.append(item)
+        playlists[index].updated = date
+    }
+
+    public mutating func removeItems(at offsets: IndexSet, fromPlaylist id: UUID, at date: Date) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        playlists[index].items = playlists[index].items.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
+        playlists[index].updated = date
+    }
+
+    public mutating func renamePlaylist(_ id: UUID, to name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        playlists[index].name = trimmed
+    }
+
+    public mutating func deletePlaylist(_ id: UUID) {
+        playlists.removeAll { $0.id == id }
+    }
+}
+
+/// What plays after the current song, ahead of the page's own queue: songs Akshat queued,
+/// then the rest of a list from the phone (liked songs, a local playlist) that is playing.
+public struct UpNext: Equatable, Sendable {
+    /// "Play next" and "Add to queue", in order.
+    public private(set) var queued: [MediaItem] = []
+    /// The rest of the phone list playing, and its name.
+    public private(set) var context: [MediaItem] = []
+    public private(set) var contextName: String?
+
+    public init() {}
+
+    /// The song to play instead of the page's next one, if any.
+    public var next: MediaItem? { queued.first ?? context.first }
+
+    public mutating func playNext(_ item: MediaItem) { queued.insert(item, at: 0) }
+    public mutating func add(_ item: MediaItem) { queued.append(item) }
+
+    public mutating func removeQueued(at offsets: IndexSet) {
+        queued = queued.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
+    }
+
+    public mutating func moveQueued(from source: IndexSet, to destination: Int) {
+        let moving = source.sorted().map { queued[$0] }
+        var rest = queued.enumerated().filter { !source.contains($0.offset) }.map(\.element)
+        let before = source.filter { $0 < destination }.count
+        rest.insert(contentsOf: moving, at: min(max(destination - before, 0), rest.count))
+        queued = rest
+    }
+
+    public mutating func clearQueued() { queued = [] }
+
+    /// Starts a phone list: the songs after the one starting now play next.
+    public mutating func startContext(_ items: [MediaItem], name: String) {
+        context = items
+        contextName = name
+    }
+
+    /// A page list (album, playlist, radio) took over: the phone list stops.
+    public mutating func endContext() {
+        context = []
+        contextName = nil
+    }
+
+    /// The page started `videoId` in place of its own next song: drops it from the front.
+    public mutating func started(_ videoId: String) {
+        if queued.first?.videoId == videoId {
+            queued.removeFirst()
+        } else if context.first?.videoId == videoId {
+            context.removeFirst()
+        }
+    }
+}

@@ -1,4 +1,5 @@
 import Foundation
+import MusicCore
 
 /// What the page reports about playback.
 struct PlaybackState: Equatable {
@@ -11,6 +12,9 @@ struct PlaybackState: Equatable {
     var isPlaying = false
     var adShowing = false
     var pageURL = ""
+    /// The page's repeat mode: off, all or one.
+    var repeatMode = "off"
+    var loggedIn = false
 
     var trackKey: String { "\(title)\u{1}\(artist)" }
 
@@ -29,6 +33,59 @@ struct PlaybackState: Equatable {
         isPlaying = (message["playing"] as? NSNumber)?.boolValue ?? false
         adShowing = (message["adShowing"] as? NSNumber)?.boolValue ?? false
         pageURL = message["url"] as? String ?? ""
+        repeatMode = message["repeat"] as? String ?? "off"
+        loggedIn = message["loggedIn"] as? Bool ?? false
+    }
+
+    /// The song's ID and list, read from the page address (watch?v=…&list=…).
+    var videoId: String? { query("v") }
+    var playlistId: String? { query("list") }
+
+    /// The song playing, as a library item; nil during ads or before the page names it.
+    var item: MediaItem? {
+        guard !adShowing, !title.isEmpty, let videoId else { return nil }
+        return MediaItem(
+            kind: .song, title: title, subtitle: artist, artist: artist, album: album, thumbnail: artworkURL,
+            videoId: videoId, duration: duration > 0 ? duration : nil)
+    }
+
+    private func query(_ name: String) -> String? {
+        URLComponents(string: pageURL)?.queryItems?.first { $0.name == name }?.value
+    }
+}
+
+/// Ads removed and ads that still started, today only; shown in the player and Settings.
+struct DailyAdTally: Codable, Equatable {
+    var day = ""
+    var removed = 0
+    var played = 0
+
+    private static let key = "dailyAdTally"
+
+    static func dayKey(_ date: Date) -> String {
+        let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return "\(parts.year ?? 0)-\(parts.month ?? 0)-\(parts.day ?? 0)"
+    }
+
+    mutating func add(removed: Int = 0, played: Int = 0, on date: Date) {
+        let today = Self.dayKey(date)
+        if today != day { self = DailyAdTally(day: today) }
+        self.removed += removed
+        self.played += played
+    }
+
+    func counts(on date: Date) -> (removed: Int, played: Int) {
+        Self.dayKey(date) == day ? (removed, played) : (0, 0)
+    }
+
+    static func load(from defaults: UserDefaults = .standard) -> DailyAdTally {
+        guard let data = defaults.data(forKey: key),
+              let tally = try? JSONDecoder().decode(DailyAdTally.self, from: data) else { return DailyAdTally() }
+        return tally
+    }
+
+    func save(to defaults: UserDefaults = .standard) {
+        if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key) }
     }
 }
 

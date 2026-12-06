@@ -225,3 +225,86 @@ test('blocklist is valid content-blocker JSON with block actions', () => {
     assert.doesNotMatch(rule.trigger['url-filter'], /\|/, 'WebKit rules have no alternation');
   }
 });
+
+// ---------- api.js ----------
+
+test('cookieValue finds one cookie among many', () => {
+  const { result: apiScript } = load(['api.js'], 'MusicAppApi');
+  assert.equal(apiScript.cookieValue('a=1; SAPISID=xyz/AB; b=2', 'SAPISID'), 'xyz/AB');
+  assert.equal(apiScript.cookieValue('a=1', 'SAPISID'), null);
+});
+
+test('authorization signs with SAPISID the way YouTube web apps do', async () => {
+  const { createHash, webcrypto } = await import('node:crypto');
+  const { result: apiScript } = load(['api.js'], 'MusicAppApi', { TextEncoder });
+  const header = await apiScript.authorization('x=1; SAPISID=abc', 'https://music.youtube.com', 1_700_000_000_500, webcrypto.subtle);
+  const hash = createHash('sha1').update('1700000000 abc https://music.youtube.com').digest('hex');
+  assert.equal(header, `SAPISIDHASH 1700000000_${hash}`);
+  assert.equal(await apiScript.authorization('x=1', 'https://music.youtube.com', 0, webcrypto.subtle), null);
+});
+
+test('play targets become page endpoints and fallback addresses', () => {
+  const { result: apiScript } = load(['api.js'], 'MusicAppApi');
+  assert.deepEqual(JSON.parse(JSON.stringify(apiScript.endpointFor({ videoId: 'v1', playlistId: 'RDAMVMv1' }))),
+    { watchEndpoint: { videoId: 'v1', playlistId: 'RDAMVMv1' } });
+  assert.deepEqual(JSON.parse(JSON.stringify(apiScript.endpointFor({ playlistId: 'PL1' }))), { watchPlaylistEndpoint: { playlistId: 'PL1' } });
+  assert.equal(apiScript.watchPath({ videoId: 'v1', playlistId: 'PL 1' }), '/watch?v=v1&list=PL%201');
+});
+
+const API_PAGE = `
+  class CustomEvent { constructor(type, init) { this.type = type; this.detail = init && init.detail; } }
+  window.CustomEvent = CustomEvent;
+  window.__navigations = [];
+  const app = { dispatchEvent(event) { window.__navigations.push(event.detail.endpoint); } };
+  const baseQuery = Document.prototype.querySelector;
+  Document.prototype.querySelector = function (selector) { return selector === 'ytmusic-app' ? app : baseQuery.call(this, selector); };
+  window.location.origin = 'https://music.youtube.com';
+`;
+
+function loadApiPage(expression) {
+  const context = vm.createContext({});
+  context.window = context;
+  vm.runInContext(FAKE_PAGE, context, { filename: 'fake-page.js' });
+  vm.runInContext(API_PAGE, context, { filename: 'api-page.js' });
+  for (const file of ['core.js', 'background.js', 'api.js', 'bridge.js']) vm.runInContext(read(file), context, { filename: file });
+  return vm.runInContext(expression, context);
+}
+
+test('a next press plays the queued song once, then the page goes on as before', () => {
+  const result = loadApiPage(`
+    let pageNext = 0;
+    navigator.mediaSession.setActionHandler('nexttrack', () => { pageNext += 1; });
+    window.__musicApp.setUpNext({ videoId: 'queued1', playlistId: 'RDAMVMqueued1' });
+    window.__musicApp.command('next');
+    const afterFirst = [pageNext, window.__navigations.length];
+    const started = window.__events.filter((e) => e.name === 'upNextStarted').map((e) => e.detail);
+    [afterFirst, started, window.__navigations[0].watchEndpoint.videoId, window.__musicApp.upNext]
+  `);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [[0, 1], ['queued1'], 'queued1', null]);
+});
+
+test('the queued song takes over in the last moment of a song, not before', () => {
+  const result = loadApiPage(`
+    window.__musicApp.setUpNext({ videoId: 'queued2' });
+    const onTime = document.listeners.timeupdate;
+    onTime({ target: { duration: 200, currentTime: 150 } });
+    const early = window.__navigations.length;
+    onTime({ target: { duration: 200, currentTime: 199.5 } });
+    [early, window.__navigations.length, window.__musicApp.upNext]
+  `);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [0, 1, null]);
+});
+
+test('request refuses endpoints other than browse, search and next', async () => {
+  const promise = loadApiPage(`window.__musicApp.request('account/account_menu', {})`);
+  await assert.rejects(promise, /Unknown endpoint/);
+});
+
+test('repeatMode reads the repeat button title', () => {
+  const { result: bridge } = load(['bridge.js'], 'MusicAppBridge');
+  const button = (title) => ({ getAttribute: (name) => (name === 'title' ? title : null) });
+  assert.equal(bridge.repeatMode(button('Repeat one')), 'one');
+  assert.equal(bridge.repeatMode(button('Repeat all')), 'all');
+  assert.equal(bridge.repeatMode(button('Repeat off')), 'off');
+  assert.equal(bridge.repeatMode(null), 'off');
+});

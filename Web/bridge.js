@@ -1,5 +1,5 @@
 // Sends playback state to Swift and carries out Swift's commands (play, pause, next, previous,
-// seek). Commands go through YouTube's own Media Session handlers first, then the player-bar
+// seek, shuffle, repeat). A next press plays the app's queued song first, when there is one. Commands go through YouTube's own Media Session handlers first, then the player-bar
 // buttons, then the media element. A lock-screen press can reach the page twice, through
 // WebKit's own controls and through the app's; the second within DEDUPE_MS is dropped.
 const MusicAppBridge = (() => {
@@ -42,7 +42,7 @@ const MusicAppBridge = (() => {
   // The key Swift uses to decide whether a state message is new (position aside).
   function stateKey(state) {
     return [state.title, state.artist, state.album, state.artwork, Math.round(state.duration),
-      state.playing, state.adShowing].join('\u0001');
+      state.playing, state.adShowing, state.url, state.repeat, state.loggedIn].join('\u0001');
   }
 
   function install(win, api) {
@@ -60,6 +60,7 @@ const MusicAppBridge = (() => {
           if (!claim(lastRun, action, Date.now())) return undefined;
           api.markUserIntent();
           api.event('remoteAction', action);
+          if (action === 'nexttrack' && api.takeUpNext && api.takeUpNext()) return undefined;
           return handler.call(this, details);
         } : handler;
         return originalSetActionHandler.call(this, action, fromWebKit);
@@ -114,6 +115,7 @@ const MusicAppBridge = (() => {
           api.command(element && element.paused ? 'play' : 'pause');
           break;
         case 'next':
+          if (api.takeUpNext && api.takeUpNext()) break;
           if (!callHandler('nexttrack')) click(['ytmusic-player-bar .next-button', '.next-button', '[aria-label="Next"]']);
           break;
         case 'previous':
@@ -121,6 +123,12 @@ const MusicAppBridge = (() => {
           break;
         case 'seek':
           if (!callHandler('seekto', { seekTime: Number(value) || 0 }) && element) element.currentTime = Number(value) || 0;
+          break;
+        case 'shuffle':
+          if (!click(['ytmusic-player-bar .shuffle', '.shuffle', '[aria-label="Shuffle"]'])) api.log('No shuffle button on the page');
+          break;
+        case 'repeat':
+          if (!click(['ytmusic-player-bar .repeat', '.repeat', '[aria-label^="Repeat"]'])) api.log('No repeat button on the page');
           break;
         default:
           api.log(`Unknown command ${name}`);
@@ -144,6 +152,8 @@ const MusicAppBridge = (() => {
         muted: Boolean(element && element.muted),
         adShowing: adShowing(),
         url: String(win.location && win.location.href || ''),
+        repeat: repeatMode(doc.querySelector('ytmusic-player-bar .repeat, .repeat')),
+        loggedIn: Boolean(api.loggedIn && api.loggedIn()),
       };
     };
 
@@ -168,7 +178,15 @@ const MusicAppBridge = (() => {
     win.setInterval(() => send(false), 1000);
   }
 
-  return { DEDUPE_MS, bestArtwork, stateKey, claim, install };
+  // The page's repeat button names its mode in its title ("Repeat off", "Repeat all", "Repeat one").
+  function repeatMode(button) {
+    const label = button ? String(button.getAttribute('title') || button.getAttribute('aria-label') || '') : '';
+    if (/one/i.test(label)) return 'one';
+    if (/all/i.test(label)) return 'all';
+    return 'off';
+  }
+
+  return { DEDUPE_MS, bestArtwork, stateKey, claim, repeatMode, install };
 })();
 
 if (typeof window !== 'undefined' && window.__musicApp) {
