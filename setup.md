@@ -20,10 +20,12 @@ MusicCore tests) and the downloaded checksum pass. Earlier hashes: build 1 `bbf7
   on every push except docs-only ones, on pull requests and on demand:
   - Linux: actionlint, `node --check` on every page script, `node --test tests/web.test.mjs`
     (the runner's Node), `swift test --package-path MusicCore` (the runner's Swift).
-  - `macos-26`, Xcode 26.6 and XcodeGen 2.46.0 (pinned in the workflow): generate the project,
+  - The `xcode-27` image, Xcode 27.2 (the phone runs iOS 27; build 3, built with Xcode 26.6,
+    crashed inside UIKit on the first tap) and XcodeGen 2.46.0, pinned in the workflow (its
+    label is declared in `.github/actionlint.yaml`): generate the project,
     build the Release device app unsigned, ad-hoc sign it without entitlements, check bundle and
-    IPA with `scripts/check-app.py`, and on pushes to `main` publish IPA, `SHA256SUMS` and
-    `build-info.txt` as the private prerelease `build-<build number>` (a rerun replaces its
+    IPA with `scripts/check-app.py`, and on pushes to `main` publish IPA, dSYM zip (to read
+    MusicApp's frames in a crash report), `SHA256SUMS` and `build-info.txt` (with the dSYM UUID) as the private prerelease `build-<build number>` (a rerun replaces its
     files). Not an Actions artifact: the account's artifact storage quota is shared with the
     other private repositories and was full. Download with
     `gh release download build-<n> --repo akshatksingh18/music-app`.

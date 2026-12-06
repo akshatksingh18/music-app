@@ -40,6 +40,7 @@ final class PlayerController {
     @ObservationIgnored private var lastStateAt: Date?
     @ObservationIgnored private var restorePoint: RestorePoint?
     @ObservationIgnored private var pendingRestore: RestorePoint?
+    @ObservationIgnored private var crashRecorder: CrashRecorder?
 
     init() {
         counters = TestCounters.load()
@@ -57,7 +58,9 @@ final class PlayerController {
         configuration.websiteDataStore = .default()
         configuration.userContentController.add(proxy, contentWorld: .page, name: "musicApp")
         webView = WKWebView(frame: .zero, configuration: configuration)
-        webView.allowsBackForwardNavigationGestures = true
+        // Off: build 3 crashed inside UIKit's touch delivery on iOS 27 on the first tap, and
+        // WebKit's swipe-back recognizers are the web view's extra gestures. The page has its own back.
+        webView.allowsBackForwardNavigationGestures = false
         webView.navigationDelegate = proxy
         webView.uiDelegate = proxy
 
@@ -74,6 +77,9 @@ final class PlayerController {
         proxy.onCrash = { [weak self] in self?.pageCrashed() }
 
         observeAudioSession()
+        crashRecorder = CrashRecorder { [weak self] lines in
+            Task { @MainActor in lines.forEach { self?.record($0) } }
+        }
         Task { await start() }
     }
 

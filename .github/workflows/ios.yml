@@ -16,7 +16,7 @@ concurrency:
 
 env:
   XCODEGEN_VERSION: "2.46.0"
-  XCODE_PATH: /Applications/Xcode_26.6.app/Contents/Developer
+  XCODE_PATH: /Applications/Xcode_27.2.app/Contents/Developer
   PROJECT_PATH: MusicApp.xcodeproj
   SCHEME: MusicApp
 
@@ -48,7 +48,8 @@ jobs:
   build:
     name: Build and package
     needs: checks
-    runs-on: macos-26
+    # The phone runs iOS 27: build against its SDK (an iOS 26 build crashed in UIKit on touch).
+    runs-on: xcode-27
     timeout-minutes: 30
     # Write access only to publish the IPA as a release of this private repository.
     permissions:
@@ -110,11 +111,16 @@ jobs:
           ditto "$APP_PATH" "$RUNNER_TEMP/package/Payload/MusicApp.app"
           (cd "$RUNNER_TEMP/package" && zip -qry "$ipa" Payload)
           python3 scripts/check-app.py "$ipa"
-          (cd "$out" && shasum -a 256 "${ipa##*/}" > SHA256SUMS)
+          # Debug symbols, to read MusicApp's frames in a crash report from the phone.
+          dsym="$APP_PATH.dSYM"
+          test -d "$dsym"
+          ditto -c -k --keepParent "$dsym" "$out/MusicApp-$version-$build-dSYM.zip"
+          (cd "$out" && shasum -a 256 "${ipa##*/}" "MusicApp-$version-$build-dSYM.zip" > SHA256SUMS)
           {
             echo "commit=$GITHUB_SHA"
             echo "version=$version"
             echo "build=$build"
+            dwarfdump --uuid "$dsym" | sed 's/ (.*//'
             xcodebuild -version
           } > "$out/build-info.txt"
 
@@ -135,5 +141,5 @@ jobs:
           else
             gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --prerelease --title "Music App $version (build $build)" \
-              --notes "Unsigned test build from ${GITHUB_SHA:0:7}. Sideload with Impactor; see setup.md."
+              --notes "Unsigned test build from ${GITHUB_SHA:0:7}. Sideload with Sideloadly; see setup.md."
           fi

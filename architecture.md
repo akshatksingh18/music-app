@@ -100,7 +100,8 @@
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
 | `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio` |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
-| `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI |
+| `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
+| `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |
 | `MusicApp/Player/NowPlayingCenter.swift` | Lock-screen info, artwork and remote commands |
 | `MusicApp/Player/TestRecords.swift` | Playback state, test counters, options and the event log |
 | `Web/*.js`, `Web/blocklist.json` | Page scripts and request rules (above) |

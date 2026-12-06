@@ -20,7 +20,7 @@ It moves to phase 1 once the four device checks in `todo.md` pass.
 - `project.yml` — XcodeGen spec: target, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.
 - `MusicApp/` — Swift source: `App/` (entry, screens), `Player/` (web player, bridge, lock
-  screen, keep-alive, test counters).
+  screen, keep-alive, crash recorder, test counters).
 - `MusicCore/` — Swift package of pure playback logic (intent, keep-alive policy, background
   watchdog, restore point); its tests run on Linux in CI.
 - `Web/` — the scripts injected into the YouTube Music page and the request blocklist; bundled
@@ -29,7 +29,7 @@ It moves to phase 1 once the four device checks in `todo.md` pass.
 - `scripts/check-app.py` — bundle and IPA check; runs in CI.
 - `tests/web.test.mjs` — Node tests for the page scripts; runs in CI on Linux.
 - `.github/workflows/ios.yml` — workflow lint and web tests on Linux, then the macOS build that
-  uploads the IPA.
+  publishes the IPA and dSYM as a private release; `.github/actionlint.yaml` declares its runner label.
 
 ## Working agreement
 

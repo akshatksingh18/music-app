@@ -5,7 +5,7 @@ options:
   createIntermediateGroups: true
   deploymentTarget:
     iOS: "26.0"
-  xcodeVersion: "26.6"
+  xcodeVersion: "27.2"
 
 configs:
   Debug: debug
@@ -37,8 +37,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.musicapp
         PRODUCT_NAME: MusicApp
-        MARKETING_VERSION: "0.3.0"
-        CURRENT_PROJECT_VERSION: "3"
+        MARKETING_VERSION: "0.4.0"
+        CURRENT_PROJECT_VERSION: "4"
         GENERATE_INFOPLIST_FILE: "YES"
         # Merged with the generated keys: holds UIBackgroundModes, which has no INFOPLIST_KEY_.
         INFOPLIST_FILE: Support/Info.plist
