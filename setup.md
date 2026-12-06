@@ -1,15 +1,16 @@
 # Setup
 
-Installed: build 3 (Sideloadly) on iOS 27.2.1. It loads YouTube Music, then crashes on the
-first tap: an `NSInvalidArgumentException` inside UIKit's touch delivery
+Installed: build 4 (Sideloadly) on iOS 27.2.1: taps no longer crash and the sign-in page
+opens; the four phase 0 checks have not run yet. Build 3 loaded YouTube Music, then crashed on
+the first tap: an `NSInvalidArgumentException` inside UIKit's touch delivery
 (`-[UIGestureRecognizer _delayTouchesForEvent:inPhase:]`), with no app frames; it was built
 with Xcode 26.6. Build 2 broke the page at start-up (its `play` and `setActionHandler`
-wrappers called themselves). Candidate: 0.4.0 build 4 from `45440b5`, run `47585729036`,
+wrappers called themselves). Build 4 is 0.4.0 from `45440b5`, run `47585729036`,
 release `build-4`, built with Xcode 27.2, swipe-back gestures off, web view in a plain UIKit
 container, crash recorder on; SHA-256
 `431ab589171e55cc68f2176b40d740a2efd3f9fdfa03433a8d4c62193860025a`, dSYM UUID
-`733E4E0B-A0AD-3622-93AF-5727FCFA57D5`, in `../final-ipas/music-app/testing/` and staged in
-Downloads. CI checks and the downloaded checksums pass. Earlier hashes: build 1
+`733E4E0B-A0AD-3622-93AF-5727FCFA57D5`, in `../final-ipas/music-app/testing/` (Downloads copy
+cleared). CI checks and the downloaded checksums pass. Earlier hashes: build 1
 `bbf7ce73…0e48`, build 2 `3de8a469…25c1`, build 3 `f846f48c…04a3`.
 
 ## Identity
