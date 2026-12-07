@@ -64,7 +64,8 @@ final class PlaybackFlowTests: XCTestCase {
         XCTAssertTrue(short.context.isEmpty)
         XCTAssertTrue(short.loopIfFinished())
         XCTAssertEqual(short.context.compactMap(\.videoId), ["a", "b"])
-        XCTAssertFalse(UpNext().loopIfFinished())
+        var empty = UpNext()
+        XCTAssertFalse(empty.loopIfFinished())
     }
 
     func testSavedAndRecentLists() {
