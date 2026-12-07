@@ -5,12 +5,20 @@ struct SettingsView: View {
     @Environment(PlayerController.self) private var player
     @Environment(AppScreens.self) private var screens
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(LRCLIBClient.settingKey) private var syncedLyrics = true
 
     var body: some View {
         NavigationStack {
             Form {
                 account
                 playback
+                Section {
+                    Toggle("Time-synced lyrics from LRCLIB", isOn: $syncedLyrics)
+                } header: {
+                    Text("Lyrics")
+                } footer: {
+                    Text("Asks lrclib.net for lyrics that follow the song, sending only the song's title, artist, album and length. Off: YouTube Music's own plain lyrics only.")
+                }
                 Section {
                     NavigationLink("Tests and log") { TestPanel(player: player) }
                     Button("Reload the page") { player.reload() }

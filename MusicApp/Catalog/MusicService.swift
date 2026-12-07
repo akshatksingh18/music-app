@@ -27,6 +27,15 @@ final class MusicService {
     }
 
     @ObservationIgnored private var lyricsCache: [String: Lyrics?] = [:]
+    @ObservationIgnored private var songLyricsCache: [String: SongLyrics] = [:]
+
+    /// What the player shows: LRCLIB's timed lines, or plain text, with where it came from.
+    struct SongLyrics: Sendable {
+        var synced: SyncedLyrics?
+        var plain: String?
+        var source: String
+        var instrumental = false
+    }
     @ObservationIgnored private var sleepTask: Task<Void, Never>?
 
     init(player: PlayerController, library: LibraryStore) {
@@ -114,6 +123,32 @@ final class MusicService {
         let lyrics = try await fetch("browse", ["browseId": browseId]) { CatalogParser.lyrics(in: $0) }
         lyricsCache[videoId] = .some(lyrics)
         return lyrics
+    }
+
+    /// The song's lyrics: LRCLIB's timed lyrics when the setting allows and it has them, else
+    /// YouTube Music's text, else LRCLIB's plain text. Nil when neither has any.
+    func songLyrics(for item: MediaItem) async throws -> SongLyrics? {
+        guard let videoId = item.videoId else { return nil }
+        if let cached = songLyricsCache[videoId] { return cached }
+        var record: LRCLIBRecord?
+        if LRCLIBClient.isEnabled { record = try? await LRCLIBClient.record(for: item) }
+        var result: SongLyrics?
+        if let record, record.hasSynced, let synced = SyncedLyrics(lrc: record.syncedLyrics ?? "") {
+            result = SongLyrics(synced: synced, source: "Source: LRCLIB")
+        } else if record?.instrumental == true {
+            result = SongLyrics(source: "Source: LRCLIB", instrumental: true)
+        } else {
+            do {
+                if let words = try await lyrics(for: videoId) { result = SongLyrics(plain: words.text, source: words.source) }
+            } catch {
+                guard let record, record.hasPlain else { throw error }
+            }
+            if result == nil, let record, record.hasPlain {
+                result = SongLyrics(plain: record.plainLyrics, source: "Source: LRCLIB")
+            }
+        }
+        if let result { songLyricsCache[videoId] = result }
+        return result
     }
 
     /// Loads the page's queue for the song playing, and with it the song's artist and album links.
