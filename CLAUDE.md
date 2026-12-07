@@ -38,6 +38,8 @@ next install (`setup.md`), then the checks in `todo.md`; what is built: `feature
 - `mockups/phase1.html` — phase 1 screen mockups with synthetic data and switchable choices; open
   it in a browser. The current-page screenshot beside them stays in untracked `local/`.
 - `scripts/check-app.py` — bundle and IPA check (`--controls` for the IPA with the extension); runs in CI.
+- `scripts/check-docs.py` — fails on history in the standard docs, warns about source files over
+  500 lines; runs on every push (`.github/workflows/docs.yml`).
 - `tests/web.test.mjs` — Node tests for the page scripts; runs in CI on Linux.
 - `.github/workflows/ios.yml` — workflow lint and web tests on Linux, then the macOS build that
   publishes the IPA and dSYM as a private release; `.github/actionlint.yaml` declares its runner label.
@@ -59,4 +61,4 @@ next install (`setup.md`), then the checks in `todo.md`; what is built: `feature
   wrapper of a page function is tested by calling through it in the fake page there; a named
   function expression sees its own name, so a wrapper never shares the original's name.
 - Index every new working file under `## Files` in the same edit, and update the owning doc with
-  each material change.
+  each material change. Split a source file by subject when a change takes it past 500 lines.

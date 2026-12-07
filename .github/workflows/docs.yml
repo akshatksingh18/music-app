@@ -1,0 +1,23 @@
+name: Docs
+
+# Every push, docs-only ones included (ios.yml skips those): the docs stay current-state and the
+# source files a readable size (scripts/check-docs.py). Linux only, a few seconds.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: Current-state docs and file sizes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check docs and file sizes
+        run: python3 scripts/check-docs.py

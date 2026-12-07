@@ -5,6 +5,9 @@ on:
     paths-ignore:
       - "**.md"
       - "mockups/**"
+      # The docs check has its own workflow; changing it needs no app build.
+      - "scripts/check-docs.py"
+      - ".github/workflows/docs.yml"
   pull_request:
   workflow_dispatch:
 

@@ -33,7 +33,10 @@ plays with *Silent keep-alive audio* off (build 14's fix lets it go back on).
   against the free monthly allowance; a build takes a few minutes, so avoid pushes that only
   trigger rebuilds. GitHub sometimes gives no macOS runner ("not acquired by Runner"); rerun the
   failed job (`gh run rerun <id> --failed`), which costs nothing until it starts. Commits use the GitHub noreply address, set in this repo's local Git config.
-- Locally only the page-script tests run (`node --test tests/web.test.mjs`).
+- `.github/workflows/docs.yml` runs `scripts/check-docs.py` on every push, docs-only ones
+  included (so never mark a push `[skip ci]`): it fails on history in the standard docs and warns
+  about source files over 500 lines.
+- Locally only quick checks run: `node --test tests/web.test.mjs` and `python -I scripts/check-docs.py`.
 
 ## Signing and install
 
