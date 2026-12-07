@@ -12,14 +12,21 @@ final class LibraryStore {
     @ObservationIgnored private let fileURL: URL
 
     init() {
+        fileURL = Self.fileURL
+        library = Self.saved() ?? LocalLibrary()
+    }
+
+    nonisolated static var fileURL: URL {
         let folder = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true))
             ?? FileManager.default.temporaryDirectory
-        fileURL = folder.appendingPathComponent("library.json")
-        if let data = try? Data(contentsOf: fileURL), let saved = try? JSONDecoder().decode(LocalLibrary.self, from: data) {
-            library = saved
-        } else {
-            library = LocalLibrary()
-        }
+        return folder.appendingPathComponent("library.json")
+    }
+
+    /// The library as last saved, read straight from the file (for Shortcuts' playlist lists,
+    /// which should not start the player).
+    nonisolated static func saved() -> LocalLibrary? {
+        guard let data = try? Data(contentsOf: fileURL) else { return nil }
+        return try? JSONDecoder().decode(LocalLibrary.self, from: data)
     }
 
     func isLiked(_ videoId: String?) -> Bool { library.isLiked(videoId) }
@@ -122,6 +129,19 @@ final class LibraryStore {
 
     func playlist(_ id: UUID) -> LocalPlaylist? {
         library.playlists.first { $0.id == id }
+    }
+
+    /// The whole library as a backup file's contents.
+    func backupData() throws -> Data {
+        try LibraryBackup(library: library, exportedAt: Date()).encoded()
+    }
+
+    /// Merges a backup file (or a copied `library.json`) into the library; nothing here is lost.
+    func restore(from data: Data) throws -> MergeSummary {
+        let other = try LibraryBackup.library(from: data)
+        let summary = library.merge(other, now: Date())
+        save()
+        return summary
     }
 
     private func save() {

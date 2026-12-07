@@ -11,6 +11,10 @@ struct PlayerView: View {
 
     @State private var scrubbing: Double?
     @State private var showLyrics = false
+    @State private var carMode = false
+    /// Bumped by a like from a double tap, for the haptic and the heart that flashes.
+    @State private var likeTaps = 0
+    @State private var heartFlash = false
 
     /// The song playing, with its artist and album links once they loaded.
     private var nowPlaying: MediaItem? {
@@ -45,6 +49,8 @@ struct PlayerView: View {
         .padding(.bottom, 12)
         .background(Color.black.ignoresSafeArea())
         .sheet(isPresented: $screens.showQueue) { QueueView() }
+        .fullScreenCover(isPresented: $carMode) { CarModeView() }
+        .sensoryFeedback(.impact(weight: .light), trigger: likeTaps)
     }
 
     private var header: some View {
@@ -62,6 +68,7 @@ struct PlayerView: View {
             Menu {
                 if let item = nowPlaying { ItemActions(item: item) }
                 sleepMenu
+                Button("Car mode", systemImage: "car") { carMode = true }
                 Button("Show the YouTube Music page", systemImage: "safari") {
                     dismiss()
                     screens.showPage = true
@@ -78,8 +85,30 @@ struct PlayerView: View {
             let side = min(geometry.size.width, geometry.size.height)
             Artwork(url: state.artworkURL, size: side, corner: 10)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay {
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: 90))
+                        .foregroundStyle(Color.appAccent)
+                        .opacity(heartFlash ? 0.9 : 0)
+                        .scaleEffect(heartFlash ? 1 : 0.6)
+                        .allowsHitTesting(false)
+                }
         }
         .aspectRatio(1, contentMode: .fit)
+        .contentShape(Rectangle())
+        .onTapGesture(count: 2) { likeFromArtwork() }
+    }
+
+    /// A double tap on the artwork likes the song (never unlikes it) and flashes a heart.
+    private func likeFromArtwork() {
+        guard let item = nowPlaying else { return }
+        if !library.isLiked(item.videoId) { library.toggleLike(item) }
+        likeTaps += 1
+        withAnimation(.easeOut(duration: 0.15)) { heartFlash = true }
+        Task {
+            try? await Task.sleep(for: .milliseconds(650))
+            withAnimation(.easeIn(duration: 0.25)) { heartFlash = false }
+        }
     }
 
     private func titleRow(_ state: PlaybackState) -> some View {
@@ -95,6 +124,7 @@ struct PlayerView: View {
                 let liked = library.isLiked(item.videoId)
                 Button(liked ? "Remove from liked songs" : "Like", systemImage: liked ? "heart.fill" : "heart") {
                     library.toggleLike(item)
+                    likeTaps += 1
                 }
                 .labelStyle(.iconOnly)
                 .font(.title2)

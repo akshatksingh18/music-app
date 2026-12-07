@@ -2,32 +2,24 @@ import SwiftUI
 
 @main
 struct MusicApp: App {
-    @State private var player: PlayerController
-    @State private var library: LibraryStore
-    @State private var music: MusicService
-    @State private var screens = AppScreens()
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
-
-    init() {
-        let player = PlayerController()
-        let library = LibraryStore()
-        _player = State(initialValue: player)
-        _library = State(initialValue: library)
-        _music = State(initialValue: MusicService(player: player, library: library))
-    }
+    private let model = AppModel.shared
 
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(player)
-                .environment(library)
-                .environment(music)
-                .environment(screens)
+                .environment(model.player)
+                .environment(model.library)
+                .environment(model.music)
+                .environment(model.screens)
                 .tint(Color.appAccent)
                 .preferredColorScheme(.dark)
+                .task { QuickActions.refresh(model.library) }
         }
         .onChange(of: scenePhase) { _, phase in
-            player.sceneChanged(to: phase)
+            model.player.sceneChanged(to: phase)
+            if phase == .background { QuickActions.refresh(model.library) }
         }
     }
 }

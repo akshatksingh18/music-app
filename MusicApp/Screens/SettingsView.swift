@@ -1,4 +1,6 @@
+import MusicCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Settings: account, the page itself, playback switches, the tests and log, version.
 struct SettingsView: View {
@@ -12,6 +14,7 @@ struct SettingsView: View {
             Form {
                 account
                 playback
+                LibraryBackupSection()
                 Section {
                     Toggle("Time-synced lyrics from LRCLIB", isOn: $syncedLyrics)
                 } header: {
@@ -79,5 +82,84 @@ struct SettingsView: View {
                 settings[keyPath: key] = value
                 player.updateSettings(settings)
             })
+    }
+}
+
+/// Saves the phone library to Files and merges a saved copy back in.
+struct LibraryBackupSection: View {
+    @Environment(LibraryStore.self) private var library
+    @AppStorage("lastLibraryBackup") private var lastBackup: Double = 0
+    @State private var exporting = false
+    @State private var importing = false
+    @State private var file: LibraryBackupFile?
+    @State private var message: String?
+
+    var body: some View {
+        Section {
+            Button("Back up to Files") {
+                do {
+                    file = LibraryBackupFile(data: try library.backupData())
+                    exporting = true
+                } catch {
+                    message = "Could not make the backup: \(error.localizedDescription)"
+                }
+            }
+            Button("Restore from a backup") { importing = true }
+            LabeledContent("Last backup", value: lastBackup == 0 ? "Never" : Date(timeIntervalSince1970: lastBackup).formatted(date: .abbreviated, time: .shortened))
+        } header: {
+            Text("Your library")
+        } footer: {
+            Text("Likes, playlists and history live only on this phone. A sideloaded app can be deleted when its signing lapses, so keep a copy in Files or iCloud Drive. Restoring adds to what is here and removes nothing.")
+        }
+        .fileExporter(isPresented: $exporting, document: file, contentType: .json,
+                      defaultFilename: "music-app-library-\(Date().formatted(.iso8601.year().month().day()))") { result in
+            switch result {
+            case .success:
+                lastBackup = Date().timeIntervalSince1970
+                message = "Saved: \(library.library.liked.count) liked songs, \(library.library.playlists.count) playlists, \(library.library.history.count) plays."
+            case .failure(let error):
+                message = "Not saved: \(error.localizedDescription)"
+            }
+            file = nil
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+            message = restore(result)
+        }
+        .alert("Library", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+            Button("OK") { message = nil }
+        } message: {
+            Text(message ?? "")
+        }
+    }
+
+    private func restore(_ result: Result<URL, Error>) -> String {
+        do {
+            let url = try result.get()
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            let summary = try library.restore(from: Data(contentsOf: url))
+            if summary.isEmpty { return "Everything in that backup is already here." }
+            return "Added \(summary.liked) liked songs, \(summary.playlists) playlists and \(summary.plays) plays."
+        } catch {
+            return error.localizedDescription
+        }
+    }
+}
+
+struct LibraryBackupFile: FileDocument {
+    static let readableContentTypes: [UTType] = [.json]
+
+    var data: Data
+
+    init(data: Data) {
+        self.data = data
+    }
+
+    init(configuration: ReadConfiguration) throws {
+        data = configuration.file.regularFileContents ?? Data()
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
     }
 }

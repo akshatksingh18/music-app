@@ -37,8 +37,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.musicapp
         PRODUCT_NAME: MusicApp
-        MARKETING_VERSION: "0.8.0"
-        CURRENT_PROJECT_VERSION: "8"
+        MARKETING_VERSION: "0.9.0"
+        CURRENT_PROJECT_VERSION: "9"
         GENERATE_INFOPLIST_FILE: "YES"
         # Merged with the generated keys: holds UIBackgroundModes, which has no INFOPLIST_KEY_.
         INFOPLIST_FILE: Support/Info.plist

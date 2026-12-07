@@ -2,6 +2,11 @@ import Foundation
 import MusicCore
 import Observation
 
+/// The mixes Siri, Shortcuts and the icon can start, built on the phone from history.
+enum MusicMix: String, CaseIterable, Sendable {
+    case timeOfDay, onRepeat, rediscover, recent
+}
+
 /// What the screens use: YouTube Music's catalogue through the page, what to play, and the
 /// app's own queue. Requests run in the page with its session; responses are parsed off the
 /// main thread by MusicCore's `CatalogParser`.
@@ -54,13 +59,30 @@ final class MusicService {
         var instrumental = false
     }
     @ObservationIgnored private var sleepTask: Task<Void, Never>?
+    /// When the page last finished loading; nil while it loads.
+    @ObservationIgnored private var readySince: Date?
 
     init(player: PlayerController, library: LibraryStore) {
         self.player = player
         self.library = library
         player.onTrackStarted = { [weak library] item in library?.recordPlay(item) }
         player.onUpNextStarted = { [weak self] videoId in self?.upNextStarted(videoId) }
-        player.onPageReady = { [weak self] in self?.syncUpNext() }
+        player.onPageReady = { [weak self] in
+            self?.readySince = Date()
+            self?.syncUpNext()
+        }
+    }
+
+    /// Waits until the page has loaded and had a moment to start its player, for actions that
+    /// arrive at launch (Siri, Shortcuts, the icon's quick actions). False after the timeout.
+    func waitUntilReady(timeout: Duration = .seconds(25)) async -> Bool {
+        let clock = ContinuousClock()
+        let deadline = clock.now + timeout
+        while clock.now < deadline {
+            if !player.isLoading, let since = readySince, Date().timeIntervalSince(since) >= 1.5 { return true }
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+        return false
     }
 
     // MARK: Catalogue
@@ -292,6 +314,70 @@ final class MusicService {
         let id = library.createPlaylist(named: name)
         for song in songs { library.add(song, toPlaylist: id) }
         return id
+    }
+
+    // MARK: Siri, Shortcuts and quick actions
+
+    /// Carries on: the song paused in the page, or the last song played. Returns its title.
+    @discardableResult
+    func resume() -> String? {
+        let state = player.state
+        if !state.title.isEmpty {
+            if !state.isPlaying { player.control(.play) }
+            return state.title
+        }
+        guard let last = library.library.history.first?.item else { return nil }
+        play(last, from: "Recently played")
+        return last.title
+    }
+
+    /// Plays liked songs; false when there are none.
+    @discardableResult
+    func playLiked(shuffled: Bool) -> Bool {
+        let liked = library.library.liked
+        guard !liked.isEmpty else { return false }
+        if shuffled { shuffle(list: liked, name: "Liked songs") } else { play(list: liked, startingAt: 0, name: "Liked songs") }
+        return true
+    }
+
+    /// Plays a playlist on the phone; its name, or nil when it is missing or empty.
+    @discardableResult
+    func playLocalPlaylist(_ id: UUID, shuffled: Bool) -> String? {
+        guard let playlist = library.playlist(id), !playlist.items.isEmpty else { return nil }
+        if shuffled { shuffle(list: playlist.items, name: playlist.name) } else { play(list: playlist.items, startingAt: 0, name: playlist.name) }
+        return playlist.name
+    }
+
+    /// Plays a mix; its name, or nil when there is not enough history for it yet.
+    @discardableResult
+    func play(mix: MusicMix) -> String? {
+        let history = library.library.history
+        let now = Date()
+        let picked: (name: String, items: [MediaItem])
+        switch mix {
+        case .timeOfDay:
+            guard let found = Mixes.forThisTime(history: history, now: now) else { return nil }
+            picked = (found.title, found.items)
+        case .onRepeat:
+            picked = ("On repeat", Mixes.onRepeat(history: history, now: now))
+        case .rediscover:
+            picked = ("Rediscover", Mixes.rediscover(history: history, now: now))
+        case .recent:
+            picked = ("Recently played", Mixes.recentlyPlayed(history: history, limit: 50))
+        }
+        let (name, items) = picked
+        guard !items.isEmpty else { return nil }
+        play(list: items, startingAt: 0, name: name)
+        return name
+    }
+
+    /// Finds a song on YouTube Music and plays it with its radio; the song, or nil when nothing matched.
+    func searchAndPlay(_ query: String) async throws -> MediaItem? {
+        let songs = try await search(query, filter: .songs)
+        guard let first = songs.first(where: { $0.videoId != nil }) else { return nil }
+        library.recordSearch(query)
+        play(first)
+        return first
     }
 
     // MARK: Spotify import
