@@ -93,6 +93,20 @@
   skip, screen kept awake.
 - **Double tap the artwork** to like a song, with a heart flash; likes give a light haptic.
 
+## 0.10.0 additions (built, build 10 in testing)
+
+- **Never play this song** (any song's menu): the song is skipped whenever it starts (radio,
+  YouTube Music's queue, mixes) and left out of lists from the phone; tapping it directly still
+  plays it once. Library → Hidden songs lists them; swipe to unhide.
+- **Automatic backup** (Settings): pick a folder once (iCloud Drive keeps it off the phone); a
+  copy of the library is saved there each day when the app goes to the background.
+- **Playlists:** four-artwork covers, pin to the top of Library, duplicate, find and sort inside
+  a playlist (title, artist or your order), total length, and Delete now asks first.
+- **Mini player:** swipe left for the next song, right for the previous one.
+- **Listening clock** on Stats: plays per hour of the day.
+- Library files from older versions still read when new fields are added (a missing field
+  starts empty instead of failing the whole file).
+
 ## Accepted scope after phase 0
 
 - **Phase 1, core:** own screens in a plain style: home, search, full player, queue, library

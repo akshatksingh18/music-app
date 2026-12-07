@@ -33,6 +33,11 @@ Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
   plain lyrics show. Import a Spotify export (or one playlist file) and check the playlists and
   the not-found list; search and sort liked songs; swipe right on a History row; Stats shows
   Your week; Home shows the time-of-day mix after a few days.
+- **Akshat on the phone (0.10.0):** choose Never play this song on a song in a radio and see
+  it skipped; Library → Hidden songs unhides it; Settings → Automatic backup → choose an iCloud
+  Drive folder and find "Music App library.json" there; pin and duplicate a playlist, sort and
+  search inside one; swipe the mini player both ways; Stats shows the listening clock. Your
+  0.9.0 library must still be there after installing over it.
 - **Akshat on the phone (0.9.0):** say "Play my liked songs in Music App" to Siri (also with
   the app closed); in Shortcuts, Music App's actions are listed and Play playlist lists the
   phone playlists; long press the icon and try Resume and Shuffle liked songs; Settings → Your

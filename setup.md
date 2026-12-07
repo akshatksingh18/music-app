@@ -1,16 +1,16 @@
 # Setup
 
-Current: build 9 (0.9.0: Siri and Shortcuts actions, icon quick actions, library backup and
-restore, car mode, double-tap like, on top of builds 5–8) from `8c56d2a`, run `47750567195`,
-release `build-9`, Xcode 27.2; SHA-256
-`7d2d6a1a33e162b756a95b78c7481f2aaa43ae71493ab2a3eca0bcd4b18cc573`, dSYM UUID
-`F823ACDB-C238-3F57-8CF6-AEA6290CE6C4`, in `../final-ipas/music-app/testing/` and staged in
-Downloads; CI checks (46 MusicCore tests, 24 page-script tests, App Intents metadata in the
+Current: build 10 (0.10.0: hidden songs, daily automatic backup, playlist covers, pins, sort
+and copies, mini player swipes, listening clock, on top of builds 5–9) from `45b2d2a`, run
+`47754293434`, release `build-10`, Xcode 27.2; SHA-256
+`52e55a8b0bd2f2d7bcbcfb27904d2019167ab3590227d84ef1215066c752f2c2`, dSYM UUID
+`6AA809CF-B3F9-3550-80F2-2EDE1BE21CEA`, in `../final-ipas/music-app/testing/` and staged in
+Downloads; CI checks (51 MusicCore tests, 24 page-script tests, App Intents metadata in the
 bundle) and the downloaded checksums pass; not installed yet. Install it over build 4 with Sideloadly; sign-in should
 carry over (same bundle ID). Builds 5 (0.5.0, `0ad0eaa`, SHA-256 `d46711da…eb67`), 6 (0.6.0,
-`48e3649`, `a0955945…cfdb`), 7 (0.7.0, LRCLIB lyrics, `96afb08`, `65f4baf8…e311`) and 8 (0.8.0,
-Spotify-style lyrics and import, `1cbd7d5`, `d8c307ea…1f27`) were never installed; build 9
-replaces them. Build 4 (0.4.0, `45440b5`, SHA-256 `431ab589…025a`) was installed on
+`48e3649`, `a0955945…cfdb`), 7 (0.7.0, LRCLIB lyrics, `96afb08`, `65f4baf8…e311`), 8 (0.8.0,
+Spotify-style lyrics and import, `1cbd7d5`, `d8c307ea…1f27`) and 9 (0.9.0, Siri, quick actions,
+backup, car mode, `8c56d2a`, `7d2d6a1a…c573`) were never installed; build 10 replaces them. Build 4 (0.4.0, `45440b5`, SHA-256 `431ab589…025a`) was installed on
 iOS 27.2.1: taps worked, the spare Google account signed in and music played; the four phase 0
 checks were not reported. Build 3 crashed on the first tap inside UIKit's touch delivery
 (`-[UIGestureRecognizer _delayTouchesForEvent:inPhase:]`, Xcode 26.6 build on iOS 27); build 4

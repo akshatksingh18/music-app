@@ -110,6 +110,15 @@
   with ISO 8601 dates and reads either a backup or the app's own `library.json`;
   `LocalLibrary.merge` adds a backup without removing anything (likes appended, playlists by id
   with the newer edit winning, plays combined within the usual limits).
+- **Hidden songs (0.10.0):** `LocalLibrary.hidden`; `MusicService.trackStarted` presses next
+  when a hidden song starts unless it was the song Akshat chose (`playAnyway`), and lists from
+  the phone pass through `LocalLibrary.playable`.
+- **Library file compatibility:** `LocalLibrary` and `LocalPlaylist` decode every field with a
+  default, so adding a field never makes the saved `library.json` unreadable; restore therefore
+  checks for the library's own keys before accepting a bare file.
+- **Automatic backup (0.10.0):** `AutoBackup` keeps the chosen folder as a security-scoped
+  bookmark and, at most once in 20 hours, writes `Music App library.json` there through
+  `NSFileCoordinator` when the app goes to the background.
 - **Look:** dark, one teal accent (#14A38B), shelves on Home and a big-artwork player (mockup
   picks A, A, teal, dark from `mockups/phase1.html`).
 
@@ -163,8 +172,9 @@
 | `MusicApp/App/TestPanel.swift` | The four phase 0 checks, counters, options and the on-phone log (Settings → Tests and log) |
 | `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page, parsing, what to play, the app's up-next |
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON |
+| `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/LRCLIBClient.swift` | The LRCLIB lyrics request (no cookies), behind the Settings switch |
-| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer, double-tap like) and mini player, CarMode, Lyrics (timed fill, full screen), Spotify import, Queue, Settings (library backup) |
+| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer, double-tap like) and mini player, CarMode, Lyrics (timed fill, full screen), Spotify import, Queue, Settings (library backup, automatic backup), hidden songs, playlist covers |
 | `MusicApp/Player/PlayerController.swift` | Owns the web view, scripts, audio session, keep-alive, watchdog, lock screen and counters |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
 | `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses: shelves, search, queue, moods, album/playlist/artist pages, lyrics, suggestions; anonymous fixtures in `Tests/…/Fixtures` with lyrics and descriptions replaced by placeholders); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` (export files and song matching); `LibraryBackup` and `LocalLibrary.merge` |
