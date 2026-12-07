@@ -28,8 +28,11 @@ Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
   next / Add to queue songs play in order (also from the lock screen's next); liked songs and a
   local playlist play through; the player scrubber, shuffle and repeat work; Settings → page →
   sign-in still works. Report anything that does not.
-- **Akshat on the phone (0.7.0):** lyrics for a well-known song follow the music line by line,
-  and tapping a line jumps there; with Settings → Time-synced lyrics off, plain lyrics show.
+- **Akshat on the phone (0.8.0):** lyrics fill in as sung and sung lines fade; the expand button
+  shows them full screen; tapping a line jumps there; with Settings → Time-synced lyrics off,
+  plain lyrics show. Import a Spotify export (or one playlist file) and check the playlists and
+  the not-found list; search and sort liked songs; swipe right on a History row; Stats shows
+  Your week; Home shows the time-of-day mix after a few days.
 - **Akshat on the phone (0.6.0 features, in the same build):** an album, a playlist and an artist page open and play; Go to
   album / artist from a song's menu and the player; lyrics show for a well-known song; the
   sleep timer pauses (try End of this song); suggestions appear while typing; Your stats and
@@ -42,7 +45,8 @@ Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
   - "Keep playing similar songs" switch: the page's autoplay control on mobile is unverified.
   - Swipe right on a row for Play next; the menu and long press do it for now.
   - Shuffle as an on/off state: it shuffles the page's queue once (the page's own button).
-  - Weekly recap, Spotify import, Watch remote and App Intents (phase 2).
+  - Watch remote, App Intents and widgets (phase 2): each needs an extension target, which a
+    free Apple ID signs only within its weekly App ID limit; check Sideloadly handles it first.
 
 ## Phase 2: extras (features.md)
 

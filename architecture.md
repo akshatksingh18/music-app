@@ -92,6 +92,13 @@
   over an ephemeral session with no cookies; `MusicCore`'s `LRCLIB` builds the requests, cleans
   video titles and picks the best match (timed first, length within 4 s), and `SyncedLyrics`
   reads LRC. The Settings switch (`syncedLyrics`, on by default) turns it off.
+- **Spotify import (0.8.0)** reads the export files on the phone (`SpotifyExport`), then runs
+  one YouTube Music songs search per song through the page (no Spotify request), a quarter
+  second apart, in a `MusicService` task that outlives the import screen.
+- **Lyrics fill (0.8.0):** `SyncedLyrics.progress(ofLine:at:)` gives how much of the current
+  line is sung, from enhanced-LRC word stamps when present, else spread over 90% of the gap to
+  the next line (at most 0.09 s per character, at least 2.5 s); the view colours that many
+  characters, refreshing ten times a second.
 - **Look:** dark, one teal accent (#14A38B), shelves on Home and a big-artwork player (mockup
   picks A, A, teal, dark from `mockups/phase1.html`).
 
@@ -143,10 +150,10 @@
 | `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page, parsing, what to play, the app's up-next |
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON |
 | `MusicApp/Catalog/LRCLIBClient.swift` | The LRCLIB lyrics request (no cookies), behind the Settings switch |
-| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats, Player (lyrics, sleep timer) and mini player, Queue, Settings |
+| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer) and mini player, Lyrics (timed fill, full screen), Spotify import, Queue, Settings |
 | `MusicApp/Player/PlayerController.swift` | Owns the web view, scripts, audio session, keep-alive, watchdog, lock screen and counters |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
-| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses: shelves, search, queue, moods, album/playlist/artist pages, lyrics, suggestions; anonymous fixtures in `Tests/…/Fixtures` with lyrics and descriptions replaced by placeholders); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC) and `LRCLIB` (requests and matching) |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses: shelves, search, queue, moods, album/playlist/artist pages, lyrics, suggestions; anonymous fixtures in `Tests/…/Fixtures` with lyrics and descriptions replaced by placeholders); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` (export files and song matching) |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
 | `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |

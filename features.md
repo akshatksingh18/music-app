@@ -44,9 +44,12 @@
 - **Song menus** add Go to album, Go to artist (or More by the artist), Share (a YouTube Music
   link through the share sheet), Shuffle for lists, and New playlist inside Add to playlist.
 - **Lyrics** in the full player, in place of the artwork: time-synced lines from LRCLIB that
-  follow the song (the line sung is bright and centred; tap a line to jump there), else YouTube
-  Music's own plain text, else LRCLIB's plain text, with the source shown (0.7.0). Settings can
-  turn LRCLIB off.
+  follow the song, else YouTube Music's own plain text (marked as not timed), else LRCLIB's plain
+  text, with the source shown (0.7.0). Settings can turn LRCLIB off. Since 0.8.0 they look like
+  Spotify's: the line being sung fills in word by word (by word stamps when the lyrics have
+  them, else paced across the line) and sits in the upper third, lines already sung fade away
+  above it, tap a line to jump there, and an expand button opens them full screen with play,
+  previous and next.
 - **Sleep timer:** pause after 15–90 minutes or at the end of the song, from the player.
 - **Search suggestions** while typing: searches, then songs, artists and lists.
 - **Home:** Recently played, and Made for you (On repeat, a mix per top artist, Rediscover),
@@ -58,17 +61,32 @@
 - In-app play and pause now count as Akshat's own presses, so a pause in the app is not undone
   by the background layers after locking the phone.
 
+## 0.8.0 additions (built, build 8 in testing)
+
+- **Import from Spotify** (Library → +): pick `YourLibrary.json` and the `Playlist…json` files
+  of a Spotify account-data export in Files; each song is found on YouTube Music by title and
+  artist (same title, overlapping artist), liked songs join Liked songs and each playlist
+  becomes a phone playlist. It keeps running when the screen closes, shows progress in Library,
+  can be stopped (keeping what was found), and lists the songs not found.
+- **Your week** on Stats: minutes against last week, top song and artist, artists new this week,
+  streak.
+- **Time-of-day mix** in Made for you (Morning, Afternoon, Evening or Late night mix): songs
+  played around this hour in the last 30 days.
+- **Liked songs** can be searched (title, artist, album) and sorted (recently liked, title,
+  artist).
+- **Swipe right** on a song in History, a playlist or the queue: Play next (full swipe) or Add to
+  queue.
+
 ## Accepted scope after phase 0
 
 - **Phase 1, core:** own screens in a plain style: home, search, full player, queue, library
   (likes, playlists, history) stored on the phone. Mockups first.
 - **Phase 2, extras Akshat picked:**
-  - Mixes from his listening (Daylist / Discover-style; first version built in 0.6.0) and
-    Spotify import from a Spotify data export.
+  - Mixes from his listening (Daylist / Discover-style; built in 0.6.0 and 0.8.0) and Spotify
+    import from a Spotify data export (built in 0.8.0).
   - Synced lyrics from LRCLIB (approved and built in 0.7.0), with YouTube Music's plain lyrics
     as the fallback.
-  - Listening stats, a weekly recap and streaks, in a plain style (stats and streak built in
-    0.6.0; the weekly recap is not).
+  - Listening stats, a weekly recap and streaks, in a plain style (built in 0.6.0 and 0.8.0).
   - Apple Watch remote (skip, like, now playing) and App Intents for Shortcuts and the icon's
     long press.
 - **Phase 3, hardening:** page scripts updated from Akshat's own GitHub without a reinstall,
