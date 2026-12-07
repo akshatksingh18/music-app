@@ -43,8 +43,10 @@
 - Tapping an album, playlist or artist anywhere opens its page; radios and mixes still play.
 - **Song menus** add Go to album, Go to artist (or More by the artist), Share (a YouTube Music
   link through the share sheet), Shuffle for lists, and New playlist inside Add to playlist.
-- **Lyrics** in the full player, in place of the artwork: YouTube Music's own plain-text lyrics
-  with their source line (not time-synced).
+- **Lyrics** in the full player, in place of the artwork: time-synced lines from LRCLIB that
+  follow the song (the line sung is bright and centred; tap a line to jump there), else YouTube
+  Music's own plain text, else LRCLIB's plain text, with the source shown (0.7.0). Settings can
+  turn LRCLIB off.
 - **Sleep timer:** pause after 15–90 minutes or at the end of the song, from the player.
 - **Search suggestions** while typing: searches, then songs, artists and lists.
 - **Home:** Recently played, and Made for you (On repeat, a mix per top artist, Rediscover),
@@ -63,8 +65,8 @@
 - **Phase 2, extras Akshat picked:**
   - Mixes from his listening (Daylist / Discover-style; first version built in 0.6.0) and
     Spotify import from a Spotify data export.
-  - Synced lyrics from LRCLIB (a network request to approve when built); plain YouTube Music
-    lyrics are built in 0.6.0.
+  - Synced lyrics from LRCLIB (approved and built in 0.7.0), with YouTube Music's plain lyrics
+    as the fallback.
   - Listening stats, a weekly recap and streaks, in a plain style (stats and streak built in
     0.6.0; the weekly recap is not).
   - Apple Watch remote (skip, like, now playing) and App Intents for Shortcuts and the icon's

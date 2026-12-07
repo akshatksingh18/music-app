@@ -1,13 +1,14 @@
 # Setup
 
-Current: build 6 (0.6.0: album, playlist and artist pages, lyrics, sleep timer, suggestions,
-stats, Made for you) from `48e3649`, run `47728641147`, release `build-6`, Xcode 27.2; SHA-256
-`a095594591c16e9b21908a1836c273d63e8d9b1cbb00fa6c384a43dcee43cfdb`, dSYM UUID
-`60E6B38D-2FDB-372F-91C3-A4DD4F27DEB4`, in `../final-ipas/music-app/testing/` and staged in
-Downloads; CI checks (32 MusicCore tests, 24 page-script tests) and the downloaded checksums
+Current: build 7 (0.7.0: build 6 plus time-synced lyrics from LRCLIB) from `96afb08`, run
+`47729460018`, release `build-7`, Xcode 27.2; SHA-256
+`65f4baf835d2c3b3ac8823b911493901d1797cef641d173d693ff1d41e30e311`, dSYM UUID
+`AAF9989A-BDCD-31F9-9DCC-3816F109A9E9`, in `../final-ipas/music-app/testing/` and staged in
+Downloads; CI checks (37 MusicCore tests, 24 page-script tests) and the downloaded checksums
 pass; not installed yet. Install it over build 4 with Sideloadly; sign-in should carry over
-(same bundle ID). Build 5 (0.5.0, phase 1 screens, `0ad0eaa`, SHA-256 `d46711da…eb67`) was
-never installed; build 6 replaces it. Build 4 (0.4.0, `45440b5`, SHA-256 `431ab589…025a`) was installed on
+(same bundle ID). Builds 5 (0.5.0, phase 1 screens, `0ad0eaa`, SHA-256 `d46711da…eb67`) and 6
+(0.6.0, pages, lyrics, stats, `48e3649`, SHA-256 `a0955945…cfdb`) were never installed; build 7
+replaces them. Build 4 (0.4.0, `45440b5`, SHA-256 `431ab589…025a`) was installed on
 iOS 27.2.1: taps worked, the spare Google account signed in and music played; the four phase 0
 checks were not reported. Build 3 crashed on the first tap inside UIKit's touch delivery
 (`-[UIGestureRecognizer _delayTouchesForEvent:inPhase:]`, Xcode 26.6 build on iOS 27); build 4

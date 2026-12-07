@@ -28,7 +28,9 @@ Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
   next / Add to queue songs play in order (also from the lock screen's next); liked songs and a
   local playlist play through; the player scrubber, shuffle and repeat work; Settings → page →
   sign-in still works. Report anything that does not.
-- **Akshat on the phone (0.6.0):** an album, a playlist and an artist page open and play; Go to
+- **Akshat on the phone (0.7.0):** lyrics for a well-known song follow the music line by line,
+  and tapping a line jumps there; with Settings → Time-synced lyrics off, plain lyrics show.
+- **Akshat on the phone (0.6.0 features, in the same build):** an album, a playlist and an artist page open and play; Go to
   album / artist from a song's menu and the player; lyrics show for a well-known song; the
   sleep timer pauses (try End of this song); suggestions appear while typing; Your stats and
   Made for you fill in after some listening; Save as playlist from the queue.
@@ -40,7 +42,6 @@ Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
   - "Keep playing similar songs" switch: the page's autoplay control on mobile is unverified.
   - Swipe right on a row for Play next; the menu and long press do it for now.
   - Shuffle as an on/off state: it shuffles the page's queue once (the page's own button).
-  - Time-synced lyrics: needs LRCLIB (approve the request) or another client's lyrics.
   - Weekly recap, Spotify import, Watch remote and App Intents (phase 2).
 
 ## Phase 2: extras (features.md)

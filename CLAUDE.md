@@ -5,9 +5,9 @@ runs YouTube Music's own web player inside the app, removes the ads and keeps pl
 background the way Brave does, and (from phase 1) draws its own native screens on top. Sideloaded
 with a free Apple ID; for Akshat's own use only, never distributed.
 
-**Status:** 0.6.0 (build 6) is staged for install (`setup.md`): the phase 1 native screens
+**Status:** 0.7.0 (build 7) is staged for install (`setup.md`): the phase 1 native screens
 (mockup picks A, A, teal, dark) plus album, playlist and artist pages, lyrics, sleep timer,
-search suggestions, stats and Made for you, built with the free hand Akshat gave. Akshat tests
+search suggestions, stats, Made for you and LRCLIB synced lyrics, built with the free hand Akshat gave. Akshat tests
 everything together; its checks and the four phase 0 device checks in `todo.md` are not
 reported yet, and a failed check gets a fix build first. Build 4 ran on the phone: the page
 loaded, the spare account signed in, music played.
@@ -23,7 +23,7 @@ loaded, the spare account signed in, music played.
 - `project.yml` — XcodeGen spec: target, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.
 - `MusicApp/` — Swift source: `App/` (entry, tabs, Tests panel), `Catalog/` (catalogue
-  requests, playing, up-next, the phone library store), `Screens/` (Home, Search, Library,
+  requests, playing, up-next, the phone library store, the LRCLIB lyrics client), `Screens/` (Home, Search, Library,
   player, queue, settings, shared components), `Player/` (web player, bridge, lock screen,
   keep-alive, crash recorder, test counters).
 - `MusicCore/` — Swift package of pure logic (playback intent, keep-alive policy, background
@@ -51,7 +51,8 @@ loaded, the spare account signed in, music played.
 - **Mockups before UI:** phase 1 screens and every later screen change are shown as full-page
   mockups with synthetic data first; build only after Akshat picks.
 - **Ask first** before adding a dependency or a new network request beyond YouTube Music's own
-  page and the artwork it names (remote script updates, lyrics and similar are each a decision).
+  page, the artwork it names and LRCLIB lyrics (approved; title, artist, album and length only).
+  Remote script updates and similar are each a decision.
 - Page-script changes keep `tests/web.test.mjs` passing and add tests for new logic. Every
   wrapper of a page function is tested by calling through it in the fake page there; a named
   function expression sees its own name, so a wrapper never shares the original's name.
