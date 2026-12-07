@@ -48,6 +48,20 @@ public struct ArtistPlays: Hashable, Sendable, Identifiable {
     public var id: String { name }
 }
 
+/// When a song counts as played: 30 seconds in, as Spotify counts a stream, or half of a song
+/// shorter than a minute. Skipped songs stay out of history, stats and mixes.
+public enum ListenRule {
+    public static let seconds: TimeInterval = 30
+
+    public static func threshold(duration: TimeInterval) -> TimeInterval {
+        duration > 0 ? min(seconds, duration / 2) : seconds
+    }
+
+    public static func counts(position: TimeInterval, duration: TimeInterval) -> Bool {
+        position >= threshold(duration: duration)
+    }
+}
+
 /// Likes, playlists, history and recent searches, kept only on the phone (no account sync).
 public struct LocalLibrary: Codable, Equatable, Sendable {
     public static let historyDays = 90
@@ -66,6 +80,16 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     public var hidden: [MediaItem] = []
     /// Artists followed in the app (their YouTube Music pages), newest first.
     public var followed: [MediaItem] = []
+    /// Albums and playlists from YouTube Music saved to Library on the phone, newest first.
+    public var saved: [MediaItem] = []
+    /// Lists played lately (albums, playlists, artist mixes, phone playlists, liked songs),
+    /// newest first, for Home's Jump back in.
+    public var recentLists: [MediaItem] = []
+
+    public static let recentListLimit = 12
+    /// `browseId` of the entries in `recentLists` that stand for lists on the phone.
+    public static let likedListId = "phone:liked"
+    public static func phoneListId(_ id: UUID) -> String { "phone:" + id.uuidString }
 
     public init() {}
 
@@ -79,6 +103,71 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         recentSearches = try container.decodeIfPresent([String].self, forKey: .recentSearches) ?? []
         hidden = try container.decodeIfPresent([MediaItem].self, forKey: .hidden) ?? []
         followed = try container.decodeIfPresent([MediaItem].self, forKey: .followed) ?? []
+        saved = try container.decodeIfPresent([MediaItem].self, forKey: .saved) ?? []
+        recentLists = try container.decodeIfPresent([MediaItem].self, forKey: .recentLists) ?? []
+    }
+
+    private static func listKey(_ item: MediaItem) -> String {
+        item.browseId ?? item.playlistId ?? "\(item.kind.rawValue)|\(item.title)"
+    }
+
+    public func isSaved(_ item: MediaItem) -> Bool {
+        let key = Self.listKey(item)
+        return saved.contains { Self.listKey($0) == key }
+    }
+
+    /// Saves or removes an album or playlist; returns whether it is now saved.
+    @discardableResult
+    public mutating func toggleSaved(_ item: MediaItem) -> Bool {
+        let key = Self.listKey(item)
+        if let index = saved.firstIndex(where: { Self.listKey($0) == key }) {
+            saved.remove(at: index)
+            return false
+        }
+        saved.insert(item, at: 0)
+        return true
+    }
+
+    /// Notes a list that started playing, newest first, each once.
+    public mutating func noteList(_ item: MediaItem) {
+        let key = Self.listKey(item)
+        recentLists.removeAll { Self.listKey($0) == key }
+        recentLists.insert(item, at: 0)
+        if recentLists.count > Self.recentListLimit { recentLists.removeLast(recentLists.count - Self.recentListLimit) }
+    }
+
+    /// Lists played lately that still exist (a deleted phone playlist drops out).
+    public var jumpBackIn: [MediaItem] {
+        recentLists.filter { item in
+            guard let id = item.browseId, id.hasPrefix("phone:"), id != Self.likedListId else { return true }
+            return playlists.contains { Self.phoneListId($0.id) == id }
+        }
+    }
+
+    /// Songs on the phone (liked, playlists, history) whose title, artist or album matches,
+    /// liked ones first, each once.
+    public func songs(matching query: String, limit: Int = 5) -> [MediaItem] {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return [] }
+        var seen = Set<String>()
+        var found: [MediaItem] = []
+        let all = liked + playlists.flatMap(\.items) + history.map(\.item)
+        for item in all {
+            guard let id = item.videoId, !seen.contains(id) else { continue }
+            guard item.title.localizedCaseInsensitiveContains(text) || item.artist.localizedCaseInsensitiveContains(text)
+                || item.album.localizedCaseInsensitiveContains(text) else { continue }
+            seen.insert(id)
+            found.append(item)
+            if found.count == limit { break }
+        }
+        return found
+    }
+
+    /// Phone playlists whose name matches.
+    public func playlists(matching query: String) -> [LocalPlaylist] {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return [] }
+        return orderedPlaylists.filter { $0.name.localizedCaseInsensitiveContains(text) }
     }
 
     public func isFollowing(_ browseId: String?) -> Bool {
@@ -268,8 +357,19 @@ public struct UpNext: Equatable, Sendable {
     /// The rest of the phone list playing, and its name.
     public private(set) var context: [MediaItem] = []
     public private(set) var contextName: String?
+    /// The whole phone list as it started (for Repeat all), in play order.
+    public private(set) var fullContext: [MediaItem] = []
+    /// Songs played before the current one while a phone list plays, oldest first (for Previous).
+    public private(set) var previous: [MediaItem] = []
+    /// The song playing, as last reported.
+    public private(set) var playing: MediaItem?
+
+    public static let previousLimit = 50
 
     public init() {}
+
+    /// Whether a list from the phone is playing (the app, not the page, steps through it).
+    public var isPhoneList: Bool { contextName != nil }
 
     /// The song to play instead of the page's next one, if any.
     public var next: MediaItem? { queued.first ?? context.first }
@@ -292,15 +392,53 @@ public struct UpNext: Equatable, Sendable {
     public mutating func clearQueued() { queued = [] }
 
     /// Starts a phone list: the songs after the one starting now play next.
-    public mutating func startContext(_ items: [MediaItem], name: String) {
+    public mutating func startContext(_ items: [MediaItem], name: String, first: MediaItem? = nil) {
         context = items
         contextName = name
+        fullContext = (first.map { [$0] } ?? []) + items
+        previous = []
+        playing = nil
     }
 
     /// A page list (album, playlist, radio) took over: the phone list stops.
     public mutating func endContext() {
         context = []
         contextName = nil
+        fullContext = []
+        previous = []
+    }
+
+    /// A song started: the one before it goes on the Previous stack.
+    public mutating func nowPlaying(_ item: MediaItem) {
+        guard item.videoId != playing?.videoId else { return }
+        if let playing, isPhoneList {
+            previous.append(playing)
+            if previous.count > Self.previousLimit { previous.removeFirst(previous.count - Self.previousLimit) }
+        }
+        playing = item
+    }
+
+    /// Previous in a phone list: the song before, with the current one put back at the front of
+    /// the list so Next returns to it. Nil when there is nothing before.
+    public mutating func stepBack() -> MediaItem? {
+        guard isPhoneList, let before = previous.popLast() else { return nil }
+        if let playing { context.insert(playing, at: 0) }
+        playing = nil
+        return before
+    }
+
+    /// Shuffles the rest of the phone list (Shuffle while one plays).
+    public mutating func shuffleContext() {
+        context.shuffle()
+    }
+
+    /// Repeat all: when the phone list has run out, it starts again from its first song.
+    /// Returns whether it refilled.
+    @discardableResult
+    public mutating func loopIfFinished() -> Bool {
+        guard isPhoneList, context.isEmpty, !fullContext.isEmpty else { return false }
+        context = fullContext
+        return true
     }
 
     /// The page started `videoId` in place of its own next song: drops it from the front.

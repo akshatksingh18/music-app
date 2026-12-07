@@ -71,11 +71,14 @@ final class MusicService {
     /// A hidden song Akshat chose to play himself, so it is not skipped this time.
     @ObservationIgnored private var playAnyway: String?
     @ObservationIgnored private var releasesFor: (key: String, at: Date)?
+    @ObservationIgnored private let savedResumePoint = ResumePoint.load()
 
     init(player: PlayerController, library: LibraryStore) {
         self.player = player
         self.library = library
         player.onTrackStarted = { [weak self] item in self?.trackStarted(item) }
+        player.onListened = { [weak self] item in self?.listened(item) }
+        player.onPrevious = { [weak self] in self?.previousInPhoneList() ?? false }
         player.onUpNextStarted = { [weak self] videoId in self?.upNextStarted(videoId) }
         player.onPageReady = { [weak self] in
             self?.readySince = Date()
@@ -253,6 +256,7 @@ final class MusicService {
             upNext.endContext()
             player.play(videoId: item.videoId, playlistId: list)
             playingFrom = context ?? item.title
+            library.noteList(item)
         case .artist, .unknown:
             return
         }
@@ -260,18 +264,20 @@ final class MusicService {
     }
 
     /// Plays a list from the phone (liked songs, history, a playlist, a shelf) from one song on.
-    func play(list: [MediaItem], startingAt index: Int, name: String) {
+    /// `source` is the list itself, noted for Home's Jump back in.
+    func play(list: [MediaItem], startingAt index: Int, name: String, source: MediaItem? = nil) {
         let tracks = list.filter { $0.videoId != nil }
         guard tracks.indices.contains(index), let videoId = tracks[index].videoId else { return }
         playAnyway = videoId
         player.play(videoId: videoId, playlistId: nil)
-        upNext.startContext(Array(library.library.playable(Array(tracks[(index + 1)...])).prefix(300)), name: name)
+        upNext.startContext(Array(library.library.playable(Array(tracks[(index + 1)...])).prefix(300)), name: name, first: tracks[index])
+        if let source { library.noteList(source) }
         playingFrom = name
         syncUpNext()
     }
 
-    func shuffle(list: [MediaItem], name: String) {
-        play(list: library.library.playable(list.filter { $0.videoId != nil }).shuffled(), startingAt: 0, name: name)
+    func shuffle(list: [MediaItem], name: String, source: MediaItem? = nil) {
+        play(list: library.library.playable(list.filter { $0.videoId != nil }).shuffled(), startingAt: 0, name: name, source: source)
     }
 
     /// Shuffles an album or playlist: its page's tracks in a random order, or YouTube Music's own
@@ -290,6 +296,7 @@ final class MusicService {
     @discardableResult
     func playPage(_ browseId: String, name: String, shuffled: Bool) async -> Bool {
         guard let page = try? await collection(browseId), !page.tracks.isEmpty else { return false }
+        library.noteList(page.listItem(browseId: browseId))
         if shuffled {
             shuffle(list: page.tracks, name: name)
         } else if let list = page.playlistId, let first = page.tracks.first?.videoId {
@@ -304,8 +311,9 @@ final class MusicService {
     }
 
     /// Plays a track of an album or playlist page with the rest of that list after it.
-    func play(track index: Int, of page: CollectionPage) {
+    func play(track index: Int, of page: CollectionPage, browseId: String? = nil) {
         guard page.tracks.indices.contains(index), let videoId = page.tracks[index].videoId else { return }
+        if let browseId { library.noteList(page.listItem(browseId: browseId)) }
         if let list = page.playlistId {
             upNext.endContext()
             player.play(videoId: videoId, playlistId: list)
@@ -383,9 +391,23 @@ final class MusicService {
             if !state.isPlaying { player.control(.play) }
             return state.title
         }
+        if let point = resumePoint, let videoId = point.item.videoId {
+            upNext.endContext()
+            playAnyway = videoId
+            let nearEnd = point.item.duration.map { point.position > $0 - 8 } ?? false
+            player.play(videoId: videoId, playlistId: point.playlistId ?? point.item.radioPlaylistId, startAt: nearEnd ? 0 : point.position)
+            playingFrom = "Where you left off"
+            syncUpNext()
+            return point.item.title
+        }
         guard let last = library.library.history.first?.item else { return nil }
         play(last, from: "Recently played")
         return last.title
+    }
+
+    /// The song playing when the app last closed, for Resume (nil once something plays).
+    var resumePoint: ResumePoint? {
+        player.state.title.isEmpty ? savedResumePoint : nil
     }
 
     /// Plays liked songs; false when there are none.
@@ -393,7 +415,8 @@ final class MusicService {
     func playLiked(shuffled: Bool) -> Bool {
         let liked = library.library.playable(library.library.liked)
         guard !liked.isEmpty else { return false }
-        if shuffled { shuffle(list: liked, name: "Liked songs") } else { play(list: liked, startingAt: 0, name: "Liked songs") }
+        let source = MediaItem.likedList(liked.count)
+        if shuffled { shuffle(list: liked, name: "Liked songs", source: source) } else { play(list: liked, startingAt: 0, name: "Liked songs", source: source) }
         return true
     }
 
@@ -403,7 +426,8 @@ final class MusicService {
         guard let playlist = library.playlist(id) else { return nil }
         let items = library.library.playable(playlist.items)
         guard !items.isEmpty else { return nil }
-        if shuffled { shuffle(list: items, name: playlist.name) } else { play(list: items, startingAt: 0, name: playlist.name) }
+        let source = MediaItem.phoneList(playlist)
+        if shuffled { shuffle(list: items, name: playlist.name, source: source) } else { play(list: items, startingAt: 0, name: playlist.name, source: source) }
         return playlist.name
     }
 
@@ -579,18 +603,58 @@ final class MusicService {
     }
 
     /// Sends the next queued song to the page (after every change and every page load).
-    /// A new song started: hidden songs are skipped (unless chosen directly), the rest go into history.
+    /// A new song started: hidden songs are skipped (unless chosen directly); the rest become the
+    /// song Previous steps back from.
     private func trackStarted(_ item: MediaItem) {
         if let videoId = item.videoId, library.isHidden(videoId), videoId != playAnyway {
             player.record("Skipped a hidden song")
             player.control(.next)
             return
         }
-        if isPrivate {
-            setPrivate(true)
-            return
-        }
+        upNext.nowPlaying(item)
+        if isPrivate { setPrivate(true) }
+        loopPhoneListIfRepeating()
+    }
+
+    /// The song played long enough to count: into history, unless private or hidden.
+    private func listened(_ item: MediaItem) {
+        guard !isPrivate, !library.isHidden(item.videoId) else { return }
         library.recordPlay(item)
+    }
+
+    /// Previous in a phone list: back to the start after three seconds in, else the song before.
+    /// Elsewhere the page's own Previous runs (false).
+    private func previousInPhoneList() -> Bool {
+        guard upNext.isPhoneList else { return false }
+        if player.position(at: Date()) > 3 {
+            player.send(.seek(0))
+            return true
+        }
+        guard let before = upNext.stepBack(), let videoId = before.videoId else {
+            player.send(.seek(0))
+            return true
+        }
+        playAnyway = videoId
+        player.play(videoId: videoId, playlistId: nil)
+        syncUpNext()
+        return true
+    }
+
+    /// Shuffle: the rest of a phone list when one plays, else the page's own queue.
+    func shuffleUpcoming() {
+        if upNext.isPhoneList, !upNext.context.isEmpty {
+            upNext.shuffleContext()
+            syncUpNext()
+            player.record("Shuffled the rest of \(upNext.contextName ?? "the list")")
+        } else {
+            player.command("shuffle")
+        }
+    }
+
+    /// Repeat all in a phone list: starts it again once its last song is playing.
+    func loopPhoneListIfRepeating() {
+        guard player.state.repeatMode == "all", upNext.loopIfFinished() else { return }
+        syncUpNext()
     }
 
     /// A private session: songs played are not added to history (so not to stats or mixes
@@ -606,6 +670,34 @@ final class MusicService {
 
     private func upNextStarted(_ videoId: String) {
         upNext.started(videoId)
+        loopPhoneListIfRepeating()
         syncUpNext()
+    }
+}
+
+extension MediaItem {
+    /// Liked songs as one list, for Home's Jump back in.
+    static func likedList(_ count: Int) -> MediaItem {
+        MediaItem(kind: .playlist, title: "Liked songs", subtitle: "\(count) songs", browseId: LocalLibrary.likedListId)
+    }
+
+    /// A phone playlist as one list, for Home's Jump back in.
+    static func phoneList(_ playlist: LocalPlaylist) -> MediaItem {
+        MediaItem(kind: .playlist, title: playlist.name, subtitle: "Your playlist",
+                  thumbnail: playlist.items.first?.thumbnail, browseId: LocalLibrary.phoneListId(playlist.id))
+    }
+
+    /// The phone playlist an entry of Jump back in stands for, if it is one.
+    var phonePlaylistId: UUID? {
+        guard let browseId, browseId.hasPrefix("phone:"), browseId != LocalLibrary.likedListId else { return nil }
+        return UUID(uuidString: String(browseId.dropFirst("phone:".count)))
+    }
+}
+
+extension CollectionPage {
+    /// The album or playlist as one item, for saving and Jump back in.
+    func listItem(browseId: String) -> MediaItem {
+        MediaItem(kind: kind == .album ? .album : .playlist, title: title, subtitle: artist.isEmpty ? subtitle : artist,
+                  artist: artist, thumbnail: thumbnail, playlistId: playlistId, browseId: browseId)
     }
 }

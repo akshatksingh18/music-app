@@ -176,8 +176,39 @@ struct SearchView: View {
         .padding(.top, 12)
     }
 
+    /// Matches among the phone's own songs and playlists, above YouTube Music's results.
+    @ViewBuilder
+    private var onThisPhone: some View {
+        let playlists = library.library.playlists(matching: submitted)
+        let songs = library.library.songs(matching: submitted, limit: 4)
+        if !playlists.isEmpty || !songs.isEmpty {
+            SectionHeader("In your library")
+            ForEach(playlists) { playlist in
+                NavigationLink(value: Route.localPlaylist(playlist.id)) {
+                    HStack(spacing: 12) {
+                        PlaylistCover(items: playlist.items, size: 48)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(playlist.name).lineLimit(1)
+                            Text("Your playlist · \(playlist.items.count) songs").font(.footnote).foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            ForEach(Array(songs.enumerated()), id: \.element.id) { index, item in
+                ItemRow(item: item, showsDuration: true) {
+                    music.play(list: songs, startingAt: index, name: "Your library: \(submitted)")
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private var allResults: some View {
+        onThisPhone
         if let results, results.isEmpty {
             Text("Nothing found.").foregroundStyle(.secondary).padding(.vertical, 30)
         } else if let results {

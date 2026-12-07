@@ -168,3 +168,23 @@ struct EventLog {
         defaults.removeObject(forKey: Self.key)
     }
 }
+
+/// Where the last song was, kept on the phone so Resume carries on from there after the app
+/// restarts.
+struct ResumePoint: Codable, Equatable {
+    var item: MediaItem
+    var playlistId: String?
+    var position: Double
+    var at: Date
+
+    private static let key = "resumePoint"
+
+    static func load(from defaults: UserDefaults = .standard) -> ResumePoint? {
+        guard let data = defaults.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(ResumePoint.self, from: data)
+    }
+
+    func save(to defaults: UserDefaults = .standard) {
+        if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key) }
+    }
+}

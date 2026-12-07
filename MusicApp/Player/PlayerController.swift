@@ -1,4 +1,5 @@
 import AVFoundation
+import Network
 import MusicCore
 import Observation
 import SwiftUI
@@ -22,6 +23,8 @@ final class PlayerController {
     private(set) var log: EventLog
     private(set) var isLoading = true
     private(set) var loadError: String?
+    /// Whether iOS reports a working internet connection (Network framework; nothing is sent).
+    private(set) var isOnline = true
     private(set) var settings: TestSettings
     private(set) var keepAliveRunning = false
     private(set) var isBackground = false
@@ -33,6 +36,10 @@ final class PlayerController {
     @ObservationIgnored var onUpNextStarted: ((String) -> Void)?
     /// A page load finished: the page scripts start empty, so the app's queue is sent again.
     @ObservationIgnored var onPageReady: (() -> Void)?
+    /// A song played long enough to count (`ListenRule`), once per play. Set by MusicService.
+    @ObservationIgnored var onListened: ((MediaItem) -> Void)?
+    /// Previous pressed (app, lock screen, Siri): true when MusicService handled it itself.
+    @ObservationIgnored var onPrevious: (() -> Bool)?
 
     let webView: WKWebView
 
@@ -50,7 +57,11 @@ final class PlayerController {
     @ObservationIgnored private var lastRecordedTrackKey: String?
     @ObservationIgnored private var restorePoint: RestorePoint?
     @ObservationIgnored private var pendingRestore: RestorePoint?
+    @ObservationIgnored private var pendingSeek: (videoId: String, position: Double)?
+    @ObservationIgnored private var listenedVideoId: String?
+    @ObservationIgnored private var resumeSavedAt = Date.distantPast
     @ObservationIgnored private var crashRecorder: CrashRecorder?
+    @ObservationIgnored private let pathMonitor = NWPathMonitor()
 
     init() {
         counters = TestCounters.load()
@@ -88,10 +99,32 @@ final class PlayerController {
         proxy.onCrash = { [weak self] in self?.pageCrashed() }
 
         observeAudioSession()
+        watchConnection()
         crashRecorder = CrashRecorder { [weak self] lines in
             Task { @MainActor in lines.forEach { self?.record($0) } }
         }
         Task { await start() }
+    }
+
+    // MARK: Connection
+
+    /// Follows the connection; when it comes back after the page failed to load, reloads it.
+    private func watchConnection() {
+        pathMonitor.pathUpdateHandler = { [weak self] path in
+            let online = path.status == .satisfied
+            Task { @MainActor in self?.connectionChanged(online: online) }
+        }
+        pathMonitor.start(queue: DispatchQueue(label: "music-app.connection"))
+    }
+
+    private func connectionChanged(online: Bool) {
+        guard online != isOnline else { return }
+        isOnline = online
+        record(online ? "Back online" : "Offline")
+        if online, loadError != nil {
+            record("Reloading the page after the connection came back")
+            reload()
+        }
     }
 
     // MARK: Lifecycle
@@ -121,7 +154,13 @@ final class PlayerController {
 
     func reload() {
         isLoading = true
-        webView.reload()
+        loadError = nil
+        // A page that never loaded has nothing to reload: load the home page instead.
+        if webView.url == nil {
+            webView.load(URLRequest(url: Self.homeURL))
+        } else {
+            webView.reload()
+        }
     }
 
     func goHome() {
@@ -233,6 +272,12 @@ final class PlayerController {
     /// Shuffle and repeat: the page's own buttons.
     func command(_ name: String) {
         call(name)
+    }
+
+    /// Starts a song and moves to `position` once it plays (Resume after a restart).
+    func play(videoId: String, playlistId: String?, startAt position: Double) {
+        pendingSeek = position > 3 ? (videoId, position) : nil
+        play(videoId: videoId, playlistId: playlistId)
     }
 
     /// Starts a song (with its list or radio) or a list in the page.
@@ -393,7 +438,28 @@ final class PlayerController {
             lastRecordedTrackKey = new.trackKey
             onTrackStarted?(item)
         }
+        if let pending = pendingSeek, new.videoId == pending.videoId, new.duration > 0, !new.adShowing {
+            pendingSeek = nil
+            send(.seek(pending.position))
+            record("Resumed at \(Int(pending.position)) s")
+        }
+        trackListening(new, now: now)
         nowPlaying.update(new)
+    }
+
+    /// Counts a play once it passes `ListenRule` (again after a restart from the top, as with
+    /// repeat one), and keeps where the song is for Resume after the app restarts.
+    private func trackListening(_ new: PlaybackState, now: Date) {
+        guard let item = new.item, let videoId = item.videoId else { return }
+        if listenedVideoId == videoId, new.position < 3 { listenedVideoId = nil }
+        if listenedVideoId != videoId, ListenRule.counts(position: new.position, duration: new.duration) {
+            listenedVideoId = videoId
+            onListened?(item)
+        }
+        if now.timeIntervalSince(resumeSavedAt) >= 10 || !new.isPlaying {
+            resumeSavedAt = now
+            ResumePoint(item: item, playlistId: new.playlistId, position: new.position, at: now).save()
+        }
     }
 
     private func handleEvent(_ name: String, detail: Any?) {
@@ -469,6 +535,7 @@ final class PlayerController {
     /// A press of the app's own play, pause, next, previous or scrubber: Akshat's pause stops the
     /// background layers from resuming, the same as a lock-screen pause.
     func control(_ command: NowPlayingCenter.Command) {
+        if command == .previous, onPrevious?() == true { return }
         switch command {
         case .pause: intent.userPaused()
         case .play: intent.userPlayed(now: Date())

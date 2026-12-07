@@ -8,6 +8,7 @@ struct CollectionView: View {
     @Environment(MusicService.self) private var music
     @Environment(PlayerController.self) private var player
     @Environment(AppScreens.self) private var screens
+    @Environment(LibraryStore.self) private var library
     @State private var page: CollectionPage?
     @State private var problem: String?
 
@@ -20,7 +21,7 @@ struct CollectionView: View {
                         TrackRow(
                             track: track, number: page.kind == .album ? index + 1 : nil,
                             isCurrent: track.videoId != nil && track.videoId == player.state.videoId
-                        ) { music.play(track: index, of: page) }
+                        ) { music.play(track: index, of: page, browseId: item.browseId) }
                     }
                     if page.tracks.isEmpty {
                         Text("This list has no songs to show.").foregroundStyle(.secondary).padding(.vertical, 30)
@@ -38,6 +39,17 @@ struct CollectionView: View {
         .navigationTitle(page?.title ?? item.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if let page, let browseId = item.browseId {
+                let entry = page.listItem(browseId: browseId)
+                let saved = library.isSaved(entry)
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(saved ? "Remove from Library" : "Save to Library", systemImage: saved ? "checkmark.circle.fill" : "plus.circle") {
+                        library.toggleSaved(entry)
+                    }
+                    .tint(saved ? Color.appAccent : Color.primary)
+                    .sensoryFeedback(.selection, trigger: saved)
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("More", systemImage: "ellipsis.circle") { ItemActions(item: playable) }
             }
@@ -73,10 +85,12 @@ struct CollectionView: View {
             Text([page.subtitle, page.detail].filter { !$0.isEmpty }.joined(separator: " · "))
                 .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
             HStack(spacing: 10) {
-                Button("Play", systemImage: "play.fill") { music.play(track: 0, of: page) }
+                Button("Play", systemImage: "play.fill") { music.play(track: 0, of: page, browseId: item.browseId) }
                     .buttonStyle(.borderedProminent)
-                Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: page.tracks, name: page.title) }
-                    .buttonStyle(.bordered)
+                Button("Shuffle", systemImage: "shuffle") {
+                    music.shuffle(list: page.tracks, name: page.title, source: item.browseId.map { page.listItem(browseId: $0) })
+                }
+                .buttonStyle(.bordered)
             }
             .disabled(page.tracks.isEmpty)
             .padding(.top, 4)

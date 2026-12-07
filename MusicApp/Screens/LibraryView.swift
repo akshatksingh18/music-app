@@ -18,10 +18,6 @@ struct LibraryView: View {
     @State private var naming = false
     @State private var newName = ""
     @State private var importing = false
-    @State private var likedFilter = ""
-    @State private var likedOrder: LikedOrder = .recent
-
-    enum LikedOrder: String, CaseIterable { case recent = "Recently liked", title = "Title", artist = "Artist" }
 
     var body: some View {
         ScrollView {
@@ -140,6 +136,18 @@ struct LibraryView: View {
             }
             .buttonStyle(.plain)
         }
+        ForEach(library.library.saved.filter { $0.kind != .album }) { item in
+            Button { screens.openOrPlay(item, music) } label: {
+                LibraryRow(title: item.title, subtitle: "Saved playlist" + (item.subtitle.isEmpty ? "" : " · \(item.subtitle)")) {
+                    Artwork(url: item.thumbnail, size: 56, corner: 6)
+                }
+            }
+            .buttonStyle(.plain)
+            .contextMenu {
+                ItemActions(item: item)
+                Button("Remove from Library", systemImage: "minus.circle") { library.toggleSaved(item) }
+            }
+        }
         ForEach(savedPlaylists) { item in
             Button { screens.openOrPlay(item, music) } label: {
                 LibraryRow(title: item.title, subtitle: "saved in YouTube Music") {
@@ -169,54 +177,35 @@ struct LibraryView: View {
         }
     }
 
-    @ViewBuilder
     private var likedSongs: some View {
-        let all = library.library.liked
-        let liked = sortedLiked(all)
-        if all.isEmpty {
-            Text("Songs you like appear here. Use the heart in the player or Like in any song's menu, or import them from Spotify with +.")
-                .foregroundStyle(.secondary).padding(.vertical, 30)
-        } else {
-            HStack(spacing: 8) {
-                HStack(spacing: 6) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                    TextField("Find in liked songs", text: $likedFilter).autocorrectionDisabled()
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 8))
-                Menu {
-                    Picker("Sort", selection: $likedOrder) {
-                        ForEach(LikedOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                    }
-                } label: {
-                    Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
-                }
-            }
-            .padding(.bottom, 10)
-            PlayShuffleButtons(list: liked, name: "Liked songs")
-            if liked.isEmpty {
-                Text("No liked songs match.").foregroundStyle(.secondary).padding(.vertical, 20)
-            }
-            ForEach(Array(liked.enumerated()), id: \.element.id) { index, item in
-                ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
-                    music.play(list: liked, startingAt: index, name: "Liked songs")
-                }
-            }
-        }
+        LikedSongsList()
     }
 
     @ViewBuilder
     private var albums: some View {
+        let phoneAlbums = library.library.saved.filter { $0.kind == .album }
+        if !phoneAlbums.isEmpty {
+            SectionHeader("Saved in this app")
+            ForEach(phoneAlbums) { item in
+                ItemRow(item: item) { screens.openOrPlay(item, music) }
+                    .contextMenu {
+                        Button("Remove from Library", systemImage: "minus.circle") { library.toggleSaved(item) }
+                    }
+            }
+        }
         if !player.state.loggedIn {
-            Text("Albums saved in your YouTube Music library appear here once you are signed in.")
+            Text(phoneAlbums.isEmpty
+                 ? "Save an album with + on its page. Albums saved in your YouTube Music account appear here once you are signed in."
+                 : "Albums saved in your YouTube Music account appear here once you are signed in.")
                 .foregroundStyle(.secondary).padding(.vertical, 30)
         } else if let albumsProblem {
             LoadProblem(message: albumsProblem) { Task { await loadAlbums() } }
         } else if savedAlbums.isEmpty {
-            Text("No saved albums yet.").foregroundStyle(.secondary).padding(.vertical, 30)
+            Text(phoneAlbums.isEmpty ? "No saved albums yet. Save one with + on its page." : "")
+                .foregroundStyle(.secondary).padding(.vertical, phoneAlbums.isEmpty ? 30 : 0)
                 .task { await loadAlbums() }
         } else {
+            if !phoneAlbums.isEmpty { SectionHeader("In your YouTube Music account") }
             ForEach(savedAlbums) { item in
                 ItemRow(item: item) { screens.openOrPlay(item, music) }
             }
@@ -262,23 +251,6 @@ struct LibraryView: View {
         return "\(week.minutes) minutes this week" + streak
     }
 
-    private func sortedLiked(_ all: [MediaItem]) -> [MediaItem] {
-        let query = likedFilter.trimmingCharacters(in: .whitespaces)
-        let found = query.isEmpty ? all : all.filter {
-            $0.title.localizedCaseInsensitiveContains(query) || $0.artist.localizedCaseInsensitiveContains(query)
-                || $0.album.localizedCaseInsensitiveContains(query)
-        }
-        switch likedOrder {
-        case .recent: return found
-        case .title: return found.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-        case .artist:
-            return found.sorted {
-                let order = $0.artist.localizedCaseInsensitiveCompare($1.artist)
-                return order == .orderedSame ? $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending : order == .orderedAscending
-            }
-        }
-    }
-
     /// The artist's YouTube Music page when a played song linked it, else a songs search.
     private func artistRoute(_ artist: ArtistPlays) -> Route {
         let linked = library.library.history.first { $0.item.artist == artist.name && $0.item.artistId != nil }?.item.artistId
@@ -318,14 +290,16 @@ private struct LibraryRow<Icon: View>: View {
 struct PlayShuffleButtons: View {
     let list: [MediaItem]
     let name: String
+    /// The list itself, noted for Home's Jump back in.
+    var source: MediaItem?
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
 
     var body: some View {
         HStack(spacing: 10) {
-            Button("Play", systemImage: "play.fill") { music.play(list: library.library.playable(list), startingAt: 0, name: name) }
+            Button("Play", systemImage: "play.fill") { music.play(list: library.library.playable(list), startingAt: 0, name: name, source: source) }
                 .buttonStyle(.borderedProminent)
-            Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: list, name: name) }
+            Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: list, name: name, source: source) }
                 .buttonStyle(.bordered)
         }
         .padding(.bottom, 10)
@@ -429,7 +403,7 @@ struct LocalPlaylistView: View {
                     }
                 }
                 .listRowSeparator(.hidden)
-                PlayShuffleButtons(list: shown, name: playlist.name)
+                PlayShuffleButtons(list: shown, name: playlist.name, source: .phoneList(playlist))
                     .listRowSeparator(.hidden)
                 if playlist.items.count > 8 {
                     HStack(spacing: 8) {
@@ -452,7 +426,7 @@ struct LocalPlaylistView: View {
                 }
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
                     ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
-                        music.play(list: shown, startingAt: index, name: playlist.name)
+                        music.play(list: shown, startingAt: index, name: playlist.name, source: .phoneList(playlist))
                     }
                     .opacity(library.isHidden(item.videoId) ? 0.45 : 1)
                     .queueSwipes(item, music)
@@ -650,5 +624,81 @@ struct HiddenSongsView: View {
             }
         }
         .navigationTitle("Hidden songs")
+    }
+}
+
+/// Liked songs: find, sort, play and shuffle. In Library's Songs and on its own page.
+struct LikedSongsList: View {
+    enum Order: String, CaseIterable { case recent = "Recently liked", title = "Title", artist = "Artist" }
+
+    @Environment(MusicService.self) private var music
+    @Environment(LibraryStore.self) private var library
+    @Environment(PlayerController.self) private var player
+    @State private var filter = ""
+    @State private var order: Order = .recent
+
+    var body: some View {
+        let all = library.library.liked
+        let liked = sorted(all)
+        if all.isEmpty {
+            Text("Songs you like appear here. Use the heart in the player or Like in any song's menu, or import them from Spotify with +.")
+                .foregroundStyle(.secondary).padding(.vertical, 30)
+        } else {
+            HStack(spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField("Find in liked songs", text: $filter).autocorrectionDisabled()
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 8))
+                Menu {
+                    Picker("Sort", selection: $order) {
+                        ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                } label: {
+                    Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
+                }
+            }
+            .padding(.bottom, 10)
+            PlayShuffleButtons(list: liked, name: "Liked songs", source: .likedList(all.count))
+            if liked.isEmpty {
+                Text("No liked songs match.").foregroundStyle(.secondary).padding(.vertical, 20)
+            }
+            ForEach(Array(liked.enumerated()), id: \.element.id) { index, item in
+                ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
+                    music.play(list: liked, startingAt: index, name: "Liked songs", source: .likedList(all.count))
+                }
+            }
+        }
+    }
+
+    private func sorted(_ all: [MediaItem]) -> [MediaItem] {
+        let query = filter.trimmingCharacters(in: .whitespaces)
+        let found = query.isEmpty ? all : all.filter {
+            $0.title.localizedCaseInsensitiveContains(query) || $0.artist.localizedCaseInsensitiveContains(query)
+                || $0.album.localizedCaseInsensitiveContains(query)
+        }
+        switch order {
+        case .recent: return found
+        case .title: return found.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+        case .artist:
+            return found.sorted {
+                let byArtist = $0.artist.localizedCaseInsensitiveCompare($1.artist)
+                return byArtist == .orderedSame ? $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending : byArtist == .orderedAscending
+            }
+        }
+    }
+}
+
+/// Liked songs as a page of its own (from Home's Jump back in).
+struct LikedSongsPage: View {
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) { LikedSongsList() }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24)
+        }
+        .navigationTitle("Liked songs")
     }
 }

@@ -72,19 +72,32 @@ enum Route: Hashable {
     case localPlaylist(UUID)
     case stats
     case hidden
+    case liked
 }
 
-/// Artwork from YouTube Music, or a plain tile while it loads or when there is none.
+/// Artwork from YouTube Music, or a plain tile while it loads or when there is none. Images
+/// come through `ArtworkLoader`, so ones seen before show at once.
 struct Artwork: View {
     let url: URL?
     var size: CGFloat
     var corner: CGFloat = 8
     var circle = false
 
+    @Environment(\.displayScale) private var scale
+    @State private var image: UIImage?
+    @State private var shownURL: URL?
+
+    private var pixels: Int {
+        // Rounded up to steps of 64, so nearby sizes share one cached image.
+        let wanted = Int((size * scale).rounded(.up))
+        return max(64, (wanted + 63) / 64 * 64)
+    }
+
     var body: some View {
-        AsyncImage(url: url) { phase in
-            if let image = phase.image {
-                image.resizable().scaledToFill()
+        let ready = shownURL == url ? image : url.flatMap { ArtworkLoader.shared.cached($0, pixels: pixels) }
+        Group {
+            if let ready {
+                Image(uiImage: ready).resizable().scaledToFill()
             } else {
                 Rectangle().fill(Color.surfaceRaised)
                     .overlay(Image(systemName: "music.note").foregroundStyle(.secondary))
@@ -92,6 +105,18 @@ struct Artwork: View {
         }
         .frame(width: size, height: size)
         .clipShape(circle ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: corner)))
+        .task(id: url) {
+            guard let url else {
+                image = nil
+                shownURL = nil
+                return
+            }
+            if shownURL == url, image != nil { return }
+            let loaded = await ArtworkLoader.shared.image(url, pixels: pixels)
+            guard !Task.isCancelled else { return }
+            image = loaded
+            shownURL = url
+        }
     }
 }
 
@@ -257,11 +282,17 @@ struct OutputPicker: UIViewRepresentable {
 struct LoadProblem: View {
     let message: String
     let retry: () -> Void
+    @Environment(PlayerController.self) private var player
 
     var body: some View {
         VStack(spacing: 10) {
             Text(message).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Button("Try again", action: retry).buttonStyle(.bordered)
+            Button("Try again") {
+                // Requests go through the page, so a page that failed to load comes back first.
+                if player.loadError != nil { player.reload() }
+                retry()
+            }
+            .buttonStyle(.bordered)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 40)

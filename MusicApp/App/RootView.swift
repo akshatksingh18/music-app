@@ -18,7 +18,13 @@ struct RootView: View {
                 .allowsHitTesting(!screens.showPage)
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            if screens.showPage { pageBar }
+            if screens.showPage {
+                pageBar
+            } else if !player.isOnline {
+                notice("No internet connection", detail: "Music and pages come back when it does.", action: nil)
+            } else if player.loadError != nil, !player.isLoading {
+                notice("YouTube Music did not load", detail: player.loadError ?? "", action: ("Try again", { player.reload() }))
+            }
         }
         .sheet(isPresented: $screens.showPlayer) { PlayerView() }
         .sheet(isPresented: $screens.showSettings) { SettingsView() }
@@ -41,6 +47,24 @@ struct RootView: View {
         }
         .tabViewBottomAccessory { MiniPlayer() }
         .background(Color.black)
+    }
+
+    /// A plain strip above the tabs when the connection or the page is down.
+    private func notice(_ title: String, detail: String, action: (String, () -> Void)?) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "wifi.exclamationmark").foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.subheadline.bold())
+                Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            if let action {
+                Button(action.0, action: action.1).buttonStyle(.bordered).controlSize(.small)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(.bar)
     }
 
     private var pageBar: some View {
@@ -74,6 +98,7 @@ private extension View {
             case .localPlaylist(let id): LocalPlaylistView(id: id)
             case .stats: StatsView()
             case .hidden: HiddenSongsView()
+            case .liked: LikedSongsPage()
             }
         }
     }

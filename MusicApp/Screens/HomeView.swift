@@ -12,6 +12,8 @@ struct HomeView: View {
     @State private var shelves: [Shelf] = []
     @State private var savedPlaylists: [MediaItem] = []
     @State private var problem: String?
+    /// When the shelves last loaded and for which sign-in state: coming back to Home reuses them.
+    @State private var loaded: (at: Date, signedIn: Bool)?
 
     var body: some View {
         ScrollView {
@@ -21,6 +23,8 @@ struct HomeView: View {
                 } else if shelves.isEmpty {
                     ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
                 }
+                signInCard
+                jumpBackIn
                 recentlyPlayed
                 madeForYou
                 if !music.releases.isEmpty {
@@ -45,8 +49,89 @@ struct HomeView: View {
             await music.loadReleases(force: true)
         }
         .task(id: library.library.followed.map(\.id)) { await music.loadReleases() }
-        // Again after signing in, when the shelves become the account's own.
-        .task(id: player.state.loggedIn) { await load() }
+        // Again after signing in (the shelves become the account's own) or after half an hour;
+        // not each time Home comes back into view.
+        .task(id: player.state.loggedIn) {
+            if let loaded, loaded.signedIn == player.state.loggedIn, Date().timeIntervalSince(loaded.at) < 1800, !shelves.isEmpty { return }
+            await load()
+        }
+    }
+
+    /// Until the spare account signs in: what signing in adds, and the way to do it.
+    @ViewBuilder
+    private var signInCard: some View {
+        if !player.state.loggedIn, !player.isLoading, player.loadError == nil {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "person.crop.circle.badge.plus").font(.title2).foregroundStyle(Color.appAccent)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Sign in to YouTube Music").font(.headline)
+                    Text("With the spare account: Home becomes yours, and Library shows its saved albums and playlists. Likes and playlists in this app work without it.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    Button("Sign in") { screens.showPage = true }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 12))
+            .padding(.top, 12)
+        }
+    }
+
+    /// Up to six lists played lately, two to a row, the way Spotify opens Home.
+    @ViewBuilder
+    private var jumpBackIn: some View {
+        let tiles = jumpBackInTiles
+        if !tiles.isEmpty {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                ForEach(tiles) { item in
+                    Button { openList(item) } label: {
+                        HStack(spacing: 8) {
+                            tileArt(item)
+                            Text(item.title).font(.footnote.bold()).lineLimit(2).multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                        }
+                        .frame(height: 52)
+                        .background(Color.surface, in: RoundedRectangle(cornerRadius: 6))
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.top, 14)
+        }
+    }
+
+    private var jumpBackInTiles: [MediaItem] {
+        var tiles = library.library.jumpBackIn
+        let liked = library.library.liked
+        if !liked.isEmpty, !tiles.contains(where: { $0.browseId == LocalLibrary.likedListId }) {
+            tiles.append(.likedList(liked.count))
+        }
+        return Array(tiles.prefix(6))
+    }
+
+    @ViewBuilder
+    private func tileArt(_ item: MediaItem) -> some View {
+        if item.browseId == LocalLibrary.likedListId {
+            Image(systemName: "heart.fill").foregroundStyle(.white).frame(width: 52, height: 52).background(Color.appAccent)
+        } else if let id = item.phonePlaylistId, let playlist = library.playlist(id) {
+            PlaylistCover(items: playlist.items, size: 52)
+        } else {
+            Artwork(url: item.artwork(size: 200), size: 52, corner: 0, circle: false)
+        }
+    }
+
+    private func openList(_ item: MediaItem) {
+        if item.browseId == LocalLibrary.likedListId {
+            screens.open(.liked)
+        } else if let id = item.phonePlaylistId {
+            screens.open(.localPlaylist(id))
+        } else {
+            screens.openOrPlay(item, music)
+        }
     }
 
     /// The last songs played, each once; tapping one plays it with its radio.
@@ -107,7 +192,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private var yourPlaylists: some View {
-        let local = library.library.playlists
+        let local = library.library.orderedPlaylists
         if !local.isEmpty || !savedPlaylists.isEmpty {
             SectionHeader("Your playlists")
             ScrollView(.horizontal, showsIndicators: false) {
@@ -115,7 +200,7 @@ struct HomeView: View {
                     ForEach(local) { playlist in
                         NavigationLink(value: Route.localPlaylist(playlist.id)) {
                             VStack(alignment: .leading, spacing: 4) {
-                                Artwork(url: playlist.items.first?.artwork(size: 400), size: 120)
+                                PlaylistCover(items: playlist.items, size: 120)
                                 Text(playlist.name).font(.subheadline).lineLimit(1)
                                 Text("\(playlist.items.count) songs").font(.caption).foregroundStyle(.secondary)
                             }
@@ -135,6 +220,7 @@ struct HomeView: View {
         do {
             shelves = try await loadWithRetry { try await music.home() }
             problem = nil
+            loaded = (Date(), player.state.loggedIn)
         } catch {
             problem = "YouTube Music did not load: \(PlayerController.describe(error))"
         }

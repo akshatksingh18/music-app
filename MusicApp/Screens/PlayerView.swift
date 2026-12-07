@@ -165,7 +165,7 @@ struct PlayerView: View {
 
     private func controls(_ state: PlaybackState) -> some View {
         HStack {
-            Button("Shuffle", systemImage: "shuffle") { player.command("shuffle") }
+            Button("Shuffle", systemImage: "shuffle") { music.shuffleUpcoming() }
                 .font(.title3)
             Spacer()
             Button("Previous", systemImage: "backward.fill") { player.control(.previous) }
@@ -256,7 +256,8 @@ struct MiniPlayer: View {
 
     /// The last song played, offered when nothing is playing yet.
     private var resume: MediaItem? {
-        player.state.title.isEmpty ? library.library.history.first?.item : nil
+        guard player.state.title.isEmpty else { return nil }
+        return music.resumePoint?.item ?? library.library.history.first?.item
     }
 
     var body: some View {
@@ -274,8 +275,8 @@ struct MiniPlayer: View {
             }
             Spacer(minLength: 0)
             Button(state.isPlaying ? "Pause" : "Play", systemImage: state.isPlaying ? "pause.fill" : "play.fill") {
-                if let resume {
-                    music.play(resume, from: "Recently played")
+                if resume != nil {
+                    music.resume()
                 } else {
                     player.control(.toggle)
                 }

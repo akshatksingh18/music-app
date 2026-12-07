@@ -108,7 +108,7 @@ struct QueueView: View {
     private var modes: some View {
         HStack(spacing: 12) {
             Button("Shuffle", systemImage: "shuffle") {
-                player.command("shuffle")
+                music.shuffleUpcoming()
                 Task {
                     try? await Task.sleep(for: .seconds(1))
                     await music.loadQueue()

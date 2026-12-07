@@ -167,6 +167,19 @@ final class LibraryStore {
         save()
     }
 
+    func isSaved(_ item: MediaItem) -> Bool { library.isSaved(item) }
+
+    func toggleSaved(_ item: MediaItem) {
+        library.toggleSaved(item)
+        save()
+    }
+
+    /// Notes a list that started playing, for Home's Jump back in.
+    func noteList(_ item: MediaItem) {
+        library.noteList(item)
+        save()
+    }
+
     /// The whole library as a backup file's contents.
     func backupData() throws -> Data {
         try LibraryBackup(library: library, exportedAt: Date()).encoded()
