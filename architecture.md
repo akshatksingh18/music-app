@@ -124,6 +124,17 @@
   followed artists' pages (`browse`, at most 15, one at a time, cached six hours) filtered by
   the year in each album card's subtitle (`Releases`). Both use endpoints `api.js` already
   allows. A sleep-timer fade was dropped: iOS keeps a web page's media volume fixed at 1.
+- **Playback flow (0.12.0):** a list from the phone is a "phone list" in `UpNext` (it keeps
+  the full list and the songs already played), so Previous steps back inside it, Shuffle
+  shuffles what is left and Repeat all refills it at its end; other lists leave Previous,
+  Shuffle and Repeat to the page. A play is recorded once per start after `ListenRule`
+  (30 s, or half a short song), and every 10 s and on pause the position is saved as a
+  `ResumePoint` (UserDefaults) for Resume. Lists that are played are noted as recent lists
+  for Jump back in; saved albums and playlists are `LocalLibrary.saved`.
+- **Artwork and connection (0.12.0):** `ArtworkLoader` replaces `AsyncImage` (no cache): an
+  `NSCache` of images downsampled to the shown size (60 MB) over a URL cache (200 MB on
+  disk), no cookies, one request per URL at a time. `PlayerController` watches the
+  connection (`NWPathMonitor`) and reloads the page when it returns after a load error.
 - **Look:** dark, one teal accent (#14A38B), shelves on Home and a big-artwork player (mockup
   picks A, A, teal, dark from `mockups/phase1.html`).
 
@@ -178,11 +189,12 @@
 | `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page, parsing, what to play, the app's up-next |
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
+| `MusicApp/Catalog/ArtworkLoader.swift` | Cached, downsampled artwork loading for every cover |
 | `MusicApp/Catalog/LRCLIBClient.swift` | The LRCLIB lyrics request (no cookies), behind the Settings switch |
 | `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer, double-tap like) and mini player, CarMode, Lyrics (timed fill, full screen, per-song timing), Spotify import, Queue, Settings (library backup, automatic backup), hidden songs, playlist covers |
 | `MusicApp/Player/PlayerController.swift` | Owns the web view, scripts, audio session, keep-alive, watchdog, lock screen and counters |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
-| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses: shelves, search, queue, moods, album/playlist/artist pages, lyrics, suggestions; anonymous fixtures in `Tests/…/Fixtures` with lyrics and descriptions replaced by placeholders); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` (export files and song matching); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions` |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses: shelves, search, queue, moods, album/playlist/artist pages, lyrics, suggestions; anonymous fixtures in `Tests/…/Fixtures` with lyrics and descriptions replaced by placeholders); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` (export files and song matching); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions`; `ListenRule`, phone-list Previous/Shuffle/Repeat in `UpNext`, saved and recent lists, library search |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
 | `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |

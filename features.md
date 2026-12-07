@@ -121,6 +121,27 @@
   shows "New from artists you follow": albums and singles from about the last year, read from
   their artist pages (no new kind of request).
 
+## 0.12.0 additions (built, build 12 in testing; from a full audit as a user)
+
+- **Phone lists play like an app's own:** in liked songs, phone playlists and saved lists,
+  Previous goes back to the song before (restarts the song after 3 s), Shuffle reshuffles
+  what is left, and Repeat all starts the list again at its end.
+- **Plays count after 30 s** (or half of a song shorter than a minute), as Spotify counts
+  streams, so skipped songs no longer fill history, stats and mixes.
+- **Resume where you left off:** the mini player and Resume pick up the last song at the
+  position it stopped (from the start if it was in its last 8 s).
+- **Jump back in** on Home: a grid of up to six lists played recently (albums, playlists,
+  phone playlists, liked songs); Your playlists on Home follow pins and show covers.
+- **Save to Library** on any album or YouTube Music playlist page: kept in the phone library
+  (Library → Albums, Playlists), without changing the account.
+- **Search shows "In your library"** first: matching phone playlists and liked or played songs.
+- **Sign-in card** on Home when the page is signed out; **offline notice** when the phone has
+  no connection, and the page reloads by itself when it comes back; "YouTube Music did not
+  load" with Try again.
+- **Artwork cache:** covers are kept in memory and on disk at the size shown, so lists stop
+  flickering and refetching; Home no longer reloads each time it comes back into view (only
+  after 30 minutes or a sign-in change).
+
 ## Accepted scope after phase 0
 
 - **Phase 1, core:** own screens in a plain style: home, search, full player, queue, library
@@ -143,3 +164,8 @@
 - Offline downloads: the web player streams only; would need stream extraction.
 - iCloud sync and push: not available to a free Apple ID.
 - Crossfade: needs two players; later, if wanted.
+- Sleep-timer fade and an equalizer: iOS keeps a web page's media volume fixed and gives no
+  audio processing for it.
+- A like button on the lock screen: iOS shows it only for some players and not reliably.
+- Playing on another device (Spotify Connect style): the in-app web player has no way to hand
+  its session to another device.

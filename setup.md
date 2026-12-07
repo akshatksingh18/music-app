@@ -20,6 +20,13 @@ Build 2 broke the page at start-up (its `play` and `setActionHandler` wrappers c
 themselves). Earlier hashes: build 1 `bbf7ce73…0e48`, build 2 `3de8a469…25c1`, build 3
 `f846f48c…04a3`.
 
+Next: build 12 (0.12.0: phone-list Previous, Shuffle and Repeat all, plays counted after 30 s,
+resume position, artwork cache, offline recovery, Jump back in, sign-in card, saved albums and
+playlists, library matches in search) from `d2294db`, run `47846853730`: the Linux checks pass
+(MusicCore tests including `PlaybackFlowTests`, page-script tests); the macOS job was not given a
+runner by GitHub on 7 December (another repository's macOS job waited too) and is being
+rerun. When it publishes `build-12`, it replaces build 11 in testing.
+
 ## Identity
 
 - Display name `Music App`. Source bundle ID `com.akshat.personal.musicapp`; the signer may add a

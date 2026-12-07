@@ -33,6 +33,12 @@ Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
   plain lyrics show. Import a Spotify export (or one playlist file) and check the playlists and
   the not-found list; search and sort liked songs; swipe right on a History row; Stats shows
   Your week; Home shows the time-of-day mix after a few days.
+- **Akshat on the phone (0.12.0):** in a phone playlist press Previous (goes back a song),
+  Shuffle (reshuffles the rest) and Repeat all (starts again at the end); skip a song within
+  30 s and see it stay out of History; close the app mid-song and Resume from the mini player
+  at that point; Home shows Jump back in and, signed out, the sign-in card; Save to Library on
+  an album and find it in Library → Albums; search a liked song's name and see "In your
+  library"; airplane mode shows the offline notice and the page recovers after it.
 - **Akshat on the phone (0.11.0):** a phone playlist shows Suggested songs and + adds one;
   the lyrics timer nudges a song's lines and keeps it next time; a private session keeps a
   song out of History; swipe to remove a play; follow two artists and see their new releases
@@ -57,7 +63,8 @@ Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
   - Reordering or removing songs in YouTube Music's own queue (only the app's queued songs);
     the page's queue has no reliable edit control on mobile.
   - "Keep playing similar songs" switch: the page's autoplay control on mobile is unverified.
-  - Shuffle as an on/off state: it shuffles the page's queue once (the page's own button).
+  - Shuffle as an on/off state: it reshuffles once (the app's list in phone lists, else the
+    page's own button).
   - Watch remote and widgets (phase 2): each needs an extension target, which a free Apple ID
     signs only within its weekly App ID limit; check Sideloadly handles it first. (App Intents
     needed none and are built.)
