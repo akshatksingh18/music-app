@@ -28,15 +28,20 @@ Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
   next / Add to queue songs play in order (also from the lock screen's next); liked songs and a
   local playlist play through; the player scrubber, shuffle and repeat work; Settings → page →
   sign-in still works. Report anything that does not.
+- **Akshat on the phone (0.6.0):** an album, a playlist and an artist page open and play; Go to
+  album / artist from a song's menu and the player; lyrics show for a well-known song; the
+  sleep timer pauses (try End of this song); suggestions appear while typing; Your stats and
+  Made for you fill in after some listening; Save as playlist from the queue.
 - **Not built yet, from the mockups:**
-  - Album, playlist and artist detail pages: tapping an album or playlist plays it, and an
-    artist opens a songs search; "More" on card shelves is left out until these exist.
+  - "More" on card shelves (YouTube Music's "see all" pages) and paging past the first 50 or so
+    tracks of a long playlist (playing it still plays all of it).
   - Reordering or removing songs in YouTube Music's own queue (only the app's queued songs);
     the page's queue has no reliable edit control on mobile.
   - "Keep playing similar songs" switch: the page's autoplay control on mobile is unverified.
   - Swipe right on a row for Play next; the menu and long press do it for now.
   - Shuffle as an on/off state: it shuffles the page's queue once (the page's own button).
-  - Lyrics: phase 2 (the button is shown disabled).
+  - Time-synced lyrics: needs LRCLIB (approve the request) or another client's lyrics.
+  - Weekly recap, Spotify import, Watch remote and App Intents (phase 2).
 
 ## Phase 2: extras (features.md)
 

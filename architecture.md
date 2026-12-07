@@ -78,6 +78,15 @@
   recent searches and most-played artists are one JSON file in Application Support
   (`LibraryStore`); nothing is sent to the account. Saved playlists and albums of the signed-in
   account are read from the account and shown beside them.
+- **Pages and extras (0.6.0):** album and playlist pages (`MPREb_…`/`VL…` browse,
+  `CatalogParser.collection`), artist pages (`UC…`, `CatalogParser.artist`), lyrics (the `next`
+  response's Lyrics tab `MPLYt…`, then its browse page), and suggestions
+  (`music/get_search_suggestions`, the fourth endpoint `api.js` allows). Every song now carries
+  its artist and album page IDs when YouTube Music links them; the app loads the page's `next`
+  response for each new song so the player's menu and lyrics have them, and copies the links into
+  the phone library. Stats and Made for you are computed on the phone from history
+  (`ListeningStats`, `Mixes`); each tab keeps a navigation path in `AppScreens`, so any menu
+  can open a page.
 - **Look:** dark, one teal accent (#14A38B), shelves on Home and a big-artwork player (mockup
   picks A, A, teal, dark from `mockups/phase1.html`).
 
@@ -128,10 +137,10 @@
 | `MusicApp/App/TestPanel.swift` | The four phase 0 checks, counters, options and the on-phone log (Settings → Tests and log) |
 | `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page, parsing, what to play, the app's up-next |
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON |
-| `MusicApp/Screens/` | Components (artwork, rows, cards, item menu), Home, Search (moods, artist songs), Library (history, local playlists), Player and mini player, Queue, Settings |
+| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats, Player (lyrics, sleep timer) and mini player, Queue, Settings |
 | `MusicApp/Player/PlayerController.swift` | Owns the web view, scripts, audio session, keep-alive, watchdog, lock screen and counters |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
-| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses, with anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext` |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses: shelves, search, queue, moods, album/playlist/artist pages, lyrics, suggestions; anonymous fixtures in `Tests/…/Fixtures` with lyrics and descriptions replaced by placeholders); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes` |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
 | `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |

@@ -34,15 +34,39 @@
 - **Settings:** account state, the page, ad removal, keep-alive and lock-screen switches with
   today's ad counts, and Tests and log.
 
+## 0.6.0 additions (built, build 6 in testing; Akshat gave a free hand, no mockup round)
+
+- **Album and playlist pages:** artwork, artist link, year and length, Play and Shuffle, the
+  track list (tap a track to play the list from it), and the shelves under it.
+- **Artist pages:** photo, Shuffle and Mix, top five songs (All opens the full list), albums,
+  singles, videos, similar artists, and how often the artist was played here.
+- Tapping an album, playlist or artist anywhere opens its page; radios and mixes still play.
+- **Song menus** add Go to album, Go to artist (or More by the artist), Share (a YouTube Music
+  link through the share sheet), Shuffle for lists, and New playlist inside Add to playlist.
+- **Lyrics** in the full player, in place of the artwork: YouTube Music's own plain-text lyrics
+  with their source line (not time-synced).
+- **Sleep timer:** pause after 15–90 minutes or at the end of the song, from the player.
+- **Search suggestions** while typing: searches, then songs, artists and lists.
+- **Home:** Recently played, and Made for you (On repeat, a mix per top artist, Rediscover),
+  all made on the phone from the history.
+- **Your stats** in Library: minutes, plays, streak, artists, a bar per day, busiest hour, top
+  songs and artists for 7, 30 or 90 days.
+- **Queue:** Save as playlist. **Mini player:** resumes the last song when nothing plays, and
+  shows a thin progress line.
+- In-app play and pause now count as Akshat's own presses, so a pause in the app is not undone
+  by the background layers after locking the phone.
+
 ## Accepted scope after phase 0
 
 - **Phase 1, core:** own screens in a plain style: home, search, full player, queue, library
   (likes, playlists, history) stored on the phone. Mockups first.
 - **Phase 2, extras Akshat picked:**
-  - Mixes from his listening (Daylist / Discover-style) and Spotify import from a Spotify data
-    export.
-  - Synced lyrics from LRCLIB (a network request to approve when built).
-  - Listening stats, a weekly recap and streaks, in a plain style.
+  - Mixes from his listening (Daylist / Discover-style; first version built in 0.6.0) and
+    Spotify import from a Spotify data export.
+  - Synced lyrics from LRCLIB (a network request to approve when built); plain YouTube Music
+    lyrics are built in 0.6.0.
+  - Listening stats, a weekly recap and streaks, in a plain style (stats and streak built in
+    0.6.0; the weekly recap is not).
   - Apple Watch remote (skip, like, now playing) and App Intents for Shortcuts and the icon's
     long press.
 - **Phase 3, hardening:** page scripts updated from Akshat's own GitHub without a reinstall,
