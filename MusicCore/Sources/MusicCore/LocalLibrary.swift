@@ -69,6 +69,16 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         return true
     }
 
+    /// Adds songs to liked songs (newest first, in the order given) unless already there; returns
+    /// how many were added.
+    @discardableResult
+    public mutating func like(_ items: [MediaItem]) -> Int {
+        var known = Set(liked.compactMap(\.videoId))
+        let fresh = items.filter { item in item.videoId.map { known.insert($0).inserted } ?? false }
+        liked.insert(contentsOf: fresh, at: 0)
+        return fresh.count
+    }
+
     /// Records a play unless it repeats the newest one; keeps 90 days and at most 5,000 plays.
     public mutating func recordPlay(_ item: MediaItem, at date: Date) {
         guard item.videoId != nil else { return }
@@ -114,6 +124,15 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         let playlist = LocalPlaylist(name: trimmed.isEmpty ? "New playlist" : trimmed, updated: date)
         playlists.insert(playlist, at: 0)
         return playlist.id
+    }
+
+    /// A new playlist holding `items` (each song once, in order).
+    @discardableResult
+    public mutating func createPlaylist(named name: String, items: [MediaItem], at date: Date) -> UUID {
+        let id = createPlaylist(named: name, at: date)
+        var seen = Set<String>()
+        playlists[0].items = items.filter { item in item.videoId.map { seen.insert($0).inserted } ?? false }
+        return id
     }
 
     /// Adds a song to a playlist unless it is already there.

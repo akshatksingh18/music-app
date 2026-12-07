@@ -1,16 +1,30 @@
 import Foundation
 
+/// A word of a line with its own start time (enhanced LRC `<mm:ss.xx>` stamps).
+public struct LyricWord: Hashable, Sendable {
+    public var time: TimeInterval
+    public var text: String
+
+    public init(time: TimeInterval, text: String) {
+        self.time = time
+        self.text = text
+    }
+}
+
 /// One timed line of lyrics.
 public struct LyricLine: Hashable, Sendable, Identifiable {
     public var time: TimeInterval
     public var text: String
     /// Position in the song's lines, so repeated lines stay distinct.
     public var index: Int
+    /// Word timings, when the lyrics have them; empty otherwise.
+    public var words: [LyricWord]
 
-    public init(time: TimeInterval, text: String, index: Int) {
+    public init(time: TimeInterval, text: String, index: Int, words: [LyricWord] = []) {
         self.time = time
         self.text = text
         self.index = index
+        self.words = words
     }
 
     public var id: Int { index }
@@ -18,17 +32,22 @@ public struct LyricLine: Hashable, Sendable, Identifiable {
 
 /// Lyrics with a start time per line, from an LRC text.
 public struct SyncedLyrics: Hashable, Sendable {
+    /// Lines without word timings fill in at this pace at most (seconds per character), so a
+    /// line before a long instrumental gap does not crawl.
+    public static let secondsPerCharacter: TimeInterval = 0.09
+
     public var lines: [LyricLine]
 
     public init(lines: [LyricLine]) {
         self.lines = lines
     }
 
-    /// Reads LRC: `[mm:ss.xx] text` lines, several stamps on one line, an `[offset:±ms]` tag;
-    /// other tags and unstamped lines are skipped. Nil when no line has a time.
+    /// Reads LRC: `[mm:ss.xx] text` lines, several stamps on one line, an `[offset:±ms]` tag, and
+    /// enhanced `<mm:ss.xx>` word stamps; other tags and unstamped lines are skipped. Nil when no
+    /// line has a time.
     public init?(lrc: String) {
         var offset: TimeInterval = 0
-        var stamped: [(TimeInterval, String)] = []
+        var stamped: [(TimeInterval, String, [LyricWord])] = []
         for raw in lrc.components(separatedBy: .newlines) {
             var rest = Substring(raw.trimmingCharacters(in: .whitespaces))
             var times: [TimeInterval] = []
@@ -41,15 +60,20 @@ public struct SyncedLyrics: Hashable, Sendable {
                 }
                 rest = rest[rest.index(after: close)...]
             }
-            let text = rest.trimmingCharacters(in: .whitespaces)
-            for time in times { stamped.append((time, text)) }
+            let (text, words) = Self.words(in: rest)
+            for time in times { stamped.append((time, text, words)) }
         }
         guard !stamped.isEmpty else { return nil }
         // A positive offset shows lines earlier.
         lines = stamped.enumerated()
             .sorted { $0.element.0 != $1.element.0 ? $0.element.0 < $1.element.0 : $0.offset < $1.offset }
             .enumerated()
-            .map { LyricLine(time: max($0.element.element.0 - offset, 0), text: $0.element.element.1, index: $0.offset) }
+            .map { entry in
+                let (time, text, words) = entry.element.element
+                return LyricLine(
+                    time: max(time - offset, 0), text: text, index: entry.offset,
+                    words: words.map { LyricWord(time: max($0.time - offset, 0), text: $0.text) })
+            }
     }
 
     /// The line being sung at `position`: the last one that has started, nil before the first.
@@ -67,6 +91,70 @@ public struct SyncedLyrics: Hashable, Sendable {
             }
         }
         return found
+    }
+
+    /// How much of line `index` has been sung at `position`, from 0 to 1, by characters: from
+    /// its word stamps when it has them, else spread evenly until the next line (no slower than
+    /// `secondsPerCharacter`).
+    public func progress(ofLine index: Int, at position: TimeInterval) -> Double {
+        guard lines.indices.contains(index) else { return 0 }
+        let line = lines[index]
+        guard position > line.time else { return 0 }
+        let next = lines.indices.contains(index + 1) ? lines[index + 1].time : nil
+        let total = Double(max(line.text.count, 1))
+        if !line.words.isEmpty {
+            // By the words' own letters, so the line reaches 1 when its last word is sung.
+            let letters = Double(max(line.words.reduce(0) { $0 + $1.text.count }, 1))
+            var sung = 0.0
+            for (number, word) in line.words.enumerated() {
+                guard position >= word.time else { break }
+                let end = number + 1 < line.words.count ? line.words[number + 1].time : (next ?? word.time + 1)
+                let span = max(end - word.time, 0.05)
+                sung += Double(word.text.count) * min((position - word.time) / span, 1)
+            }
+            return min(sung / letters, 1)
+        }
+        // Most of the gap to the next line, but no slower than the pace for a line before a
+        // long instrumental break.
+        let paced = max(total * Self.secondsPerCharacter, 2.5)
+        let length = max(next.map { min(($0 - line.time) * 0.9, paced) } ?? paced, 0.3)
+        return min((position - line.time) / length, 1)
+    }
+
+    /// Splits enhanced LRC text ("<00:01.00>Hello <00:01.50>world") into plain text and words.
+    static func words(in text: Substring) -> (String, [LyricWord]) {
+        guard text.contains("<") else { return (text.trimmingCharacters(in: .whitespaces), []) }
+        var words: [LyricWord] = []
+        var plain = ""
+        var rest = text
+        var pendingTime: TimeInterval?
+        while !rest.isEmpty {
+            if rest.hasPrefix("<"), let close = rest.firstIndex(of: ">"), let time = Self.time(rest[rest.index(after: rest.startIndex)..<close]) {
+                pendingTime = time
+                rest = rest[rest.index(after: close)...]
+                continue
+            }
+            let nextTag = rest.dropFirst().firstIndex(of: "<") ?? rest.endIndex
+            let piece = String(rest[..<nextTag])
+            if let time = pendingTime, !piece.trimmingCharacters(in: .whitespaces).isEmpty {
+                words.append(LyricWord(time: time, text: piece))
+            } else if var last = words.popLast() {
+                last.text += piece
+                words.append(last)
+            }
+            plain += piece
+            pendingTime = nil
+            rest = rest[nextTag...]
+        }
+        let trimmed = plain.trimmingCharacters(in: .whitespaces)
+        // Keep the word texts adding up to the line's text.
+        if let first = words.first {
+            words[0].text = String(first.text.drop { $0 == " " })
+        }
+        if let last = words.last {
+            words[words.count - 1].text = String(last.text.reversed().drop { $0 == " " }.reversed())
+        }
+        return (trimmed, words)
     }
 
     /// "mm:ss", "mm:ss.xx" or "mm:ss:xx" as seconds.

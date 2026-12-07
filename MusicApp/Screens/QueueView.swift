@@ -88,12 +88,14 @@ struct QueueView: View {
             Section("Next from \(music.upNext.contextName ?? music.playingFrom ?? "your list")") {
                 ForEach(Array(context.enumerated()), id: \.offset) { index, item in
                     ItemRow(item: item) { music.playContext(at: index) }
+                        .queueSwipes(item, music)
                 }
             }
         } else if let page = music.queuePage, !page.upcoming.isEmpty {
             Section("Next from \(music.playingFrom ?? "YouTube Music")") {
                 ForEach(page.upcoming) { entry in
                     ItemRow(item: entry.item, showsDuration: true) { music.play(entry: entry) }
+                        .queueSwipes(entry.item, music)
                 }
             }
         } else if let error = music.queueError {

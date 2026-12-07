@@ -68,10 +68,16 @@ struct HomeView: View {
         let radios = Mixes.artistRadios(history: history, now: now)
         let onRepeat = Mixes.onRepeat(history: history, now: now)
         let rediscover = Mixes.rediscover(history: history, now: now)
-        if !radios.isEmpty || onRepeat.count >= 3 || rediscover.count >= 3 {
+        let timeMix = Mixes.forThisTime(history: history, now: now)
+        if !radios.isEmpty || onRepeat.count >= 3 || rediscover.count >= 3 || timeMix != nil {
             SectionHeader("Made for you")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
+                    if let timeMix {
+                        MixCard(title: timeMix.title, subtitle: "What you play around this time", artwork: timeMix.items.first?.artwork(size: 400)) {
+                            music.shuffle(list: timeMix.items, name: timeMix.title)
+                        }
+                    }
                     if onRepeat.count >= 3 {
                         MixCard(title: "On repeat", subtitle: "\(onRepeat.count) songs you play most", artwork: onRepeat.first?.artwork(size: 400)) {
                             music.play(list: onRepeat, startingAt: 0, name: "On repeat")

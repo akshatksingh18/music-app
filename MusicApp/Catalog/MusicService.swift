@@ -26,6 +26,23 @@ final class MusicService {
         case endOfSong
     }
 
+    /// A Spotify import in progress or just finished.
+    private(set) var importProgress: ImportProgress?
+
+    struct ImportProgress: Equatable {
+        var total: Int
+        var done = 0
+        var matched = 0
+        /// "Title — Artist" of songs YouTube Music did not have, in order.
+        var missed: [String] = []
+        var finished = false
+        var cancelled = false
+        var playlistsMade = 0
+        var likedAdded = 0
+    }
+
+    @ObservationIgnored private var importTask: Task<Void, Never>?
+    @ObservationIgnored private var importMatches: [SpotifyTrack: MediaItem] = [:]
     @ObservationIgnored private var lyricsCache: [String: Lyrics?] = [:]
     @ObservationIgnored private var songLyricsCache: [String: SongLyrics] = [:]
 
@@ -275,6 +292,65 @@ final class MusicService {
         let id = library.createPlaylist(named: name)
         for song in songs { library.add(song, toPlaylist: id) }
         return id
+    }
+
+    // MARK: Spotify import
+
+    /// Finds each song of a Spotify export on YouTube Music (one songs search per song, a short
+    /// pause between them), then adds the liked songs and makes each playlist on the phone. Runs
+    /// on when the import screen closes; a cancel keeps what was matched so far.
+    func startImport(_ export: SpotifyExport) {
+        importTask?.cancel()
+        importProgress = ImportProgress(total: export.trackCount)
+        importTask = Task { [weak self] in
+            guard let self else { return }
+            var liked: [MediaItem] = []
+            for track in export.liked {
+                guard !Task.isCancelled else { break }
+                if let found = await find(track) { liked.append(found) }
+            }
+            importProgress?.likedAdded = library.like(liked)
+            for list in export.playlists {
+                guard !Task.isCancelled else { break }
+                var songs: [MediaItem] = []
+                for track in list.tracks {
+                    guard !Task.isCancelled else { break }
+                    if let found = await find(track) { songs.append(found) }
+                }
+                if !songs.isEmpty {
+                    library.createPlaylist(named: list.name, items: songs)
+                    importProgress?.playlistsMade += 1
+                }
+            }
+            importProgress?.finished = true
+        }
+    }
+
+    func cancelImport() {
+        importTask?.cancel()
+        importProgress?.cancelled = true
+    }
+
+    func clearImport() {
+        guard importProgress?.finished ?? true else { return }
+        importProgress = nil
+    }
+
+    private func find(_ track: SpotifyTrack) async -> MediaItem? {
+        defer { importProgress?.done += 1 }
+        if let known = importMatches[track] {
+            importProgress?.matched += 1
+            return known
+        }
+        let results = (try? await loadWithRetry(2) { try await self.search(track.query, filter: .songs) }) ?? []
+        try? await Task.sleep(for: .milliseconds(250))
+        guard let found = SpotifyExport.match(track, in: results) else {
+            importProgress?.missed.append(track.artist.isEmpty ? track.title : "\(track.title) — \(track.artist)")
+            return nil
+        }
+        importMatches[track] = found
+        importProgress?.matched += 1
+        return found
     }
 
     // MARK: Sleep timer

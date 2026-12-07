@@ -261,6 +261,20 @@ struct LoadProblem: View {
     }
 }
 
+extension View {
+    /// Swipe right on a song in a list: Play next (full swipe) or Add to queue.
+    func queueSwipes(_ item: MediaItem, _ music: MusicService) -> some View {
+        swipeActions(edge: .leading, allowsFullSwipe: true) {
+            if item.isTrack {
+                Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") { music.playNext(item) }
+                    .tint(Color.appAccent)
+                Button("Add to queue", systemImage: "text.append") { music.addToQueue(item) }
+                    .tint(.gray)
+            }
+        }
+    }
+}
+
 func formatTime(_ seconds: Double) -> String {
     guard seconds.isFinite, seconds >= 0 else { return "0:00" }
     let total = Int(seconds.rounded(.down))

@@ -51,6 +51,21 @@ final class LibraryStore {
         return id
     }
 
+    /// Adds songs to liked songs unless already there; returns how many were new.
+    @discardableResult
+    func like(_ items: [MediaItem]) -> Int {
+        let added = library.like(items)
+        save()
+        return added
+    }
+
+    @discardableResult
+    func createPlaylist(named name: String, items: [MediaItem]) -> UUID {
+        let id = library.createPlaylist(named: name, items: items, at: Date())
+        save()
+        return id
+    }
+
     func add(_ item: MediaItem, toPlaylist id: UUID) {
         library.add(item, toPlaylist: id, at: Date())
         save()

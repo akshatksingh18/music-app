@@ -144,6 +144,45 @@ public enum Mixes {
         }
     }
 
+    /// Songs played around this time of day (two hours either side) over the last 30 days, most
+    /// played first, with a name for the part of the day. Nil with fewer than five songs.
+    public static func forThisTime(history: [Play], now: Date, calendar: Calendar = .current, limit: Int = 40)
+        -> (title: String, items: [MediaItem])? {
+        let hour = calendar.component(.hour, from: now)
+        let cutoff = now.addingTimeInterval(-30 * 86_400)
+        let nearby = history.filter { play in
+            guard play.at >= cutoff else { return false }
+            let distance = abs(calendar.component(.hour, from: play.at) - hour)
+            return min(distance, 24 - distance) <= 2
+        }
+        var counts: [String: (Int, MediaItem)] = [:]
+        var order: [String] = []
+        for play in nearby {
+            guard let id = play.item.videoId else { continue }
+            if let existing = counts[id] {
+                counts[id] = (existing.0 + 1, existing.1)
+            } else {
+                counts[id] = (1, play.item)
+                order.append(id)
+            }
+        }
+        guard order.count >= 5 else { return nil }
+        let items = order.enumerated()
+            .sorted { counts[$0.element]!.0 != counts[$1.element]!.0 ? counts[$0.element]!.0 > counts[$1.element]!.0 : $0.offset < $1.offset }
+            .prefix(limit)
+            .map { counts[$0.element]!.1 }
+        return (partOfDay(hour) + " mix", items)
+    }
+
+    static func partOfDay(_ hour: Int) -> String {
+        switch hour {
+        case 5..<12: "Morning"
+        case 12..<17: "Afternoon"
+        case 17..<22: "Evening"
+        default: "Late night"
+        }
+    }
+
     /// Songs played recently, newest first, each once.
     public static func recentlyPlayed(history: [Play], limit: Int = 20) -> [MediaItem] {
         var seen = Set<String>()
@@ -155,5 +194,43 @@ public enum Mixes {
             if result.count == limit { break }
         }
         return result
+    }
+}
+
+/// The last seven days against the seven before them.
+public struct WeeklyRecap: Hashable, Sendable {
+    public var minutes: Int
+    public var previousMinutes: Int
+    public var plays: Int
+    public var topSong: SongPlays?
+    public var topArtist: ArtistPlays?
+    /// Artists first played this week (never in the history before it).
+    public var newArtists: [String]
+    public var streak: Int
+
+    /// Change in minutes against the week before, in percent; nil when that week had none.
+    public var change: Int? {
+        guard previousMinutes > 0 else { return nil }
+        return Int((Double(minutes - previousMinutes) / Double(previousMinutes) * 100).rounded())
+    }
+
+    public init(history: [Play], now: Date, calendar: Calendar = .current) {
+        let week = ListeningStats(history: history, days: 7, now: now, calendar: calendar)
+        let start = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: now)) ?? now
+        let earlier = history.filter { $0.at < start }
+        let lastWeekEnd = start.addingTimeInterval(-1)
+        let previous = ListeningStats(history: earlier, days: 7, now: lastWeekEnd, calendar: calendar)
+        minutes = week.minutes
+        previousMinutes = previous.minutes
+        plays = week.plays
+        topSong = week.topSongs.first
+        topArtist = week.topArtists.first
+        streak = week.streak
+        let known = Set(earlier.map { $0.item.artist.trimmingCharacters(in: .whitespaces) })
+        var seen = Set<String>()
+        newArtists = history.filter { $0.at >= start && $0.at <= now }
+            .reversed()
+            .map { $0.item.artist.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && !known.contains($0) && seen.insert($0).inserted }
     }
 }

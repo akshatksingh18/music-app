@@ -32,6 +32,7 @@ struct StatsView: View {
                 .pickerStyle(.segmented)
                 .padding(.vertical, 12)
 
+                recapCard
                 if stats.plays == 0 {
                     Text("Nothing played in the last \(period.title). Stats come from what you play in this app.")
                         .foregroundStyle(.secondary).padding(.vertical, 30)
@@ -46,6 +47,45 @@ struct StatsView: View {
             .padding(.bottom, 24)
         }
         .navigationTitle("Your stats")
+    }
+
+    /// This week against last week, top song and artist, artists new this week.
+    @ViewBuilder
+    private var recapCard: some View {
+        let recap = WeeklyRecap(history: library.library.history, now: Date())
+        if recap.plays > 0 {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Your week").font(.headline)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("\(recap.minutes)").font(.largeTitle.bold().monospacedDigit())
+                    Text("minutes").foregroundStyle(.secondary)
+                    if let change = recap.change {
+                        Text(change >= 0 ? "▲ \(change)%" : "▼ \(-change)%")
+                            .font(.footnote.bold())
+                            .foregroundStyle(change >= 0 ? Color.appAccent : .secondary)
+                        Text("vs last week").font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                if let song = recap.topSong {
+                    Label("Top song: \(song.item.title) (\(song.plays)×)", systemImage: "music.note").font(.subheadline)
+                }
+                if let artist = recap.topArtist {
+                    Label("Top artist: \(artist.name)", systemImage: "person").font(.subheadline)
+                }
+                if !recap.newArtists.isEmpty {
+                    Label("New to you: " + recap.newArtists.prefix(3).joined(separator: ", ")
+                        + (recap.newArtists.count > 3 ? " and \(recap.newArtists.count - 3) more" : ""), systemImage: "sparkles")
+                        .font(.subheadline)
+                }
+                if recap.streak > 1 {
+                    Label("\(recap.streak)-day listening streak", systemImage: "flame").font(.subheadline)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 12))
+            .padding(.bottom, 14)
+        }
     }
 
     private func numbers(_ stats: ListeningStats) -> some View {
