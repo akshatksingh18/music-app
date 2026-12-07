@@ -359,3 +359,12 @@ test('the offline wrappers pass every buffer through and copy only audio', () =>
   `, context);
   assert.deepEqual(Array.from(result), [2, 2, 1, 2, 'ftyp,moof', 'synthetic01', 1, 1, true]);
 });
+
+test('page errors name a failed load by element and host, never its path', () => {
+  const { result: describe } = load(['core.js'], '__musicApp.describeError', { URL });
+  assert.equal(describe({ message: 'boom' }), 'boom');
+  assert.equal(describe({ type: 'error', target: { tagName: 'IMG', src: 'https://ads.example.test/pagead/x?id=1' } }),
+    'img failed to load from ads.example.test');
+  assert.equal(describe({ type: 'error', target: { tagName: 'SCRIPT', src: '' } }), 'script failed to load');
+  assert.equal(describe({ type: 'error' }), 'error');
+});

@@ -563,7 +563,10 @@ final class PlayerController {
     private func activateAudioSession() {
         do {
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .default)
+            // Mixable: the page's audio plays in WebKit's own process with its own session. Since
+            // iOS 27 a non-mixable app session starting the silent keep-alive interrupts it, and
+            // WebKit pauses the song about two seconds in (build 13 on the phone, 7 December).
+            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
             try session.setActive(true)
         } catch {
             record("Audio session: \(error.localizedDescription)")

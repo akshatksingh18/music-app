@@ -60,8 +60,23 @@
     errorsSent += 1;
     api.log(`Page error: ${String(text).slice(0, 200)}`);
   };
+  // A failed image or script load has no message: name the element and host instead (blocked
+  // ad requests show up here too).
+  const describeError = (event) => {
+    if (!event) return 'unknown';
+    if (event.message) return event.message;
+    const target = event.target;
+    const src = target && (target.currentSrc || target.src || target.href);
+    if (target && target.tagName) {
+      let host = '';
+      try { host = src ? new URL(String(src)).host : ''; } catch (_) { host = ''; }
+      return `${String(target.tagName).toLowerCase()} failed to load${host ? ` from ${host}` : ''}`;
+    }
+    return event.type || 'unknown';
+  };
+  api.describeError = describeError;
   if (typeof win.addEventListener === 'function') {
-    win.addEventListener('error', (event) => reportError(event && (event.message || event.type)), true);
+    win.addEventListener('error', (event) => reportError(describeError(event)), true);
     win.addEventListener('unhandledrejection', (event) => {
       const reason = event && event.reason;
       reportError(`unhandled rejection: ${reason && reason.message ? reason.message : reason}`);
