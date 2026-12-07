@@ -44,7 +44,7 @@ final class DiscoveryTests: XCTestCase {
     func testSuggestionsTakeRadiosInTurnWithoutPlaylistSongsOrRepeats() {
         let radios = [[song("a"), song("b"), song("c")], [song("b"), song("d")], [song("x")]]
         let picked = PlaylistSuggestions.pick(from: radios, excluding: ["a", "x"], limit: 10)
-        XCTAssertEqual(picked.compactMap(\.videoId), ["b", "c", "d"])
+        XCTAssertEqual(picked.compactMap(\.videoId), ["b", "d", "c"], "second songs of each radio come before third ones")
         XCTAssertEqual(PlaylistSuggestions.pick(from: radios, excluding: [], limit: 2).compactMap(\.videoId), ["a", "b"])
     }
 
