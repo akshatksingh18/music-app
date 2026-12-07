@@ -21,6 +21,8 @@ struct HomeView: View {
                 } else if shelves.isEmpty {
                     ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
                 }
+                recentlyPlayed
+                madeForYou
                 ForEach(shelves) { shelf in
                     ShelfView(shelf: shelf)
                 }
@@ -40,6 +42,56 @@ struct HomeView: View {
         .task(id: player.state.loggedIn) { await load() }
     }
 
+    /// The last songs played, each once; tapping one plays it with its radio.
+    @ViewBuilder
+    private var recentlyPlayed: some View {
+        let recent = Mixes.recentlyPlayed(history: library.library.history, limit: 12)
+        if !recent.isEmpty {
+            SectionHeader(title: "Recently played") {
+                NavigationLink("History", value: Route.history)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(recent) { item in
+                        ItemCard(item: item, size: 110) { music.play(item, from: "Recently played") }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Lists made on the phone from what was played: a mix per top artist, On repeat, Rediscover.
+    @ViewBuilder
+    private var madeForYou: some View {
+        let history = library.library.history
+        let now = Date()
+        let radios = Mixes.artistRadios(history: history, now: now)
+        let onRepeat = Mixes.onRepeat(history: history, now: now)
+        let rediscover = Mixes.rediscover(history: history, now: now)
+        if !radios.isEmpty || onRepeat.count >= 3 || rediscover.count >= 3 {
+            SectionHeader("Made for you")
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    if onRepeat.count >= 3 {
+                        MixCard(title: "On repeat", subtitle: "\(onRepeat.count) songs you play most", artwork: onRepeat.first?.artwork(size: 400)) {
+                            music.play(list: onRepeat, startingAt: 0, name: "On repeat")
+                        }
+                    }
+                    ForEach(radios) { radio in
+                        MixCard(title: radio.title, subtitle: radio.subtitle, artwork: radio.artwork(size: 400)) {
+                            music.play(radio, from: radio.title)
+                        }
+                    }
+                    if rediscover.count >= 3 {
+                        MixCard(title: "Rediscover", subtitle: "Played before, not lately", artwork: rediscover.first?.artwork(size: 400)) {
+                            music.shuffle(list: rediscover, name: "Rediscover")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private var yourPlaylists: some View {
         let local = library.library.playlists
@@ -48,7 +100,7 @@ struct HomeView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(local) { playlist in
-                        NavigationLink(value: Route.playlist(playlist.id)) {
+                        NavigationLink(value: Route.localPlaylist(playlist.id)) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Artwork(url: playlist.items.first?.artwork(size: 400), size: 120)
                                 Text(playlist.name).font(.subheadline).lineLimit(1)
@@ -59,7 +111,7 @@ struct HomeView: View {
                         .buttonStyle(.plain)
                     }
                     ForEach(savedPlaylists) { item in
-                        ItemCard(item: item, size: 120) { music.play(item) }
+                        ItemCard(item: item, size: 120) { screens.openOrPlay(item, music) }
                     }
                 }
             }
@@ -83,6 +135,7 @@ struct HomeView: View {
 struct ShelfView: View {
     let shelf: Shelf
     @Environment(MusicService.self) private var music
+    @Environment(AppScreens.self) private var screens
 
     var body: some View {
         if shelf.style == .rows {
@@ -97,15 +150,7 @@ struct ShelfView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(shelf.items) { item in
-                        if item.kind == .artist {
-                            NavigationLink(value: Route.artist(item.title)) {
-                                ItemCard(item: item, size: 140) {}
-                                    .allowsHitTesting(false)
-                            }
-                            .buttonStyle(.plain)
-                        } else {
-                            ItemCard(item: item, size: 140) { open(item) }
-                        }
+                        ItemCard(item: item, size: 140) { open(item) }
                     }
                 }
             }
@@ -116,7 +161,36 @@ struct ShelfView: View {
         if item.isTrack, shelf.style == .rows, let index = shelf.items.firstIndex(of: item) {
             music.play(list: shelf.items, startingAt: index, name: shelf.title)
         } else {
-            music.play(item)
+            screens.openOrPlay(item, music)
         }
+    }
+}
+
+/// A list made on the phone: artwork with a play badge, title and what it is.
+struct MixCard: View {
+    let title: String
+    let subtitle: String
+    let artwork: URL?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 4) {
+                Artwork(url: artwork, size: 140)
+                    .overlay(alignment: .bottomTrailing) {
+                        Image(systemName: "play.fill")
+                            .font(.footnote)
+                            .foregroundStyle(.white)
+                            .frame(width: 30, height: 30)
+                            .background(Color.appAccent, in: Circle())
+                            .padding(8)
+                    }
+                Text(title).font(.subheadline).lineLimit(1)
+                Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            }
+            .frame(width: 140, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }

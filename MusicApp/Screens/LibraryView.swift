@@ -85,8 +85,15 @@ struct LibraryView: View {
             }
         }
         .buttonStyle(.plain)
+        NavigationLink(value: Route.stats) {
+            LibraryRow(title: "Your stats", subtitle: statsLine) {
+                Image(systemName: "chart.bar").frame(width: 56, height: 56)
+                    .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
+            }
+        }
+        .buttonStyle(.plain)
         ForEach(library.library.playlists) { playlist in
-            NavigationLink(value: Route.playlist(playlist.id)) {
+            NavigationLink(value: Route.localPlaylist(playlist.id)) {
                 LibraryRow(title: playlist.name, subtitle: "\(playlist.items.count) songs · your playlist") {
                     Artwork(url: playlist.items.first?.thumbnail, size: 56, corner: 6)
                 }
@@ -94,7 +101,7 @@ struct LibraryView: View {
             .buttonStyle(.plain)
         }
         ForEach(savedPlaylists) { item in
-            Button { music.play(item) } label: {
+            Button { screens.openOrPlay(item, music) } label: {
                 LibraryRow(title: item.title, subtitle: "saved in YouTube Music") {
                     Artwork(url: item.thumbnail, size: 56, corner: 6)
                 }
@@ -108,7 +115,7 @@ struct LibraryView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(top) { artist in
-                        NavigationLink(value: Route.artist(artist.name)) {
+                        NavigationLink(value: artistRoute(artist)) {
                             VStack(spacing: 6) {
                                 Artwork(url: artist.sample.thumbnail, size: 84, circle: true)
                                 Text(artist.name).font(.caption).lineLimit(1)
@@ -150,7 +157,7 @@ struct LibraryView: View {
                 .task { await loadAlbums() }
         } else {
             ForEach(savedAlbums) { item in
-                ItemRow(item: item) { music.play(item) }
+                ItemRow(item: item) { screens.openOrPlay(item, music) }
             }
         }
     }
@@ -162,13 +169,26 @@ struct LibraryView: View {
             Text("The artists you play most appear here.").foregroundStyle(.secondary).padding(.vertical, 30)
         }
         ForEach(top) { artist in
-            NavigationLink(value: Route.artist(artist.name)) {
+            NavigationLink(value: artistRoute(artist)) {
                 LibraryRow(title: artist.name, subtitle: "\(artist.plays) plays") {
                     Artwork(url: artist.sample.thumbnail, size: 56, circle: true)
                 }
             }
             .buttonStyle(.plain)
         }
+    }
+
+    private var statsLine: String {
+        let week = ListeningStats(history: library.library.history, days: 7, now: Date())
+        let streak = week.streak > 1 ? " · \(week.streak)-day streak" : ""
+        return "\(week.minutes) minutes this week" + streak
+    }
+
+    /// The artist's YouTube Music page when a played song linked it, else a songs search.
+    private func artistRoute(_ artist: ArtistPlays) -> Route {
+        let linked = library.library.history.first { $0.item.artist == artist.name && $0.item.artistId != nil }?.item.artistId
+        guard let linked else { return .artistSongs(artist.name) }
+        return .artist(MediaItem(kind: .artist, title: artist.name, browseId: linked))
     }
 
     private func loadAlbums() async {

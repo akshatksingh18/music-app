@@ -17,6 +17,17 @@ final class MusicService {
     /// The page's queue for the song playing, loaded by the Queue screen.
     private(set) var queuePage: QueuePage?
     private(set) var queueError: String?
+    /// The song playing with its artist and album links, once the page's queue for it loaded.
+    private(set) var current: MediaItem?
+    private(set) var sleepTimer: SleepTimer?
+
+    enum SleepTimer: Equatable {
+        case at(Date)
+        case endOfSong
+    }
+
+    @ObservationIgnored private var lyricsCache: [String: Lyrics?] = [:]
+    @ObservationIgnored private var sleepTask: Task<Void, Never>?
 
     init(player: PlayerController, library: LibraryStore) {
         self.player = player
@@ -68,17 +79,63 @@ final class MusicService {
         }
     }
 
-    /// Loads the page's queue for the song playing.
+    /// An album or playlist page.
+    func collection(_ browseId: String) async throws -> CollectionPage {
+        let page = try await fetch("browse", ["browseId": browseId]) { CatalogParser.collection(in: $0) }
+        guard let page else { throw PlayerController.PageError.noAnswer }
+        return page
+    }
+
+    /// An artist page.
+    func artist(_ browseId: String) async throws -> ArtistPage {
+        let page = try await fetch("browse", ["browseId": browseId]) { CatalogParser.artist(in: $0) }
+        guard let page else { throw PlayerController.PageError.noAnswer }
+        return page
+    }
+
+    /// What YouTube Music suggests for the text typed so far.
+    func suggestions(_ text: String) async throws -> SearchSuggestions {
+        try await fetch("music/get_search_suggestions", ["input": text]) { CatalogParser.suggestions(in: $0) }
+    }
+
+    /// The song's lyrics from YouTube Music (plain text), or nil when it has none.
+    func lyrics(for videoId: String) async throws -> Lyrics? {
+        if let cached = lyricsCache[videoId] { return cached }
+        let browseId: String?
+        if let page = queuePage, page.current?.videoId == videoId {
+            browseId = page.lyricsBrowseId
+        } else {
+            browseId = try await fetch("next", ["videoId": videoId, "isAudioOnly": true]) { CatalogParser.lyricsBrowseId(in: $0) }
+        }
+        guard let browseId else {
+            lyricsCache[videoId] = .some(nil)
+            return nil
+        }
+        let lyrics = try await fetch("browse", ["browseId": browseId]) { CatalogParser.lyrics(in: $0) }
+        lyricsCache[videoId] = .some(lyrics)
+        return lyrics
+    }
+
+    /// Loads the page's queue for the song playing, and with it the song's artist and album links.
     func loadQueue() async {
         guard let videoId = player.state.videoId else {
             queuePage = nil
+            current = nil
             return
         }
         var body: [String: Any] = ["videoId": videoId, "isAudioOnly": true]
         if let list = player.state.playlistId { body["playlistId"] = list }
         do {
-            queuePage = try await fetch("next", body) { CatalogParser.queue(in: $0) }
+            let page = try await fetch("next", body) { CatalogParser.queue(in: $0) }
+            guard player.state.videoId == videoId else { return }
+            queuePage = page
             queueError = nil
+            if let playing = page?.current, playing.videoId == videoId {
+                current = playing
+                library.enrich(playing)
+            } else {
+                current = nil
+            }
         } catch {
             queueError = PlayerController.describe(error)
         }
@@ -104,10 +161,13 @@ final class MusicService {
             player.play(videoId: videoId, playlistId: item.playlistId ?? item.radioPlaylistId)
             playingFrom = context ?? "\(item.title) radio"
         case .album, .playlist:
-            guard let list = item.playlistId else { return }
+            guard let list = item.playlistId else {
+                if let browseId = item.browseId { Task { await playPage(browseId, name: item.title, shuffled: false) } }
+                return
+            }
             upNext.endContext()
-            player.play(videoId: nil, playlistId: list)
-            playingFrom = item.title
+            player.play(videoId: item.videoId, playlistId: list)
+            playingFrom = context ?? item.title
         case .artist, .unknown:
             return
         }
@@ -126,6 +186,92 @@ final class MusicService {
 
     func shuffle(list: [MediaItem], name: String) {
         play(list: list.filter { $0.videoId != nil }.shuffled(), startingAt: 0, name: name)
+    }
+
+    /// Shuffles an album or playlist: its page's tracks in a random order, or YouTube Music's own
+    /// shuffle when the page cannot be read.
+    func shufflePlay(_ item: MediaItem) {
+        let browseId = item.browseId ?? item.playlistId.map { "VL" + $0 }
+        Task {
+            if let browseId, await playPage(browseId, name: item.title, shuffled: true) { return }
+            play(item)
+            try? await Task.sleep(for: .seconds(3))
+            player.command("shuffle")
+        }
+    }
+
+    /// Plays the tracks of an album or playlist page as a list from the phone.
+    @discardableResult
+    func playPage(_ browseId: String, name: String, shuffled: Bool) async -> Bool {
+        guard let page = try? await collection(browseId), !page.tracks.isEmpty else { return false }
+        if shuffled {
+            shuffle(list: page.tracks, name: name)
+        } else if let list = page.playlistId, let first = page.tracks.first?.videoId {
+            upNext.endContext()
+            player.play(videoId: first, playlistId: list)
+            playingFrom = name
+            syncUpNext()
+        } else {
+            play(list: page.tracks, startingAt: 0, name: name)
+        }
+        return true
+    }
+
+    /// Plays a track of an album or playlist page with the rest of that list after it.
+    func play(track index: Int, of page: CollectionPage) {
+        guard page.tracks.indices.contains(index), let videoId = page.tracks[index].videoId else { return }
+        if let list = page.playlistId {
+            upNext.endContext()
+            player.play(videoId: videoId, playlistId: list)
+            playingFrom = page.title
+            syncUpNext()
+        } else {
+            play(list: page.tracks, startingAt: index, name: page.title)
+        }
+    }
+
+    /// Saves the song playing and everything queued after it as a playlist on the phone.
+    @discardableResult
+    func saveQueue(named name: String) -> UUID {
+        var songs: [MediaItem] = []
+        if let playing = current ?? player.state.item { songs.append(playing) }
+        songs += upNext.queued
+        songs += upNext.context.isEmpty ? (queuePage?.upcoming.map(\.item) ?? []) : upNext.context
+        let id = library.createPlaylist(named: name)
+        for song in songs { library.add(song, toPlaylist: id) }
+        return id
+    }
+
+    // MARK: Sleep timer
+
+    /// Pauses at a time or at the end of the song playing; nil turns the timer off.
+    func setSleepTimer(_ timer: SleepTimer?) {
+        sleepTask?.cancel()
+        sleepTimer = timer
+        guard let timer else { return }
+        let startedOn = player.state.trackKey
+        sleepTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, !Task.isCancelled else { return }
+                let now = Date()
+                let state = player.state
+                let due: Bool
+                switch timer {
+                case .at(let date):
+                    due = now >= date
+                case .endOfSong:
+                    // Just before the end, or right after the next song started if that was missed.
+                    let nearEnd = state.duration > 0 && !state.adShowing && player.position(at: now) >= state.duration - 1.2
+                    due = nearEnd || (!state.title.isEmpty && state.trackKey != startedOn)
+                }
+                if due {
+                    if state.isPlaying { player.control(.pause) }
+                    sleepTimer = nil
+                    return
+                }
+            }
+        }
     }
 
     func startRadio(_ item: MediaItem) {

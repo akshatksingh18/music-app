@@ -5,6 +5,7 @@ import SwiftUI
 struct SearchView: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
+    @Environment(AppScreens.self) private var screens
 
     @State private var query = ""
     @State private var submitted = ""
@@ -14,13 +15,16 @@ struct SearchView: View {
     @State private var moods: [MoodGroup] = []
     @State private var loading = false
     @State private var problem: String?
+    @State private var suggestions = SearchSuggestions()
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 field
-                if submitted.isEmpty {
+                if fieldFocused, !query.isEmpty, query != submitted {
+                    suggestionList
+                } else if submitted.isEmpty {
                     recent
                     moodGrid
                 } else {
@@ -42,6 +46,46 @@ struct SearchView: View {
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle("Search")
         .task { if moods.isEmpty { moods = (try? await loadWithRetry { try await music.moods() }) ?? [] } }
+        .task(id: query) {
+            let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else {
+                suggestions = SearchSuggestions()
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(250))
+            guard !Task.isCancelled, let found = try? await music.suggestions(text) else { return }
+            if query.trimmingCharacters(in: .whitespacesAndNewlines) == text { suggestions = found }
+        }
+    }
+
+    /// YouTube Music's suggestions while typing: searches first, then songs, artists and lists.
+    @ViewBuilder
+    private var suggestionList: some View {
+        ForEach(suggestions.queries, id: \.self) { text in
+            Button {
+                query = text
+                run()
+            } label: {
+                HStack {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    Text(text)
+                    Spacer()
+                    Image(systemName: "arrow.up.left").foregroundStyle(.secondary).font(.footnote)
+                }
+                .padding(.vertical, 9)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        if !suggestions.items.isEmpty {
+            Divider().padding(.vertical, 6)
+            ForEach(suggestions.items) { item in
+                ItemRow(item: item) {
+                    fieldFocused = false
+                    screens.openOrPlay(item, music)
+                }
+            }
+        }
     }
 
     private var field: some View {
@@ -164,7 +208,7 @@ struct SearchView: View {
             SectionHeader(title)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
-                    ForEach(items) { item in ItemCard(item: item, size: 120) { music.play(item) } }
+                    ForEach(items) { item in ItemCard(item: item, size: 120) { screens.openOrPlay(item, music) } }
                 }
             }
         }
@@ -172,18 +216,11 @@ struct SearchView: View {
 
     @ViewBuilder
     private func row(_ item: MediaItem, in list: [MediaItem]) -> some View {
-        if item.kind == .artist {
-            NavigationLink(value: Route.artist(item.title)) {
-                ItemRow(item: item) {}.allowsHitTesting(false)
-            }
-            .buttonStyle(.plain)
-        } else {
-            ItemRow(item: item, showsDuration: true) {
-                if item.isTrack, let index = list.firstIndex(of: item), filter == .songs {
-                    music.play(list: list, startingAt: index, name: "Search: \(submitted)")
-                } else {
-                    music.play(item)
-                }
+        ItemRow(item: item, showsDuration: true) {
+            if item.isTrack, let index = list.firstIndex(of: item), filter == .songs {
+                music.play(list: list, startingAt: index, name: "Search: \(submitted)")
+            } else {
+                screens.openOrPlay(item, music)
             }
         }
     }
@@ -216,6 +253,7 @@ struct SearchView: View {
 private struct TopResult: View {
     let item: MediaItem
     @Environment(MusicService.self) private var music
+    @Environment(AppScreens.self) private var screens
 
     var body: some View {
         HStack(spacing: 14) {
@@ -225,9 +263,12 @@ private struct TopResult: View {
                 Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 HStack(spacing: 8) {
                     if item.kind == .artist {
-                        NavigationLink("Songs", value: Route.artist(item.title)).buttonStyle(.borderedProminent)
+                        Button("Open", systemImage: "person") { screens.openOrPlay(item, music) }.buttonStyle(.borderedProminent)
                     } else {
                         Button("Play", systemImage: "play.fill") { music.play(item) }.buttonStyle(.borderedProminent)
+                        if let route = AppScreens.route(for: item) {
+                            Button("Open") { screens.open(route) }.buttonStyle(.bordered)
+                        }
                     }
                     if item.isTrack {
                         Button("Radio", systemImage: "dot.radiowaves.left.and.right") { music.startRadio(item) }.buttonStyle(.bordered)

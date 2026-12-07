@@ -1,0 +1,228 @@
+import MusicCore
+import SwiftUI
+
+/// An album or playlist from YouTube Music: artwork, title, Play and Shuffle, its tracks, and
+/// the shelves YouTube Music puts under them.
+struct CollectionView: View {
+    let item: MediaItem
+    @Environment(MusicService.self) private var music
+    @Environment(PlayerController.self) private var player
+    @Environment(AppScreens.self) private var screens
+    @State private var page: CollectionPage?
+    @State private var problem: String?
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if let page {
+                    header(page)
+                    ForEach(Array(page.tracks.enumerated()), id: \.offset) { index, track in
+                        TrackRow(
+                            track: track, number: page.kind == .album ? index + 1 : nil,
+                            isCurrent: track.videoId != nil && track.videoId == player.state.videoId
+                        ) { music.play(track: index, of: page) }
+                    }
+                    if page.tracks.isEmpty {
+                        Text("This list has no songs to show.").foregroundStyle(.secondary).padding(.vertical, 30)
+                    }
+                    ForEach(page.more) { ShelfView(shelf: $0) }
+                } else if let problem {
+                    LoadProblem(message: problem) { Task { await load() } }
+                } else {
+                    ProgressView().frame(maxWidth: .infinity).padding(.vertical, 80)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
+        }
+        .navigationTitle(page?.title ?? item.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("More", systemImage: "ellipsis.circle") { ItemActions(item: playable) }
+            }
+        }
+        .task { if page == nil { await load() } }
+    }
+
+    /// The list as one item, for its menu.
+    private var playable: MediaItem {
+        var list = item
+        if let page {
+            list.playlistId = page.playlistId ?? list.playlistId
+            list.thumbnail = page.thumbnail ?? list.thumbnail
+        }
+        return list
+    }
+
+    private func header(_ page: CollectionPage) -> some View {
+        VStack(spacing: 10) {
+            Artwork(url: MediaItem(kind: .album, title: "", thumbnail: page.thumbnail).artwork(size: 600), size: 220, corner: 10)
+            Text(page.title).font(.title2.bold()).multilineTextAlignment(.center)
+            if !page.artist.isEmpty {
+                if let artistId = page.artistId {
+                    Button(page.artist) {
+                        screens.open(.artist(MediaItem(kind: .artist, title: page.artist, browseId: artistId)))
+                    }
+                    .font(.headline)
+                    .foregroundStyle(Color.appAccent)
+                } else {
+                    Text(page.artist).font(.headline).foregroundStyle(.secondary)
+                }
+            }
+            Text([page.subtitle, page.detail].filter { !$0.isEmpty }.joined(separator: " · "))
+                .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            HStack(spacing: 10) {
+                Button("Play", systemImage: "play.fill") { music.play(track: 0, of: page) }
+                    .buttonStyle(.borderedProminent)
+                Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: page.tracks, name: page.title) }
+                    .buttonStyle(.bordered)
+            }
+            .disabled(page.tracks.isEmpty)
+            .padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
+    }
+
+    private func load() async {
+        guard let browseId = item.browseId else {
+            problem = "This list has no page on YouTube Music."
+            return
+        }
+        do {
+            page = try await music.collection(browseId)
+            problem = nil
+        } catch {
+            problem = "This list did not load: \(PlayerController.describe(error))"
+        }
+    }
+}
+
+/// One track of an album or playlist: number (albums) or artwork, title, artist, length, menu.
+private struct TrackRow: View {
+    let track: MediaItem
+    let number: Int?
+    let isCurrent: Bool
+    let action: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: action) {
+                HStack(spacing: 12) {
+                    if let number {
+                        Text("\(number)").font(.callout.monospacedDigit()).foregroundStyle(.secondary).frame(width: 24)
+                    } else {
+                        Artwork(url: track.thumbnail, size: 44, corner: 5)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(track.title).lineLimit(1).foregroundStyle(isCurrent ? Color.appAccent : .primary)
+                        Text(track.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    if let duration = track.duration {
+                        Text(formatTime(duration)).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Menu {
+                ItemActions(item: track)
+            } label: {
+                Image(systemName: "ellipsis").foregroundStyle(.secondary).frame(width: 32, height: 40)
+            }
+        }
+        .padding(.vertical, 4)
+        .contextMenu { ItemActions(item: track) }
+    }
+}
+
+/// An artist from YouTube Music: photo, Shuffle and Mix, top songs, albums, singles, videos
+/// and similar artists.
+struct ArtistView: View {
+    let item: MediaItem
+    @Environment(MusicService.self) private var music
+    @Environment(LibraryStore.self) private var library
+    @Environment(AppScreens.self) private var screens
+    @State private var page: ArtistPage?
+    @State private var problem: String?
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if let page {
+                    header(page)
+                    ForEach(page.shelves) { shelf in
+                        if shelf.title == "Top songs" {
+                            SectionHeader(title: "Top songs") {
+                                if let songs = page.songsBrowseId {
+                                    Button("All") {
+                                        screens.open(.collection(MediaItem(kind: .playlist, title: "\(page.name): songs", browseId: songs)))
+                                    }
+                                }
+                            }
+                            ForEach(Array(shelf.items.prefix(5).enumerated()), id: \.offset) { index, song in
+                                ItemRow(item: song, isCurrent: false) {
+                                    music.play(list: shelf.items, startingAt: index, name: "\(page.name): top songs")
+                                }
+                            }
+                        } else {
+                            ShelfView(shelf: shelf)
+                        }
+                    }
+                    let played = library.library.history.filter { $0.item.artist == page.name }.count
+                    if played > 0 {
+                        Text("You played \(page.name) \(played) time\(played == 1 ? "" : "s") in the last \(LocalLibrary.historyDays) days.")
+                            .font(.footnote).foregroundStyle(.secondary).padding(.top, 20)
+                    }
+                } else if let problem {
+                    LoadProblem(message: problem) { Task { await load() } }
+                } else {
+                    ProgressView().frame(maxWidth: .infinity).padding(.vertical, 80)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
+        }
+        .navigationTitle(page?.name ?? item.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .task { if page == nil { await load() } }
+    }
+
+    private func header(_ page: ArtistPage) -> some View {
+        VStack(spacing: 10) {
+            Artwork(url: MediaItem(kind: .artist, title: "", thumbnail: page.thumbnail).artwork(size: 600), size: 180, circle: true)
+            Text(page.name).font(.largeTitle.bold()).multilineTextAlignment(.center)
+            if !page.detail.isEmpty {
+                Text(page.detail).font(.caption).foregroundStyle(.secondary)
+            }
+            HStack(spacing: 10) {
+                if let shuffle = page.shuffle {
+                    Button("Shuffle", systemImage: "shuffle") { music.play(shuffle, from: "\(page.name): shuffle") }
+                        .buttonStyle(.borderedProminent)
+                }
+                if let radio = page.radio {
+                    Button("Mix", systemImage: "dot.radiowaves.left.and.right") { music.play(radio, from: "\(page.name) mix") }
+                        .buttonStyle(.bordered)
+                }
+            }
+            .padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
+    }
+
+    private func load() async {
+        guard let browseId = item.browseId else {
+            problem = "This artist has no page on YouTube Music."
+            return
+        }
+        do {
+            page = try await music.artist(browseId)
+            problem = nil
+        } catch {
+            problem = "This artist did not load: \(PlayerController.describe(error))"
+        }
+    }
+}

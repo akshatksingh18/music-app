@@ -77,6 +77,34 @@ final class LibraryStore {
         save()
     }
 
+    /// Adds the artist and album links YouTube Music gave for a song to its copies in the library
+    /// (history, liked songs, playlists), so their menus can open those pages.
+    func enrich(_ item: MediaItem) {
+        guard let videoId = item.videoId, item.artistId != nil || item.albumId != nil else { return }
+        var changed = false
+        func fill(_ target: inout MediaItem) {
+            guard target.videoId == videoId else { return }
+            if target.artistId == nil, let artistId = item.artistId {
+                target.artistId = artistId
+                changed = true
+            }
+            if target.albumId == nil, let albumId = item.albumId {
+                target.albumId = albumId
+                changed = true
+            }
+            if target.album.isEmpty, !item.album.isEmpty {
+                target.album = item.album
+                changed = true
+            }
+        }
+        for index in library.history.indices.prefix(5) { fill(&library.history[index].item) }
+        for index in library.liked.indices { fill(&library.liked[index]) }
+        for list in library.playlists.indices {
+            for index in library.playlists[list].items.indices { fill(&library.playlists[list].items[index]) }
+        }
+        if changed { save() }
+    }
+
     func playlist(_ id: UUID) -> LocalPlaylist? {
         library.playlists.first { $0.id == id }
     }

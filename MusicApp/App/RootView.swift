@@ -6,9 +6,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(PlayerController.self) private var player
     @Environment(AppScreens.self) private var screens
-
-    enum AppTab: Hashable { case home, search, library }
-    @State private var tab: AppTab = .home
+    @Environment(MusicService.self) private var music
 
     var body: some View {
         @Bindable var screens = screens
@@ -24,18 +22,21 @@ struct RootView: View {
         }
         .sheet(isPresented: $screens.showPlayer) { PlayerView() }
         .sheet(isPresented: $screens.showSettings) { SettingsView() }
+        // The song's artist and album links and lyrics tab, for its menus and the player.
+        .task(id: player.state.videoId) { await music.loadQueue() }
     }
 
     private var tabs: some View {
-        TabView(selection: $tab) {
-            SwiftUI.Tab("Home", systemImage: "house", value: AppTab.home) {
-                NavigationStack { HomeView().withRoutes() }
+        @Bindable var screens = screens
+        return TabView(selection: $screens.tab) {
+            SwiftUI.Tab("Home", systemImage: "house", value: AppScreens.Tab.home) {
+                NavigationStack(path: $screens.homePath) { HomeView().withRoutes() }
             }
-            SwiftUI.Tab("Search", systemImage: "magnifyingglass", value: AppTab.search) {
-                NavigationStack { SearchView().withRoutes() }
+            SwiftUI.Tab("Search", systemImage: "magnifyingglass", value: AppScreens.Tab.search) {
+                NavigationStack(path: $screens.searchPath) { SearchView().withRoutes() }
             }
-            SwiftUI.Tab("Library", systemImage: "books.vertical", value: AppTab.library) {
-                NavigationStack { LibraryView().withRoutes() }
+            SwiftUI.Tab("Library", systemImage: "books.vertical", value: AppScreens.Tab.library) {
+                NavigationStack(path: $screens.libraryPath) { LibraryView().withRoutes() }
             }
         }
         .tabViewBottomAccessory { MiniPlayer() }
@@ -66,9 +67,12 @@ private extension View {
         navigationDestination(for: Route.self) { route in
             switch route {
             case .mood(let mood): MoodView(mood: mood)
-            case .artist(let name): ArtistSongsView(name: name)
+            case .artist(let item): ArtistView(item: item)
+            case .artistSongs(let name): ArtistSongsView(name: name)
+            case .collection(let item): CollectionView(item: item)
             case .history: HistoryView()
-            case .playlist(let id): LocalPlaylistView(id: id)
+            case .localPlaylist(let id): LocalPlaylistView(id: id)
+            case .stats: StatsView()
             }
         }
     }

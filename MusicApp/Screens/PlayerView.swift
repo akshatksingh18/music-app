@@ -10,6 +10,18 @@ struct PlayerView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var scrubbing: Double?
+    @State private var showLyrics = false
+
+    /// The song playing, with its artist and album links once they loaded.
+    private var nowPlaying: MediaItem? {
+        guard let item = player.state.item else { return nil }
+        if let current = music.current, current.videoId == item.videoId {
+            var merged = current
+            merged.thumbnail = item.thumbnail ?? current.thumbnail
+            return merged
+        }
+        return item
+    }
 
     var body: some View {
         @Bindable var screens = screens
@@ -17,7 +29,11 @@ struct PlayerView: View {
         VStack(spacing: 0) {
             header
             Spacer(minLength: 12)
-            artwork(state)
+            if showLyrics {
+                LyricsPanel(videoId: state.videoId)
+            } else {
+                artwork(state)
+            }
             Spacer(minLength: 20)
             titleRow(state)
             scrubber(state)
@@ -44,7 +60,8 @@ struct PlayerView: View {
             }
             Spacer()
             Menu {
-                if let item = player.state.item { ItemActions(item: item) }
+                if let item = nowPlaying { ItemActions(item: item) }
+                sleepMenu
                 Button("Show the YouTube Music page", systemImage: "safari") {
                     dismiss()
                     screens.showPage = true
@@ -74,7 +91,7 @@ struct PlayerView: View {
                     .font(.body).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 0)
-            if let item = state.item {
+            if let item = nowPlaying {
                 let liked = library.isLiked(item.videoId)
                 Button(liked ? "Remove from liked songs" : "Like", systemImage: liked ? "heart.fill" : "heart") {
                     library.toggleLike(item)
@@ -140,12 +157,18 @@ struct PlayerView: View {
     }
 
     private var bottomRow: some View {
-        HStack {
+        let state = player.state
+        return HStack {
             OutputPicker().frame(width: 44, height: 44)
             Spacer()
-            Button("Lyrics", systemImage: "quote.bubble") {}
-                .disabled(true)
-                .help("Lyrics come in phase 2")
+            Button("Lyrics", systemImage: showLyrics ? "quote.bubble.fill" : "quote.bubble") { showLyrics.toggle() }
+                .foregroundStyle(showLyrics ? Color.appAccent : Color.primary)
+                .disabled(state.videoId == nil)
+            Spacer()
+            Menu { sleepOptions } label: {
+                Image(systemName: music.sleepTimer == nil ? "moon.zzz" : "moon.zzz.fill")
+                    .foregroundStyle(music.sleepTimer == nil ? Color.primary : Color.appAccent)
+            }
             Spacer()
             Button("Queue", systemImage: "list.bullet") { screens.showQueue = true }
         }
@@ -154,11 +177,34 @@ struct PlayerView: View {
         .buttonStyle(.plain)
     }
 
+    private var sleepMenu: some View {
+        Menu("Sleep timer", systemImage: "moon.zzz") { sleepOptions }
+    }
+
+    @ViewBuilder
+    private var sleepOptions: some View {
+        Section("Pause music after") {
+            ForEach([15, 30, 45, 60, 90], id: \.self) { minutes in
+                Button("\(minutes) minutes") { music.setSleepTimer(.at(Date().addingTimeInterval(Double(minutes) * 60))) }
+            }
+            Button("End of this song") { music.setSleepTimer(.endOfSong) }
+            if music.sleepTimer != nil {
+                Button("Turn off", role: .destructive) { music.setSleepTimer(nil) }
+            }
+        }
+    }
+
     private var statusLine: some View {
         let today = player.adTally.counts(on: Date())
         let ads = player.settings.adRemoval ? "Ad-free · \(today.removed) removed today" : "Ad removal off"
         let locked = player.settings.keepAlive ? " · Plays when locked" : ""
-        return Text(ads + locked)
+        var sleep = ""
+        switch music.sleepTimer {
+        case .at(let date): sleep = " · Sleep at " + date.formatted(date: .omitted, time: .shortened)
+        case .endOfSong: sleep = " · Sleep after this song"
+        case nil: break
+        }
+        return Text(ads + locked + sleep)
             .font(.caption)
             .foregroundStyle(.secondary)
             .padding(.top, 8)
@@ -168,22 +214,35 @@ struct PlayerView: View {
 /// The mini player above the tab bar; tap it for the full player.
 struct MiniPlayer: View {
     @Environment(PlayerController.self) private var player
+    @Environment(MusicService.self) private var music
+    @Environment(LibraryStore.self) private var library
     @Environment(AppScreens.self) private var screens
+
+    /// The last song played, offered when nothing is playing yet.
+    private var resume: MediaItem? {
+        player.state.title.isEmpty ? library.library.history.first?.item : nil
+    }
 
     var body: some View {
         let state = player.state
         HStack(spacing: 10) {
-            Artwork(url: state.artworkURL, size: 32, corner: 5)
+            Artwork(url: resume?.thumbnail ?? state.artworkURL, size: 32, corner: 5)
             VStack(alignment: .leading, spacing: 0) {
-                Text(state.adShowing ? "Skipping an ad…" : (state.title.isEmpty ? "Not playing" : state.title))
+                Text(state.adShowing ? "Skipping an ad…" : (resume.map { "Resume: \($0.title)" } ?? (state.title.isEmpty ? "Not playing" : state.title)))
                     .font(.footnote.bold()).lineLimit(1)
-                if !state.artist.isEmpty, !state.adShowing {
+                if let resume, !resume.artist.isEmpty {
+                    Text(resume.artist).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                } else if !state.artist.isEmpty, !state.adShowing {
                     Text(state.artist).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
             Button(state.isPlaying ? "Pause" : "Play", systemImage: state.isPlaying ? "pause.fill" : "play.fill") {
-                player.control(.toggle)
+                if let resume {
+                    music.play(resume, from: "Recently played")
+                } else {
+                    player.control(.toggle)
+                }
             }
             .font(.title3)
             Button("Next", systemImage: "forward.fill") { player.control(.next) }
@@ -192,7 +251,69 @@ struct MiniPlayer: View {
         .labelStyle(.iconOnly)
         .buttonStyle(.plain)
         .padding(.horizontal, 12)
+        .overlay(alignment: .bottom) { progress(state) }
         .contentShape(Rectangle())
         .onTapGesture { screens.showPlayer = true }
+    }
+
+    /// A thin line showing how far into the song it is.
+    private func progress(_ state: PlaybackState) -> some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            GeometryReader { geometry in
+                let fraction = state.duration > 0 ? min(player.position(at: context.date) / state.duration, 1) : 0
+                Rectangle().fill(Color.appAccent).frame(width: geometry.size.width * fraction, height: 2)
+            }
+            .frame(height: 2)
+        }
+        .padding(.horizontal, 16)
+        .opacity(state.duration > 0 && !state.adShowing ? 1 : 0)
+    }
+}
+
+/// The song's lyrics from YouTube Music, in place of the artwork.
+private struct LyricsPanel: View {
+    let videoId: String?
+    @Environment(MusicService.self) private var music
+    @State private var lyrics: Lyrics?
+    @State private var message: String?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                if let lyrics {
+                    Text(lyrics.text)
+                        .font(.title3.weight(.semibold))
+                        .lineSpacing(6)
+                        .textSelection(.enabled)
+                    if !lyrics.source.isEmpty {
+                        Text(lyrics.source).font(.caption).foregroundStyle(.secondary)
+                    }
+                } else if let message {
+                    Text(message).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.top, 60)
+                } else {
+                    ProgressView().frame(maxWidth: .infinity).padding(.top, 60)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 10))
+        .task(id: videoId) { await load() }
+    }
+
+    private func load() async {
+        lyrics = nil
+        message = nil
+        guard let videoId else {
+            message = "Nothing playing."
+            return
+        }
+        do {
+            lyrics = try await music.lyrics(for: videoId)
+            if lyrics == nil { message = "YouTube Music has no lyrics for this song." }
+        } catch {
+            message = "Lyrics did not load: \(PlayerController.describe(error))"
+        }
     }
 }

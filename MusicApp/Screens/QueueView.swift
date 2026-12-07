@@ -7,6 +7,9 @@ struct QueueView: View {
     @Environment(PlayerController.self) private var player
     @Environment(MusicService.self) private var music
     @Environment(\.dismiss) private var dismiss
+    @State private var naming = false
+    @State private var name = ""
+    @State private var saved = false
 
     var body: some View {
         NavigationStack {
@@ -23,7 +26,24 @@ struct QueueView: View {
                     if !music.upNext.queued.isEmpty { EditButton() }
                 }
                 ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Save as playlist", systemImage: "text.badge.plus") {
+                        name = music.playingFrom ?? "Queue"
+                        naming = true
+                    }
+                }
             }
+            .alert("Save queue as playlist", isPresented: $naming) {
+                TextField("Name", text: $name)
+                Button("Cancel", role: .cancel) {}
+                Button("Save") {
+                    music.saveQueue(named: name)
+                    saved = true
+                }
+            } message: {
+                Text("The song playing and everything after it, as a playlist on this phone.")
+            }
+            .alert("Saved in Library", isPresented: $saved) { Button("OK") {} }
             .safeAreaInset(edge: .bottom) { modes }
             .task(id: player.state.videoId) { await music.loadQueue() }
         }

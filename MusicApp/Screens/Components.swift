@@ -9,23 +9,68 @@ extension Color {
     static let surfaceRaised = Color(white: 0.17)
 }
 
-/// Screens shown above the tabs, opened from anywhere.
+/// The tabs, their pushed pages, and the screens shown above them, opened from anywhere.
 @MainActor
 @Observable
 final class AppScreens {
+    enum Tab: Hashable { case home, search, library }
+
+    var tab: Tab = .home
+    var homePath: [Route] = []
+    var searchPath: [Route] = []
+    var libraryPath: [Route] = []
     var showPlayer = false
     var showQueue = false
     var showSettings = false
     /// The YouTube Music page itself, in front of the app's screens.
     var showPage = false
+
+    /// Pushes a page on the tab in front, closing the player first when it is open.
+    func open(_ route: Route) {
+        showQueue = false
+        showPlayer = false
+        switch tab {
+        case .home: homePath.append(route)
+        case .search: searchPath.append(route)
+        case .library: libraryPath.append(route)
+        }
+    }
+
+    /// Opens the item's page, or plays it when it has none (songs, radios).
+    func openOrPlay(_ item: MediaItem, _ music: MusicService) {
+        if let route = Self.route(for: item) { open(route) } else { music.play(item) }
+    }
+
+    /// The page an item opens: albums and playlists their track list, artists their page.
+    static func route(for item: MediaItem) -> Route? {
+        switch item.kind {
+        case .album, .playlist:
+            // Radios and mixes ("RD…") without a page of their own just play.
+            let listPage = item.playlistId.flatMap { $0.hasPrefix("RD") ? nil : "VL" + $0 }
+            guard let browseId = item.browseId ?? listPage else { return nil }
+            var target = item
+            target.browseId = browseId
+            return .collection(target)
+        case .artist:
+            return item.browseId == nil ? .artistSongs(item.title) : .artist(item)
+        default:
+            return nil
+        }
+    }
 }
 
 /// Pages pushed inside a tab.
 enum Route: Hashable {
     case mood(Mood)
-    case artist(String)
+    /// An artist's page from YouTube Music (needs `browseId`).
+    case artist(MediaItem)
+    /// An artist known only by name: a songs search.
+    case artistSongs(String)
+    /// An album or playlist page (`browseId`).
+    case collection(MediaItem)
     case history
-    case playlist(UUID)
+    case localPlaylist(UUID)
+    case stats
 }
 
 /// Artwork from YouTube Music, or a plain tile while it loads or when there is none.
@@ -134,10 +179,26 @@ struct ItemActions: View {
     let item: MediaItem
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
+    @Environment(AppScreens.self) private var screens
 
     var body: some View {
         if item.kind != .artist {
             Button("Play", systemImage: "play.fill") { music.play(item) }
+        }
+        if !item.isTrack, item.kind != .artist {
+            Button("Shuffle", systemImage: "shuffle") { music.shufflePlay(item) }
+        }
+        if item.isTrack, let albumId = item.albumId {
+            Button("Go to album", systemImage: "square.stack") {
+                screens.open(.collection(MediaItem(kind: .album, title: item.album, artist: item.artist, browseId: albumId)))
+            }
+        }
+        if let artistId = item.artistId, item.kind != .artist {
+            Button("Go to artist", systemImage: "person") {
+                screens.open(.artist(MediaItem(kind: .artist, title: item.artist, artist: item.artist, browseId: artistId)))
+            }
+        } else if item.isTrack, !item.artist.isEmpty {
+            Button("More by \(item.artist)", systemImage: "person") { screens.open(.artistSongs(item.artist)) }
         }
         if item.isTrack {
             Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") { music.playNext(item) }
@@ -148,14 +209,28 @@ struct ItemActions: View {
                 library.toggleLike(item)
             }
             Menu("Add to playlist", systemImage: "text.badge.plus") {
-                if library.library.playlists.isEmpty {
-                    Text("Make a playlist in Library first")
+                Button("New playlist", systemImage: "plus") {
+                    let id = library.createPlaylist(named: item.title)
+                    library.add(item, toPlaylist: id)
                 }
                 ForEach(library.library.playlists) { playlist in
                     Button(playlist.name) { library.add(item, toPlaylist: playlist.id) }
                 }
             }
         }
+        if let link = item.shareLink {
+            ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }
+        }
+    }
+}
+
+extension MediaItem {
+    /// The YouTube Music address of the song, list or artist, for sharing.
+    var shareLink: URL? {
+        if isTrack, let videoId { return URL(string: "https://music.youtube.com/watch?v=\(videoId)") }
+        if let playlistId, !playlistId.hasPrefix("RD") { return URL(string: "https://music.youtube.com/playlist?list=\(playlistId)") }
+        if let browseId { return URL(string: "https://music.youtube.com/browse/\(browseId)") }
+        return nil
     }
 }
 
