@@ -99,6 +99,17 @@
   line is sung, from enhanced-LRC word stamps when present, else spread over 90% of the gap to
   the next line (at most 0.09 s per character, at least 2.5 s); the view colours that many
   characters, refreshing ten times a second.
+- **Siri, Shortcuts and quick actions (0.9.0):** App Intents in the app target itself (no
+  extension, so nothing extra for the free Apple ID to sign). One shared `AppModel` owns the
+  player, library, music service and screen state, so an intent or a quick action that arrives
+  before the window acts on the same objects; music-starting actions open the app and wait in
+  `MusicService.waitUntilReady()` for the page (loaded plus 1.5 s, 25 s at most). Shortcuts'
+  playlist lists read the saved `library.json` directly so they never start the player. Quick
+  actions arrive through an `AppDelegate` (cold launch) and a scene delegate (running).
+- **Library backup (0.9.0):** `LibraryBackup` (MusicCore) writes the library as versioned JSON
+  with ISO 8601 dates and reads either a backup or the app's own `library.json`;
+  `LocalLibrary.merge` adds a backup without removing anything (likes appended, playlists by id
+  with the newer edit winning, plays combined within the usual limits).
 - **Look:** dark, one teal accent (#14A38B), shelves on Home and a big-artwork player (mockup
   picks A, A, teal, dark from `mockups/phase1.html`).
 
@@ -144,16 +155,19 @@
 
 | Path | Job |
 |---|---|
-| `MusicApp/App/MusicApp.swift` | App entry: creates the player, library, music service and screen state; dark, teal tint |
+| `MusicApp/App/MusicApp.swift` | App entry: puts `AppModel`'s objects into the environment; dark, teal tint |
+| `MusicApp/App/AppModel.swift` | The one shared player, library, music service and screen state |
+| `MusicApp/App/MusicIntents.swift` | Siri and Shortcuts actions, the playlist entity and the Siri phrases |
+| `MusicApp/App/QuickActions.swift` | The icon's quick actions and the app and scene delegates that receive them |
 | `MusicApp/App/RootView.swift` | Tabs (Home, Search, Library) with the mini player, the page behind them, player and settings sheets |
 | `MusicApp/App/TestPanel.swift` | The four phase 0 checks, counters, options and the on-phone log (Settings → Tests and log) |
 | `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page, parsing, what to play, the app's up-next |
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON |
 | `MusicApp/Catalog/LRCLIBClient.swift` | The LRCLIB lyrics request (no cookies), behind the Settings switch |
-| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer) and mini player, Lyrics (timed fill, full screen), Spotify import, Queue, Settings |
+| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer, double-tap like) and mini player, CarMode, Lyrics (timed fill, full screen), Spotify import, Queue, Settings (library backup) |
 | `MusicApp/Player/PlayerController.swift` | Owns the web view, scripts, audio session, keep-alive, watchdog, lock screen and counters |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
-| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses: shelves, search, queue, moods, album/playlist/artist pages, lyrics, suggestions; anonymous fixtures in `Tests/…/Fixtures` with lyrics and descriptions replaced by placeholders); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` (export files and song matching) |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses: shelves, search, queue, moods, album/playlist/artist pages, lyrics, suggestions; anonymous fixtures in `Tests/…/Fixtures` with lyrics and descriptions replaced by placeholders); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` (export files and song matching); `LibraryBackup` and `LocalLibrary.merge` |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
 | `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |

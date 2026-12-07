@@ -1,14 +1,16 @@
 # Setup
 
-Current: build 8 (0.8.0: Spotify-style lyrics, Spotify import, weekly recap, time-of-day mix,
-liked search, swipe to queue, on top of builds 5–7) from `1cbd7d5`, run `47735788708`, release
-`build-8`, Xcode 27.2; SHA-256 `d8c307ea52d855100aa9f0c39786b588b7b3787f373dd818a4c65a39c9091f27`,
-dSYM UUID `CD814C98-A9B6-39BD-9CD2-ACC3123318A1`, in `../final-ipas/music-app/testing/` and
-staged in Downloads; CI checks (44 MusicCore tests, 24 page-script tests) and the downloaded
-checksums pass; not installed yet. Install it over build 4 with Sideloadly; sign-in should
+Current: build 9 (0.9.0: Siri and Shortcuts actions, icon quick actions, library backup and
+restore, car mode, double-tap like, on top of builds 5–8) from `8c56d2a`, run `47750567195`,
+release `build-9`, Xcode 27.2; SHA-256
+`7d2d6a1a33e162b756a95b78c7481f2aaa43ae71493ab2a3eca0bcd4b18cc573`, dSYM UUID
+`F823ACDB-C238-3F57-8CF6-AEA6290CE6C4`, in `../final-ipas/music-app/testing/` and staged in
+Downloads; CI checks (46 MusicCore tests, 24 page-script tests, App Intents metadata in the
+bundle) and the downloaded checksums pass; not installed yet. Install it over build 4 with Sideloadly; sign-in should
 carry over (same bundle ID). Builds 5 (0.5.0, `0ad0eaa`, SHA-256 `d46711da…eb67`), 6 (0.6.0,
-`48e3649`, `a0955945…cfdb`) and 7 (0.7.0, LRCLIB lyrics, `96afb08`, `65f4baf8…e311`) were never
-installed; build 8 replaces them. Build 4 (0.4.0, `45440b5`, SHA-256 `431ab589…025a`) was installed on
+`48e3649`, `a0955945…cfdb`), 7 (0.7.0, LRCLIB lyrics, `96afb08`, `65f4baf8…e311`) and 8 (0.8.0,
+Spotify-style lyrics and import, `1cbd7d5`, `d8c307ea…1f27`) were never installed; build 9
+replaces them. Build 4 (0.4.0, `45440b5`, SHA-256 `431ab589…025a`) was installed on
 iOS 27.2.1: taps worked, the spare Google account signed in and music played; the four phase 0
 checks were not reported. Build 3 crashed on the first tap inside UIKit's touch delivery
 (`-[UIGestureRecognizer _delayTouchesForEvent:inPhase:]`, Xcode 26.6 build on iOS 27); build 4

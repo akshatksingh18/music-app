@@ -5,12 +5,13 @@ runs YouTube Music's own web player inside the app, removes the ads and keeps pl
 background the way Brave does, and (from phase 1) draws its own native screens on top. Sideloaded
 with a free Apple ID; for Akshat's own use only, never distributed.
 
-**Status:** 0.8.0 (build 8) is staged for install (`setup.md`): the phase 1 native screens
+**Status:** 0.9.0 (build 9) is staged for install (`setup.md`): the phase 1 native screens
 (mockup picks A, A, teal, dark) plus pages, Spotify-style LRCLIB lyrics, sleep timer, search
-suggestions, stats with a weekly recap, Made for you, Spotify import and swipe to queue, built
-with the free hand Akshat gave. Akshat tests everything together; its checks and the four
-phase 0 device checks in `todo.md` are not reported yet, and a failed check gets a fix build
-first. Build 4 ran on the phone: the page loaded, the spare account signed in, music played.
+suggestions, stats with a weekly recap, Made for you, Spotify import, swipe to queue, Siri and
+Shortcuts actions, icon quick actions, library backup and car mode, built with the free hand
+Akshat gave. Akshat tests everything together; its checks and the four phase 0 device checks in
+`todo.md` are not reported yet, and a failed check gets a fix build first. Build 4 ran on the
+phone: the page loaded, the spare account signed in, music played.
 
 ## Files
 
@@ -22,12 +23,14 @@ first. Build 4 ran on the phone: the page loaded, the spare account signed in, m
   procedure and the current build.
 - `project.yml` — XcodeGen spec: target, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.
-- `MusicApp/` — Swift source: `App/` (entry, tabs, Tests panel), `Catalog/` (catalogue
-  requests, playing, up-next, the phone library store, the LRCLIB lyrics client), `Screens/` (Home, Search, Library,
-  player, queue, settings, shared components), `Player/` (web player, bridge, lock screen,
-  keep-alive, crash recorder, test counters).
+- `MusicApp/` — Swift source: `App/` (entry, shared model, tabs, Siri and Shortcuts actions,
+  quick actions, Tests panel), `Catalog/` (catalogue requests, playing, up-next, the phone
+  library store, the LRCLIB lyrics client), `Screens/` (Home, Search, Library, player, car mode,
+  queue, settings, shared components), `Player/` (web player, bridge, lock screen, keep-alive,
+  crash recorder, test counters).
 - `MusicCore/` — Swift package of pure logic (playback intent, keep-alive policy, background
-  watchdog, restore point, YouTube Music response parser, phone library and up-next); its tests
+  watchdog, restore point, YouTube Music response parser, phone library, its backup and merge,
+  and up-next); its tests
   and anonymous response fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
 - `Web/` — the scripts injected into the YouTube Music page (including `api.js`: catalogue
   requests with the page's session, starting songs, the app's up-next) and the request

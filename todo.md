@@ -33,6 +33,11 @@ Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
   plain lyrics show. Import a Spotify export (or one playlist file) and check the playlists and
   the not-found list; search and sort liked songs; swipe right on a History row; Stats shows
   Your week; Home shows the time-of-day mix after a few days.
+- **Akshat on the phone (0.9.0):** say "Play my liked songs in Music App" to Siri (also with
+  the app closed); in Shortcuts, Music App's actions are listed and Play playlist lists the
+  phone playlists; long press the icon and try Resume and Shuffle liked songs; Settings → Your
+  library → Back up to Files saves a file and Restore from a backup reports "already here";
+  car mode's buttons and swipes work; double tap the artwork likes the song.
 - **Akshat on the phone (0.6.0 features, in the same build):** an album, a playlist and an artist page open and play; Go to
   album / artist from a song's menu and the player; lyrics show for a well-known song; the
   sleep timer pauses (try End of this song); suggestions appear while typing; Your stats and
@@ -43,15 +48,15 @@ Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
   - Reordering or removing songs in YouTube Music's own queue (only the app's queued songs);
     the page's queue has no reliable edit control on mobile.
   - "Keep playing similar songs" switch: the page's autoplay control on mobile is unverified.
-  - Swipe right on a row for Play next; the menu and long press do it for now.
   - Shuffle as an on/off state: it shuffles the page's queue once (the page's own button).
-  - Watch remote, App Intents and widgets (phase 2): each needs an extension target, which a
-    free Apple ID signs only within its weekly App ID limit; check Sideloadly handles it first.
+  - Watch remote and widgets (phase 2): each needs an extension target, which a free Apple ID
+    signs only within its weekly App ID limit; check Sideloadly handles it first. (App Intents
+    needed none and are built.)
 
 ## Phase 2: extras (features.md)
 
-- Mixes and Spotify import; synced lyrics (approve LRCLIB); stats, weekly recap and streaks;
-  Watch remote and App Intents.
+- Built: mixes, Spotify import, synced lyrics, stats with weekly recap and streaks, App
+  Intents and quick actions. Left: the Watch remote (needs a Watch target).
 
 ## Phase 3: hardening
 

@@ -77,6 +77,22 @@
 - **Swipe right** on a song in History, a playlist or the queue: Play next (full swipe) or Add to
   queue.
 
+## 0.9.0 additions (built, build 9 in testing)
+
+- **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (Siri knows the
+  phone playlists by name), Play a mix (this time of day, On repeat, Rediscover, Recently
+  played), Resume, Search and play, Like this song, Play or pause, Next song and Set sleep
+  timer. The ones that start music open the app and wait for the page; the others work while
+  the app plays in the background. Phrases are like "Play my liked songs in Music App".
+- **Icon quick actions** (long press the icon): Search, Resume (with the last song), Shuffle
+  liked songs, Mix for now.
+- **Library backup** (Settings → Your library): saves likes, playlists, history and searches as
+  a JSON file in Files or iCloud Drive, and restores one by adding what is missing (nothing on
+  the phone is removed). Guards against losing the library if the sideloaded app is deleted.
+- **Car mode** (player menu): song in large type, three huge buttons, swipe left or right to
+  skip, screen kept awake.
+- **Double tap the artwork** to like a song, with a heart flash; likes give a light haptic.
+
 ## Accepted scope after phase 0
 
 - **Phase 1, core:** own screens in a plain style: home, search, full player, queue, library
@@ -87,8 +103,8 @@
   - Synced lyrics from LRCLIB (approved and built in 0.7.0), with YouTube Music's plain lyrics
     as the fallback.
   - Listening stats, a weekly recap and streaks, in a plain style (built in 0.6.0 and 0.8.0).
-  - Apple Watch remote (skip, like, now playing) and App Intents for Shortcuts and the icon's
-    long press.
+  - Apple Watch remote (skip, like, now playing; not built: needs a Watch target) and App
+    Intents for Shortcuts and the icon's long press (built in 0.9.0, in the app itself).
 - **Phase 3, hardening:** page scripts updated from Akshat's own GitHub without a reinstall,
   checked by a pinned hash (a network request to approve); a scheduled CI check that ads and
   playback still work.
