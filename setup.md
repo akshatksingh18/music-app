@@ -1,16 +1,17 @@
 # Setup
 
-Current: build 10 (0.10.0: hidden songs, daily automatic backup, playlist covers, pins, sort
-and copies, mini player swipes, listening clock, on top of builds 5–9) from `45b2d2a`, run
-`47754293434`, release `build-10`, Xcode 27.2; SHA-256
-`52e55a8b0bd2f2d7bcbcfb27904d2019167ab3590227d84ef1215066c752f2c2`, dSYM UUID
-`6AA809CF-B3F9-3550-80F2-2EDE1BE21CEA`, in `../final-ipas/music-app/testing/` and staged in
-Downloads; CI checks (51 MusicCore tests, 24 page-script tests, App Intents metadata in the
+Current: build 11 (0.11.0: playlist suggestions, lyrics timing nudge, private session and
+history cleanup, follow artists with new releases, on top of builds 5–10) from `26cdde9`, run
+`47836949035`, release `build-11`, Xcode 27.2; SHA-256
+`b5dd9b12880b87f6b02018956bab1aebe4d2b28a627e23c455e2934ef0487773`, dSYM UUID
+`A638EAD1-6217-3BA4-AD28-4790334D07AD`, in `../final-ipas/music-app/testing/` and staged in
+Downloads; CI checks (56 MusicCore tests, 24 page-script tests, App Intents metadata in the
 bundle) and the downloaded checksums pass; not installed yet. Install it over build 4 with Sideloadly; sign-in should
 carry over (same bundle ID). Builds 5 (0.5.0, `0ad0eaa`, SHA-256 `d46711da…eb67`), 6 (0.6.0,
 `48e3649`, `a0955945…cfdb`), 7 (0.7.0, LRCLIB lyrics, `96afb08`, `65f4baf8…e311`), 8 (0.8.0,
-Spotify-style lyrics and import, `1cbd7d5`, `d8c307ea…1f27`) and 9 (0.9.0, Siri, quick actions,
-backup, car mode, `8c56d2a`, `7d2d6a1a…c573`) were never installed; build 10 replaces them. Build 4 (0.4.0, `45440b5`, SHA-256 `431ab589…025a`) was installed on
+Spotify-style lyrics and import, `1cbd7d5`, `d8c307ea…1f27`), 9 (0.9.0, Siri, quick actions,
+backup, car mode, `8c56d2a`, `7d2d6a1a…c573`) and 10 (0.10.0, hidden songs, automatic backup,
+playlist upgrades, `45b2d2a`, `52e55a8b…f2c2`) were never installed; build 11 replaces them. Build 4 (0.4.0, `45440b5`, SHA-256 `431ab589…025a`) was installed on
 iOS 27.2.1: taps worked, the spare Google account signed in and music played; the four phase 0
 checks were not reported. Build 3 crashed on the first tap inside UIKit's touch delivery
 (`-[UIGestureRecognizer _delayTouchesForEvent:inPhase:]`, Xcode 26.6 build on iOS 27); build 4

@@ -119,6 +119,11 @@
 - **Automatic backup (0.10.0):** `AutoBackup` keeps the chosen folder as a security-scoped
   bookmark and, at most once in 20 hours, writes `Music App library.json` there through
   `NSFileCoordinator` when the app goes to the background.
+- **Discovery (0.11.0):** playlist suggestions are `next` requests with the seed song's radio
+  (`RDAMVM<videoId>`), one per seed, merged by `PlaylistSuggestions`; new releases come from the
+  followed artists' pages (`browse`, at most 15, one at a time, cached six hours) filtered by
+  the year in each album card's subtitle (`Releases`). Both use endpoints `api.js` already
+  allows. A sleep-timer fade was dropped: iOS keeps a web page's media volume fixed at 1.
 - **Look:** dark, one teal accent (#14A38B), shelves on Home and a big-artwork player (mockup
   picks A, A, teal, dark from `mockups/phase1.html`).
 
@@ -174,10 +179,10 @@
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/LRCLIBClient.swift` | The LRCLIB lyrics request (no cookies), behind the Settings switch |
-| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer, double-tap like) and mini player, CarMode, Lyrics (timed fill, full screen), Spotify import, Queue, Settings (library backup, automatic backup), hidden songs, playlist covers |
+| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer, double-tap like) and mini player, CarMode, Lyrics (timed fill, full screen, per-song timing), Spotify import, Queue, Settings (library backup, automatic backup), hidden songs, playlist covers |
 | `MusicApp/Player/PlayerController.swift` | Owns the web view, scripts, audio session, keep-alive, watchdog, lock screen and counters |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
-| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses: shelves, search, queue, moods, album/playlist/artist pages, lyrics, suggestions; anonymous fixtures in `Tests/…/Fixtures` with lyrics and descriptions replaced by placeholders); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` (export files and song matching); `LibraryBackup` and `LocalLibrary.merge` |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses: shelves, search, queue, moods, album/playlist/artist pages, lyrics, suggestions; anonymous fixtures in `Tests/…/Fixtures` with lyrics and descriptions replaced by placeholders); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` (export files and song matching); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions` |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
 | `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |

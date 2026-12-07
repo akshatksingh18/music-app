@@ -107,6 +107,20 @@
 - Library files from older versions still read when new fields are added (a missing field
   starts empty instead of failing the whole file).
 
+## 0.11.0 additions (built, build 11 in testing)
+
+- **Suggested songs** under each phone playlist: YouTube Music's radios for three of its songs
+  (the newest additions first), taken in turn, without songs already in it or hidden; + adds
+  one, Refresh fetches more.
+- **Lyrics timing** (timer button on timed lyrics): nudge the lines earlier or later in quarter
+  seconds when a song's lyrics run ahead or behind; kept per song.
+- **Private session** (player menu or History): songs played stay out of history, stats and
+  mixes; it ends six hours after the last song or when turned off.
+- **History cleanup:** swipe left to remove a play; Clear history (asks first).
+- **Follow artists** (Follow on an artist's page): Library → Artists lists them first, and Home
+  shows "New from artists you follow": albums and singles from about the last year, read from
+  their artist pages (no new kind of request).
+
 ## Accepted scope after phase 0
 
 - **Phase 1, core:** own screens in a plain style: home, search, full player, queue, library

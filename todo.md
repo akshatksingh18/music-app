@@ -33,6 +33,10 @@ Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
   plain lyrics show. Import a Spotify export (or one playlist file) and check the playlists and
   the not-found list; search and sort liked songs; swipe right on a History row; Stats shows
   Your week; Home shows the time-of-day mix after a few days.
+- **Akshat on the phone (0.11.0):** a phone playlist shows Suggested songs and + adds one;
+  the lyrics timer nudges a song's lines and keeps it next time; a private session keeps a
+  song out of History; swipe to remove a play; follow two artists and see their new releases
+  on Home (pull to refresh).
 - **Akshat on the phone (0.10.0):** choose Never play this song on a song in a radio and see
   it skipped; Library → Hidden songs unhides it; Settings → Automatic backup → choose an iCloud
   Drive folder and find "Music App library.json" there; pin and duplicate a playlist, sort and

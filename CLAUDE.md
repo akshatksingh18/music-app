@@ -5,14 +5,15 @@ runs YouTube Music's own web player inside the app, removes the ads and keeps pl
 background the way Brave does, and (from phase 1) draws its own native screens on top. Sideloaded
 with a free Apple ID; for Akshat's own use only, never distributed.
 
-**Status:** 0.10.0 (build 10) is staged for install (`setup.md`): the phase 1 native screens
+**Status:** 0.11.0 (build 11) is staged for install (`setup.md`): the phase 1 native screens
 (mockup picks A, A, teal, dark) plus pages, Spotify-style LRCLIB lyrics, sleep timer, search
 suggestions, stats with a weekly recap, Made for you, Spotify import, swipe to queue, Siri and
 Shortcuts actions, icon quick actions, library backup (manual and daily automatic), car mode,
-hidden songs and playlist upgrades, built with the free hand Akshat gave. Akshat tests
-everything together; its checks and the four phase 0 device checks in `todo.md` are not
-reported yet, and a failed check gets a fix build first. Build 4 ran on the phone: the page
-loaded, the spare account signed in, music played.
+hidden songs, playlist upgrades and suggestions, lyrics timing, a private session and followed
+artists' new releases, built with the free hand Akshat gave. Akshat tests everything together;
+its checks and the four phase 0 device checks in `todo.md` are not reported yet, and a failed
+check gets a fix build first. Build 4 ran on the phone: the page loaded, the spare account
+signed in, music played.
 
 ## Files
 
