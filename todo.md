@@ -33,6 +33,12 @@ Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
   plain lyrics show. Import a Spotify export (or one playlist file) and check the playlists and
   the not-found list; search and sort liked songs; swipe right on a History row; Stats shows
   Your week; Home shows the time-of-day mix after a few days.
+- **Akshat on the phone (0.13.0):** Settings → Tests and log → Offline test → Save played
+  songs on (the page reloads); play two songs to the end without jumping; report "Page plays
+  through", each song's line (Whole song or what went wrong, container, size) and whether
+  "Play saved file" plays in airplane mode. Controls (only after WHOOP is removed, with the
+  `-controls` IPA): add Music App's Play or Pause, Next, Previous and Like to Control Center
+  and the lock screen and try each with the app playing and after closing it.
 - **Akshat on the phone (0.12.0):** in a phone playlist press Previous (goes back a song),
   Shuffle (reshuffles the rest) and Repeat all (starts again at the end); skip a song within
   30 s and see it stay out of History; close the app mid-song and Resume from the mini player
@@ -65,14 +71,23 @@ Built in 0.5.0 (5) from the picks A, A, teal, dark (features.md). Still to do:
   - "Keep playing similar songs" switch: the page's autoplay control on mobile is unverified.
   - Shuffle as an on/off state: it reshuffles once (the app's list in phone lists, else the
     page's own button).
-  - Watch remote and widgets (phase 2): each needs an extension target, which a free Apple ID
-    signs only within its weekly App ID limit; check Sideloadly handles it first. (App Intents
-    needed none and are built.)
+  - Watch remote and home-screen widgets (phase 2): each extension takes an app slot of the
+    three a free Apple ID allows on the phone (a second Apple ID does not add slots), and
+    Sideloadly may strip Watch apps. The Control Center controls are built (0.13.0) for WHOOP's
+    slot; a Watch app would need another slot or the paid Developer Program.
 
 ## Phase 2: extras (features.md)
 
 - Built: mixes, Spotify import, synced lyrics, stats with weekly recap and streaks, App
-  Intents and quick actions. Left: the Watch remote (needs a Watch target).
+  Intents, quick actions and Control Center controls. Left: the Watch remote (needs a Watch
+  target and a free app slot).
+
+## Offline listening (after the 0.13.0 test)
+
+- If the test saves whole songs that play: an offline cache (liked and recently played songs
+  saved as they play, a size limit, played when there is no connection). If the page sends
+  WebM/Opus, repackage it for iOS first. If it plays through HLS, the page cannot hand the
+  audio over and this stops.
 
 ## Phase 3: hardening
 

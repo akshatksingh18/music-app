@@ -5,14 +5,15 @@ runs YouTube Music's own web player inside the app, removes the ads and keeps pl
 background the way Brave does, and (from phase 1) draws its own native screens on top. Sideloaded
 with a free Apple ID; for Akshat's own use only, never distributed.
 
-**Status:** 0.11.0 (build 11) is staged for install (`setup.md`); 0.12.0 (build 12, fixes and
-additions from a full audit as a user) is committed and passes the Linux tests, its IPA waiting
-on a macOS runner (`setup.md`). Built so far: the phase 1 native screens
+**Status:** 0.13.0 (build 13) is staged for install (`setup.md`), as two IPAs: the plain one now,
+the one with the Control Center controls once WHOOP's slot is free. Built so far: the phase 1 native screens
 (mockup picks A, A, teal, dark) plus pages, Spotify-style LRCLIB lyrics, sleep timer, search
 suggestions, stats with a weekly recap, Made for you, Spotify import, swipe to queue, Siri and
 Shortcuts actions, icon quick actions, library backup (manual and daily automatic), car mode,
 hidden songs, playlist upgrades and suggestions, lyrics timing, a private session and followed
-artists' new releases, built with the free hand Akshat gave. Akshat tests everything together;
+artists' new releases, the 0.12.0 audit fixes (phone-list Previous, Shuffle and Repeat, plays
+after 30 s, resume position, artwork cache, offline recovery, Jump back in, saved albums), the
+offline test and the controls, built with the free hand Akshat gave. Akshat tests everything together;
 its checks and the four phase 0 device checks in `todo.md` are not reported yet, and a failed
 check gets a fix build first. Build 4 ran on the phone: the page loaded, the spare account
 signed in, music played.
@@ -25,13 +26,16 @@ signed in, music played.
 - `todo.md` — read before planning work: the phase 0 device checks, then the phases after it.
 - `setup.md` — read before building, signing or installing: identity, CI, sideloading, the test
   procedure and the current build.
-- `project.yml` — XcodeGen spec: target, bundle ID, version, Info.plist keys. CI generates the
+- `project.yml` — XcodeGen spec: the app and controls targets, bundle IDs, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.
 - `MusicApp/` — Swift source: `App/` (entry, shared model, tabs, Siri and Shortcuts actions,
   quick actions, Tests panel), `Catalog/` (catalogue requests, playing, up-next, the phone
   library store, the LRCLIB lyrics client), `Screens/` (Home, Search, Library, player, car mode,
   queue, settings, shared components), `Player/` (web player, bridge, lock screen, keep-alive,
-  crash recorder, test counters).
+  crash recorder, test counters, the offline test).
+- `Shared/` — the remote-control App Intents (play/pause, next, previous, like), compiled into
+  the app and the controls extension.
+- `MusicControls/` — the Control Center and lock-screen controls extension (WidgetKit).
 - `MusicCore/` — Swift package of pure logic (playback intent, keep-alive policy, background
   watchdog, restore point, YouTube Music response parser, phone library, its backup and merge,
   and up-next); its tests
@@ -39,10 +43,11 @@ signed in, music played.
 - `Web/` — the scripts injected into the YouTube Music page (including `api.js`: catalogue
   requests with the page's session, starting songs, the app's up-next) and the request
   blocklist; bundled into the app as a folder.
-- `Support/Info.plist` — the keys Xcode cannot generate (background audio).
+- `Support/` — `Info.plist` (background audio, which Xcode cannot generate) and
+  `ControlsInfo.plist` (the controls extension point).
 - `mockups/phase1.html` — phase 1 screen mockups with synthetic data and switchable choices; open
   it in a browser. The current-page screenshot beside them stays in untracked `local/`.
-- `scripts/check-app.py` — bundle and IPA check; runs in CI.
+- `scripts/check-app.py` — bundle and IPA check (`--controls` for the IPA with the extension); runs in CI.
 - `tests/web.test.mjs` — Node tests for the page scripts; runs in CI on Linux.
 - `.github/workflows/ios.yml` — workflow lint and web tests on Linux, then the macOS build that
   publishes the IPA and dSYM as a private release; `.github/actionlint.yaml` declares its runner label.

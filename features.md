@@ -121,7 +121,7 @@
   shows "New from artists you follow": albums and singles from about the last year, read from
   their artist pages (no new kind of request).
 
-## 0.12.0 additions (built, build 12 in testing; from a full audit as a user)
+## 0.12.0 additions (built, first shipped in build 13; from a full audit as a user)
 
 - **Phone lists play like an app's own:** in liked songs, phone playlists and saved lists,
   Previous goes back to the song before (restarts the song after 3 s), Shuffle reshuffles
@@ -142,6 +142,18 @@
   flickering and refetching; Home no longer reloads each time it comes back into view (only
   after 30 minutes or a sign-in change).
 
+## 0.13.0 additions (built, build 13 in testing; approved by Akshat on 7 December)
+
+- **Offline test** (Settings → Tests and log → Offline test → Save played songs): copies the
+  audio of songs played, as the page hands it to its media buffer, into files on the phone (the
+  newest six), reports how the page plays and whether each file is the whole song and plays in
+  iOS, and plays a saved file without the page. A test of whether offline listening can be
+  built; no new request. Off by default; switching it reloads the page.
+- **Control Center and lock-screen controls** (play/pause, next, previous, like) in a small
+  extension, run in the app through the shared remote-control actions. Shipped as a second IPA
+  (`…-controls.ipa`), since the extension needs a free app slot (setup.md); the plain IPA has
+  everything else.
+
 ## Accepted scope after phase 0
 
 - **Phase 1, core:** own screens in a plain style: home, search, full player, queue, library
@@ -152,8 +164,10 @@
   - Synced lyrics from LRCLIB (approved and built in 0.7.0), with YouTube Music's plain lyrics
     as the fallback.
   - Listening stats, a weekly recap and streaks, in a plain style (built in 0.6.0 and 0.8.0).
-  - Apple Watch remote (skip, like, now playing; not built: needs a Watch target) and App
-    Intents for Shortcuts and the icon's long press (built in 0.9.0, in the app itself).
+  - Apple Watch remote (skip, like, now playing; not built: needs a Watch target and its own
+    app slot; the Watch's own Now Playing already shows the app's lock-screen controls), App
+    Intents for Shortcuts and the icon's long press (built in 0.9.0, in the app itself) and
+    Control Center controls (built in 0.13.0, in WHOOP's slot once FlowState replaces it).
 - **Phase 3, hardening:** page scripts updated from Akshat's own GitHub without a reinstall,
   checked by a pinned hash (a network request to approve); a scheduled CI check that ads and
   playback still work.
@@ -161,7 +175,8 @@
 ## Out
 
 - CarPlay: needs an Apple entitlement a free Apple ID cannot get.
-- Offline downloads: the web player streams only; would need stream extraction.
+- Offline downloads by request: the web player streams only and would need stream extraction;
+  saving songs as they play is under test (0.13.0) before anything is decided.
 - iCloud sync and push: not available to a free Apple ID.
 - Crossfade: needs two players; later, if wanted.
 - Sleep-timer fade and an equalizer: iOS keeps a web page's media volume fixed and gives no
