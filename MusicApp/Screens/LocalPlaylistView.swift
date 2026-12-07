@@ -1,0 +1,227 @@
+import MusicCore
+import SwiftUI
+
+/// A playlist on the phone: play, shuffle, find, sort, reorder, remove, rename, pin, duplicate,
+/// delete.
+struct LocalPlaylistView: View {
+    enum Order: String, CaseIterable { case custom = "Your order", title = "Title", artist = "Artist" }
+
+    let id: UUID
+    @Environment(MusicService.self) private var music
+    @Environment(LibraryStore.self) private var library
+    @Environment(PlayerController.self) private var player
+    @Environment(AppScreens.self) private var screens
+    @Environment(\.dismiss) private var dismiss
+    @State private var renaming = false
+    @State private var confirmingDelete = false
+    @State private var newName = ""
+    @State private var filter = ""
+    @State private var order: Order = .custom
+    @State private var suggestions: [MediaItem] = []
+    @State private var suggestionsNote: String?
+    @State private var loadingSuggestions = false
+    @State private var added = 0
+
+    var body: some View {
+        if let playlist = library.playlist(id) {
+            let shown = arranged(playlist.items)
+            let editable = order == .custom && filter.trimmingCharacters(in: .whitespaces).isEmpty
+            List {
+                HStack(spacing: 14) {
+                    PlaylistCover(items: playlist.items, size: 96)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(playlist.name).font(.title3.bold()).lineLimit(2)
+                        Text(summary(playlist.items)).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                .listRowSeparator(.hidden)
+                PlayShuffleButtons(list: shown, name: playlist.name, source: .phoneList(playlist))
+                    .listRowSeparator(.hidden)
+                if playlist.items.count > 8 {
+                    HStack(spacing: 8) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                            TextField("Find in playlist", text: $filter).autocorrectionDisabled()
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 8))
+                        Menu {
+                            Picker("Sort", selection: $order) {
+                                ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                            }
+                        } label: {
+                            Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
+                        }
+                    }
+                    .listRowSeparator(.hidden)
+                }
+                ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
+                    ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
+                        music.play(list: shown, startingAt: index, name: playlist.name, source: .phoneList(playlist))
+                    }
+                    .opacity(library.isHidden(item.videoId) ? 0.45 : 1)
+                    .queueSwipes(item, music)
+                }
+                // Removing and moving use the saved order, so they work only while it is shown whole.
+                .onDelete(perform: editable ? { (offsets: IndexSet) in library.removeItems(at: offsets, fromPlaylist: id) } : nil)
+                .onMove(perform: editable ? { (source: IndexSet, destination: Int) in
+                    library.moveItems(from: source, to: destination, inPlaylist: id)
+                } : nil)
+                if editable, !playlist.items.isEmpty {
+                    suggestionsSection(playlist)
+                }
+            }
+            .listStyle(.plain)
+            .task(id: playlist.items.isEmpty) {
+                if suggestions.isEmpty, !playlist.items.isEmpty { await loadSuggestions(playlist) }
+            }
+            .overlay {
+                if playlist.items.isEmpty {
+                    Text("Add songs from any song's menu: Add to playlist.").foregroundStyle(.secondary).padding()
+                } else if shown.isEmpty {
+                    Text("No songs match.").foregroundStyle(.secondary).padding()
+                }
+            }
+            .navigationTitle(playlist.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { EditButton().disabled(!editable) }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu("More", systemImage: "ellipsis.circle") {
+                        Button("Rename", systemImage: "pencil") {
+                            newName = playlist.name
+                            renaming = true
+                        }
+                        Button(playlist.pinned ? "Unpin" : "Pin to top of Library", systemImage: playlist.pinned ? "pin.slash" : "pin") {
+                            library.togglePin(id)
+                        }
+                        Button("Duplicate", systemImage: "plus.square.on.square") {
+                            if let copy = library.duplicatePlaylist(id) { screens.open(.localPlaylist(copy)) }
+                        }
+                        Button("Delete playlist", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                    }
+                }
+            }
+            .alert("Rename playlist", isPresented: $renaming) {
+                TextField("Name", text: $newName)
+                Button("Cancel", role: .cancel) {}
+                Button("Save") { library.renamePlaylist(id, to: newName) }
+            }
+            .confirmationDialog("Delete \(playlist.name)?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("Delete playlist", role: .destructive) {
+                    library.deletePlaylist(id)
+                    dismiss()
+                }
+            } message: {
+                Text("Its \(playlist.items.count) songs stay in your liked songs and history. A library backup can bring it back.")
+            }
+        } else {
+            Text("This playlist was deleted.").foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private func suggestionsSection(_ playlist: LocalPlaylist) -> some View {
+        Section {
+            if loadingSuggestions, suggestions.isEmpty {
+                ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden)
+            } else if let suggestionsNote, suggestions.isEmpty {
+                Text(suggestionsNote).font(.footnote).foregroundStyle(.secondary).listRowSeparator(.hidden)
+            }
+            ForEach(suggestions) { item in
+                HStack(spacing: 0) {
+                    ItemRow(item: item, isCurrent: item.videoId == player.state.videoId) {
+                        music.play(item, from: "Suggested for \(playlist.name)")
+                    }
+                    Button("Add to \(playlist.name)", systemImage: "plus.circle") {
+                        library.add(item, toPlaylist: id)
+                        suggestions.removeAll { $0.videoId == item.videoId }
+                        added += 1
+                    }
+                    .labelStyle(.iconOnly)
+                    .font(.title2)
+                    .foregroundStyle(Color.appAccent)
+                    .buttonStyle(.plain)
+                    .frame(width: 44, height: 44)
+                }
+                .contextMenu { ItemActions(item: item) }
+            }
+        } header: {
+            HStack {
+                Text("Suggested songs").font(.headline).foregroundStyle(.primary)
+                Spacer()
+                Button("Refresh", systemImage: "arrow.clockwise") { Task { await loadSuggestions(playlist) } }
+                    .labelStyle(.iconOnly)
+                    .disabled(loadingSuggestions)
+            }
+            .padding(.top, 16)
+        } footer: {
+            Text("From YouTube Music's radios for songs in this playlist.").font(.caption).foregroundStyle(.secondary)
+        }
+        .sensoryFeedback(.success, trigger: added)
+    }
+
+    private func loadSuggestions(_ playlist: LocalPlaylist) async {
+        loadingSuggestions = true
+        defer { loadingSuggestions = false }
+        do {
+            suggestions = try await music.playlistSuggestions(for: playlist)
+            suggestionsNote = suggestions.isEmpty ? "No suggestions for this playlist yet." : nil
+        } catch {
+            suggestionsNote = "Suggestions did not load: \(PlayerController.describe(error))"
+        }
+    }
+
+    private func arranged(_ items: [MediaItem]) -> [MediaItem] {
+        let query = filter.trimmingCharacters(in: .whitespaces)
+        let found = query.isEmpty ? items : items.filter {
+            $0.title.localizedCaseInsensitiveContains(query) || $0.artist.localizedCaseInsensitiveContains(query)
+                || $0.album.localizedCaseInsensitiveContains(query)
+        }
+        switch order {
+        case .custom: return found
+        case .title: return found.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+        case .artist:
+            return found.sorted {
+                let byArtist = $0.artist.localizedCaseInsensitiveCompare($1.artist)
+                return byArtist == .orderedSame ? $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending : byArtist == .orderedAscending
+            }
+        }
+    }
+
+    private func summary(_ items: [MediaItem]) -> String {
+        let seconds = items.reduce(0) { $0 + ($1.duration ?? 0) }
+        let minutes = Int((seconds / 60).rounded())
+        let length = minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
+        return "\(items.count) songs · \(length)"
+    }
+}
+
+/// A playlist's cover: four different artworks in a square, or the first one.
+struct PlaylistCover: View {
+    let items: [MediaItem]
+    let size: CGFloat
+
+    var body: some View {
+        var seen = Set<URL>()
+        let art = Array(items.compactMap(\.thumbnail).filter { seen.insert($0).inserted }.prefix(4))
+        if art.count == 4 {
+            let half = size / 2
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    Artwork(url: art[0], size: half, corner: 0)
+                    Artwork(url: art[1], size: half, corner: 0)
+                }
+                HStack(spacing: 0) {
+                    Artwork(url: art[2], size: half, corner: 0)
+                    Artwork(url: art[3], size: half, corner: 0)
+                }
+            }
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size > 60 ? 10 : 6))
+        } else {
+            Artwork(url: art.first, size: size, corner: size > 60 ? 10 : 6)
+        }
+    }
+}

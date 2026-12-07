@@ -81,8 +81,8 @@ final class PlayerController {
         configuration.websiteDataStore = .default()
         configuration.userContentController.add(proxy, contentWorld: .page, name: "musicApp")
         webView = WKWebView(frame: .zero, configuration: configuration)
-        // Off: build 3 crashed inside UIKit's touch delivery on iOS 27 on the first tap, and
-        // WebKit's swipe-back recognizers are the web view's extra gestures. The page has its own back.
+        // Off: WebKit's swipe-back recognizers are the web view's extra gestures, and UIKit's
+        // touch delivery crashed with them on iOS 27 (architecture.md). The page has its own back.
         webView.allowsBackForwardNavigationGestures = false
         webView.navigationDelegate = proxy
         webView.uiDelegate = proxy
@@ -563,9 +563,9 @@ final class PlayerController {
     private func activateAudioSession() {
         do {
             let session = AVAudioSession.sharedInstance()
-            // Mixable: the page's audio plays in WebKit's own process with its own session. Since
-            // iOS 27 a non-mixable app session starting the silent keep-alive interrupts it, and
-            // WebKit pauses the song about two seconds in (build 13 on the phone, 7 December).
+            // Mixable: the page's audio plays in WebKit's own process with its own session, and a
+            // non-mixable app session starting the silent keep-alive interrupts it (WebKit then
+            // pauses the song about two seconds in).
             try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
             try session.setActive(true)
         } catch {

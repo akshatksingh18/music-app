@@ -41,11 +41,18 @@
   apps (PWAs) are known for it. Akshat's Brave, also a WKWebView app, keeps playing, so the
   method works on his phone; the layers below add margin.
 - **Layers, from the page out:** the page always looks visible and its own pauses and mutes are
-  undone (`background.js`); a silent native loop keeps the app itself running and the Now
-  Playing app (`KeepAlive`), from first play until ten minutes after the last; a watchdog asks a
+  undone (`background.js`); a silent native loop keeps the app itself running (`KeepAlive`),
+  from first play until ten minutes after the last; a watchdog asks a
   quiet page for its state, presses play after six seconds of an unwanted pause (three times at
   most), and after three unanswered pings, or when iOS ends the page's process, reopens the last
   song page and seeks back (`BackgroundWatchdog`, `RestorePoint`).
+- **The app's audio session mixes with others** (`.playback` with `.mixWithOthers`). WebKit
+  plays the page in its own process with its own session; on iOS 27 a non-mixable app session
+  starting the silent loop interrupts it, and WebKit pauses each song about two seconds in (the
+  log shows "Keep-alive audio on", then "Lock screen (WebKit): pause"). A mixable
+  app cannot be iOS's Now Playing app, so the lock screen shows WebKit's controls for the page,
+  which `bridge.js` already handles (up-next, one press per action); the app's own
+  `NowPlayingCenter` stays as the Tests comparison.
 - **Akshat's pauses win.** `PlaybackIntent` turns off only on an explicit pause: his tap with
   data loaded, a lock-screen or AirPods pause, headphones or a speaker disconnecting, or a call
   that ends without "resume". Any time the page plays turns it back on.
@@ -78,7 +85,7 @@
   recent searches and most-played artists are one JSON file in Application Support
   (`LibraryStore`); nothing is sent to the account. Saved playlists and albums of the signed-in
   account are read from the account and shown beside them.
-- **Pages and extras (0.6.0):** album and playlist pages (`MPREb_…`/`VL…` browse,
+- **Pages and extras:** album and playlist pages (`MPREb_…`/`VL…` browse,
   `CatalogParser.collection`), artist pages (`UC…`, `CatalogParser.artist`), lyrics (the `next`
   response's Lyrics tab `MPLYt…`, then its browse page), and suggestions
   (`music/get_search_suggestions`, the fourth endpoint `api.js` allows). Every song now carries
@@ -92,57 +99,57 @@
   over an ephemeral session with no cookies; `MusicCore`'s `LRCLIB` builds the requests, cleans
   video titles and picks the best match (timed first, length within 4 s), and `SyncedLyrics`
   reads LRC. The Settings switch (`syncedLyrics`, on by default) turns it off.
-- **Spotify import (0.8.0)** reads the export files on the phone (`SpotifyExport`), then runs
+- **Spotify import** reads the export files on the phone (`SpotifyExport`), then runs
   one YouTube Music songs search per song through the page (no Spotify request), a quarter
   second apart, in a `MusicService` task that outlives the import screen.
-- **Lyrics fill (0.8.0):** `SyncedLyrics.progress(ofLine:at:)` gives how much of the current
+- **Lyrics fill:** `SyncedLyrics.progress(ofLine:at:)` gives how much of the current
   line is sung, from enhanced-LRC word stamps when present, else spread over 90% of the gap to
   the next line (at most 0.09 s per character, at least 2.5 s); the view colours that many
   characters, refreshing ten times a second.
-- **Siri, Shortcuts and quick actions (0.9.0):** App Intents in the app target itself (no
-  extension, so nothing extra for the free Apple ID to sign). One shared `AppModel` owns the
+- **Siri, Shortcuts and quick actions:** App Intents in the app target itself (no extension
+  needed, so nothing extra for the free Apple ID to sign). One shared `AppModel` owns the
   player, library, music service and screen state, so an intent or a quick action that arrives
   before the window acts on the same objects; music-starting actions open the app and wait in
   `MusicService.waitUntilReady()` for the page (loaded plus 1.5 s, 25 s at most). Shortcuts'
   playlist lists read the saved `library.json` directly so they never start the player. Quick
   actions arrive through an `AppDelegate` (cold launch) and a scene delegate (running).
-- **Library backup (0.9.0):** `LibraryBackup` (MusicCore) writes the library as versioned JSON
+- **Library backup:** `LibraryBackup` (MusicCore) writes the library as versioned JSON
   with ISO 8601 dates and reads either a backup or the app's own `library.json`;
   `LocalLibrary.merge` adds a backup without removing anything (likes appended, playlists by id
   with the newer edit winning, plays combined within the usual limits).
-- **Hidden songs (0.10.0):** `LocalLibrary.hidden`; `MusicService.trackStarted` presses next
+- **Hidden songs:** `LocalLibrary.hidden`; `MusicService.trackStarted` presses next
   when a hidden song starts unless it was the song Akshat chose (`playAnyway`), and lists from
   the phone pass through `LocalLibrary.playable`.
 - **Library file compatibility:** `LocalLibrary` and `LocalPlaylist` decode every field with a
   default, so adding a field never makes the saved `library.json` unreadable; restore therefore
   checks for the library's own keys before accepting a bare file.
-- **Automatic backup (0.10.0):** `AutoBackup` keeps the chosen folder as a security-scoped
+- **Automatic backup:** `AutoBackup` keeps the chosen folder as a security-scoped
   bookmark and, at most once in 20 hours, writes `Music App library.json` there through
   `NSFileCoordinator` when the app goes to the background.
-- **Discovery (0.11.0):** playlist suggestions are `next` requests with the seed song's radio
+- **Discovery:** playlist suggestions are `next` requests with the seed song's radio
   (`RDAMVM<videoId>`), one per seed, merged by `PlaylistSuggestions`; new releases come from the
   followed artists' pages (`browse`, at most 15, one at a time, cached six hours) filtered by
   the year in each album card's subtitle (`Releases`). Both use endpoints `api.js` already
   allows. A sleep-timer fade was dropped: iOS keeps a web page's media volume fixed at 1.
-- **Playback flow (0.12.0):** a list from the phone is a "phone list" in `UpNext` (it keeps
+- **Playback flow:** a list from the phone is a "phone list" in `UpNext` (it keeps
   the full list and the songs already played), so Previous steps back inside it, Shuffle
   shuffles what is left and Repeat all refills it at its end; other lists leave Previous,
   Shuffle and Repeat to the page. A play is recorded once per start after `ListenRule`
   (30 s, or half a short song), and every 10 s and on pause the position is saved as a
   `ResumePoint` (UserDefaults) for Resume. Lists that are played are noted as recent lists
   for Jump back in; saved albums and playlists are `LocalLibrary.saved`.
-- **Artwork and connection (0.12.0):** `ArtworkLoader` replaces `AsyncImage` (no cache): an
+- **Artwork and connection:** `ArtworkLoader` replaces `AsyncImage` (no cache): an
   `NSCache` of images downsampled to the shown size (60 MB) over a URL cache (200 MB on
   disk), no cookies, one request per URL at a time. `PlayerController` watches the
   connection (`NWPathMonitor`) and reloads the page when it returns after a load error.
-- **Offline test (0.13.0):** `offline.js`, installed only while the test switch is on, wraps
+- **Offline test:** `offline.js`, installed only while the test switch is on, wraps
   `MediaSource.addSourceBuffer` (and `ManagedMediaSource`'s if it has its own) to note each
   buffer's MIME type, and `SourceBuffer.appendBuffer` to copy audio buffers' pieces (base64,
   tagged with the song, buffer and piece number) to Swift before passing them on; no ad pieces.
   `OfflineTest` appends them to one file per buffer in Application Support (not backed up,
   newest six kept), `OfflineTake` (MusicCore) judges whether it is the whole song (one header,
   no lost pieces, no jumps, reached the end), and AVFoundation says whether the file plays.
-- **Controls (0.13.0):** the `MusicControls` WidgetKit extension offers four `ControlWidget`
+- **Controls:** the `MusicControls` WidgetKit extension offers four `ControlWidget`
   buttons. Their actions (`Shared/RemoteIntents.swift`) are `AudioPlaybackIntent`s compiled
   into both targets, so iOS runs them in the app's process; the extension's copy is built with
   `MUSIC_CONTROLS` and does nothing. CI ad-hoc signs both, then packages the app with the
@@ -175,6 +182,9 @@
   view as Safari for sign-in and serves the same mobile site Brave gets.
 - **Spare Google account, data on the phone.** YouTube's recommendations come from a spare
   account; likes, playlists, history and stats the app adds (phase 1+) stay on the phone.
+- **Built with the newest Xcode for the phone's iOS** (Xcode 27.2 for iOS 27), with the web view
+  in a plain UIKit container and swipe-back gestures off: an Xcode 26.6 build crashed inside
+  UIKit's touch delivery on the first tap on iOS 27.
 - **Wrapped functions keep their native `toString`**, so the page cannot tell a wrapper by its
   source text.
 - **Reference:** Kaset (`sozercan/kaset`, MIT) is a macOS YouTube Music client with the same

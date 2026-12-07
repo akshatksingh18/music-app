@@ -80,10 +80,12 @@ public struct OfflineTake: Codable, Equatable, Identifiable, Sendable {
         lastPosition = max(lastPosition, position)
     }
 
+    /// The song played to its end (or within 3 s of it).
+    public var endReached: Bool { reachedEnd || (duration > 0 && lastPosition >= duration - 3) }
+
     /// Played from start to end in one go, with one header and no lost pieces.
     public var isWholeSong: Bool {
-        let atEnd = reachedEnd || (duration > 0 && lastPosition >= duration - 3)
-        return atEnd && initSegments == 1 && missedChunks == 0 && seeks == 0
+        endReached && initSegments == 1 && missedChunks == 0 && seeks == 0
     }
 
     /// One line for the Tests panel.
@@ -94,7 +96,7 @@ public struct OfflineTake: Codable, Equatable, Identifiable, Sendable {
         if initSegments > 1 { problems.append("\(initSegments) headers (quality changed)") }
         if missedChunks > 0 { problems.append("\(missedChunks) pieces lost") }
         if seeks > 0 { problems.append("jumped \(seeks)×") }
-        if !(reachedEnd || (duration > 0 && lastPosition >= duration - 3)) {
+        if !endReached {
             problems.append("stopped at \(Int(lastPosition)) of \(Int(duration)) s")
         }
         return problems.isEmpty ? "Whole song" : problems.joined(separator: ", ")
