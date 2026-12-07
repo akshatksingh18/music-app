@@ -31,11 +31,13 @@ public struct LibraryBackup: Codable, Equatable, Sendable {
             guard backup.version <= currentVersion else { throw BackupError.newerVersion(backup.version) }
             return backup.library
         }
-        do {
-            return try JSONDecoder().decode(LocalLibrary.self, from: data)
-        } catch {
+        // A bare library.json: missing fields decode as empty, so require one of its own keys.
+        let keys = (try? JSONSerialization.jsonObject(with: data) as? [String: Any]).map { Set($0.keys) } ?? []
+        guard !keys.isDisjoint(with: ["liked", "playlists", "history"]),
+              let library = try? JSONDecoder().decode(LocalLibrary.self, from: data) else {
             throw BackupError.notABackup
         }
+        return library
     }
 
     public enum BackupError: Error, Equatable, LocalizedError {
@@ -100,6 +102,9 @@ extension LocalLibrary {
             recentSearches.append(query)
         }
         if recentSearches.count > Self.searchLimit { recentSearches.removeLast(recentSearches.count - Self.searchLimit) }
+
+        var hiddenIds = Set(hidden.compactMap(\.videoId))
+        hidden += other.hidden.filter { item in item.videoId.map { hiddenIds.insert($0).inserted } ?? false }
         return summary
     }
 }

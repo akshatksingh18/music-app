@@ -115,10 +115,27 @@ struct LibraryView: View {
             }
         }
         .buttonStyle(.plain)
-        ForEach(library.library.playlists) { playlist in
+        ForEach(library.library.orderedPlaylists) { playlist in
             NavigationLink(value: Route.localPlaylist(playlist.id)) {
-                LibraryRow(title: playlist.name, subtitle: "\(playlist.items.count) songs · your playlist") {
-                    Artwork(url: playlist.items.first?.thumbnail, size: 56, corner: 6)
+                LibraryRow(title: playlist.name, subtitle: (playlist.pinned ? "Pinned · " : "") + "\(playlist.items.count) songs · your playlist") {
+                    PlaylistCover(items: playlist.items, size: 56)
+                }
+            }
+            .buttonStyle(.plain)
+            .contextMenu {
+                Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(playlist.id, shuffled: false) }
+                Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(playlist.id, shuffled: true) }
+                Button(playlist.pinned ? "Unpin" : "Pin to top", systemImage: playlist.pinned ? "pin.slash" : "pin") {
+                    library.togglePin(playlist.id)
+                }
+                Button("Duplicate", systemImage: "plus.square.on.square") { library.duplicatePlaylist(playlist.id) }
+            }
+        }
+        if !library.library.hidden.isEmpty {
+            NavigationLink(value: Route.hidden) {
+                LibraryRow(title: "Hidden songs", subtitle: "\(library.library.hidden.count) songs never played") {
+                    Image(systemName: "eye.slash").frame(width: 56, height: 56)
+                        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
                 }
             }
             .buttonStyle(.plain)
@@ -285,10 +302,11 @@ struct PlayShuffleButtons: View {
     let list: [MediaItem]
     let name: String
     @Environment(MusicService.self) private var music
+    @Environment(LibraryStore.self) private var library
 
     var body: some View {
         HStack(spacing: 10) {
-            Button("Play", systemImage: "play.fill") { music.play(list: list, startingAt: 0, name: name) }
+            Button("Play", systemImage: "play.fill") { music.play(list: library.library.playable(list), startingAt: 0, name: name) }
                 .buttonStyle(.borderedProminent)
             Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: list, name: name) }
                 .buttonStyle(.bordered)
@@ -318,48 +336,95 @@ struct HistoryView: View {
     }
 }
 
-/// A playlist on the phone: play, shuffle, reorder, remove, rename, delete.
+/// A playlist on the phone: play, shuffle, find, sort, reorder, remove, rename, pin, duplicate,
+/// delete.
 struct LocalPlaylistView: View {
+    enum Order: String, CaseIterable { case custom = "Your order", title = "Title", artist = "Artist" }
+
     let id: UUID
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
+    @Environment(PlayerController.self) private var player
+    @Environment(AppScreens.self) private var screens
     @Environment(\.dismiss) private var dismiss
     @State private var renaming = false
+    @State private var confirmingDelete = false
     @State private var newName = ""
+    @State private var filter = ""
+    @State private var order: Order = .custom
 
     var body: some View {
         if let playlist = library.playlist(id) {
+            let shown = arranged(playlist.items)
+            let editable = order == .custom && filter.trimmingCharacters(in: .whitespaces).isEmpty
             List {
-                PlayShuffleButtons(list: playlist.items, name: playlist.name)
-                    .listRowSeparator(.hidden)
-                ForEach(Array(playlist.items.enumerated()), id: \.element.id) { index, item in
-                    ItemRow(item: item, showsDuration: true) {
-                        music.play(list: playlist.items, startingAt: index, name: playlist.name)
+                HStack(spacing: 14) {
+                    PlaylistCover(items: playlist.items, size: 96)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(playlist.name).font(.title3.bold()).lineLimit(2)
+                        Text(summary(playlist.items)).font(.footnote).foregroundStyle(.secondary)
                     }
+                }
+                .listRowSeparator(.hidden)
+                PlayShuffleButtons(list: shown, name: playlist.name)
+                    .listRowSeparator(.hidden)
+                if playlist.items.count > 8 {
+                    HStack(spacing: 8) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                            TextField("Find in playlist", text: $filter).autocorrectionDisabled()
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 8))
+                        Menu {
+                            Picker("Sort", selection: $order) {
+                                ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                            }
+                        } label: {
+                            Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
+                        }
+                    }
+                    .listRowSeparator(.hidden)
+                }
+                ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
+                    ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
+                        music.play(list: shown, startingAt: index, name: playlist.name)
+                    }
+                    .opacity(library.isHidden(item.videoId) ? 0.45 : 1)
                     .queueSwipes(item, music)
                 }
-                .onDelete { library.removeItems(at: $0, fromPlaylist: id) }
-                .onMove { library.moveItems(from: $0, to: $1, inPlaylist: id) }
+                // Removing and moving use the saved order, so they work only while it is shown whole.
+                .onDelete(perform: editable ? { (offsets: IndexSet) in library.removeItems(at: offsets, fromPlaylist: id) } : nil)
+                .onMove(perform: editable ? { (source: IndexSet, destination: Int) in
+                    library.moveItems(from: source, to: destination, inPlaylist: id)
+                } : nil)
             }
             .listStyle(.plain)
             .overlay {
                 if playlist.items.isEmpty {
                     Text("Add songs from any song's menu: Add to playlist.").foregroundStyle(.secondary).padding()
+                } else if shown.isEmpty {
+                    Text("No songs match.").foregroundStyle(.secondary).padding()
                 }
             }
             .navigationTitle(playlist.name)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { EditButton() }
+                ToolbarItem(placement: .topBarTrailing) { EditButton().disabled(!editable) }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("More", systemImage: "ellipsis.circle") {
                         Button("Rename", systemImage: "pencil") {
                             newName = playlist.name
                             renaming = true
                         }
-                        Button("Delete playlist", systemImage: "trash", role: .destructive) {
-                            library.deletePlaylist(id)
-                            dismiss()
+                        Button(playlist.pinned ? "Unpin" : "Pin to top of Library", systemImage: playlist.pinned ? "pin.slash" : "pin") {
+                            library.togglePin(id)
                         }
+                        Button("Duplicate", systemImage: "plus.square.on.square") {
+                            if let copy = library.duplicatePlaylist(id) { screens.open(.localPlaylist(copy)) }
+                        }
+                        Button("Delete playlist", systemImage: "trash", role: .destructive) { confirmingDelete = true }
                     }
                 }
             }
@@ -368,8 +433,101 @@ struct LocalPlaylistView: View {
                 Button("Cancel", role: .cancel) {}
                 Button("Save") { library.renamePlaylist(id, to: newName) }
             }
+            .confirmationDialog("Delete \(playlist.name)?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("Delete playlist", role: .destructive) {
+                    library.deletePlaylist(id)
+                    dismiss()
+                }
+            } message: {
+                Text("Its \(playlist.items.count) songs stay in your liked songs and history. A library backup can bring it back.")
+            }
         } else {
             Text("This playlist was deleted.").foregroundStyle(.secondary)
         }
+    }
+
+    private func arranged(_ items: [MediaItem]) -> [MediaItem] {
+        let query = filter.trimmingCharacters(in: .whitespaces)
+        let found = query.isEmpty ? items : items.filter {
+            $0.title.localizedCaseInsensitiveContains(query) || $0.artist.localizedCaseInsensitiveContains(query)
+                || $0.album.localizedCaseInsensitiveContains(query)
+        }
+        switch order {
+        case .custom: return found
+        case .title: return found.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+        case .artist:
+            return found.sorted {
+                let byArtist = $0.artist.localizedCaseInsensitiveCompare($1.artist)
+                return byArtist == .orderedSame ? $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending : byArtist == .orderedAscending
+            }
+        }
+    }
+
+    private func summary(_ items: [MediaItem]) -> String {
+        let seconds = items.reduce(0) { $0 + ($1.duration ?? 0) }
+        let minutes = Int((seconds / 60).rounded())
+        let length = minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
+        return "\(items.count) songs · \(length)"
+    }
+}
+
+/// A playlist's cover: four different artworks in a square, or the first one.
+struct PlaylistCover: View {
+    let items: [MediaItem]
+    let size: CGFloat
+
+    var body: some View {
+        var seen = Set<URL>()
+        let art = Array(items.compactMap(\.thumbnail).filter { seen.insert($0).inserted }.prefix(4))
+        if art.count == 4 {
+            let half = size / 2
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    Artwork(url: art[0], size: half, corner: 0)
+                    Artwork(url: art[1], size: half, corner: 0)
+                }
+                HStack(spacing: 0) {
+                    Artwork(url: art[2], size: half, corner: 0)
+                    Artwork(url: art[3], size: half, corner: 0)
+                }
+            }
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size > 60 ? 10 : 6))
+        } else {
+            Artwork(url: art.first, size: size, corner: size > 60 ? 10 : 6)
+        }
+    }
+}
+
+/// Songs Akshat never wants to hear: skipped when they start, left out of lists. Swipe to unhide.
+struct HiddenSongsView: View {
+    @Environment(LibraryStore.self) private var library
+
+    var body: some View {
+        let hidden = library.library.hidden
+        List {
+            ForEach(hidden) { item in
+                HStack(spacing: 12) {
+                    Artwork(url: item.thumbnail, size: 44, corner: 5)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.title).lineLimit(1)
+                        Text(item.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+                .swipeActions {
+                    Button("Unhide", systemImage: "eye") { library.toggleHidden(item) }.tint(Color.appAccent)
+                }
+                .contextMenu {
+                    Button("Unhide", systemImage: "eye") { library.toggleHidden(item) }
+                }
+            }
+        }
+        .listStyle(.plain)
+        .overlay {
+            if hidden.isEmpty {
+                Text("Songs you choose Never play this song for appear here.").foregroundStyle(.secondary).padding()
+            }
+        }
+        .navigationTitle("Hidden songs")
     }
 }

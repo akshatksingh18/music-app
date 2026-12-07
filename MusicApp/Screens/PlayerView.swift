@@ -248,6 +248,8 @@ struct MiniPlayer: View {
     @Environment(LibraryStore.self) private var library
     @Environment(AppScreens.self) private var screens
 
+    @State private var swipes = 0
+
     /// The last song played, offered when nothing is playing yet.
     private var resume: MediaItem? {
         player.state.title.isEmpty ? library.library.history.first?.item : nil
@@ -284,6 +286,16 @@ struct MiniPlayer: View {
         .overlay(alignment: .bottom) { progress(state) }
         .contentShape(Rectangle())
         .onTapGesture { screens.showPlayer = true }
+        // Swipe left for the next song, right for the previous one; a short swipe does nothing.
+        .gesture(
+            DragGesture(minimumDistance: 30).onEnded { drag in
+                guard resume == nil, abs(drag.translation.width) > 60,
+                      abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
+                player.control(drag.translation.width < 0 ? .next : .previous)
+                swipes += 1
+            }
+        )
+        .sensoryFeedback(.selection, trigger: swipes)
     }
 
     /// A thin line showing how far into the song it is.

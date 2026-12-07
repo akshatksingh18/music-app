@@ -73,6 +73,7 @@ private extension View {
             case .history: HistoryView()
             case .localPlaylist(let id): LocalPlaylistView(id: id)
             case .stats: StatsView()
+            case .hidden: HiddenSongsView()
             }
         }
     }

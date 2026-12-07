@@ -107,8 +107,31 @@ struct StatsView: View {
             .chartYAxis { AxisMarks(position: .leading) }
             .frame(height: 160)
             if let hour = stats.busiestHour {
+                SectionHeader("Your listening clock")
+                Chart(Array(stats.hours.enumerated()), id: \.offset) { entry in
+                    BarMark(x: .value("Hour", entry.offset), y: .value("Plays", entry.element))
+                        .foregroundStyle(Color.appAccent.opacity(entry.offset == hour ? 1 : 0.45))
+                }
+                .chartXScale(domain: 0...23)
+                .chartXAxis {
+                    AxisMarks(values: [0, 6, 12, 18, 23]) { value in
+                        AxisGridLine()
+                        AxisValueLabel { Text(value.as(Int.self).map(clockLabel) ?? "") }
+                    }
+                }
+                .chartYAxis(.hidden)
+                .frame(height: 110)
                 Text("You listen most around \(hourText(hour)).").font(.footnote).foregroundStyle(.secondary)
             }
+        }
+    }
+
+    private func clockLabel(_ hour: Int) -> String {
+        switch hour {
+        case 0: "12a"
+        case 12: "12p"
+        case 23: "11p"
+        default: hour < 12 ? "\(hour)a" : "\(hour - 12)p"
         }
     }
 

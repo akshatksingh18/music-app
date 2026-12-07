@@ -131,6 +131,25 @@ final class LibraryStore {
         library.playlists.first { $0.id == id }
     }
 
+    func isHidden(_ videoId: String?) -> Bool { library.isHidden(videoId) }
+
+    func toggleHidden(_ item: MediaItem) {
+        library.toggleHidden(item)
+        save()
+    }
+
+    func togglePin(_ id: UUID) {
+        library.togglePin(id)
+        save()
+    }
+
+    @discardableResult
+    func duplicatePlaylist(_ id: UUID) -> UUID? {
+        let copy = library.duplicatePlaylist(id, at: Date())
+        save()
+        return copy
+    }
+
     /// The whole library as a backup file's contents.
     func backupData() throws -> Data {
         try LibraryBackup(library: library, exportedAt: Date()).encoded()

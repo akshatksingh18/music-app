@@ -541,7 +541,7 @@ final class PlayerController {
 
     // MARK: Log
 
-    private func record(_ text: String) {
+    func record(_ text: String) {
         log.add(text)
     }
 

@@ -71,6 +71,7 @@ enum Route: Hashable {
     case history
     case localPlaylist(UUID)
     case stats
+    case hidden
 }
 
 /// Artwork from YouTube Music, or a plain tile while it loads or when there is none.
@@ -213,9 +214,15 @@ struct ItemActions: View {
                     let id = library.createPlaylist(named: item.title)
                     library.add(item, toPlaylist: id)
                 }
-                ForEach(library.library.playlists) { playlist in
+                ForEach(library.library.orderedPlaylists) { playlist in
                     Button(playlist.name) { library.add(item, toPlaylist: playlist.id) }
                 }
+            }
+            let hidden = library.isHidden(item.videoId)
+            Button(hidden ? "Unhide this song" : "Never play this song", systemImage: hidden ? "eye" : "eye.slash") {
+                library.toggleHidden(item)
+                // Hiding the song playing skips it at once.
+                if !hidden, item.videoId == music.player.state.videoId { music.player.control(.next) }
             }
         }
         if let link = item.shareLink {

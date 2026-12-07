@@ -6,12 +6,25 @@ public struct LocalPlaylist: Codable, Hashable, Sendable, Identifiable {
     public var name: String
     public var items: [MediaItem]
     public var updated: Date
+    /// Kept at the top of Library.
+    public var pinned = false
 
-    public init(id: UUID = UUID(), name: String, items: [MediaItem] = [], updated: Date) {
+    public init(id: UUID = UUID(), name: String, items: [MediaItem] = [], updated: Date, pinned: Bool = false) {
         self.id = id
         self.name = name
         self.items = items
         self.updated = updated
+        self.pinned = pinned
+    }
+
+    /// Reads files saved before a field existed (a missing field takes its default).
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        items = try container.decodeIfPresent([MediaItem].self, forKey: .items) ?? []
+        updated = try container.decodeIfPresent(Date.self, forKey: .updated) ?? Date(timeIntervalSince1970: 0)
+        pinned = try container.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
     }
 }
 
@@ -49,8 +62,64 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     /// Newest first.
     public var history: [Play] = []
     public var recentSearches: [String] = []
+    /// Songs never to play: skipped whenever they start, left out of lists from the phone.
+    public var hidden: [MediaItem] = []
 
     public init() {}
+
+    /// Reads files saved before a field existed (a missing field takes its default), so a new
+    /// field never costs the saved library.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        liked = try container.decodeIfPresent([MediaItem].self, forKey: .liked) ?? []
+        playlists = try container.decodeIfPresent([LocalPlaylist].self, forKey: .playlists) ?? []
+        history = try container.decodeIfPresent([Play].self, forKey: .history) ?? []
+        recentSearches = try container.decodeIfPresent([String].self, forKey: .recentSearches) ?? []
+        hidden = try container.decodeIfPresent([MediaItem].self, forKey: .hidden) ?? []
+    }
+
+    /// Playlists for Library: pinned ones first, each group in its saved order.
+    public var orderedPlaylists: [LocalPlaylist] {
+        playlists.filter(\.pinned) + playlists.filter { !$0.pinned }
+    }
+
+    public func isHidden(_ videoId: String?) -> Bool {
+        guard let videoId else { return false }
+        return hidden.contains { $0.videoId == videoId }
+    }
+
+    /// Hides or unhides a song; returns whether it is now hidden.
+    @discardableResult
+    public mutating func toggleHidden(_ item: MediaItem) -> Bool {
+        guard let videoId = item.videoId else { return false }
+        if let index = hidden.firstIndex(where: { $0.videoId == videoId }) {
+            hidden.remove(at: index)
+            return false
+        }
+        hidden.insert(item, at: 0)
+        return true
+    }
+
+    /// The songs of a list that are not hidden.
+    public func playable(_ items: [MediaItem]) -> [MediaItem] {
+        guard !hidden.isEmpty else { return items }
+        let ids = Set(hidden.compactMap(\.videoId))
+        return items.filter { $0.videoId.map { !ids.contains($0) } ?? true }
+    }
+
+    public mutating func togglePin(_ id: UUID) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        playlists[index].pinned.toggle()
+    }
+
+    /// A copy of a playlist named "<name> copy", placed after it; its id.
+    @discardableResult
+    public mutating func duplicatePlaylist(_ id: UUID, at date: Date) -> UUID? {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return nil }
+        let copy = LocalPlaylist(name: playlists[index].name + " copy", items: playlists[index].items, updated: date)
+        playlists.insert(copy, at: index + 1)
+        return copy.id
+    }
 
     public func isLiked(_ videoId: String?) -> Bool {
         guard let videoId else { return false }

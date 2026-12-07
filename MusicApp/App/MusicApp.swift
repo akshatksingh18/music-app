@@ -19,7 +19,10 @@ struct MusicApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             model.player.sceneChanged(to: phase)
-            if phase == .background { QuickActions.refresh(model.library) }
+            if phase == .background {
+                QuickActions.refresh(model.library)
+                AutoBackup.runIfDue(model.library)
+            }
         }
     }
 }

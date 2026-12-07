@@ -32,6 +32,8 @@ public struct ListeningStats: Hashable, Sendable {
     public var streak = 0
     /// The hour of the day (0–23) with the most plays, if there were any.
     public var busiestHour: Int?
+    /// Plays in each hour of the day (0–23) over the period.
+    public var hours = [Int](repeating: 0, count: 24)
     /// Different artists played in the period.
     public var artistCount = 0
 
@@ -48,7 +50,6 @@ public struct ListeningStats: Hashable, Sendable {
 
         var songCounts: [String: (Int, MediaItem)] = [:]
         var songOrder: [String] = []
-        var hours = [Int](repeating: 0, count: 24)
         for play in period {
             let key = play.item.videoId ?? play.item.id
             if let existing = songCounts[key] {

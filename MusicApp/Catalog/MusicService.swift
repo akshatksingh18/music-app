@@ -61,11 +61,13 @@ final class MusicService {
     @ObservationIgnored private var sleepTask: Task<Void, Never>?
     /// When the page last finished loading; nil while it loads.
     @ObservationIgnored private var readySince: Date?
+    /// A hidden song Akshat chose to play himself, so it is not skipped this time.
+    @ObservationIgnored private var playAnyway: String?
 
     init(player: PlayerController, library: LibraryStore) {
         self.player = player
         self.library = library
-        player.onTrackStarted = { [weak library] item in library?.recordPlay(item) }
+        player.onTrackStarted = { [weak self] item in self?.trackStarted(item) }
         player.onUpNextStarted = { [weak self] videoId in self?.upNextStarted(videoId) }
         player.onPageReady = { [weak self] in
             self?.readySince = Date()
@@ -232,6 +234,7 @@ final class MusicService {
         case .song, .video:
             guard let videoId = item.videoId else { return }
             upNext.endContext()
+            playAnyway = videoId
             player.play(videoId: videoId, playlistId: item.playlistId ?? item.radioPlaylistId)
             playingFrom = context ?? "\(item.title) radio"
         case .album, .playlist:
@@ -252,14 +255,15 @@ final class MusicService {
     func play(list: [MediaItem], startingAt index: Int, name: String) {
         let tracks = list.filter { $0.videoId != nil }
         guard tracks.indices.contains(index), let videoId = tracks[index].videoId else { return }
+        playAnyway = videoId
         player.play(videoId: videoId, playlistId: nil)
-        upNext.startContext(Array(tracks[(index + 1)...].prefix(300)), name: name)
+        upNext.startContext(Array(library.library.playable(Array(tracks[(index + 1)...])).prefix(300)), name: name)
         playingFrom = name
         syncUpNext()
     }
 
     func shuffle(list: [MediaItem], name: String) {
-        play(list: list.filter { $0.videoId != nil }.shuffled(), startingAt: 0, name: name)
+        play(list: library.library.playable(list.filter { $0.videoId != nil }).shuffled(), startingAt: 0, name: name)
     }
 
     /// Shuffles an album or playlist: its page's tracks in a random order, or YouTube Music's own
@@ -334,7 +338,7 @@ final class MusicService {
     /// Plays liked songs; false when there are none.
     @discardableResult
     func playLiked(shuffled: Bool) -> Bool {
-        let liked = library.library.liked
+        let liked = library.library.playable(library.library.liked)
         guard !liked.isEmpty else { return false }
         if shuffled { shuffle(list: liked, name: "Liked songs") } else { play(list: liked, startingAt: 0, name: "Liked songs") }
         return true
@@ -343,8 +347,10 @@ final class MusicService {
     /// Plays a playlist on the phone; its name, or nil when it is missing or empty.
     @discardableResult
     func playLocalPlaylist(_ id: UUID, shuffled: Bool) -> String? {
-        guard let playlist = library.playlist(id), !playlist.items.isEmpty else { return nil }
-        if shuffled { shuffle(list: playlist.items, name: playlist.name) } else { play(list: playlist.items, startingAt: 0, name: playlist.name) }
+        guard let playlist = library.playlist(id) else { return nil }
+        let items = library.library.playable(playlist.items)
+        guard !items.isEmpty else { return nil }
+        if shuffled { shuffle(list: items, name: playlist.name) } else { play(list: items, startingAt: 0, name: playlist.name) }
         return playlist.name
     }
 
@@ -365,7 +371,8 @@ final class MusicService {
         case .recent:
             picked = ("Recently played", Mixes.recentlyPlayed(history: history, limit: 50))
         }
-        let (name, items) = picked
+        let name = picked.name
+        let items = library.library.playable(picked.items)
         guard !items.isEmpty else { return nil }
         play(list: items, startingAt: 0, name: name)
         return name
@@ -519,6 +526,16 @@ final class MusicService {
     }
 
     /// Sends the next queued song to the page (after every change and every page load).
+    /// A new song started: hidden songs are skipped (unless chosen directly), the rest go into history.
+    private func trackStarted(_ item: MediaItem) {
+        if let videoId = item.videoId, library.isHidden(videoId), videoId != playAnyway {
+            player.record("Skipped a hidden song")
+            player.control(.next)
+            return
+        }
+        library.recordPlay(item)
+    }
+
     func syncUpNext() {
         player.setUpNext(upNext.next)
     }
