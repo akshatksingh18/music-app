@@ -64,6 +64,8 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     public var recentSearches: [String] = []
     /// Songs never to play: skipped whenever they start, left out of lists from the phone.
     public var hidden: [MediaItem] = []
+    /// Artists followed in the app (their YouTube Music pages), newest first.
+    public var followed: [MediaItem] = []
 
     public init() {}
 
@@ -76,6 +78,35 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         history = try container.decodeIfPresent([Play].self, forKey: .history) ?? []
         recentSearches = try container.decodeIfPresent([String].self, forKey: .recentSearches) ?? []
         hidden = try container.decodeIfPresent([MediaItem].self, forKey: .hidden) ?? []
+        followed = try container.decodeIfPresent([MediaItem].self, forKey: .followed) ?? []
+    }
+
+    public func isFollowing(_ browseId: String?) -> Bool {
+        guard let browseId else { return false }
+        return followed.contains { $0.browseId == browseId }
+    }
+
+    /// Follows or unfollows an artist page; returns whether it is now followed.
+    @discardableResult
+    public mutating func toggleFollow(_ artist: MediaItem) -> Bool {
+        guard let browseId = artist.browseId else { return false }
+        if let index = followed.firstIndex(where: { $0.browseId == browseId }) {
+            followed.remove(at: index)
+            return false
+        }
+        var entry = artist
+        entry.kind = .artist
+        followed.insert(entry, at: 0)
+        return true
+    }
+
+    /// Removes plays from history (offsets into `history`).
+    public mutating func removePlays(at offsets: IndexSet) {
+        history = history.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
+    }
+
+    public mutating func clearHistory() {
+        history.removeAll()
     }
 
     /// Playlists for Library: pinned ones first, each group in its saved order.

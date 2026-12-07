@@ -31,6 +31,13 @@ final class MusicService {
         case endOfSong
     }
 
+    /// New albums and singles from followed artists, for Home.
+    private(set) var releases: [MediaItem] = []
+    /// While set and in the future, plays are not added to history (six hours after the last song).
+    private(set) var privateUntil: Date? = UserDefaults.standard.object(forKey: "privateUntil") as? Date
+
+    var isPrivate: Bool { (privateUntil ?? .distantPast) > Date() }
+
     /// A Spotify import in progress or just finished.
     private(set) var importProgress: ImportProgress?
 
@@ -63,6 +70,7 @@ final class MusicService {
     @ObservationIgnored private var readySince: Date?
     /// A hidden song Akshat chose to play himself, so it is not skipped this time.
     @ObservationIgnored private var playAnyway: String?
+    @ObservationIgnored private var releasesFor: (key: String, at: Date)?
 
     init(player: PlayerController, library: LibraryStore) {
         self.player = player
@@ -320,6 +328,51 @@ final class MusicService {
         return id
     }
 
+    // MARK: Discovery
+
+    /// Songs to add to a phone playlist: YouTube Music's radios for up to three of its songs,
+    /// taken in turn, without songs already in it or hidden.
+    func playlistSuggestions(for playlist: LocalPlaylist) async throws -> [MediaItem] {
+        var radios: [[MediaItem]] = []
+        var lastError: Error?
+        for seed in PlaylistSuggestions.seeds(playlist.items) {
+            guard let id = seed.videoId else { continue }
+            do {
+                let page = try await fetch("next", ["videoId": id, "playlistId": "RDAMVM" + id, "isAudioOnly": true]) {
+                    CatalogParser.queue(in: $0)
+                }
+                if let page { radios.append(page.upcoming.map(\.item)) }
+            } catch {
+                lastError = error
+            }
+        }
+        if radios.isEmpty, let lastError { throw lastError }
+        let exclude = Set(playlist.items.compactMap(\.videoId) + library.library.hidden.compactMap(\.videoId))
+        return PlaylistSuggestions.pick(from: radios, excluding: exclude)
+    }
+
+    /// Reads the followed artists' pages (at most 15, one at a time) for releases from about the
+    /// last four months of last year on; kept for six hours unless the follows change.
+    func loadReleases(force: Bool = false) async {
+        let artists = Array(library.library.followed.prefix(15))
+        let key = artists.compactMap(\.browseId).joined(separator: ",")
+        guard !artists.isEmpty else {
+            releases = []
+            releasesFor = nil
+            return
+        }
+        if !force, let releasesFor, releasesFor.key == key, Date().timeIntervalSince(releasesFor.at) < 6 * 3600 { return }
+        var pages: [ArtistPage] = []
+        for artist in artists {
+            guard let browseId = artist.browseId else { continue }
+            if let page = try? await self.artist(browseId) { pages.append(page) }
+        }
+        guard !pages.isEmpty else { return }
+        let since = Calendar.current.component(.year, from: Date().addingTimeInterval(-120 * 86_400))
+        releases = Releases.recent(from: pages, since: since)
+        releasesFor = (key, Date())
+    }
+
     // MARK: Siri, Shortcuts and quick actions
 
     /// Carries on: the song paused in the page, or the last song played. Returns its title.
@@ -533,7 +586,18 @@ final class MusicService {
             player.control(.next)
             return
         }
+        if isPrivate {
+            setPrivate(true)
+            return
+        }
         library.recordPlay(item)
+    }
+
+    /// A private session: songs played are not added to history (so not to stats or mixes
+    /// either). It ends six hours after the last song, or when turned off.
+    func setPrivate(_ on: Bool) {
+        privateUntil = on ? Date().addingTimeInterval(6 * 3600) : nil
+        UserDefaults.standard.set(privateUntil, forKey: "privateUntil")
     }
 
     func syncUpNext() {

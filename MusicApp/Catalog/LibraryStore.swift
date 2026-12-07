@@ -150,6 +150,23 @@ final class LibraryStore {
         return copy
     }
 
+    func isFollowing(_ browseId: String?) -> Bool { library.isFollowing(browseId) }
+
+    func toggleFollow(_ artist: MediaItem) {
+        library.toggleFollow(artist)
+        save()
+    }
+
+    func removePlays(at offsets: IndexSet) {
+        library.removePlays(at: offsets)
+        save()
+    }
+
+    func clearHistory() {
+        library.clearHistory()
+        save()
+    }
+
     /// The whole library as a backup file's contents.
     func backupData() throws -> Data {
         try LibraryBackup(library: library, exportedAt: Date()).encoded()

@@ -206,6 +206,15 @@ struct ArtistView: View {
                     Button("Mix", systemImage: "dot.radiowaves.left.and.right") { music.play(radio, from: "\(page.name) mix") }
                         .buttonStyle(.bordered)
                 }
+                if let browseId = item.browseId {
+                    let following = library.isFollowing(browseId)
+                    Button(following ? "Following" : "Follow", systemImage: following ? "checkmark" : "plus") {
+                        library.toggleFollow(MediaItem(kind: .artist, title: page.name, thumbnail: page.thumbnail, browseId: browseId))
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(following ? Color.appAccent : Color.primary)
+                    .sensoryFeedback(.selection, trigger: following)
+                }
             }
             .padding(.top, 4)
         }

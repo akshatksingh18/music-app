@@ -226,8 +226,25 @@ struct LibraryView: View {
     @ViewBuilder
     private var artists: some View {
         let top = library.library.topArtists(limit: 50)
-        if top.isEmpty {
-            Text("The artists you play most appear here.").foregroundStyle(.secondary).padding(.vertical, 30)
+        let followed = library.library.followed
+        if !followed.isEmpty {
+            SectionHeader("Following")
+            ForEach(followed) { artist in
+                NavigationLink(value: Route.artist(artist)) {
+                    LibraryRow(title: artist.title, subtitle: "Artist you follow") {
+                        Artwork(url: artist.thumbnail, size: 56, circle: true)
+                    }
+                }
+                .buttonStyle(.plain)
+                .contextMenu {
+                    Button("Unfollow", systemImage: "minus.circle") { library.toggleFollow(artist) }
+                }
+            }
+            if !top.isEmpty { SectionHeader("Played most") }
+        }
+        if top.isEmpty, followed.isEmpty {
+            Text("Artists you follow and the ones you play most appear here. Follow an artist from their page.")
+                .foregroundStyle(.secondary).padding(.vertical, 30)
         }
         ForEach(top) { artist in
             NavigationLink(value: artistRoute(artist)) {
@@ -316,23 +333,65 @@ struct PlayShuffleButtons: View {
     }
 }
 
-/// History: every song played in the last 90 days, newest first.
+/// History: every song played in the last 90 days, newest first. Swipe left to remove a play;
+/// the menu clears it all or starts a private session.
 struct HistoryView: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
+    @State private var confirmingClear = false
 
     var body: some View {
         let plays = library.library.history
         let items = plays.map(\.item)
         List {
+            if music.isPrivate {
+                PrivateSessionBanner().listRowSeparator(.hidden)
+            }
             ForEach(Array(plays.enumerated()), id: \.offset) { index, play in
                 ItemRow(item: play.item) { music.play(list: items, startingAt: index, name: "History") }
                     .queueSwipes(play.item, music)
             }
+            .onDelete { library.removePlays(at: $0) }
         }
         .listStyle(.plain)
         .overlay { if plays.isEmpty { Text("Nothing played yet.").foregroundStyle(.secondary) } }
         .navigationTitle("History")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("More", systemImage: "ellipsis.circle") {
+                    Button(music.isPrivate ? "End private session" : "Start private session",
+                           systemImage: music.isPrivate ? "eye" : "eye.slash") {
+                        music.setPrivate(!music.isPrivate)
+                    }
+                    Button("Clear history", systemImage: "trash", role: .destructive) { confirmingClear = true }
+                        .disabled(plays.isEmpty)
+                }
+            }
+        }
+        .confirmationDialog("Clear all \(plays.count) plays?", isPresented: $confirmingClear, titleVisibility: .visible) {
+            Button("Clear history", role: .destructive) { library.clearHistory() }
+        } message: {
+            Text("Stats, Recently played and the mixes start again from nothing. Likes and playlists stay. A library backup can bring the history back.")
+        }
+    }
+}
+
+/// Shown while a private session is on, with a button to end it.
+struct PrivateSessionBanner: View {
+    @Environment(MusicService.self) private var music
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "eye.slash").foregroundStyle(Color.appAccent)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Private session").font(.subheadline.bold())
+                Text("Songs you play now stay out of history, stats and mixes.").font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            Button("End") { music.setPrivate(false) }.font(.subheadline)
+        }
+        .padding(12)
+        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 10))
     }
 }
 
@@ -352,6 +411,10 @@ struct LocalPlaylistView: View {
     @State private var newName = ""
     @State private var filter = ""
     @State private var order: Order = .custom
+    @State private var suggestions: [MediaItem] = []
+    @State private var suggestionsNote: String?
+    @State private var loadingSuggestions = false
+    @State private var added = 0
 
     var body: some View {
         if let playlist = library.playlist(id) {
@@ -399,8 +462,14 @@ struct LocalPlaylistView: View {
                 .onMove(perform: editable ? { (source: IndexSet, destination: Int) in
                     library.moveItems(from: source, to: destination, inPlaylist: id)
                 } : nil)
+                if editable, !playlist.items.isEmpty {
+                    suggestionsSection(playlist)
+                }
             }
             .listStyle(.plain)
+            .task(id: playlist.items.isEmpty) {
+                if suggestions.isEmpty, !playlist.items.isEmpty { await loadSuggestions(playlist) }
+            }
             .overlay {
                 if playlist.items.isEmpty {
                     Text("Add songs from any song's menu: Add to playlist.").foregroundStyle(.secondary).padding()
@@ -443,6 +512,58 @@ struct LocalPlaylistView: View {
             }
         } else {
             Text("This playlist was deleted.").foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private func suggestionsSection(_ playlist: LocalPlaylist) -> some View {
+        Section {
+            if loadingSuggestions, suggestions.isEmpty {
+                ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden)
+            } else if let suggestionsNote, suggestions.isEmpty {
+                Text(suggestionsNote).font(.footnote).foregroundStyle(.secondary).listRowSeparator(.hidden)
+            }
+            ForEach(suggestions) { item in
+                HStack(spacing: 0) {
+                    ItemRow(item: item, isCurrent: item.videoId == player.state.videoId) {
+                        music.play(item, from: "Suggested for \(playlist.name)")
+                    }
+                    Button("Add to \(playlist.name)", systemImage: "plus.circle") {
+                        library.add(item, toPlaylist: id)
+                        suggestions.removeAll { $0.videoId == item.videoId }
+                        added += 1
+                    }
+                    .labelStyle(.iconOnly)
+                    .font(.title2)
+                    .foregroundStyle(Color.appAccent)
+                    .buttonStyle(.plain)
+                    .frame(width: 44, height: 44)
+                }
+                .contextMenu { ItemActions(item: item) }
+            }
+        } header: {
+            HStack {
+                Text("Suggested songs").font(.headline).foregroundStyle(.primary)
+                Spacer()
+                Button("Refresh", systemImage: "arrow.clockwise") { Task { await loadSuggestions(playlist) } }
+                    .labelStyle(.iconOnly)
+                    .disabled(loadingSuggestions)
+            }
+            .padding(.top, 16)
+        } footer: {
+            Text("From YouTube Music's radios for songs in this playlist.").font(.caption).foregroundStyle(.secondary)
+        }
+        .sensoryFeedback(.success, trigger: added)
+    }
+
+    private func loadSuggestions(_ playlist: LocalPlaylist) async {
+        loadingSuggestions = true
+        defer { loadingSuggestions = false }
+        do {
+            suggestions = try await music.playlistSuggestions(for: playlist)
+            suggestionsNote = suggestions.isEmpty ? "No suggestions for this playlist yet." : nil
+        } catch {
+            suggestionsNote = "Suggestions did not load: \(PlayerController.describe(error))"
         }
     }
 

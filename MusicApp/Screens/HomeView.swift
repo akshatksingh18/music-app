@@ -23,6 +23,9 @@ struct HomeView: View {
                 }
                 recentlyPlayed
                 madeForYou
+                if !music.releases.isEmpty {
+                    ShelfView(shelf: Shelf(title: "New from artists you follow", items: music.releases, style: .cards))
+                }
                 ForEach(shelves) { shelf in
                     ShelfView(shelf: shelf)
                 }
@@ -37,7 +40,11 @@ struct HomeView: View {
                 Button("Settings", systemImage: "gearshape") { screens.showSettings = true }
             }
         }
-        .refreshable { await load() }
+        .refreshable {
+            await load()
+            await music.loadReleases(force: true)
+        }
+        .task(id: library.library.followed.map(\.id)) { await music.loadReleases() }
         // Again after signing in, when the shelves become the account's own.
         .task(id: player.state.loggedIn) { await load() }
     }

@@ -11,7 +11,7 @@ struct LyricsPanel: View {
     @State private var fullScreen = false
 
     var body: some View {
-        LyricsBody(lyrics: lyrics, message: message, large: false)
+        LyricsBody(lyrics: lyrics, message: message, large: false, videoId: item?.videoId)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.surface, in: RoundedRectangle(cornerRadius: 10))
             .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -51,10 +51,11 @@ private struct LyricsBody: View {
     let lyrics: MusicService.SongLyrics?
     let message: String?
     let large: Bool
+    let videoId: String?
 
     var body: some View {
         if let lyrics, let synced = lyrics.synced {
-            SyncedLyricsView(lyrics: synced, source: lyrics.source, large: large)
+            SyncedLyricsView(lyrics: synced, source: lyrics.source, large: large, videoId: videoId)
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
@@ -88,16 +89,58 @@ struct SyncedLyricsView: View {
     let lyrics: SyncedLyrics
     let source: String
     var large = false
+    var videoId: String?
     @Environment(PlayerController.self) private var player
+    /// Akshat's correction for this song: positive shows the lines later.
+    @State private var offset: Double = 0
+    @State private var showTiming = false
 
     /// Lines light up this far ahead of their stamp, so they start as the singing does.
     private let lead: TimeInterval = 0.15
 
     var body: some View {
+        timedLines
+            .overlay(alignment: .bottomTrailing) { timingControl }
+            .task(id: videoId) { offset = LyricsTiming.offset(for: videoId) }
+    }
+
+    /// A small button that opens earlier/later nudges, kept per song.
+    private var timingControl: some View {
+        HStack(spacing: 0) {
+            if showTiming {
+                Button("Earlier", systemImage: "minus") { nudge(-0.25) }
+                    .frame(width: 40, height: 36)
+                Button { nudge(-offset) } label: {
+                    Text(offset == 0 ? "In time" : String(format: "%+.2f s", offset))
+                        .font(.caption.monospacedDigit())
+                        .frame(minWidth: 64)
+                }
+                Button("Later", systemImage: "plus") { nudge(0.25) }
+                    .frame(width: 40, height: 36)
+            }
+            Button(showTiming ? "Hide timing" : "Lyrics timing", systemImage: "timer") {
+                withAnimation(.easeOut(duration: 0.2)) { showTiming.toggle() }
+            }
+            .frame(width: 36, height: 36)
+            .foregroundStyle(offset == 0 ? Color.secondary : Color.appAccent)
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.plain)
+        .font(.footnote.weight(.semibold))
+        .background(Color.surfaceRaised.opacity(0.92), in: Capsule())
+        .padding(10)
+    }
+
+    private func nudge(_ change: Double) {
+        offset = min(max(offset + change, -5), 5)
+        LyricsTiming.set(offset, for: videoId)
+    }
+
+    private var timedLines: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 TimelineView(.periodic(from: .now, by: 0.1)) { context in
-                    let position = player.position(at: context.date) + lead
+                    let position = player.position(at: context.date) + lead - offset
                     let current = lyrics.lineIndex(at: position)
                     VStack(alignment: .leading, spacing: large ? 24 : 18) {
                         ForEach(lyrics.lines) { line in
@@ -107,7 +150,7 @@ struct SyncedLyricsView: View {
                                 progress: line.index == current ? lyrics.progress(ofLine: line.index, at: position) : 0,
                                 font: large ? .title.weight(.bold) : .title2.weight(.bold))
                                 .id(line.index)
-                                .onTapGesture { player.control(.seek(line.time)) }
+                                .onTapGesture { player.control(.seek(max(line.time + offset, 0))) }
                         }
                         Text(source).font(.caption).foregroundStyle(.secondary).padding(.top, 12)
                     }
@@ -122,7 +165,7 @@ struct SyncedLyricsView: View {
             }
             .scrollIndicators(.hidden)
             .onAppear {
-                if let line = lyrics.lineIndex(at: player.position(at: Date()) + lead) {
+                if let line = lyrics.lineIndex(at: player.position(at: Date()) + lead - offset) {
                     proxy.scrollTo(line, anchor: UnitPoint(x: 0.5, y: 0.3))
                 }
             }
@@ -192,7 +235,7 @@ private struct FullLyricsView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
-            LyricsBody(lyrics: lyrics, message: lyrics == nil ? "No lyrics for this song." : nil, large: true)
+            LyricsBody(lyrics: lyrics, message: lyrics == nil ? "No lyrics for this song." : nil, large: true, videoId: item?.videoId)
             HStack(spacing: 44) {
                 Button("Previous", systemImage: "backward.fill") { player.control(.previous) }
                     .font(.title2)
@@ -214,5 +257,26 @@ private struct FullLyricsView: View {
         .onChange(of: state.videoId) { _, newValue in
             if newValue != item?.videoId { dismiss() }
         }
+    }
+}
+
+/// Per-song lyrics timing corrections, kept on the phone.
+enum LyricsTiming {
+    private static let key = "lyricsOffsets"
+
+    static func offset(for videoId: String?) -> Double {
+        guard let videoId else { return 0 }
+        return (UserDefaults.standard.dictionary(forKey: key)?[videoId] as? Double) ?? 0
+    }
+
+    static func set(_ offset: Double, for videoId: String?) {
+        guard let videoId else { return }
+        var all = UserDefaults.standard.dictionary(forKey: key) ?? [:]
+        if offset == 0 {
+            all.removeValue(forKey: videoId)
+        } else {
+            all[videoId] = offset
+        }
+        UserDefaults.standard.set(all, forKey: key)
     }
 }

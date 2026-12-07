@@ -105,6 +105,8 @@ extension LocalLibrary {
 
         var hiddenIds = Set(hidden.compactMap(\.videoId))
         hidden += other.hidden.filter { item in item.videoId.map { hiddenIds.insert($0).inserted } ?? false }
+        var followedIds = Set(followed.compactMap(\.browseId))
+        followed += other.followed.filter { item in item.browseId.map { followedIds.insert($0).inserted } ?? false }
         return summary
     }
 }

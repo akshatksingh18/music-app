@@ -69,6 +69,9 @@ struct PlayerView: View {
                 if let item = nowPlaying { ItemActions(item: item) }
                 sleepMenu
                 Button("Car mode", systemImage: "car") { carMode = true }
+                Button(music.isPrivate ? "End private session" : "Private session", systemImage: music.isPrivate ? "eye" : "eye.slash") {
+                    music.setPrivate(!music.isPrivate)
+                }
                 Button("Show the YouTube Music page", systemImage: "safari") {
                     dismiss()
                     screens.showPage = true
@@ -234,7 +237,8 @@ struct PlayerView: View {
         case .endOfSong: sleep = " · Sleep after this song"
         case nil: break
         }
-        return Text(ads + locked + sleep)
+        let privately = music.isPrivate ? " · Private session" : ""
+        return Text(ads + locked + sleep + privately)
             .font(.caption)
             .foregroundStyle(.secondary)
             .padding(.top, 8)
