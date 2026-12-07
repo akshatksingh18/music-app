@@ -42,6 +42,8 @@ final class PlayerController {
     @ObservationIgnored var onPrevious: (() -> Bool)?
 
     let webView: WKWebView
+    /// The offline test's saved songs (Settings → Tests and log).
+    let offline = OfflineTest()
 
     @ObservationIgnored private let proxy: WebEventProxy
     @ObservationIgnored private let nowPlaying = NowPlayingCenter()
@@ -100,6 +102,7 @@ final class PlayerController {
 
         observeAudioSession()
         watchConnection()
+        offline.log = { [weak self] text in self?.record(text) }
         crashRecorder = CrashRecorder { [weak self] lines in
             Task { @MainActor in lines.forEach { self?.record($0) } }
         }
@@ -175,6 +178,11 @@ final class PlayerController {
         settings.save()
         if old.ownLockScreen != newValue.ownLockScreen { applyLockScreenSetting() }
         if old.keepAlive != newValue.keepAlive { tick() }
+        if old.offlineTest != newValue.offlineTest {
+            installScripts()
+            record("Offline test \(newValue.offlineTest ? "on" : "off"); page reloaded")
+            reload()
+        }
         if old.adRemoval != newValue.adRemoval {
             installScripts()
             record("Ad removal \(newValue.adRemoval ? "on" : "off"); page reloaded")
@@ -375,6 +383,9 @@ final class PlayerController {
                 record("Script \(name).js missing from the app")
             }
         }
+        if settings.offlineTest {
+            if let source = Self.webFile("offline", ext: "js") { sources.append(source) } else { record("Script offline.js missing from the app") }
+        }
         // A reload starts the page in the foreground state; tell it the real one.
         sources.append("window.__musicApp && window.__musicApp.setBackground(\(isBackground));")
         for source in sources {
@@ -404,6 +415,8 @@ final class PlayerController {
             handleEvent(message["name"] as? String ?? "", detail: message["detail"])
         case "log":
             record("Page: \(message["text"] as? String ?? "")")
+        case "offline":
+            offline.handle(message, state: state)
         default:
             break
         }
@@ -444,6 +457,7 @@ final class PlayerController {
             record("Resumed at \(Int(pending.position)) s")
         }
         trackListening(new, now: now)
+        if settings.offlineTest { offline.observe(new) }
         nowPlaying.update(new)
     }
 

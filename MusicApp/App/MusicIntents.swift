@@ -4,7 +4,7 @@ import MusicCore
 
 // Siri and Shortcuts actions. They live in the app itself (no extension, so nothing extra to
 // sign): actions that start music open the app and wait for the page; the remote-control ones
-// (play/pause, next, like, sleep timer) work in the background while the app is playing.
+// (Shared/RemoteIntents.swift, and the sleep timer) work in the background while it plays.
 
 enum MusicIntentError: Error, CustomLocalizedStringResourceConvertible {
     case notReady
@@ -179,45 +179,8 @@ struct SearchAndPlayIntent: AppIntent {
 
 // MARK: Remote control
 
-struct PlayPauseIntent: AppIntent {
-    static let title: LocalizedStringResource = "Play or Pause Music"
-    static let description = IntentDescription("Pauses Music App, or carries on playing.")
-
-    @MainActor
-    func perform() async throws -> some IntentResult {
-        AppModel.shared.player.control(.toggle)
-        return .result()
-    }
-}
-
-struct NextSongIntent: AppIntent {
-    static let title: LocalizedStringResource = "Next Song"
-    static let description = IntentDescription("Skips to the next song in Music App.")
-
-    @MainActor
-    func perform() async throws -> some IntentResult {
-        AppModel.shared.player.control(.next)
-        return .result()
-    }
-}
-
-struct LikeSongIntent: AppIntent {
-    static let title: LocalizedStringResource = "Like This Song"
-    static let description = IntentDescription("Adds the song playing to your liked songs.")
-
-    @MainActor
-    func perform() async throws -> some IntentResult & ProvidesDialog {
-        let model = AppModel.shared
-        guard let song = model.music.current ?? model.player.state.item else {
-            return .result(dialog: "Nothing is playing.")
-        }
-        if model.library.isLiked(song.videoId) {
-            return .result(dialog: "\(song.title) is already in your liked songs.")
-        }
-        model.library.toggleLike(song)
-        return .result(dialog: "Liked \(song.title).")
-    }
-}
+// Play/pause, next, previous and like live in Shared/RemoteIntents.swift, shared with the
+// Control Center controls.
 
 struct SleepTimerIntent: AppIntent {
     static let title: LocalizedStringResource = "Set Sleep Timer"

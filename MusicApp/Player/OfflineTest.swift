@@ -1,0 +1,193 @@
+import AVFoundation
+import Foundation
+import MusicCore
+import Observation
+
+/// The offline test: joins the audio pieces `offline.js` copies from the page into one file per
+/// song on the phone, says whether iOS can play the file, and plays it without the page.
+/// Nothing is requested; the pieces are the ones the page already received.
+@MainActor
+@Observable
+final class OfflineTest {
+    private(set) var takes: [OfflineTake]
+    /// How the page plays songs, from the last probe ("buffer", "hls", "file").
+    private(set) var pageSource: String?
+    private(set) var playingId: String?
+
+    @ObservationIgnored var log: ((String) -> Void)?
+    @ObservationIgnored private var active: [String: OfflineTake] = [:]
+    @ObservationIgnored private var player: AVPlayer?
+    @ObservationIgnored private var endObserver: NSObjectProtocol?
+
+    private static let key = "offlineTakes"
+    static let keep = 6
+
+    init() {
+        if let data = UserDefaults.standard.data(forKey: Self.key),
+           let saved = try? JSONDecoder().decode([OfflineTake].self, from: data) {
+            takes = saved
+        } else {
+            takes = []
+        }
+    }
+
+    static var folder: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("OfflineTest", isDirectory: true)
+    }
+
+    func url(of take: OfflineTake) -> URL { Self.folder.appendingPathComponent(take.fileName) }
+
+    var totalBytes: Int { takes.reduce(0) { $0 + $1.bytes } }
+
+    // MARK: Messages from offline.js
+
+    func handle(_ message: [String: Any], state: PlaybackState) {
+        let kind = message["kind"] as? String ?? ""
+        let videoId = message["videoId"] as? String
+        switch kind {
+        case "probe":
+            let source = message["source"] as? String ?? "?"
+            pageSource = source
+            let mse = (message["mediaSource"] as? Bool) == true ? "yes" : "no"
+            let managed = (message["managed"] as? Bool) == true ? "yes" : "no"
+            log?("Offline test: page plays through \(source) (MediaSource \(mse), Managed \(managed))")
+        case "buffer":
+            log?("Offline test: page buffer \(message["mime"] as? String ?? "?")")
+        case "chunk":
+            guard let videoId, let take = (message["take"] as? NSNumber)?.intValue,
+                  let text = message["data"] as? String, let data = Data(base64Encoded: text) else { return }
+            chunk(videoId: videoId, take: take, mime: message["mime"] as? String ?? "",
+                  index: (message["index"] as? NSNumber)?.intValue ?? 0,
+                  box: message["box"] as? String ?? "", data: data, state: state)
+        case "seeked":
+            let position = (message["position"] as? NSNumber)?.doubleValue ?? 0
+            update(videoId) { $0.noteSeek(at: position) }
+        case "ended":
+            update(videoId) { $0.reachedEnd = true }
+            finish { $0.videoId == videoId }
+        default:
+            break
+        }
+    }
+
+    /// Each state message: positions for the song playing; takes of other songs are finished.
+    func observe(_ state: PlaybackState) {
+        guard !state.adShowing, let videoId = state.videoId else { return }
+        update(videoId) { $0.notePosition(state.position, duration: state.duration) }
+        finish { $0.videoId != videoId }
+    }
+
+    private func chunk(videoId: String, take: Int, mime: String, index: Int, box: String, data: Data, state: PlaybackState) {
+        let key = "\(videoId)#\(take)"
+        var current: OfflineTake
+        if let existing = active[key] {
+            current = existing
+        } else {
+            current = OfflineTake(videoId: videoId, take: take, mime: mime, startedAt: Date())
+            if state.videoId == videoId {
+                current.title = state.title
+                current.artist = state.artist
+            }
+            log?("Offline test: saving \(current.title.isEmpty ? videoId : current.title) (\(mime))")
+        }
+        do {
+            try append(data, to: url(of: current))
+            current.add(index: index, box: box, size: data.count)
+        } catch {
+            log?("Offline test: could not write (\(error.localizedDescription))")
+        }
+        active[key] = current
+    }
+
+    private func append(_ data: Data, to url: URL) throws {
+        let manager = FileManager.default
+        if !manager.fileExists(atPath: url.path) {
+            try manager.createDirectory(at: Self.folder, withIntermediateDirectories: true)
+            var folder = Self.folder
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? folder.setResourceValues(values)
+            try data.write(to: url)
+            return
+        }
+        let handle = try FileHandle(forWritingTo: url)
+        defer { try? handle.close() }
+        try handle.seekToEnd()
+        try handle.write(contentsOf: data)
+    }
+
+    private func update(_ videoId: String?, _ change: (inout OfflineTake) -> Void) {
+        guard let videoId else { return }
+        for (key, var take) in active where take.videoId == videoId {
+            change(&take)
+            active[key] = take
+        }
+    }
+
+    private func finish(where matches: (OfflineTake) -> Bool) {
+        let done = active.filter { matches($0.value) }
+        guard !done.isEmpty else { return }
+        for (key, var take) in done {
+            active[key] = nil
+            take.finished = true
+            takes.insert(take, at: 0)
+            log?("Offline test: \(take.title.isEmpty ? take.videoId : take.title): \(take.verdict), \(take.bytes / 1024) KB in \(take.chunks) pieces")
+            check(take)
+        }
+        for old in OfflineTake.trim(&takes, limit: Self.keep) {
+            try? FileManager.default.removeItem(at: url(of: old))
+        }
+        save()
+    }
+
+    /// Asks AVFoundation whether the joined file plays, and how long it is.
+    private func check(_ take: OfflineTake) {
+        let asset = AVURLAsset(url: url(of: take))
+        Task {
+            let playable = (try? await asset.load(.isPlayable)) ?? false
+            let duration = (try? await asset.load(.duration)).map(CMTimeGetSeconds) ?? 0
+            guard let index = takes.firstIndex(where: { $0.id == take.id }) else { return }
+            takes[index].playable = playable
+            takes[index].fileDuration = duration.isFinite ? duration : nil
+            log?("Offline test: file \(playable ? "plays" : "does not play") in iOS, \(Int(duration.isFinite ? duration : 0)) s")
+            save()
+        }
+    }
+
+    private func save() {
+        if let data = try? JSONEncoder().encode(takes) { UserDefaults.standard.set(data, forKey: Self.key) }
+    }
+
+    // MARK: Playing a saved file
+
+    func play(_ take: OfflineTake) {
+        stop()
+        let item = AVPlayerItem(url: url(of: take))
+        let player = AVPlayer(playerItem: item)
+        self.player = player
+        playingId = take.id
+        endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.stop() }
+        }
+        player.play()
+        log?("Offline test: playing the saved file of \(take.title.isEmpty ? take.videoId : take.title)")
+    }
+
+    func stop() {
+        player?.pause()
+        player = nil
+        playingId = nil
+        if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
+        endObserver = nil
+    }
+
+    func deleteAll() {
+        stop()
+        active = [:]
+        takes = []
+        try? FileManager.default.removeItem(at: Self.folder)
+        save()
+        log?("Offline test: saved test songs deleted")
+    }
+}

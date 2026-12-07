@@ -128,8 +128,21 @@ struct TestSettings: Codable, Equatable {
     var adRemoval = true
     var ownLockScreen = true
     var keepAlive = true
+    /// Copies the audio of songs played into files on the phone (the offline test).
+    var offlineTest = false
 
     private static let key = "testSettings"
+
+    init() {}
+
+    // Settings saved by older versions lack newer switches; those start at their defaults.
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        adRemoval = try values.decodeIfPresent(Bool.self, forKey: .adRemoval) ?? true
+        ownLockScreen = try values.decodeIfPresent(Bool.self, forKey: .ownLockScreen) ?? true
+        keepAlive = try values.decodeIfPresent(Bool.self, forKey: .keepAlive) ?? true
+        offlineTest = try values.decodeIfPresent(Bool.self, forKey: .offlineTest) ?? false
+    }
 
     static func load(from defaults: UserDefaults = .standard) -> TestSettings {
         guard let data = defaults.data(forKey: key),

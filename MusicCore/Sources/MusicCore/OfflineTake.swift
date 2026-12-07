@@ -1,0 +1,111 @@
+import Foundation
+
+/// The container the page's audio arrives in, from its MIME type (`audio/mp4; codecs=…`).
+public enum MediaContainer: String, Codable, Sendable {
+    case mp4, webm, other
+
+    public init(mime: String) {
+        let base = mime.lowercased().split(separator: ";").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+        switch base {
+        case "audio/mp4", "video/mp4": self = .mp4
+        case "audio/webm", "video/webm": self = .webm
+        default: self = .other
+        }
+    }
+
+    public var fileExtension: String {
+        switch self {
+        case .mp4: "m4a"
+        case .webm: "webm"
+        case .other: "bin"
+        }
+    }
+}
+
+/// One song's audio as copied from the page's media buffer (the offline test): what arrived and
+/// whether it is the whole song in order, so the joined file can be played without the page.
+public struct OfflineTake: Codable, Equatable, Identifiable, Sendable {
+    public var id: String
+    public var videoId: String
+    public var take: Int
+    public var title: String
+    public var artist: String
+    public var mime: String
+    public var container: MediaContainer
+    public var startedAt: Date
+    public var bytes = 0
+    public var chunks = 0
+    public var initSegments = 0
+    public var missedChunks = 0
+    public var seeks = 0
+    public var duration: Double = 0
+    public var lastPosition: Double = 0
+    public var reachedEnd = false
+    public var finished = false
+    /// Filled in after the take ends: whether iOS can play the joined file, and its length.
+    public var playable: Bool?
+    public var fileDuration: Double?
+
+    /// Seeks this close to the start are the page's own (start, resume), not a jump.
+    public static let startSeekLimit: Double = 3
+    static let initBoxes: Set<String> = ["ftyp", "moov", "ebml"]
+
+    public init(videoId: String, take: Int, mime: String, title: String = "", artist: String = "", startedAt: Date) {
+        self.videoId = videoId
+        self.take = take
+        self.mime = mime
+        self.container = MediaContainer(mime: mime)
+        self.title = title
+        self.artist = artist
+        self.startedAt = startedAt
+        self.id = "\(videoId)-\(take)-\(Int(startedAt.timeIntervalSince1970))"
+    }
+
+    public var fileName: String { "\(id).\(container.fileExtension)" }
+
+    /// Records one buffer piece; the page numbers them per buffer, so a gap is a lost piece.
+    public mutating func add(index: Int, box: String, size: Int) {
+        if index > chunks { missedChunks += index - chunks }
+        chunks = max(chunks, index) + 1
+        bytes += size
+        if Self.initBoxes.contains(box) { initSegments += 1 }
+    }
+
+    public mutating func noteSeek(at position: Double) {
+        if position > Self.startSeekLimit { seeks += 1 }
+    }
+
+    public mutating func notePosition(_ position: Double, duration: Double) {
+        if duration > 0 { self.duration = duration }
+        lastPosition = max(lastPosition, position)
+    }
+
+    /// Played from start to end in one go, with one header and no lost pieces.
+    public var isWholeSong: Bool {
+        let atEnd = reachedEnd || (duration > 0 && lastPosition >= duration - 3)
+        return atEnd && initSegments == 1 && missedChunks == 0 && seeks == 0
+    }
+
+    /// One line for the Tests panel.
+    public var verdict: String {
+        if !finished { return "Saving…" }
+        var problems: [String] = []
+        if initSegments == 0 { problems.append("no header") }
+        if initSegments > 1 { problems.append("\(initSegments) headers (quality changed)") }
+        if missedChunks > 0 { problems.append("\(missedChunks) pieces lost") }
+        if seeks > 0 { problems.append("jumped \(seeks)×") }
+        if !(reachedEnd || (duration > 0 && lastPosition >= duration - 3)) {
+            problems.append("stopped at \(Int(lastPosition)) of \(Int(duration)) s")
+        }
+        return problems.isEmpty ? "Whole song" : problems.joined(separator: ", ")
+    }
+
+    /// Keeps the newest `limit` takes; returns the ones to delete.
+    public static func trim(_ takes: inout [OfflineTake], limit: Int) -> [OfflineTake] {
+        takes.sort { $0.startedAt > $1.startedAt }
+        guard takes.count > limit else { return [] }
+        let removed = Array(takes[limit...])
+        takes.removeLast(takes.count - limit)
+        return removed
+    }
+}

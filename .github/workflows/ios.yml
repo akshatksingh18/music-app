@@ -94,29 +94,42 @@ jobs:
           echo "APP_PATH=$app" >> "$GITHUB_ENV"
 
       # No entitlements: background audio is an Info.plist key. The ad-hoc signature only proves
-      # the bundle is well formed; the signer (Impactor or Sideloadly) re-signs it.
-      - name: Ad-hoc sign and check the bundle
+      # the bundle is well formed; the signer (Impactor or Sideloadly) re-signs it. The plain
+      # copy drops the controls extension, for a phone with no free app slot for it.
+      - name: Ad-hoc sign and check both bundles
         run: |
           set -euo pipefail
+          codesign --force --sign - --timestamp=none "$APP_PATH/PlugIns/MusicControls.appex"
           codesign --force --sign - --timestamp=none "$APP_PATH"
-          python3 scripts/check-app.py "$APP_PATH"
+          python3 scripts/check-app.py "$APP_PATH" --controls
+          plain="$RUNNER_TEMP/plain/MusicApp.app"
+          mkdir -p "$RUNNER_TEMP/plain"
+          ditto "$APP_PATH" "$plain"
+          rm -rf "$plain/PlugIns"
+          codesign --force --sign - --timestamp=none "$plain"
+          python3 scripts/check-app.py "$plain"
+          echo "PLAIN_PATH=$plain" >> "$GITHUB_ENV"
 
-      - name: Package and check the IPA
+      - name: Package and check the IPAs
         run: |
           set -euo pipefail
           build=$(plutil -extract CFBundleVersion raw "$APP_PATH/Info.plist")
           version=$(plutil -extract CFBundleShortVersionString raw "$APP_PATH/Info.plist")
           out="$GITHUB_WORKSPACE/dist"
           ipa="$out/MusicApp-$version-$build-${GITHUB_SHA:0:12}.ipa"
-          mkdir -p "$RUNNER_TEMP/package/Payload" "$out"
-          ditto "$APP_PATH" "$RUNNER_TEMP/package/Payload/MusicApp.app"
+          controls_ipa="$out/MusicApp-$version-$build-${GITHUB_SHA:0:12}-controls.ipa"
+          mkdir -p "$RUNNER_TEMP/package/Payload" "$RUNNER_TEMP/package-controls/Payload" "$out"
+          ditto "$PLAIN_PATH" "$RUNNER_TEMP/package/Payload/MusicApp.app"
           (cd "$RUNNER_TEMP/package" && zip -qry "$ipa" Payload)
           python3 scripts/check-app.py "$ipa"
+          ditto "$APP_PATH" "$RUNNER_TEMP/package-controls/Payload/MusicApp.app"
+          (cd "$RUNNER_TEMP/package-controls" && zip -qry "$controls_ipa" Payload)
+          python3 scripts/check-app.py "$controls_ipa" --controls
           # Debug symbols, to read MusicApp's frames in a crash report from the phone.
           dsym="$APP_PATH.dSYM"
           test -d "$dsym"
           ditto -c -k --keepParent "$dsym" "$out/MusicApp-$version-$build-dSYM.zip"
-          (cd "$out" && shasum -a 256 "${ipa##*/}" "MusicApp-$version-$build-dSYM.zip" > SHA256SUMS)
+          (cd "$out" && shasum -a 256 "${ipa##*/}" "${controls_ipa##*/}" "MusicApp-$version-$build-dSYM.zip" > SHA256SUMS)
           {
             echo "commit=$GITHUB_SHA"
             echo "version=$version"

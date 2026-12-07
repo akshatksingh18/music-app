@@ -20,6 +20,9 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "26.0"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
+    # Shared by the app and its controls extension, which must match.
+    MARKETING_VERSION: "0.13.0"
+    CURRENT_PROJECT_VERSION: "13"
 
 targets:
   MusicApp:
@@ -27,18 +30,19 @@ targets:
     platform: iOS
     sources:
       - path: MusicApp
+      - path: Shared
       # Copied into the bundle as one folder, read with Bundle.main.url(…, subdirectory: "Web").
       - path: Web
         type: folder
         buildPhase: resources
     dependencies:
       - package: MusicCore
+      # Embedded in PlugIns/; CI also packages an IPA without it (setup.md).
+      - target: MusicControls
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.musicapp
         PRODUCT_NAME: MusicApp
-        MARKETING_VERSION: "0.12.0"
-        CURRENT_PROJECT_VERSION: "12"
         GENERATE_INFOPLIST_FILE: "YES"
         # Merged with the generated keys: holds UIBackgroundModes, which has no INFOPLIST_KEY_.
         INFOPLIST_FILE: Support/Info.plist
@@ -51,6 +55,24 @@ targets:
         ENABLE_PREVIEWS: "YES"
         ENABLE_USER_SCRIPT_SANDBOXING: "YES"
         SUPPORTS_MACCATALYST: "NO"
+
+  # Control Center and lock-screen controls (iOS 18+ ControlWidget); no entitlements.
+  MusicControls:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: MusicControls
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.musicapp.controls
+        PRODUCT_NAME: MusicControls
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_FILE: Support/ControlsInfo.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Music App Controls
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) MUSIC_CONTROLS
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: "YES"
 
 schemes:
   MusicApp:

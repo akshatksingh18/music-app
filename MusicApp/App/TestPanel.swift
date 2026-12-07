@@ -1,3 +1,4 @@
+import MusicCore
 import SwiftUI
 
 /// The four phase 0 checks with their counters, the comparison switches and the on-phone log.
@@ -13,6 +14,7 @@ struct TestPanel: View {
             lockScreenSection
             signInSection
             optionsSection
+            offlineSection
             pageSection
             logSection
         }
@@ -127,6 +129,57 @@ struct TestPanel: View {
             Text("Compare")
         } footer: {
             Text("Ad removal off shows what YouTube normally plays; changing it reloads the page. Lock-screen off leaves the controls to WebKit. Keep-alive off shows whether background play holds without it.")
+        }
+    }
+
+    private var offline: OfflineTest { player.offline }
+
+    private var offlineSection: some View {
+        Section {
+            Toggle("Save played songs", isOn: Binding(
+                get: { player.settings.offlineTest },
+                set: { value in
+                    var settings = player.settings
+                    settings.offlineTest = value
+                    player.updateSettings(settings)
+                }
+            ))
+            if let source = offline.pageSource {
+                LabeledContent("Page plays through", value: source)
+            }
+            ForEach(offline.takes) { take in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(take.title.isEmpty ? take.videoId : take.title).font(.headline)
+                    Text("\(take.verdict) · \(take.container.rawValue) · \(take.bytes / 1024) KB · \(take.chunks) pieces")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Text(fileLine(take)).font(.caption).foregroundStyle(.secondary)
+                    if take.playable == true {
+                        Button(offline.playingId == take.id ? "Stop" : "Play saved file") {
+                            if offline.playingId == take.id {
+                                offline.stop()
+                            } else {
+                                player.control(.pause)
+                                offline.play(take)
+                            }
+                        }
+                    }
+                }
+            }
+            if !offline.takes.isEmpty {
+                Button("Delete saved test songs (\(offline.totalBytes / 1_048_576) MB)", role: .destructive) { offline.deleteAll() }
+            }
+        } header: {
+            Text("Offline test")
+        } footer: {
+            Text("On: songs you play are copied from what the page already received into files on this phone (the newest \(OfflineTest.keep)). Play one to the end without jumping, then try Play saved file in airplane mode. Turning this on or off reloads the page.")
+        }
+    }
+
+    private func fileLine(_ take: OfflineTake) -> String {
+        switch take.playable {
+        case .none: return take.finished ? "Checking the file…" : "Song still playing"
+        case .some(false): return "iOS cannot play this file"
+        case .some(true): return "Plays in iOS, \(Int(take.fileDuration ?? 0)) of \(Int(take.duration)) s"
         }
     }
 

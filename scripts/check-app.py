@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Check a built MusicApp.app (or the .ipa holding it) before it is offered for sideloading.
 
-Usage: check-app.py <MusicApp.app | MusicApp.ipa>
+Usage: check-app.py <MusicApp.app | MusicApp.ipa> [--controls]
 
 Fails unless the bundle has the expected identity, background audio, every page script and the
 blocklist, an arm64 binary, no entitlements in its ad-hoc signature, and no provisioning
-profile, extensions or Watch app. Runs on macOS: it uses `codesign` and `lipo`.
+profile or Watch app. Without --controls it must hold no extensions; with it, exactly the
+Control Center controls extension, matching the app's version, also without entitlements.
+Runs on macOS: it uses `codesign` and `lipo`.
 """
 import json
 import plistlib
@@ -17,8 +19,10 @@ from pathlib import Path
 
 BUNDLE_ID = "com.akshat.personal.musicapp"
 EXECUTABLE = "MusicApp"
-WEB_FILES = ("core.js", "adprune.js", "background.js", "bridge.js", "adskip.js", "blocklist.json")
-FORBIDDEN = ("embedded.mobileprovision", "PlugIns", "Watch", "AppClips", "Extensions")
+WEB_FILES = ("core.js", "adprune.js", "background.js", "api.js", "bridge.js", "adskip.js", "offline.js", "blocklist.json")
+FORBIDDEN = ("embedded.mobileprovision", "Watch", "AppClips", "Extensions")
+CONTROLS = "MusicControls.appex"
+CONTROLS_ID = BUNDLE_ID + ".controls"
 
 
 def fail(message: str) -> None:
@@ -42,7 +46,37 @@ def find_app(path: Path, scratch: Path) -> Path:
     return apps[0]
 
 
-def check(app: Path) -> None:
+def entitlements_of(bundle: Path) -> dict:
+    signed = subprocess.run(
+        ["codesign", "--display", "--entitlements", "-", "--xml", str(bundle)],
+        capture_output=True,
+        check=False,
+    )
+    if signed.returncode != 0:
+        fail(f"{bundle.name} has no valid ad-hoc signature: " + signed.stderr.decode(errors="replace"))
+    return plistlib.loads(signed.stdout) if signed.stdout.strip() else {}
+
+
+def check_controls(app: Path, info: dict) -> None:
+    plugins = app / "PlugIns"
+    found = sorted(p.name for p in plugins.iterdir()) if plugins.is_dir() else []
+    if found != [CONTROLS]:
+        fail(f"expected PlugIns/{CONTROLS} only, found {found}")
+    appex = plugins / CONTROLS
+    ext = plistlib.loads((appex / "Info.plist").read_bytes())
+    if ext.get("CFBundleIdentifier") != CONTROLS_ID:
+        fail(f"controls bundle ID is {ext.get('CFBundleIdentifier')!r}, expected {CONTROLS_ID}")
+    point = ext.get("NSExtension", {}).get("NSExtensionPointIdentifier")
+    if point != "com.apple.widgetkit-extension":
+        fail(f"controls extension point is {point!r}")
+    for key in ("CFBundleShortVersionString", "CFBundleVersion"):
+        if ext.get(key) != info.get(key):
+            fail(f"controls {key} {ext.get(key)!r} differs from the app's {info.get(key)!r}")
+    if entitlements_of(appex):
+        fail("the controls extension has entitlements")
+
+
+def check(app: Path, controls: bool) -> None:
     info = plistlib.loads((app / "Info.plist").read_bytes())
     if info.get("CFBundleIdentifier") != BUNDLE_ID:
         fail(f"bundle ID is {info.get('CFBundleIdentifier')!r}, expected {BUNDLE_ID}")
@@ -51,6 +85,10 @@ def check(app: Path) -> None:
     for name in FORBIDDEN:
         if (app / name).exists():
             fail(f"bundle contains {name}")
+    if controls:
+        check_controls(app, info)
+    elif (app / "PlugIns").exists():
+        fail("bundle contains PlugIns")
 
     web = app / "Web"
     for name in WEB_FILES:
@@ -62,28 +100,25 @@ def check(app: Path) -> None:
     if arches.returncode != 0 or "arm64" not in arches.stdout.split():
         fail(f"binary architectures: {arches.stdout.strip() or arches.stderr.strip()}")
 
-    signed = subprocess.run(
-        ["codesign", "--display", "--entitlements", "-", "--xml", str(app)],
-        capture_output=True,
-        check=False,
-    )
-    if signed.returncode != 0:
-        fail("the app has no valid ad-hoc signature: " + signed.stderr.decode(errors="replace"))
-    entitlements = plistlib.loads(signed.stdout) if signed.stdout.strip() else {}
+    entitlements = entitlements_of(app)
     if entitlements:
         fail(f"expected no entitlements, found {sorted(entitlements)}")
 
     print(
         f"check-app: OK {BUNDLE_ID} {info.get('CFBundleShortVersionString')} "
-        f"({info.get('CFBundleVersion')}), background audio, {len(WEB_FILES)} web files, no entitlements"
+        f"({info.get('CFBundleVersion')}), background audio, {len(WEB_FILES)} web files, no entitlements, "
+        f"{'controls extension' if controls else 'no extensions'}"
     )
 
 
 def main() -> None:
-    if len(sys.argv) != 2:
+    args = sys.argv[1:]
+    controls = "--controls" in args
+    paths = [a for a in args if a != "--controls"]
+    if len(paths) != 1:
         fail(__doc__.strip().splitlines()[2])
     with tempfile.TemporaryDirectory() as scratch:
-        check(find_app(Path(sys.argv[1]), Path(scratch)))
+        check(find_app(Path(paths[0]), Path(scratch)), controls)
 
 
 if __name__ == "__main__":

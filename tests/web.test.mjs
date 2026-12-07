@@ -311,3 +311,51 @@ test('repeatMode reads the repeat button title', () => {
   assert.equal(bridge.repeatMode(button('Repeat off')), 'off');
   assert.equal(bridge.repeatMode(null), 'off');
 });
+
+test('offline helpers read containers, sources, song IDs and base64', () => {
+  const { result: offline } = load(['offline.js'], 'MusicAppOffline', { ArrayBuffer, Uint8Array });
+  const box = (name) => Uint8Array.from([0, 0, 0, 24, ...Buffer.from(name)]);
+  assert.equal(offline.boxType(box('ftyp')), 'ftyp');
+  assert.equal(offline.boxType(box('moof')), 'moof');
+  assert.equal(offline.boxType(Uint8Array.from([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4])), 'ebml');
+  assert.equal(offline.boxType(Uint8Array.from([1, 2])), 'short');
+  assert.equal(offline.sourceKind('blob:https://music.youtube.com/abc'), 'buffer');
+  assert.equal(offline.sourceKind('https://example.test/manifest/hls_playlist/x.m3u8'), 'hls');
+  assert.equal(offline.sourceKind(''), 'none');
+  assert.equal(offline.videoIdOf('https://music.youtube.com/watch?v=synthetic01&list=RD1'), 'synthetic01');
+  assert.equal(offline.videoIdOf('https://music.youtube.com/'), null);
+  const bytes = new Uint8Array(70000).map((_, i) => i % 251);
+  const encoded = offline.toBase64(bytes, (s) => Buffer.from(s, 'binary').toString('base64'));
+  assert.deepEqual(Buffer.from(encoded, 'base64'), Buffer.from(bytes));
+});
+
+test('the offline wrappers pass every buffer through and copy only audio', () => {
+  const context = vm.createContext({ ArrayBuffer, Uint8Array });
+  context.window = context;
+  vm.runInContext(FAKE_PAGE, context, { filename: 'fake-page.js' });
+  vm.runInContext(`
+    class SourceBuffer {}
+    SourceBuffer.prototype.appendBuffer = function appendBuffer(data) { (this.appended ||= []).push(data.byteLength); };
+    class MediaSource {}
+    MediaSource.prototype.addSourceBuffer = function addSourceBuffer(mime) { this.added = (this.added || 0) + 1; return new SourceBuffer(); };
+    class ManagedMediaSource extends MediaSource {}
+    window.SourceBuffer = SourceBuffer;
+    window.MediaSource = MediaSource;
+    window.ManagedMediaSource = ManagedMediaSource;
+    window.btoa = (text) => 'b64:' + text.length;
+  `, context);
+  for (const file of ['core.js', 'offline.js']) vm.runInContext(read(file), context, { filename: file });
+  const result = vm.runInContext(`
+    const source = new ManagedMediaSource();
+    const audio = source.addSourceBuffer('audio/mp4; codecs="mp4a.40.2"');
+    const video = source.addSourceBuffer('video/mp4; codecs="avc1"');
+    audio.appendBuffer(new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112, 1, 2]));
+    audio.appendBuffer(new Uint8Array([0, 0, 0, 24, 109, 111, 111, 102]).buffer);
+    video.appendBuffer(new Uint8Array(16));
+    const chunks = window.__events.filter((e) => e.type === 'offline' && e.kind === 'chunk');
+    [source.added, audio.appended.length, video.appended.length, chunks.length,
+     chunks.map((c) => c.box).join(','), chunks[0].videoId, chunks[0].take, chunks[1].index,
+     SourceBuffer.prototype.appendBuffer.toString().includes('appended')]
+  `, context);
+  assert.deepEqual(Array.from(result), [2, 2, 1, 2, 'ftyp,moof', 'synthetic01', 1, 1, true]);
+});
