@@ -1,12 +1,11 @@
 # Setup
 
-Current: build 13 (0.13.0) from `2d03585`, release `build-13`, in
-`../final-ipas/music-app/testing/`: `MusicApp-0.13.0-13-2d0358578c7d.ipa` (SHA-256 `7c055873…b127`,
-staged in Downloads) and `…-controls.ipa` (`50e3563f…01cf`), dSYM UUID
-`57036FB3-9D72-3FEB-A2D9-45E2D387B8FF`; CI checks and the downloaded checksums pass. Installed
-over build 4; songs paused two seconds in until *Silent keep-alive audio* was turned off (fixed
-in the next build). On the phone so far (iOS 27): the page loads, the spare account signs in,
-music plays.
+Current: build 14 (0.13.1) from `db94ed3`, release `build-14`, in
+`../final-ipas/music-app/testing/`: `MusicApp-0.13.1-14-db94ed318a44.ipa` (SHA-256
+`1f7ee06d…2a46`, staged in Downloads) and `…-controls.ipa` (`dc2d4bec…6107`), dSYM UUID
+`1FA9E660-AA79-3A85-9ED6-0108C4C6D4D5`; CI checks and the downloaded checksums pass; not installed
+yet. On the phone so far (iOS 27, build 13): the page loads, the spare account signs in, music
+plays with *Silent keep-alive audio* off (build 14's fix lets it go back on).
 
 ## Identity
 
