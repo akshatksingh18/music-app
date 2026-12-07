@@ -1,14 +1,14 @@
 # Setup
 
-Current: build 7 (0.7.0: build 6 plus time-synced lyrics from LRCLIB) from `96afb08`, run
-`47729460018`, release `build-7`, Xcode 27.2; SHA-256
-`65f4baf835d2c3b3ac8823b911493901d1797cef641d173d693ff1d41e30e311`, dSYM UUID
-`AAF9989A-BDCD-31F9-9DCC-3816F109A9E9`, in `../final-ipas/music-app/testing/` and staged in
-Downloads; CI checks (37 MusicCore tests, 24 page-script tests) and the downloaded checksums
-pass; not installed yet. Install it over build 4 with Sideloadly; sign-in should carry over
-(same bundle ID). Builds 5 (0.5.0, phase 1 screens, `0ad0eaa`, SHA-256 `d46711da…eb67`) and 6
-(0.6.0, pages, lyrics, stats, `48e3649`, SHA-256 `a0955945…cfdb`) were never installed; build 7
-replaces them. Build 4 (0.4.0, `45440b5`, SHA-256 `431ab589…025a`) was installed on
+Current: build 8 (0.8.0: Spotify-style lyrics, Spotify import, weekly recap, time-of-day mix,
+liked search, swipe to queue, on top of builds 5–7) from `1cbd7d5`, run `47735788708`, release
+`build-8`, Xcode 27.2; SHA-256 `d8c307ea52d855100aa9f0c39786b588b7b3787f373dd818a4c65a39c9091f27`,
+dSYM UUID `CD814C98-A9B6-39BD-9CD2-ACC3123318A1`, in `../final-ipas/music-app/testing/` and
+staged in Downloads; CI checks (44 MusicCore tests, 24 page-script tests) and the downloaded
+checksums pass; not installed yet. Install it over build 4 with Sideloadly; sign-in should
+carry over (same bundle ID). Builds 5 (0.5.0, `0ad0eaa`, SHA-256 `d46711da…eb67`), 6 (0.6.0,
+`48e3649`, `a0955945…cfdb`) and 7 (0.7.0, LRCLIB lyrics, `96afb08`, `65f4baf8…e311`) were never
+installed; build 8 replaces them. Build 4 (0.4.0, `45440b5`, SHA-256 `431ab589…025a`) was installed on
 iOS 27.2.1: taps worked, the spare Google account signed in and music played; the four phase 0
 checks were not reported. Build 3 crashed on the first tap inside UIKit's touch delivery
 (`-[UIGestureRecognizer _delayTouchesForEvent:inPhase:]`, Xcode 26.6 build on iOS 27); build 4
