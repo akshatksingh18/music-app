@@ -5,8 +5,8 @@ import MusicCore
 /// page is paused, the app's audio session stops mixing (so iOS shows this song on the lock
 /// screen) and every command comes here; playing anything in the page ends it.
 extension PlayerController {
-    /// Whether songs can stream: online, and the page loaded.
-    var canStream: Bool { isOnline && loadError == nil }
+    /// Whether songs can stream: online, the page loaded, and offline mode off.
+    var canStream: Bool { isOnline && loadError == nil && !settings.offlineMode }
 
     func wireSaved() {
         saved.onState = { [weak self] state in self?.savedStateChanged(state) }
@@ -25,7 +25,12 @@ extension PlayerController {
         downloader.scripts = { [weak self] in self?.downloaderScripts() ?? ([], nil) }
         downloader.blocker = { [weak self] in
             guard let self else { return "The app is closing" }
+            if settings.offlineMode { return "Offline mode is on (Settings → Offline)" }
             if !isOnline { return "Waiting for a connection" }
+            if onMobileData, !settings.downloadOnMobileData { return "Waiting for Wi-Fi (Settings → Offline can allow mobile data)" }
+            if let free = Downloads.freeBytes, free < Downloads.minimumFreeBytes {
+                return "Less than 1 GB free on the phone"
+            }
             if isBackground { return "Open the app to carry on downloading" }
             if !startedUp { return "Starting" }
             return nil

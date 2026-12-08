@@ -1,7 +1,7 @@
 import Foundation
 
 /// A word of a line with its own start time (enhanced LRC `<mm:ss.xx>` stamps).
-public struct LyricWord: Hashable, Sendable {
+public struct LyricWord: Hashable, Sendable, Codable {
     public var time: TimeInterval
     public var text: String
 
@@ -12,7 +12,7 @@ public struct LyricWord: Hashable, Sendable {
 }
 
 /// One timed line of lyrics.
-public struct LyricLine: Hashable, Sendable, Identifiable {
+public struct LyricLine: Hashable, Sendable, Identifiable, Codable {
     public var time: TimeInterval
     public var text: String
     /// Position in the song's lines, so repeated lines stay distinct.
@@ -31,7 +31,7 @@ public struct LyricLine: Hashable, Sendable, Identifiable {
 }
 
 /// Lyrics with a start time per line, from an LRC text.
-public struct SyncedLyrics: Hashable, Sendable {
+public struct SyncedLyrics: Hashable, Sendable, Codable {
     /// Lines without word timings fill in at this pace at most (seconds per character), so a
     /// line before a long instrumental gap does not crawl.
     public static let secondsPerCharacter: TimeInterval = 0.09

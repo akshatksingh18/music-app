@@ -11,6 +11,9 @@ import Observation
 final class Downloads {
     private(set) var library: OfflineLibrary
     private(set) var limitMB: Int
+    /// Lists downloaded whole (Liked songs, phone playlists): songs added to them later download
+    /// too, as in Spotify.
+    private(set) var keptLists: [String: Set<String>]
 
     /// The liked songs' IDs, kept longest when space runs out. Set by AppModel.
     @ObservationIgnored var likedIds: () -> Set<String> = { [] }
@@ -20,6 +23,9 @@ final class Downloads {
 
     private static let key = "downloads"
     private static let limitKey = "downloadsLimitMB"
+    private static let listsKey = "downloadedLists"
+    /// Downloading pauses below this much free space on the phone.
+    static let minimumFreeBytes: Int64 = 1_000_000_000
 
     init() {
         if let data = UserDefaults.standard.data(forKey: Self.key),
@@ -30,12 +36,21 @@ final class Downloads {
         }
         let limit = UserDefaults.standard.integer(forKey: Self.limitKey)
         limitMB = limit > 0 ? limit : OfflineLibrary.defaultLimitMB
+        let lists = UserDefaults.standard.dictionary(forKey: Self.listsKey) as? [String: [String]] ?? [:]
+        keptLists = lists.mapValues { Set($0) }
         dropMissingFiles()
     }
 
     static var folder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return base.appendingPathComponent("Downloads", isDirectory: true)
+    }
+
+    /// Free space on the phone for files the app needs, if iOS says.
+    static var freeBytes: Int64? {
+        let values = try? URL(fileURLWithPath: NSHomeDirectory())
+            .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        return values?.volumeAvailableCapacityForImportantUsage
     }
 
     var songs: [SavedSong] { library.songs }
@@ -107,6 +122,50 @@ final class Downloads {
         save()
     }
 
+    // MARK: Lists kept downloaded
+
+    func isKept(_ listId: String?) -> Bool { listId.map { keptLists[$0] != nil } ?? false }
+
+    /// Download pressed on a whole list: its songs now are known, later ones download too.
+    func keepList(_ listId: String, songs: [String]) {
+        keptLists[listId] = Set(songs)
+        saveLists()
+    }
+
+    func dropList(_ listId: String) {
+        guard keptLists.removeValue(forKey: listId) != nil else { return }
+        saveLists()
+    }
+
+    /// The songs added to a kept list since it was last looked at (not ones whose download was
+    /// removed by hand, which stay removed).
+    func addedSongs(to listId: String, now songs: [String]) -> Set<String> {
+        guard let known = keptLists[listId] else { return [] }
+        let current = Set(songs)
+        guard current != known else { return [] }
+        keptLists[listId] = current
+        saveLists()
+        return current.subtracting(known)
+    }
+
+    private func saveLists() {
+        UserDefaults.standard.set(keptLists.mapValues { Array($0) }, forKey: Self.listsKey)
+    }
+
+    // MARK: Lyrics kept with a download, so they show offline
+
+    func lyricsURL(of videoId: String) -> URL { Self.folder.appendingPathComponent("\(videoId).lyrics.json") }
+
+    func lyricsData(of videoId: String) -> Data? {
+        guard contains(videoId) else { return nil }
+        return try? Data(contentsOf: lyricsURL(of: videoId))
+    }
+
+    func saveLyrics(_ data: Data, of videoId: String) {
+        guard contains(videoId) else { return }
+        try? data.write(to: lyricsURL(of: videoId), options: .atomic)
+    }
+
     // MARK: Removing
 
     func setLimit(_ megabytes: Int) {
@@ -124,6 +183,8 @@ final class Downloads {
 
     func removeAll() {
         for song in library.removeAll() { deleteFiles(of: song) }
+        keptLists = [:]
+        UserDefaults.standard.removeObject(forKey: Self.listsKey)
         save()
         log?("Downloads: all removed")
     }
@@ -142,6 +203,7 @@ final class Downloads {
     private func deleteFiles(of song: SavedSong) {
         try? FileManager.default.removeItem(at: audioURL(of: song))
         if let artwork = artworkURL(of: song) { try? FileManager.default.removeItem(at: artwork) }
+        try? FileManager.default.removeItem(at: lyricsURL(of: song.videoId))
     }
 
     /// Entries whose file is gone (a restore without Application Support) are dropped.

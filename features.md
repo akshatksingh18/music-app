@@ -9,6 +9,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   the tab bar (shows the progress line; swipe left or right to skip; with nothing playing it
   resumes the last song at the position it stopped, from the start if within 8 s of the end).
 - **Ads removed** in four layers (`architecture.md`), switchable for comparison.
+- **Data saver:** the page's player is asked for its lowest video quality, since the video is
+  never shown (audio is unaffected).
 - **Plays on locked or in other apps:** undoes pauses and mutes the page did not ask for,
   keeps the app running with a silent loop, presses play when music stops on its own, and
   reopens the last song where it was if iOS ends the page. Pauses for headphones out, calls
@@ -28,13 +30,18 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   downloaded and waiting songs. Library → Downloads shows the song downloading (progress,
   speed), how many wait, why it is paused, Cancel all and Try again for failed songs, and keeps
   the screen on while downloading. A hidden second page plays each song muted at up to 16×, so
-  downloading needs the app open and online, uses data, and counts a play on the account.
-  Songs are WebM/Opus repackaged as CAF without re-encoding, with their artwork; downloads stay
-  until removed. Settings → Offline: Also keep songs played to the end (off by default;
+  downloading needs the app open and online, uses data, and counts a play on the account; it
+  waits for Wi-Fi unless Settings → Offline allows mobile data, and for 1 GB free. Downloaded
+  Liked songs and phone playlists stay in step: songs added later download too (a download
+  removed by hand stays removed). Songs are WebM/Opus repackaged as CAF without re-encoding,
+  with their artwork and lyrics (shown offline); downloads stay until removed. **Offline mode**
+  (Settings → Offline, with a banner to turn it off) plays only downloads even with a
+  connection and pauses downloading. Also keep songs played to the end (off by default;
   switching reloads the page) keeps those too, from what the page already received. Library →
-  Downloads finds, plays and shuffles them from the phone. With no
+  Downloads finds, sorts (recent, title, artist, album), plays and shuffles them from the
+  phone; Liked songs and phone playlists can show downloaded songs only. With no
   connection a downloaded song tapped anywhere plays from the phone with the other downloads
-  after it, and a list plays only its downloaded songs. History, stats, Resume and the lock
+  after it, a list plays only its downloaded songs, and songs that cannot play are dimmed. History, stats, Resume and the lock
   screen follow saved songs too. A limit for kept songs (500 MB to 10 GB, 2 GB by default)
   removes those not liked first, least recently played first; Remove download in a song's menu
   and Remove all in Settings.
@@ -125,7 +132,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - Notices for no internet connection (the page reloads itself when it returns) and for
   "YouTube Music did not load" with Try again.
 - **Settings:** account state, the page (for signing in), ad removal, keep-alive and
-  lock-screen switches with today's ad counts, Offline (keeping played songs, their limit, Remove all),
+  lock-screen switches with today's ad counts, Offline (offline mode, mobile data for downloads, keeping played songs, their limit, Remove all),
   LRCLIB lyrics, library backup, and Tests and log.
 - **Tests panel:** songs started, ad data removed, ads detected and how they ended, the longest
   unbroken background play, keep-alive state, resumes, unmute fixes, watchdog presses, page

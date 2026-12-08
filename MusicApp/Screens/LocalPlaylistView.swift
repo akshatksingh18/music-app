@@ -17,6 +17,7 @@ struct LocalPlaylistView: View {
     @State private var newName = ""
     @State private var filter = ""
     @State private var order: Order = .custom
+    @State private var downloadedOnly = false
     @State private var suggestions: [MediaItem] = []
     @State private var suggestionsNote: String?
     @State private var loadingSuggestions = false
@@ -25,7 +26,7 @@ struct LocalPlaylistView: View {
     var body: some View {
         if let playlist = library.playlist(id) {
             let shown = arranged(playlist.items)
-            let editable = order == .custom && filter.trimmingCharacters(in: .whitespaces).isEmpty
+            let editable = order == .custom && filter.trimmingCharacters(in: .whitespaces).isEmpty && !downloadedOnly
             List {
                 HStack(spacing: 14) {
                     PlaylistCover(items: playlist.items, size: 96)
@@ -50,6 +51,7 @@ struct LocalPlaylistView: View {
                             Picker("Sort", selection: $order) {
                                 ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                             }
+                            Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
                         } label: {
                             Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
                         }
@@ -175,10 +177,11 @@ struct LocalPlaylistView: View {
 
     private func arranged(_ items: [MediaItem]) -> [MediaItem] {
         let query = filter.trimmingCharacters(in: .whitespaces)
-        let found = query.isEmpty ? items : items.filter {
+        var found = query.isEmpty ? items : items.filter {
             $0.title.localizedCaseInsensitiveContains(query) || $0.artist.localizedCaseInsensitiveContains(query)
                 || $0.album.localizedCaseInsensitiveContains(query)
         }
+        if downloadedOnly { found = found.filter { player.downloads.contains($0.videoId) } }
         switch order {
         case .custom: return found
         case .title: return found.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }

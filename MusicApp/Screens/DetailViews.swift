@@ -120,6 +120,7 @@ private struct TrackRow: View {
     let number: Int?
     let isCurrent: Bool
     let action: () -> Void
+    @Environment(PlayerController.self) private var player
 
     var body: some View {
         HStack(spacing: 12) {
@@ -152,6 +153,7 @@ private struct TrackRow: View {
             }
         }
         .padding(.vertical, 4)
+        .opacity(!player.canStream && !player.downloads.contains(track.videoId) ? 0.4 : 1)
         .contextMenu { ItemActions(item: track) }
     }
 }

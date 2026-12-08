@@ -130,6 +130,10 @@ struct TestSettings: Codable, Equatable {
     var keepAlive = true
     /// Also keeps songs played to the end in Downloads (off: only songs asked for are downloaded).
     var keepPlayedSongs = false
+    /// Downloads also run on mobile data and personal hotspots (off: Wi-Fi only, as Spotify).
+    var downloadOnMobileData = false
+    /// Only downloaded songs play, even with a connection; downloading pauses.
+    var offlineMode = false
 
     private static let key = "testSettings"
 
@@ -142,6 +146,8 @@ struct TestSettings: Codable, Equatable {
         ownLockScreen = try values.decodeIfPresent(Bool.self, forKey: .ownLockScreen) ?? true
         keepAlive = try values.decodeIfPresent(Bool.self, forKey: .keepAlive) ?? true
         keepPlayedSongs = try values.decodeIfPresent(Bool.self, forKey: .keepPlayedSongs) ?? false
+        downloadOnMobileData = try values.decodeIfPresent(Bool.self, forKey: .downloadOnMobileData) ?? false
+        offlineMode = try values.decodeIfPresent(Bool.self, forKey: .offlineMode) ?? false
     }
 
     static func load(from defaults: UserDefaults = .standard) -> TestSettings {

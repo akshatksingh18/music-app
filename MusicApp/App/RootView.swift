@@ -28,6 +28,13 @@ struct RootView: View {
             } else if !player.isOnline {
                 notice("No internet connection", detail: player.downloads.songs.isEmpty ? "Music and pages come back when it does." : "Your downloads still play.",
                        action: downloadsAction)
+            } else if player.settings.offlineMode {
+                notice("Offline mode", detail: "Only downloads play; downloading is paused.",
+                       action: ("Turn off", {
+                           var settings = player.settings
+                           settings.offlineMode = false
+                           player.updateSettings(settings)
+                       }))
             } else if player.loadError != nil, !player.isLoading {
                 notice("YouTube Music did not load", detail: player.loadError ?? "", action: ("Try again", { player.reload() }))
             }

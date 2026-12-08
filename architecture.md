@@ -22,6 +22,7 @@
 │ │ bridge.js       state out, commands in                    │ │
 │ │ adskip.js       last resort: an ad that plays is muted,   │ │
 │ │                 skipped or run to its end                 │ │
+│ │ datasaver.js    lowest video quality (never shown)        │ │
 │ │ offline.js      copies the audio pieces (Downloads)       │ │
 │ └───────────────────────────────────────────────────────────┘ │
 │ Hidden second WKWebView (same sign-in): downloads, with       │
@@ -164,20 +165,25 @@
   runs `scripts/check-opus.swift`, so Apple's own decoder plays a synthetic fixture
   (`scripts/make-opus-fixture.py`) before each build.
 - **Downloading:** Download on a song, album, playlist or Liked songs queues its songs not on
-  the phone yet (`MusicService+Downloads`; an album page is loaded for its tracks, which get its
-  name and artwork). `Downloader` keeps the queue (saved across launches) and a second, hidden
-  `WKWebView` with the same website data, so the same sign-in; it sits at 320×240 behind the
-  main page, because WebKit may pause muted video it thinks is invisible. That page gets the
-  main page's scripts (ad removal always on), `offline.js` and `download.js`
-  (`downloader: true` in the config): the first song opens `watch?v=`, later ones start with
-  the page's own `play`. `download.js` mutes the media and asks for 16× speed, stepping down
-  (8, 4, 2, 1) when the player keeps resetting it, re-presses play on a pause, and on the end
-  stops and reports. Its own `OfflineTest` (`DownloadTakes/`) joins the pieces; a kept song goes
-  to Downloads as requested, a failed take is tried once more, then listed under failed. The
-  queue moves only while the app is in front, online and started (iOS stops muted page media
-  in the background), pauses otherwise with the song back at the front, retries after 45 s
-  without progress, and empties the page to `about:blank` when done. Each download plays once
-  on the spare account.
+  the phone (`MusicService+Downloads`; an album's tracks get its name and artwork).
+  `Downloader` keeps the queue (saved across launches) and a hidden second `WKWebView` with the
+  same website data (same sign-in), at 320×240 behind the main page, as WebKit may pause muted
+  video it thinks invisible. It gets the main page's scripts, `offline.js` and `download.js`
+  (`downloader: true`); the first song opens `watch?v=`, later ones use the page's `play`.
+  `download.js` mutes, asks for 16× (stepping down to 8, 4, 2, 1 when the player keeps
+  resetting it), re-presses play on a pause and reports the end. Its own `OfflineTest`
+  (`DownloadTakes/`) joins the pieces; a kept song goes to Downloads as requested, a failed take
+  is tried once more, then listed as failed. The queue moves only in front, online, started,
+  not in offline mode, not on an expensive path (mobile data, hotspot) unless allowed, and with
+  1 GB free (iOS stops muted page media in the background); otherwise the song goes back to the
+  front. It retries after 45 s without progress and empties the page to `about:blank` when done.
+  Each download is a play on the spare account. Download on Liked songs or a phone playlist
+  records its songs (`Downloads.keptLists`); each library save downloads songs added since. A
+  download's lyrics (`songLyrics`) are saved beside it as JSON and read first, for offline.
+- **Offline mode:** `canStream` is false, so `MusicService.start` plays downloads from their
+  files, and `PlayerController.play` refuses the page (a downloaded song plays from its file).
+- **Data saver:** `datasaver.js` asks YouTube's player for `tiny` quality on each song, if it
+  offers the calls; the first try logs whether it does.
 - **Downloads:** a whole song whose CAF plays and is about as long as the song goes from
   `OfflineTest` to `Downloads` (file moved to Application Support `Downloads/`, not backed up,
   with a copy of the artwork the page named; WebM copy deleted). Songs already downloaded are

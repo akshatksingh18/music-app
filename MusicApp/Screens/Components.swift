@@ -148,6 +148,7 @@ struct ItemRow: View {
     var isCurrent = false
     var showsDuration = false
     let action: () -> Void
+    @Environment(PlayerController.self) private var player
 
     var body: some View {
         HStack(spacing: 12) {
@@ -173,6 +174,8 @@ struct ItemRow: View {
             }
         }
         .padding(.vertical, 4)
+        // With no stream (offline, offline mode), songs not downloaded cannot play.
+        .opacity(item.isTrack && !player.canStream && !player.downloads.contains(item.videoId) ? 0.4 : 1)
         .contextMenu { ItemActions(item: item) }
     }
 

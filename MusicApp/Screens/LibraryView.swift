@@ -310,7 +310,7 @@ struct PlayShuffleButtons: View {
                 .buttonStyle(.borderedProminent)
             Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: list, name: name, source: source) }
                 .buttonStyle(.bordered)
-            DownloadButton(tracks: list)
+            DownloadButton(tracks: list, listId: source?.browseId)
         }
         .padding(.bottom, 10)
         .disabled(list.isEmpty)

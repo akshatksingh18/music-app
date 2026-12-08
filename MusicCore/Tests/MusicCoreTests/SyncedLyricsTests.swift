@@ -61,4 +61,11 @@ final class SyncedLyricsTests: XCTestCase {
         XCTAssertEqual(LRCLIB.best(records, duration: nil)?.duration, 300)
         XCTAssertNil(LRCLIB.best([records[3]], duration: 210), "an empty entry is not lyrics")
     }
+
+    func testTimedLyricsSurviveSavingWithADownload() throws {
+        let lyrics = try XCTUnwrap(SyncedLyrics(lrc: "[00:01.00]<00:01.00>One <00:01.50>two\n[00:04.00]Three"))
+        let copy = try JSONDecoder().decode(SyncedLyrics.self, from: JSONEncoder().encode(lyrics))
+        XCTAssertEqual(copy, lyrics)
+        XCTAssertEqual(copy.lines.first?.words.count, 2)
+    }
 }

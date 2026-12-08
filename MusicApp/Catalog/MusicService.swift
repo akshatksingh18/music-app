@@ -59,7 +59,7 @@ final class MusicService {
     @ObservationIgnored private var songLyricsCache: [String: SongLyrics] = [:]
 
     /// What the player shows: LRCLIB's timed lines, or plain text, with where it came from.
-    struct SongLyrics: Sendable {
+    struct SongLyrics: Sendable, Codable {
         var synced: SyncedLyrics?
         var plain: String?
         var source: String
@@ -81,6 +81,7 @@ final class MusicService {
         player.onPrevious = { [weak self] in self?.previousInPhoneList() ?? false }
         player.onUpNextStarted = { [weak self] videoId in self?.upNextStarted(videoId) }
         player.onSavedNext = { [weak self] in self?.nextAfterSaved() }
+        wireDownloads()
         player.onPageReady = { [weak self] in
             self?.readySince = Date()
             self?.syncUpNext()
@@ -183,6 +184,11 @@ final class MusicService {
     func songLyrics(for item: MediaItem) async throws -> SongLyrics? {
         guard let videoId = item.videoId else { return nil }
         if let cached = songLyricsCache[videoId] { return cached }
+        // A downloaded song's lyrics were kept with it, so they show offline too.
+        if let data = player.downloads.lyricsData(of: videoId), let kept = try? JSONDecoder().decode(SongLyrics.self, from: data) {
+            songLyricsCache[videoId] = kept
+            return kept
+        }
         var record: LRCLIBRecord?
         if LRCLIBClient.isEnabled { record = try? await LRCLIBClient.record(for: item) }
         var result: SongLyrics?

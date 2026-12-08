@@ -429,3 +429,26 @@ test('the downloader script stays out of the main page', () => {
   const events = loadPage(['core.js', 'download.js'], 'Object.keys(document.listeners || {})');
   assert.deepEqual(Array.from(events), []);
 });
+
+test('the data saver asks the player for its lowest video quality and logs once', () => {
+  const { result: saver } = load(['datasaver.js'], 'MusicAppDataSaver');
+  const calls = [];
+  const player = {
+    setPlaybackQualityRange: (low, high) => calls.push(`range:${low}-${high}`),
+    setPlaybackQuality: (quality) => calls.push(`quality:${quality}`),
+  };
+  assert.equal(saver.lowerQuality(player), true);
+  assert.deepEqual(calls, ['range:tiny-tiny', 'quality:tiny']);
+  assert.equal(saver.lowerQuality({}), false);
+  assert.equal(saver.lowerQuality(null), false);
+  assert.equal(saver.lowerQuality({ setPlaybackQuality: () => { throw new Error('no'); } }), false);
+
+  const result = loadPage(['core.js', 'datasaver.js'], `
+    const player = { calls: 0, setPlaybackQualityRange() { this.calls += 1; } };
+    document.querySelector = (selector) => (selector === '#movie_player' ? player : null);
+    document.listeners.loadedmetadata({ target: {} });
+    document.listeners.playing({ target: {} });
+    [player.calls, window.__events.filter((e) => e.type === 'log').map((e) => e.text)]
+  `);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [2, ['Data saver: video set to the lowest quality']]);
+});

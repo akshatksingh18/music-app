@@ -8,6 +8,8 @@ import Observation
 @Observable
 final class LibraryStore {
     private(set) var library: LocalLibrary
+    /// The library changed and was saved (downloaded lists follow it). Set by MusicService.
+    @ObservationIgnored var onChange: (() -> Void)?
 
     @ObservationIgnored private let fileURL: URL
 
@@ -194,6 +196,7 @@ final class LibraryStore {
     }
 
     private func save() {
+        defer { onChange?() }
         guard let data = try? JSONEncoder().encode(library) else { return }
         try? data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }

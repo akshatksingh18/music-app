@@ -24,6 +24,8 @@ final class Downloader {
     let webView: WKWebView
     @ObservationIgnored let capture = OfflineTest(storageKey: "downloadTakes", folderName: "DownloadTakes")
     @ObservationIgnored var log: ((String) -> Void)?
+    /// A song was downloaded (MusicService keeps its lyrics with it).
+    @ObservationIgnored var onDownloaded: ((MediaItem) -> Void)?
     /// Online, in the foreground, with the page scripts ready: nil, or why not.
     @ObservationIgnored var blocker: () -> String? = { nil }
     /// The page scripts and request rules for the hidden page.
@@ -272,6 +274,9 @@ final class Downloader {
             if take.artworkURL == nil { take.artworkURL = item.thumbnail }
         }
         downloads.save(take: take, file: file, duration: duration, requested: true)
+        guard downloads.contains(take.videoId) else { return }
+        onDownloaded?(MediaItem(kind: .song, title: take.title, subtitle: take.artist, artist: take.artist,
+                                album: take.album ?? "", thumbnail: take.artworkURL, videoId: take.videoId, duration: duration))
     }
 
     private func checked(_ take: OfflineTake, kept: Bool) {

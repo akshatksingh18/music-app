@@ -1,10 +1,21 @@
+import Foundation
 import MusicCore
 
 /// Downloads Akshat asks for, Spotify-style: a song, an album, a playlist or liked songs. The
-/// songs queue in `Downloader`; this side finds a list's songs and reports how far a list is.
+/// songs queue in `Downloader`; this side finds a list's songs, reports how far a list is, keeps
+/// downloaded phone lists in step as songs are added, and keeps each download's lyrics.
 extension MusicService {
     enum DownloadStatus {
         case none, some, queued, done
+    }
+
+    /// Wired once from `init`: lyrics follow each download, and kept lists follow the library.
+    func wireDownloads() {
+        player.downloader.onDownloaded = { [weak self] item in
+            Task { await self?.keepLyrics(for: item) }
+        }
+        library.onChange = { [weak self] in self?.syncDownloadedLists() }
+        syncDownloadedLists()
     }
 
     /// How much of a list is on the phone, or whether it is downloading.
@@ -17,7 +28,12 @@ extension MusicService {
         return saved > 0 ? .some : .none
     }
 
-    func download(_ tracks: [MediaItem]) {
+    /// Downloads songs; with a phone list's ID (Liked songs, a phone playlist), songs added to
+    /// that list later download too.
+    func download(_ tracks: [MediaItem], listId: String? = nil) {
+        if let listId, let all = phoneTracks(ofList: listId) {
+            player.downloads.keepList(listId, songs: all.compactMap(\.videoId))
+        }
         player.downloader.enqueue(tracks)
     }
 
@@ -25,8 +41,8 @@ extension MusicService {
     func download(_ item: MediaItem) {
         if item.isTrack {
             download([item])
-        } else if let tracks = phoneTracks(of: item) {
-            download(tracks)
+        } else if let listId = item.browseId, let tracks = phoneTracks(ofList: listId) {
+            download(tracks, listId: listId)
         } else if let browseId = item.browseId {
             Task {
                 guard let page = try? await collection(browseId) else {
@@ -49,23 +65,46 @@ extension MusicService {
         }
     }
 
-    /// The songs of the phone's own lists (liked songs, phone playlists).
-    func phoneTracks(of item: MediaItem) -> [MediaItem]? {
-        if item.browseId == LocalLibrary.likedListId { return library.library.liked }
+    /// The songs of the phone's own lists (liked songs, phone playlists) by their list ID.
+    func phoneTracks(ofList listId: String) -> [MediaItem]? {
+        if listId == LocalLibrary.likedListId { return library.library.liked }
+        let item = MediaItem(kind: .playlist, title: "", browseId: listId)
         if let id = item.phonePlaylistId { return library.playlist(id)?.items }
         return nil
     }
 
-    func cancelDownloads(_ tracks: [MediaItem]) {
+    func cancelDownloads(_ tracks: [MediaItem], listId: String? = nil) {
+        if let listId { player.downloads.dropList(listId) }
         player.downloader.cancel(tracks)
     }
 
-    /// Removes a list's downloaded songs from the phone (and stops any still queued).
-    func removeDownloads(_ tracks: [MediaItem]) {
-        cancelDownloads(tracks)
+    /// Removes songs' downloads from the phone (and stops any still queued).
+    func removeDownloads(_ tracks: [MediaItem], listId: String? = nil) {
+        cancelDownloads(tracks, listId: listId)
         for videoId in tracks.compactMap(\.videoId) where player.downloads.contains(videoId) {
             if player.playsSavedFile, player.state.videoId == videoId { player.stopSaved() }
             player.downloads.remove(videoId)
         }
+    }
+
+    /// Songs added to a downloaded phone list download too; a deleted list is forgotten.
+    func syncDownloadedLists() {
+        for listId in player.downloads.keptLists.keys {
+            guard let tracks = phoneTracks(ofList: listId) else {
+                player.downloads.dropList(listId)
+                continue
+            }
+            let added = player.downloads.addedSongs(to: listId, now: tracks.compactMap(\.videoId))
+            guard !added.isEmpty else { continue }
+            player.downloader.enqueue(tracks.filter { added.contains($0.videoId ?? "") })
+        }
+    }
+
+    /// Keeps a downloaded song's lyrics beside it, so they show with no connection.
+    func keepLyrics(for item: MediaItem) async {
+        guard let videoId = item.videoId, player.canStream,
+              let lyrics = try? await songLyrics(for: item),
+              let data = try? JSONEncoder().encode(lyrics) else { return }
+        player.downloads.saveLyrics(data, of: videoId)
     }
 }

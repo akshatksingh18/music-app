@@ -10,6 +10,7 @@ struct LikedSongsList: View {
     @Environment(PlayerController.self) private var player
     @State private var filter = ""
     @State private var order: Order = .recent
+    @State private var downloadedOnly = false
 
     var body: some View {
         let all = library.library.liked
@@ -30,6 +31,7 @@ struct LikedSongsList: View {
                     Picker("Sort", selection: $order) {
                         ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
+                    Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
                 } label: {
                     Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
                 }
@@ -49,10 +51,11 @@ struct LikedSongsList: View {
 
     private func sorted(_ all: [MediaItem]) -> [MediaItem] {
         let query = filter.trimmingCharacters(in: .whitespaces)
-        let found = query.isEmpty ? all : all.filter {
+        var found = query.isEmpty ? all : all.filter {
             $0.title.localizedCaseInsensitiveContains(query) || $0.artist.localizedCaseInsensitiveContains(query)
                 || $0.album.localizedCaseInsensitiveContains(query)
         }
+        if downloadedOnly { found = found.filter { player.downloads.contains($0.videoId) } }
         switch order {
         case .recent: return found
         case .title: return found.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }

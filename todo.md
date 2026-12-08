@@ -12,7 +12,11 @@ check gets a fix build before anything new.
   pauses ("used on another device" counts as a failure), and its lock screen stays.
 - Cancel all and a list's cancel stop the queue; going to the background pauses it with
   "Open the app to carry on downloading", and coming back carries on.
-- Downloaded songs play in airplane mode; Settings → Offline's keep-played switch is off.
+- Downloaded songs play in airplane mode, with their lyrics; songs not downloaded are dimmed.
+- On mobile data, downloads wait for Wi-Fi until Settings → Offline allows mobile data.
+- Like a new song after downloading Liked songs: it downloads by itself.
+- Offline mode: the banner shows, only downloads play, Turn off brings streaming back.
+- The log shows "Data saver: video set to the lowest quality" (or that the player has none).
 - Online: Downloads → Play plays from the phone, Next and Previous step through the downloads,
   and the lock screen shows the song with working buttons; tapping a Home song returns to the page.
 - Airplane mode: the banner's Downloads button opens them; a downloaded song tapped in Liked

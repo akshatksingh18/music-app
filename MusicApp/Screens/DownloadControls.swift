@@ -2,9 +2,11 @@ import MusicCore
 import SwiftUI
 
 /// The Download button beside a list's Play and Shuffle: downloads every song, cancels while
-/// they are downloading, and once all are on the phone offers to remove them.
+/// they are downloading, and once all are on the phone offers to remove them. With a phone
+/// list's ID, songs added to the list later download too.
 struct DownloadButton: View {
     let tracks: [MediaItem]
+    var listId: String?
     @Environment(MusicService.self) private var music
     @State private var confirmRemove = false
 
@@ -12,8 +14,8 @@ struct DownloadButton: View {
         let status = music.downloadStatus(of: tracks)
         Button {
             switch status {
-            case .none, .some: music.download(tracks)
-            case .queued: music.cancelDownloads(tracks)
+            case .none, .some: music.download(tracks, listId: listId)
+            case .queued: music.cancelDownloads(tracks, listId: listId)
             case .done: confirmRemove = true
             }
         } label: {
@@ -26,7 +28,7 @@ struct DownloadButton: View {
         .accessibilityLabel(label(status))
         .sensoryFeedback(.selection, trigger: status == .queued)
         .confirmationDialog("Remove these \(tracks.count) downloads from this phone?", isPresented: $confirmRemove, titleVisibility: .visible) {
-            Button("Remove downloads", role: .destructive) { music.removeDownloads(tracks) }
+            Button("Remove downloads", role: .destructive) { music.removeDownloads(tracks, listId: listId) }
         }
     }
 
