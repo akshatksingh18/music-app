@@ -69,6 +69,16 @@ jobs:
           sudo xcode-select --switch "$XCODE_PATH"
           xcodebuild -version
 
+      # Linux tests check the CAF bytes; only Apple's decoder can say iOS will play them.
+      - name: Check that Apple's decoder plays repackaged Opus
+        run: |
+          set -euo pipefail
+          xcrun --sdk macosx swiftc -parse-as-library \
+            MusicCore/Sources/MusicCore/OpusRepackager.swift scripts/check-opus.swift \
+            -o "$RUNNER_TEMP/check-opus"
+          "$RUNNER_TEMP/check-opus" MusicCore/Tests/MusicCoreTests/Fixtures/opus-silence.webm "$RUNNER_TEMP/opus-silence.caf"
+          afinfo "$RUNNER_TEMP/opus-silence.caf"
+
       - name: Install pinned XcodeGen and generate the project
         run: |
           set -euo pipefail

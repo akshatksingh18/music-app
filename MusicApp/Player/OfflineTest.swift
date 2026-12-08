@@ -29,6 +29,12 @@ final class OfflineTest {
         } else {
             takes = []
         }
+        // WebM songs saved before the repackager existed: make their CAF copies now.
+        let manager = FileManager.default
+        for take in takes where take.container == .webm && take.finished
+            && manager.fileExists(atPath: url(of: take).path) && !manager.fileExists(atPath: playURL(of: take).path) {
+            check(take)
+        }
     }
 
     static var folder: URL {
@@ -37,6 +43,9 @@ final class OfflineTest {
     }
 
     func url(of take: OfflineTake) -> URL { Self.folder.appendingPathComponent(take.fileName) }
+
+    /// The file played: the joined pieces, or their CAF copy when the page sent WebM.
+    func playURL(of take: OfflineTake) -> URL { Self.folder.appendingPathComponent(take.playFileName) }
 
     var totalBytes: Int { takes.reduce(0) { $0 + $1.bytes } }
 
@@ -137,14 +146,23 @@ final class OfflineTest {
         }
         for old in OfflineTake.trim(&takes, limit: Self.keep) {
             try? FileManager.default.removeItem(at: url(of: old))
+            try? FileManager.default.removeItem(at: playURL(of: old))
         }
         save()
     }
 
-    /// Asks AVFoundation whether the joined file plays, and how long it is.
+    /// Repackages WebM as CAF (iOS cannot play WebM), then asks AVFoundation whether the file
+    /// plays, and how long it is.
     private func check(_ take: OfflineTake) {
-        let asset = AVURLAsset(url: url(of: take))
+        let source = url(of: take)
+        let target = playURL(of: take)
+        let webM = take.container == .webm
         Task {
+            if webM {
+                let note = await Task.detached(priority: .utility) { Self.repackage(source, to: target) }.value
+                log?(note)
+            }
+            let asset = AVURLAsset(url: target)
             let playable = (try? await asset.load(.isPlayable)) ?? false
             let duration = (try? await asset.load(.duration)).map(CMTimeGetSeconds) ?? 0
             guard let index = takes.firstIndex(where: { $0.id == take.id }) else { return }
@@ -152,6 +170,17 @@ final class OfflineTest {
             takes[index].fileDuration = duration.isFinite ? duration : nil
             log?("Offline test: file \(playable ? "plays" : "does not play") in iOS, \(Int(duration.isFinite ? duration : 0)) s")
             save()
+        }
+    }
+
+    /// Copies the WebM file's Opus packets into a CAF file; returns a line for the log.
+    private nonisolated static func repackage(_ source: URL, to target: URL) -> String {
+        do {
+            let audio = try OpusRepackager.extract(webM: Data(contentsOf: source))
+            try OpusRepackager.caf(audio).write(to: target, options: .atomic)
+            return "Offline test: repackaged as CAF, \(audio.packets.count) Opus packets, \(Int(audio.seconds)) s"
+        } catch {
+            return "Offline test: could not repackage (\(error))"
         }
     }
 
@@ -163,7 +192,7 @@ final class OfflineTest {
 
     func play(_ take: OfflineTake) {
         stop()
-        let item = AVPlayerItem(url: url(of: take))
+        let item = AVPlayerItem(url: playURL(of: take))
         let player = AVPlayer(playerItem: item)
         self.player = player
         playingId = take.id

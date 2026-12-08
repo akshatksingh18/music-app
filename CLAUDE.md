@@ -28,8 +28,8 @@ then the offline cache if the offline test passes. What is built: `features.md`.
 - `MusicControls/` — the Control Center and lock-screen controls extension (WidgetKit).
 - `MusicCore/` — Swift package of pure logic (playback intent, keep-alive policy, background
   watchdog, restore point, YouTube Music response parser, phone library, its backup and merge,
-  and up-next); its tests
-  and anonymous response fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
+  up-next, offline takes and the WebM-to-CAF repackager); its tests and anonymous or synthetic
+  fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
 - `Web/` — the scripts injected into the YouTube Music page (including `api.js`: catalogue
   requests with the page's session, starting songs, the app's up-next) and the request
   blocklist; bundled into the app as a folder.
@@ -40,6 +40,8 @@ then the offline cache if the offline test passes. What is built: `features.md`.
 - `scripts/check-app.py` — bundle and IPA check (`--controls` for the IPA with the extension); runs in CI.
 - `scripts/check-docs.py` — fails on history in the standard docs, warns about source files over
   500 lines; runs on every push (`.github/workflows/docs.yml`).
+- `scripts/check-opus.swift` — on the macOS runner, proves Apple's decoder plays the repackaged
+  Opus fixture; `scripts/make-opus-fixture.py` writes that synthetic fixture.
 - `tests/web.test.mjs` — Node tests for the page scripts; runs in CI on Linux.
 - `.github/workflows/ios.yml` — workflow lint and web tests on Linux, then the macOS build that
   publishes the IPA and dSYM as a private release; `.github/actionlint.yaml` declares its runner label.

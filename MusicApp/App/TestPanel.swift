@@ -150,7 +150,7 @@ struct TestPanel: View {
             ForEach(offline.takes) { take in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(take.title.isEmpty ? take.videoId : take.title).font(.headline)
-                    Text("\(take.verdict) · \(take.container.rawValue) · \(take.bytes / 1024) KB · \(take.chunks) pieces")
+                    Text("\(take.verdict) · \(take.container == .webm ? "webm → caf" : take.container.rawValue) · \(take.bytes / 1024) KB · \(take.chunks) pieces")
                         .font(.caption).foregroundStyle(.secondary)
                     Text(fileLine(take)).font(.caption).foregroundStyle(.secondary)
                     if take.playable == true {

@@ -5,12 +5,13 @@ check gets a fix build before anything new.
 
 ## 1. Offline listening
 
-- **Test (Akshat):** Tests → Offline test → Save played songs on; play two songs to the end
-  without jumping; report "Page plays through", each song's line and whether Play saved file
-  plays in airplane mode.
-- **Then:** if whole songs play, build an offline cache (liked and recently played songs saved as
-  they play, a size limit, played with no connection); if the page sends WebM/Opus, repackage it
-  for iOS first; if it plays through HLS, the page cannot hand the audio over and this stops.
+- **Found:** the page buffers whole songs as WebM/Opus and the copies arrive complete; iOS
+  cannot play WebM files, so the app now repackages them as CAF.
+- **Test (Akshat):** open Tests → Offline test; a song marked Whole song should read "Plays in
+  iOS"; turn on airplane mode and tap Play saved file. Report the line and whether it plays to
+  the end.
+- **Then:** if it plays, build an offline cache (liked and recently played songs saved as they
+  play, a size limit, played with no connection).
 
 ## 2. Feature checks (Akshat, on the phone, as he uses it)
 

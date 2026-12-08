@@ -116,8 +116,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   lock-screen controls and keep-alive, and a log kept on the phone.
 - **Offline test** (Tests → Save played songs, off by default; switching reloads the page):
   copies the audio of songs played, as the page buffers it, into files on the phone (newest
-  six), reports how the page plays and whether each file is the whole song and plays in iOS,
-  and plays a saved file without the page. A test of whether offline listening can be built; no
+  six), repackages the page's WebM/Opus as CAF without re-encoding, reports how the page plays
+  and whether each file is the whole song and plays in iOS, and plays a saved file without the
+  page. A test of whether offline listening can be built; no
   new request.
 
 ## Accepted scope

@@ -63,6 +63,9 @@ public struct OfflineTake: Codable, Equatable, Identifiable, Sendable {
 
     public var fileName: String { "\(id).\(container.fileExtension)" }
 
+    /// The file played: WebM is repackaged as CAF, which iOS plays; others play as joined.
+    public var playFileName: String { container == .webm ? "\(id).caf" : fileName }
+
     /// Records one buffer piece; the page numbers them per buffer, so a gap is a lost piece.
     public mutating func add(index: Int, box: String, size: Int) {
         if index > chunks { missedChunks += index - chunks }
