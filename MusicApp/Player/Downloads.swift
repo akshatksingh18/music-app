@@ -1,0 +1,158 @@
+import Foundation
+import MusicCore
+import Observation
+
+/// Songs saved for offline listening: whole songs the page played, kept as CAF files with a copy
+/// of their artwork in Application Support (not backed up), under the size limit set in
+/// Settings. `OfflineTest` hands over each whole song it saved; `SavedPlayer` plays them.
+@MainActor
+@Observable
+final class Downloads {
+    private(set) var library: OfflineLibrary
+    private(set) var limitMB: Int
+
+    /// The liked songs' IDs, kept longest when space runs out. Set by AppModel.
+    @ObservationIgnored var likedIds: () -> Set<String> = { [] }
+    /// The song playing, never deleted to make room.
+    @ObservationIgnored var playingId: () -> String? = { nil }
+    @ObservationIgnored var log: ((String) -> Void)?
+
+    private static let key = "downloads"
+    private static let limitKey = "downloadsLimitMB"
+
+    init() {
+        if let data = UserDefaults.standard.data(forKey: Self.key),
+           let saved = try? JSONDecoder().decode(OfflineLibrary.self, from: data) {
+            library = saved
+        } else {
+            library = OfflineLibrary()
+        }
+        let limit = UserDefaults.standard.integer(forKey: Self.limitKey)
+        limitMB = limit > 0 ? limit : OfflineLibrary.defaultLimitMB
+        dropMissingFiles()
+    }
+
+    static var folder: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("Downloads", isDirectory: true)
+    }
+
+    var songs: [SavedSong] { library.songs }
+    var totalBytes: Int { library.totalBytes }
+
+    func contains(_ videoId: String?) -> Bool { library.contains(videoId) }
+    func song(_ videoId: String?) -> SavedSong? { library.song(videoId) }
+
+    func audioURL(of song: SavedSong) -> URL { Self.folder.appendingPathComponent(song.fileName) }
+
+    /// The artwork copy, if it was saved.
+    func artworkURL(of song: SavedSong) -> URL? {
+        let url = Self.folder.appendingPathComponent("\(song.videoId).jpg")
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    /// The saved songs as library items, newest first, with their local artwork.
+    var items: [MediaItem] { songs.map { item(of: $0) } }
+
+    func item(of song: SavedSong) -> MediaItem { song.item(thumbnail: artworkURL(of: song)) }
+
+    // MARK: Saving
+
+    /// Moves a whole song's playable file in, copies its artwork, and makes room under the limit.
+    func save(take: OfflineTake, file: URL, duration: Double) {
+        let manager = FileManager.default
+        let fileName = "\(take.videoId).\(file.pathExtension)"
+        let target = Self.folder.appendingPathComponent(fileName)
+        do {
+            try prepareFolder()
+            if manager.fileExists(atPath: target.path) { try manager.removeItem(at: target) }
+            try manager.moveItem(at: file, to: target)
+        } catch {
+            log?("Downloads: could not keep \(take.title) (\(error.localizedDescription))")
+            return
+        }
+        let bytes = (try? target.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? take.bytes
+        let song = SavedSong(videoId: take.videoId, title: take.title.isEmpty ? take.videoId : take.title,
+                             artist: take.artist, album: take.album ?? "", artworkURL: take.artworkURL,
+                             duration: duration, bytes: bytes, fileName: fileName, savedAt: Date())
+        library.add(song)
+        save()
+        log?("Downloads: saved \(song.title) (\(bytes / 1024) KB)")
+        if let artwork = take.artworkURL { copyArtwork(artwork, for: take.videoId) }
+        makeRoom()
+    }
+
+    /// Fetches the artwork the page named (an approved request) into the downloads folder.
+    private func copyArtwork(_ url: URL, for videoId: String) {
+        guard url.scheme == "https" else { return }
+        let target = Self.folder.appendingPathComponent("\(videoId).jpg")
+        Task {
+            guard let (data, response) = try? await URLSession.shared.data(from: url),
+                  (response as? HTTPURLResponse)?.statusCode == 200, !data.isEmpty else { return }
+            try? data.write(to: target, options: .atomic)
+        }
+    }
+
+    func played(_ videoId: String) {
+        guard library.contains(videoId) else { return }
+        library.played(videoId, at: Date())
+        save()
+    }
+
+    // MARK: Removing
+
+    func setLimit(_ megabytes: Int) {
+        limitMB = megabytes
+        UserDefaults.standard.set(megabytes, forKey: Self.limitKey)
+        makeRoom()
+    }
+
+    func remove(_ videoId: String) {
+        guard let song = library.remove(videoId) else { return }
+        deleteFiles(of: song)
+        save()
+        log?("Downloads: removed \(song.title)")
+    }
+
+    func removeAll() {
+        for song in library.removeAll() { deleteFiles(of: song) }
+        save()
+        log?("Downloads: all removed")
+    }
+
+    private func makeRoom() {
+        let over = library.overLimit(limitMB * 1_000_000, liked: likedIds(), keeping: playingId())
+        guard !over.isEmpty else { return }
+        for song in over {
+            library.remove(song.videoId)
+            deleteFiles(of: song)
+        }
+        save()
+        log?("Downloads: removed \(over.count) song\(over.count == 1 ? "" : "s") to stay under \(limitMB) MB")
+    }
+
+    private func deleteFiles(of song: SavedSong) {
+        try? FileManager.default.removeItem(at: audioURL(of: song))
+        if let artwork = artworkURL(of: song) { try? FileManager.default.removeItem(at: artwork) }
+    }
+
+    /// Entries whose file is gone (a restore without Application Support) are dropped.
+    private func dropMissingFiles() {
+        let missing = library.songs.filter { !FileManager.default.fileExists(atPath: audioURL(of: $0).path) }
+        guard !missing.isEmpty else { return }
+        for song in missing { library.remove(song.videoId) }
+        save()
+    }
+
+    private func prepareFolder() throws {
+        var folder = Self.folder
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? folder.setResourceValues(values)
+    }
+
+    private func save() {
+        if let data = try? JSONEncoder().encode(library) { UserDefaults.standard.set(data, forKey: Self.key) }
+    }
+}

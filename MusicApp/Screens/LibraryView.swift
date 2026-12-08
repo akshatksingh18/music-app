@@ -97,6 +97,13 @@ struct LibraryView: View {
             }
         }
         .buttonStyle(.plain)
+        NavigationLink(value: Route.downloads) {
+            LibraryRow(title: "Downloads", subtitle: "\(player.downloads.songs.count) songs · plays with no connection") {
+                Image(systemName: "arrow.down.circle").frame(width: 56, height: 56)
+                    .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
+            }
+        }
+        .buttonStyle(.plain)
         NavigationLink(value: Route.history) {
             LibraryRow(title: "History", subtitle: "\(library.library.history.count) plays · last \(LocalLibrary.historyDays) days") {
                 Image(systemName: "clock").frame(width: 56, height: 56)

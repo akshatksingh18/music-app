@@ -3,15 +3,17 @@
 Open work, highest priority first. Install steps and the current build: `setup.md`. A failed
 check gets a fix build before anything new.
 
-## 1. Offline listening
+## 1. Downloads (Akshat, on the phone)
 
-- **Found:** the page buffers whole songs as WebM/Opus and the copies arrive complete; iOS
-  cannot play WebM files, so the app now repackages them as CAF.
-- **Test (Akshat):** open Tests → Offline test; a song marked Whole song should read "Plays in
-  iOS"; turn on airplane mode and tap Play saved file. Report the line and whether it plays to
-  the end.
-- **Then:** if it plays, build an offline cache (liked and recently played songs saved as they
-  play, a size limit, played with no connection).
+- The two whole test songs show in Library → Downloads; a new song played to its end appears
+  there too (Tests → Offline test reads "kept in Downloads").
+- Online: Downloads → Play plays from the phone, Next and Previous step through the downloads,
+  and the lock screen shows the song with working buttons; tapping a Home song returns to the page.
+- Airplane mode: the banner's Downloads button opens them; a downloaded song tapped in Liked
+  songs or History plays, a list plays only its downloaded songs, and Next skips the rest.
+- After a call or Siri, a saved song resumes; headphones out pause it.
+- Settings → Offline: the storage limit and Remove all; a song's menu has Remove download.
+- If the lock screen still shows WebKit's controls during a saved song, report it.
 
 ## 2. Feature checks (Akshat, on the phone, as he uses it)
 

@@ -153,7 +153,7 @@ struct TestPanel: View {
                     Text("\(take.verdict) · \(take.container == .webm ? "webm → caf" : take.container.rawValue) · \(take.bytes / 1024) KB · \(take.chunks) pieces")
                         .font(.caption).foregroundStyle(.secondary)
                     Text(fileLine(take)).font(.caption).foregroundStyle(.secondary)
-                    if take.playable == true {
+                    if take.playable == true, take.keptInDownloads != true {
                         Button(offline.playingId == take.id ? "Stop" : "Play saved file") {
                             if offline.playingId == take.id {
                                 offline.stop()
@@ -176,6 +176,7 @@ struct TestPanel: View {
     }
 
     private func fileLine(_ take: OfflineTake) -> String {
+        if take.keptInDownloads == true { return "Plays in iOS; kept in Downloads" }
         switch take.playable {
         case .none: return take.finished ? "Checking the file…" : "Song still playing"
         case .some(false): return "iOS cannot play this file"

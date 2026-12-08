@@ -21,7 +21,8 @@ struct RootView: View {
             if screens.showPage {
                 pageBar
             } else if !player.isOnline {
-                notice("No internet connection", detail: "Music and pages come back when it does.", action: nil)
+                notice("No internet connection", detail: player.downloads.songs.isEmpty ? "Music and pages come back when it does." : "Your downloads still play.",
+                       action: downloadsAction)
             } else if player.loadError != nil, !player.isLoading {
                 notice("YouTube Music did not load", detail: player.loadError ?? "", action: ("Try again", { player.reload() }))
             }
@@ -47,6 +48,13 @@ struct RootView: View {
         }
         .tabViewBottomAccessory { MiniPlayer() }
         .background(Color.black)
+    }
+
+    /// With no connection, the banner opens Downloads when there are any.
+    private var downloadsAction: (String, () -> Void)? {
+        guard !player.downloads.songs.isEmpty else { return nil }
+        let screens = screens
+        return ("Downloads", { screens.open(.downloads) })
     }
 
     /// A plain strip above the tabs when the connection or the page is down.
@@ -99,6 +107,7 @@ private extension View {
             case .stats: StatsView()
             case .hidden: HiddenSongsView()
             case .liked: LikedSongsPage()
+            case .downloads: DownloadsView()
             }
         }
     }

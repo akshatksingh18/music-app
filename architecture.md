@@ -52,7 +52,9 @@
   log shows "Keep-alive audio on", then "Lock screen (WebKit): pause"). A mixable
   app cannot be iOS's Now Playing app, so the lock screen shows WebKit's controls for the page,
   which `bridge.js` already handles (up-next, one press per action); the app's own
-  `NowPlayingCenter` stays as the Tests comparison.
+  `NowPlayingCenter` stays as the Tests comparison. While a saved song plays (page paused), the
+  session stops mixing so iOS shows that song, and the app's `NowPlayingCenter` takes the
+  lock-screen buttons; playing anything in the page makes it mixable again.
 - **Akshat's pauses win.** `PlaybackIntent` turns off only on an explicit pause: his tap with
   data loaded, a lock-screen or AirPods pause, headphones or a speaker disconnecting, or a call
   that ends without "resume". Any time the page plays turns it back on.
@@ -142,7 +144,7 @@
   `NSCache` of images downsampled to the shown size (60 MB) over a URL cache (200 MB on
   disk), no cookies, one request per URL at a time. `PlayerController` watches the
   connection (`NWPathMonitor`) and reloads the page when it returns after a load error.
-- **Offline test:** `offline.js`, installed only while the test switch is on, wraps
+- **Saving songs:** `offline.js`, installed while Save songs as you play them is on, wraps
   `addSourceBuffer` to note each buffer's MIME type, and `appendBuffer` to copy audio buffers'
   pieces (base64, tagged with the song, buffer and piece number) to Swift before passing them
   on; no ad pieces. iPhone exposes only `ManagedMediaSource` and `ManagedSourceBuffer`, whose
@@ -157,6 +159,20 @@
   pre-skip as priming, `data`). AVFoundation then says whether the CAF plays. CI's macOS job
   runs `scripts/check-opus.swift`, so Apple's own decoder plays a synthetic fixture
   (`scripts/make-opus-fixture.py`) before each build.
+- **Downloads:** a whole song whose CAF plays and is about as long as the song goes from
+  `OfflineTest` to `Downloads` (file moved to Application Support `Downloads/`, not backed up,
+  with a copy of the artwork the page named; WebM copy deleted). Songs already downloaded are
+  not copied again. `OfflineLibrary` (MusicCore) keeps the list and picks what to delete over
+  the limit: not liked first, least recently played first, never the song playing.
+- **Saved playback:** `SavedPlayer` plays one file with `AVPlayer` and reports a
+  `PlaybackState` (the address names the song), so the screens, history, stats, Resume and the
+  lock screen work unchanged (`PlayerController+Saved.swift`). While it is active the page is
+  paused with its own pause command (which also stops its background resume), the keep-alive
+  and watchdog stand down, and every command goes to it; a page report of playing more than
+  4 s in hands back to the page. `MusicService.start` picks the source per song: the file when
+  Downloads is the list playing or songs cannot stream (offline or the page failed to load),
+  else the page. A saved song's end or Next asks `MusicService` for the next of the queue or
+  list (offline, the next downloaded one).
 - **Controls:** the `MusicControls` WidgetKit extension offers four `ControlWidget`
   buttons. Their actions (`Shared/RemoteIntents.swift`) are `AudioPlaybackIntent`s compiled
   into both targets, so iOS runs them in the app's process; the extension's copy is built with
@@ -216,18 +232,20 @@
 | `MusicApp/App/QuickActions.swift` | The icon's quick actions and the app and scene delegates that receive them |
 | `MusicApp/App/RootView.swift` | Tabs (Home, Search, Library) with the mini player, the page behind them, player and settings sheets |
 | `MusicApp/App/TestPanel.swift` | The four phase 0 checks, counters, options and the on-phone log (Settings → Tests and log) |
-| `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page, parsing, what to play, the app's up-next |
+| `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page and parsing; `+Playing` (what to play and from where, Siri, sleep timer, the app's up-next), `+Discovery` (suggestions, releases, Spotify import) |
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/ArtworkLoader.swift` | Cached, downsampled artwork loading for every cover |
 | `MusicApp/Catalog/LRCLIBClient.swift` | The LRCLIB lyrics request (no cookies), behind the Settings switch |
-| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer, double-tap like) and mini player, CarMode, Lyrics (timed fill, full screen, per-song timing), Spotify import, Queue, Settings (library backup, automatic backup), hidden songs, playlist covers |
-| `MusicApp/Player/PlayerController.swift` | Owns the web view, scripts, audio session, keep-alive, watchdog, lock screen and counters |
-| `MusicApp/Player/OfflineTest.swift` | The offline test: joins the page's audio pieces into files, checks and plays them |
+| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer, double-tap like) and mini player, CarMode, Lyrics (timed fill, full screen, per-song timing), Spotify import, Queue, Settings (library backup, automatic backup, Offline), Downloads, hidden songs, playlist covers |
+| `MusicApp/Player/PlayerController.swift` | Owns the web view, connection, keep-alive, watchdog and commands; `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads) |
+| `MusicApp/Player/OfflineTest.swift` | Saving songs: joins the page's audio pieces into files, repackages and checks them, hands whole songs to Downloads (Tests shows each try) |
+| `MusicApp/Player/Downloads.swift` | The downloaded songs: files, artwork copies, storage limit, removal |
+| `MusicApp/Player/SavedPlayer.swift` | Plays one downloaded file with `AVPlayer`, reporting the page's `PlaybackState` |
 | `Shared/RemoteIntents.swift` | Play/pause, next, previous and like actions for Siri, Shortcuts and the controls |
 | `MusicControls/MusicControls.swift` | The Control Center and lock-screen controls |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
-| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses: shelves, search, queue, moods, album/playlist/artist pages, lyrics, suggestions; anonymous fixtures in `Tests/…/Fixtures` with lyrics and descriptions replaced by placeholders); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` (export files and song matching); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions`; `ListenRule`, phone-list Previous/Shuffle/Repeat in `UpNext`, saved and recent lists, library search; `OfflineTake` and `MediaContainer`; `OpusRepackager` (WebM/Opus to CAF; synthetic fixture `opus-silence.webm`) |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses: shelves, search, queue, moods, album/playlist/artist pages, lyrics, suggestions; anonymous fixtures in `Tests/…/Fixtures` with lyrics and descriptions replaced by placeholders); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` (export files and song matching); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions`; `ListenRule`, phone-list Previous/Shuffle/Repeat in `UpNext`, saved and recent lists, library search; `OfflineTake` and `MediaContainer`; `OfflineLibrary` (downloads and what to delete over the limit); `OpusRepackager` (WebM/Opus to CAF; synthetic fixture `opus-silence.webm`) |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
 | `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |

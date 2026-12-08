@@ -1,0 +1,107 @@
+import AVFoundation
+import MusicCore
+import Foundation
+
+/// The lock screen and the audio session: interruptions, route changes and services resets.
+extension PlayerController {
+    // MARK: Lock screen and audio session
+
+    func applyLockScreenSetting() {
+        if settings.ownLockScreen {
+            nowPlaying.enable { [weak self] command in self?.lockScreen(command) }
+            nowPlaying.update(state)
+        } else {
+            nowPlaying.disable()
+        }
+    }
+
+    func lockScreen(_ command: NowPlayingCenter.Command) {
+        counters.lockScreenCommands += 1
+        counters.save()
+        record("Lock screen: \(command.name)")
+        control(command)
+    }
+
+    /// A press of the app's own play, pause, next, previous or scrubber: Akshat's pause stops the
+    /// background layers from resuming, the same as a lock-screen pause.
+    func control(_ command: NowPlayingCenter.Command) {
+        if command == .previous, onPrevious?() == true { return }
+        // A saved song's presses are its own; they must not ask the page's layers to resume.
+        if saved.isActive {
+            send(command)
+            return
+        }
+        switch command {
+        case .pause: intent.userPaused()
+        case .play: intent.userPlayed(now: Date())
+        case .toggle:
+            if state.isPlaying { intent.userPaused() } else { intent.userPlayed(now: Date()) }
+        default: break
+        }
+        send(command)
+    }
+
+    func activateAudioSession() {
+        do {
+            let session = AVAudioSession.sharedInstance()
+            // Mixable: the page's audio plays in WebKit's own process with its own session, and a
+            // non-mixable app session starting the silent keep-alive interrupts it (WebKit then
+            // pauses the song about two seconds in). A saved song plays in the app's own player
+            // with the page paused: not mixing makes iOS show it on the lock screen.
+            try session.setCategory(.playback, mode: .default, options: saved.isActive ? [] : [.mixWithOthers])
+            try session.setActive(true)
+        } catch {
+            record("Audio session: \(error.localizedDescription)")
+        }
+    }
+
+    func observeAudioSession() {
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+            let type = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? NSNumber)?.uintValue
+            let options = (note.userInfo?[AVAudioSessionInterruptionOptionKey] as? NSNumber)?.uintValue
+            Task { @MainActor in self?.interruption(type: type, options: options) }
+        })
+        observers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in
+            let reason = (note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? NSNumber)?.uintValue
+            Task { @MainActor in self?.routeChanged(reason: reason) }
+        })
+        observers.append(center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                self?.record("Audio services reset; reactivating")
+                self?.activateAudioSession()
+                self?.tick()
+            }
+        })
+    }
+
+    private func interruption(type: UInt?, options: UInt?) {
+        guard let type, let kind = AVAudioSession.InterruptionType(rawValue: type) else { return }
+        switch kind {
+        case .began:
+            record("Audio interrupted (call, Siri or another app)")
+        case .ended:
+            let shouldResume = options.map { AVAudioSession.InterruptionOptions(rawValue: $0).contains(.shouldResume) } ?? false
+            record("Interruption ended\(shouldResume ? "; resuming" : "; staying paused")")
+            activateAudioSession()
+            if shouldResume {
+                intent.userPlayed(now: Date())
+                send(.play)
+            } else {
+                intent.userPaused()
+            }
+            tick()
+        @unknown default:
+            break
+        }
+    }
+
+    /// Headphones or a Bluetooth speaker gone: pause, as every music app does, rather than let
+    /// the background resume carry on through the phone speaker.
+    private func routeChanged(reason: UInt?) {
+        guard let reason, AVAudioSession.RouteChangeReason(rawValue: reason) == .oldDeviceUnavailable else { return }
+        intent.userPaused()
+        send(.pause)
+        record("Headphones or speaker disconnected; paused")
+    }
+}

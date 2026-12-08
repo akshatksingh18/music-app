@@ -1,0 +1,109 @@
+import Foundation
+import MusicCore
+
+/// Finding music: playlist suggestions, followed artists' releases and the Spotify import.
+extension MusicService {
+    // MARK: Discovery
+
+    /// Songs to add to a phone playlist: YouTube Music's radios for up to three of its songs,
+    /// taken in turn, without songs already in it or hidden.
+    func playlistSuggestions(for playlist: LocalPlaylist) async throws -> [MediaItem] {
+        var radios: [[MediaItem]] = []
+        var lastError: Error?
+        for seed in PlaylistSuggestions.seeds(playlist.items) {
+            guard let id = seed.videoId else { continue }
+            do {
+                let page = try await fetch("next", ["videoId": id, "playlistId": "RDAMVM" + id, "isAudioOnly": true]) {
+                    CatalogParser.queue(in: $0)
+                }
+                if let page { radios.append(page.upcoming.map(\.item)) }
+            } catch {
+                lastError = error
+            }
+        }
+        if radios.isEmpty, let lastError { throw lastError }
+        let exclude = Set(playlist.items.compactMap(\.videoId) + library.library.hidden.compactMap(\.videoId))
+        return PlaylistSuggestions.pick(from: radios, excluding: exclude)
+    }
+
+    /// Reads the followed artists' pages (at most 15, one at a time) for releases from about the
+    /// last four months of last year on; kept for six hours unless the follows change.
+    func loadReleases(force: Bool = false) async {
+        let artists = Array(library.library.followed.prefix(15))
+        let key = artists.compactMap(\.browseId).joined(separator: ",")
+        guard !artists.isEmpty else {
+            releases = []
+            releasesFor = nil
+            return
+        }
+        if !force, let releasesFor, releasesFor.key == key, Date().timeIntervalSince(releasesFor.at) < 6 * 3600 { return }
+        var pages: [ArtistPage] = []
+        for artist in artists {
+            guard let browseId = artist.browseId else { continue }
+            if let page = try? await self.artist(browseId) { pages.append(page) }
+        }
+        guard !pages.isEmpty else { return }
+        let since = Calendar.current.component(.year, from: Date().addingTimeInterval(-120 * 86_400))
+        releases = Releases.recent(from: pages, since: since)
+        releasesFor = (key, Date())
+    }
+
+    // MARK: Spotify import
+
+    /// Finds each song of a Spotify export on YouTube Music (one songs search per song, a short
+    /// pause between them), then adds the liked songs and makes each playlist on the phone. Runs
+    /// on when the import screen closes; a cancel keeps what was matched so far.
+    func startImport(_ export: SpotifyExport) {
+        importTask?.cancel()
+        importProgress = ImportProgress(total: export.trackCount)
+        importTask = Task { [weak self] in
+            guard let self else { return }
+            var liked: [MediaItem] = []
+            for track in export.liked {
+                guard !Task.isCancelled else { break }
+                if let found = await find(track) { liked.append(found) }
+            }
+            importProgress?.likedAdded = library.like(liked)
+            for list in export.playlists {
+                guard !Task.isCancelled else { break }
+                var songs: [MediaItem] = []
+                for track in list.tracks {
+                    guard !Task.isCancelled else { break }
+                    if let found = await find(track) { songs.append(found) }
+                }
+                if !songs.isEmpty {
+                    library.createPlaylist(named: list.name, items: songs)
+                    importProgress?.playlistsMade += 1
+                }
+            }
+            importProgress?.finished = true
+        }
+    }
+
+    func cancelImport() {
+        importTask?.cancel()
+        importProgress?.cancelled = true
+    }
+
+    func clearImport() {
+        guard importProgress?.finished ?? true else { return }
+        importProgress = nil
+    }
+
+    private func find(_ track: SpotifyTrack) async -> MediaItem? {
+        defer { importProgress?.done += 1 }
+        if let known = importMatches[track] {
+            importProgress?.matched += 1
+            return known
+        }
+        let results = (try? await loadWithRetry(2) { try await self.search(track.query, filter: .songs) }) ?? []
+        try? await Task.sleep(for: .milliseconds(250))
+        guard let found = SpotifyExport.match(track, in: results) else {
+            importProgress?.missed.append(track.artist.isEmpty ? track.title : "\(track.title) — \(track.artist)")
+            return nil
+        }
+        importMatches[track] = found
+        importProgress?.matched += 1
+        return found
+    }
+}

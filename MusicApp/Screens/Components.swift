@@ -73,6 +73,7 @@ enum Route: Hashable {
     case stats
     case hidden
     case liked
+    case downloads
 }
 
 /// Artwork from YouTube Music, or a plain tile while it loads or when there is none. Images
@@ -248,6 +249,11 @@ struct ItemActions: View {
                 library.toggleHidden(item)
                 // Hiding the song playing skips it at once.
                 if !hidden, item.videoId == music.player.state.videoId { music.player.control(.next) }
+            }
+            if let videoId = item.videoId, music.player.downloads.contains(videoId) {
+                Button("Remove download", systemImage: "arrow.down.circle.dotted", role: .destructive) {
+                    music.player.downloads.remove(videoId)
+                }
             }
         }
         if let link = item.shareLink {

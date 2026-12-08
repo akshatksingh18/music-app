@@ -14,6 +14,7 @@ struct SettingsView: View {
             Form {
                 account
                 playback
+                OfflineSection()
                 LibraryBackupSection()
                 Section {
                     Toggle("Time-synced lyrics from LRCLIB", isOn: $syncedLyrics)

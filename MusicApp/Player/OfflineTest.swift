@@ -15,6 +15,10 @@ final class OfflineTest {
     private(set) var playingId: String?
 
     @ObservationIgnored var log: ((String) -> Void)?
+    /// Songs already in Downloads are not copied again.
+    @ObservationIgnored var isSaved: ((String) -> Bool)?
+    /// A whole song whose file iOS plays: its take, the file and its length (Downloads takes the file).
+    @ObservationIgnored var onWholeSong: ((OfflineTake, URL, Double) -> Void)?
     @ObservationIgnored private var active: [String: OfflineTake] = [:]
     @ObservationIgnored private var player: AVPlayer?
     @ObservationIgnored private var endObserver: NSObjectProtocol?
@@ -93,10 +97,13 @@ final class OfflineTest {
         if let existing = active[key] {
             current = existing
         } else {
+            guard isSaved?(videoId) != true else { return }
             current = OfflineTake(videoId: videoId, take: take, mime: mime, startedAt: Date())
             if state.videoId == videoId {
                 current.title = state.title
                 current.artist = state.artist
+                current.album = state.album
+                current.artworkURL = state.artworkURL
             }
             log?("Offline test: saving \(current.title.isEmpty ? videoId : current.title) (\(mime))")
         }
@@ -170,7 +177,27 @@ final class OfflineTest {
             takes[index].fileDuration = duration.isFinite ? duration : nil
             log?("Offline test: file \(playable ? "plays" : "does not play") in iOS, \(Int(duration.isFinite ? duration : 0)) s")
             save()
+            handOver(takes[index])
         }
+    }
+
+    /// A whole song whose file plays, about as long as the song, goes to Downloads; its WebM
+    /// copy is deleted.
+    private func handOver(_ take: OfflineTake) {
+        guard take.isWholeSong, take.playable == true, take.keptInDownloads != true,
+              let length = take.fileDuration, take.duration <= 0 || abs(length - take.duration) <= 5,
+              let onWholeSong, let index = takes.firstIndex(where: { $0.id == take.id }) else { return }
+        let file = playURL(of: take)
+        guard FileManager.default.fileExists(atPath: file.path) else { return }
+        onWholeSong(take, file, length)
+        takes[index].keptInDownloads = true
+        if file != url(of: take) { try? FileManager.default.removeItem(at: url(of: take)) }
+        save()
+    }
+
+    /// Whole songs saved before Downloads existed go there now.
+    func handOverSaved() {
+        for take in takes { handOver(take) }
     }
 
     /// Copies the WebM file's Opus packets into a CAF file; returns a line for the log.

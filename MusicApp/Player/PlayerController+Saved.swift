@@ -1,0 +1,83 @@
+import Foundation
+import MusicCore
+
+/// Saved songs: playing a downloaded song from its file instead of the page. While one plays the
+/// page is paused, the app's audio session stops mixing (so iOS shows this song on the lock
+/// screen) and every command comes here; playing anything in the page ends it.
+extension PlayerController {
+    /// Whether songs can stream: online, and the page loaded.
+    var canStream: Bool { isOnline && loadError == nil }
+
+    func wireSaved() {
+        saved.onState = { [weak self] state in self?.savedStateChanged(state) }
+        saved.onEnded = { [weak self] in self?.onSavedNext?() }
+        downloads.log = { [weak self] text in self?.record(text) }
+        downloads.playingId = { [weak self] in self?.state.videoId }
+        offline.isSaved = { [weak self] videoId in self?.downloads.contains(videoId) ?? false }
+        offline.onWholeSong = { [weak self] take, file, duration in
+            self?.downloads.save(take: take, file: file, duration: duration)
+        }
+        offline.handOverSaved()
+    }
+
+    /// Plays a saved song from its file; false when it is not saved.
+    @discardableResult
+    func playSaved(_ videoId: String) -> Bool {
+        guard let song = downloads.song(videoId) else { return false }
+        if !saved.isActive { call("pause") }
+        // The page's background layers must not resume it underneath.
+        intent.userPaused()
+        saved.load(song, url: downloads.audioURL(of: song), artwork: downloads.artworkURL(of: song))
+        savedStartedAt = Date()
+        playsSavedFile = true
+        activateAudioSession()
+        nowPlaying.enable { [weak self] command in self?.lockScreen(command) }
+        saved.resume()
+        downloads.played(videoId)
+        record("Playing \(song.title) from the phone")
+        return true
+    }
+
+    /// Back to the page: the saved song stops, the session mixes again and the lock screen
+    /// follows the setting.
+    func stopSaved() {
+        guard saved.isActive else { return }
+        saved.stop()
+        playsSavedFile = false
+        activateAudioSession()
+        applyLockScreenSetting()
+    }
+
+    func sendSaved(_ command: NowPlayingCenter.Command) {
+        switch command {
+        case .play: saved.resume()
+        case .pause: saved.pause()
+        case .toggle: if saved.isPlaying { saved.pause() } else { saved.resume() }
+        case .next: onSavedNext?()
+        case .previous: saved.seek(to: 0)
+        case .seek(let seconds): saved.seek(to: seconds)
+        }
+    }
+
+    /// The saved song's state, handled as a page state would be: history, stats, Resume and
+    /// the lock screen follow it.
+    private func savedStateChanged(_ new: PlaybackState) {
+        var new = new
+        new.loggedIn = state.loggedIn
+        let now = Date()
+        let old = state
+        state = new
+        lastStateAt = now
+        if !new.title.isEmpty, new.trackKey != old.trackKey {
+            counters.songsStarted += 1
+            counters.save()
+        }
+        if let item = new.item, item.videoId != lastRecordedVideoId, new.trackKey != lastRecordedTrackKey {
+            lastRecordedVideoId = item.videoId
+            lastRecordedTrackKey = new.trackKey
+            onTrackStarted?(item)
+        }
+        trackListening(new, now: now)
+        nowPlaying.update(new)
+    }
+}

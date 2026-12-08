@@ -15,5 +15,7 @@ final class AppModel {
         player = PlayerController()
         library = LibraryStore()
         music = MusicService(player: player, library: library)
+        // Liked songs are the last downloads deleted to make room.
+        player.downloads.likedIds = { [library] in Set(library.library.liked.compactMap(\.videoId)) }
     }
 }

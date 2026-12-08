@@ -18,8 +18,8 @@ final class PlayerController {
     static let adScriptFiles: Set<String> = ["adprune", "adskip"]
     static let tickInterval: TimeInterval = 5
 
-    private(set) var state = PlaybackState()
-    private(set) var counters: TestCounters
+    var state = PlaybackState()
+    var counters: TestCounters
     private(set) var log: EventLog
     private(set) var isLoading = true
     private(set) var loadError: String?
@@ -28,7 +28,7 @@ final class PlayerController {
     private(set) var settings: TestSettings
     private(set) var keepAliveRunning = false
     private(set) var isBackground = false
-    private(set) var adTally = DailyAdTally.load()
+    var adTally = DailyAdTally.load()
 
     /// A new song started (for history). Set by MusicService.
     @ObservationIgnored var onTrackStarted: ((MediaItem) -> Void)?
@@ -42,28 +42,36 @@ final class PlayerController {
     @ObservationIgnored var onPrevious: (() -> Bool)?
 
     let webView: WKWebView
-    /// The offline test's saved songs (Settings → Tests and log).
+    /// Copies songs as the page plays them (Tests shows each try); whole ones go to Downloads.
     let offline = OfflineTest()
+    /// Songs saved for offline listening.
+    let downloads = Downloads()
+    /// A saved song is playing from its file instead of the page.
+    var playsSavedFile = false
+    /// Next pressed, or a saved song ended, while saved songs play: MusicService picks the next.
+    @ObservationIgnored var onSavedNext: (() -> Void)?
+    @ObservationIgnored let saved = SavedPlayer()
+    @ObservationIgnored var savedStartedAt = Date.distantPast
 
-    @ObservationIgnored private let proxy: WebEventProxy
-    @ObservationIgnored private let nowPlaying = NowPlayingCenter()
-    @ObservationIgnored private let keepAlive = KeepAlive()
-    @ObservationIgnored private var rules: WKContentRuleList?
-    @ObservationIgnored private var observers: [NSObjectProtocol] = []
-    @ObservationIgnored private var timer: Timer?
-    @ObservationIgnored private var intent = PlaybackIntent()
-    @ObservationIgnored private var watchdog = BackgroundWatchdog()
-    @ObservationIgnored private var backgroundRun: BackgroundRun
-    @ObservationIgnored private(set) var lastStateAt: Date?
-    @ObservationIgnored private var lastRecordedVideoId: String?
-    @ObservationIgnored private var lastRecordedTrackKey: String?
-    @ObservationIgnored private var restorePoint: RestorePoint?
-    @ObservationIgnored private var pendingRestore: RestorePoint?
-    @ObservationIgnored private var pendingSeek: (videoId: String, position: Double)?
-    @ObservationIgnored private var listenedVideoId: String?
-    @ObservationIgnored private var resumeSavedAt = Date.distantPast
-    @ObservationIgnored private var crashRecorder: CrashRecorder?
-    @ObservationIgnored private let pathMonitor = NWPathMonitor()
+    @ObservationIgnored let proxy: WebEventProxy
+    @ObservationIgnored let nowPlaying = NowPlayingCenter()
+    @ObservationIgnored let keepAlive = KeepAlive()
+    @ObservationIgnored var rules: WKContentRuleList?
+    @ObservationIgnored var observers: [NSObjectProtocol] = []
+    @ObservationIgnored var timer: Timer?
+    @ObservationIgnored var intent = PlaybackIntent()
+    @ObservationIgnored var watchdog = BackgroundWatchdog()
+    @ObservationIgnored var backgroundRun: BackgroundRun
+    @ObservationIgnored var lastStateAt: Date?
+    @ObservationIgnored var lastRecordedVideoId: String?
+    @ObservationIgnored var lastRecordedTrackKey: String?
+    @ObservationIgnored var restorePoint: RestorePoint?
+    @ObservationIgnored var pendingRestore: RestorePoint?
+    @ObservationIgnored var pendingSeek: (videoId: String, position: Double)?
+    @ObservationIgnored var listenedVideoId: String?
+    @ObservationIgnored var resumeSavedAt = Date.distantPast
+    @ObservationIgnored var crashRecorder: CrashRecorder?
+    @ObservationIgnored let pathMonitor = NWPathMonitor()
 
     init() {
         counters = TestCounters.load()
@@ -103,6 +111,7 @@ final class PlayerController {
         observeAudioSession()
         watchConnection()
         offline.log = { [weak self] text in self?.record(text) }
+        wireSaved()
         crashRecorder = CrashRecorder { [weak self] lines in
             Task { @MainActor in lines.forEach { self?.record($0) } }
         }
@@ -202,13 +211,14 @@ final class PlayerController {
 
     /// Every few seconds, and on scene changes: runs or stops the keep-alive loop, tracks the
     /// longest background stretch, and in the background acts on what the watchdog decides.
-    private func tick() {
+    func tick() {
         let now = Date()
         let fresh = lastStateAt.map { now.timeIntervalSince($0) <= BackgroundWatchdog.staleAfter } ?? false
         let sounding = fresh && (state.isPlaying || state.adShowing)
 
+        // A saved song plays in the app's own player, which keeps the app running by itself.
         let shouldRun = KeepAlivePolicy.shouldRun(
-            enabled: settings.keepAlive, isPlaying: sounding, lastPlayingAt: intent.lastPlayingAt, now: now)
+            enabled: settings.keepAlive, isPlaying: sounding && !saved.isActive, lastPlayingAt: intent.lastPlayingAt, now: now)
         if shouldRun && !keepAlive.isRunning {
             if let problem = keepAlive.start() {
                 counters.keepAliveFailures += 1
@@ -228,7 +238,8 @@ final class PlayerController {
             counters.save()
         }
 
-        guard isBackground, intent.wantsPlayback else {
+        // The watchdog looks after the page only; a saved song needs no pressing or reloading.
+        guard isBackground, intent.wantsPlayback, !saved.isActive else {
             watchdog.reset()
             return
         }
@@ -251,7 +262,7 @@ final class PlayerController {
     }
 
     /// Reopens the last song page at its position when music was wanted; otherwise reloads.
-    private func restorePage(because reason: String) {
+    func restorePage(because reason: String) {
         isLoading = true
         lastStateAt = nil
         if intent.wantsPlayback, let point = restorePoint {
@@ -267,6 +278,10 @@ final class PlayerController {
     // MARK: Commands
 
     func send(_ command: NowPlayingCenter.Command) {
+        if saved.isActive {
+            sendSaved(command)
+            return
+        }
         switch command {
         case .play: call("play")
         case .pause: call("pause")
@@ -288,8 +303,9 @@ final class PlayerController {
         play(videoId: videoId, playlistId: playlistId)
     }
 
-    /// Starts a song (with its list or radio) or a list in the page.
+    /// Starts a song (with its list or radio) or a list in the page; a saved song playing stops.
     func play(videoId: String?, playlistId: String?) {
+        stopSaved()
         var target: [String: Any] = [:]
         if let videoId { target["videoId"] = videoId }
         if let playlistId { target["playlistId"] = playlistId }
@@ -343,284 +359,12 @@ final class PlayerController {
         var errorDescription: String? { "The page did not answer" }
     }
 
-    private func call(_ name: String, value: Double = 0) {
+    func call(_ name: String, value: Double = 0) {
         run("window.__musicApp && window.__musicApp.command && window.__musicApp.command('\(name)', \(value))")
     }
 
-    private func run(_ script: String) {
+    func run(_ script: String) {
         webView.evaluateJavaScript(script + "; void 0", completionHandler: nil)
-    }
-
-    // MARK: Page set-up
-
-    private func compileRules() async -> WKContentRuleList? {
-        guard let source = Self.webFile("blocklist", ext: "json") else {
-            record("Blocklist missing from the app")
-            return nil
-        }
-        do {
-            let list: WKContentRuleList? = try await WKContentRuleListStore.default()
-                .compileContentRuleList(forIdentifier: "music-app-blocklist", encodedContentRuleList: source)
-            return list
-        } catch {
-            record("Blocklist failed: \(error.localizedDescription)")
-            return nil
-        }
-    }
-
-    /// Scripts and rules apply from the next page load.
-    private func installScripts() {
-        let controller = webView.configuration.userContentController
-        controller.removeAllUserScripts()
-        controller.removeAllContentRuleLists()
-        if settings.adRemoval, let rules { controller.add(rules) }
-
-        var sources = ["window.__musicAppConfig = { adRemoval: \(settings.adRemoval), version: '\(Self.versionText)' };"]
-        for name in Self.scriptFiles where settings.adRemoval || !Self.adScriptFiles.contains(name) {
-            if let source = Self.webFile(name, ext: "js") {
-                sources.append(source)
-            } else {
-                record("Script \(name).js missing from the app")
-            }
-        }
-        if settings.offlineTest {
-            if let source = Self.webFile("offline", ext: "js") { sources.append(source) } else { record("Script offline.js missing from the app") }
-        }
-        // A reload starts the page in the foreground state; tell it the real one.
-        sources.append("window.__musicApp && window.__musicApp.setBackground(\(isBackground));")
-        for source in sources {
-            controller.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
-        }
-    }
-
-    private static func webFile(_ name: String, ext: String) -> String? {
-        guard let url = Bundle.main.url(forResource: name, withExtension: ext, subdirectory: "Web") else { return nil }
-        return try? String(contentsOf: url, encoding: .utf8)
-    }
-
-    private func pageCrashed() {
-        counters.pageReloads += 1
-        counters.save()
-        restorePage(because: "iOS ended the page's process")
-    }
-
-    // MARK: Messages from the page
-
-    private func handle(_ body: Any) {
-        guard let message = body as? [String: Any], let type = message["type"] as? String else { return }
-        switch type {
-        case "state":
-            updateState(PlaybackState(message: message))
-        case "event":
-            handleEvent(message["name"] as? String ?? "", detail: message["detail"])
-        case "log":
-            record("Page: \(message["text"] as? String ?? "")")
-        case "offline":
-            offline.handle(message, state: state)
-        default:
-            break
-        }
-    }
-
-    private func updateState(_ new: PlaybackState) {
-        let now = Date()
-        let old = state
-        state = new
-        lastStateAt = now
-        intent.observed(isPlaying: new.isPlaying, now: now)
-        watchdog.stateReceived(PlaybackSnapshot(isPlaying: new.isPlaying, adShowing: new.adShowing))
-        if new.isPlaying, !new.adShowing, let point = RestorePoint(pageURL: new.pageURL, position: new.position) {
-            restorePoint = point
-        }
-        if let pending = pendingRestore, new.duration > 0, !new.adShowing {
-            pendingRestore = nil
-            counters.restores += 1
-            counters.save()
-            record("Reopened at \(Int(pending.position)) s")
-            if pending.position > 3 { send(.seek(pending.position)) }
-            if !new.isPlaying { send(.play) }
-        }
-        if !new.adShowing, !new.title.isEmpty, new.trackKey != old.trackKey {
-            counters.songsStarted += 1
-            counters.save()
-            record("Song \(counters.songsStarted): \(new.title) — \(new.artist)")
-        }
-        // Address and metadata change at slightly different moments: record once both have.
-        if let item = new.item, item.videoId != lastRecordedVideoId, new.trackKey != lastRecordedTrackKey {
-            lastRecordedVideoId = item.videoId
-            lastRecordedTrackKey = new.trackKey
-            onTrackStarted?(item)
-        }
-        if let pending = pendingSeek, new.videoId == pending.videoId, new.duration > 0, !new.adShowing {
-            pendingSeek = nil
-            send(.seek(pending.position))
-            record("Resumed at \(Int(pending.position)) s")
-        }
-        trackListening(new, now: now)
-        if settings.offlineTest { offline.observe(new) }
-        nowPlaying.update(new)
-    }
-
-    /// Counts a play once it passes `ListenRule` (again after a restart from the top, as with
-    /// repeat one), and keeps where the song is for Resume after the app restarts.
-    private func trackListening(_ new: PlaybackState, now: Date) {
-        guard let item = new.item, let videoId = item.videoId else { return }
-        if listenedVideoId == videoId, new.position < 3 { listenedVideoId = nil }
-        if listenedVideoId != videoId, ListenRule.counts(position: new.position, duration: new.duration) {
-            listenedVideoId = videoId
-            onListened?(item)
-        }
-        if now.timeIntervalSince(resumeSavedAt) >= 10 || !new.isPlaying {
-            resumeSavedAt = now
-            ResumePoint(item: item, playlistId: new.playlistId, position: new.position, at: now).save()
-        }
-    }
-
-    private func handleEvent(_ name: String, detail: Any?) {
-        let info = detail as? [String: Any]
-        switch name {
-        case "adDataRemoved":
-            let count = (info?["count"] as? NSNumber)?.intValue ?? 1
-            counters.adDataRemoved += count
-            adTally.add(removed: count, on: Date())
-            adTally.save()
-            record("Removed \(count) ad entr\(count == 1 ? "y" : "ies") (\(info?["source"] as? String ?? "?"))")
-        case "adDetected":
-            counters.adsDetected += 1
-            adTally.add(played: 1, on: Date())
-            adTally.save()
-            record("An ad started; muting it")
-        case "adEnded":
-            let how = info?["how"] as? String ?? "ran out"
-            let seconds = (info?["seconds"] as? NSNumber)?.doubleValue ?? 0
-            switch how {
-            case "skip button": counters.adsSkippedByButton += 1
-            case "seeked to end": counters.adsSeekedToEnd += 1
-            default: counters.adsRanOut += 1
-            }
-            counters.adSecondsMuted += seconds
-            record("Ad ended after \(String(format: "%.1f", seconds)) s (\(how))")
-        case "backgroundResume":
-            counters.backgroundResumes += 1
-            record("Resumed a pause in the background")
-        case "resumeFailed":
-            counters.resumeFailures += 1
-            record("Could not resume in the background: \(detail as? String ?? "?")")
-        case "unmuteFix":
-            counters.unmuteFixes += 1
-            record("Undid a mute in the background")
-        case "userPause":
-            intent.userPaused()
-            record("You paused")
-        case "upNextStarted":
-            let videoId = detail as? String ?? ""
-            record("Playing your queued song \(videoId)")
-            onUpNextStarted?(videoId)
-        case "remoteAction":
-            let action = detail as? String ?? "?"
-            counters.webKitLockScreenCommands += 1
-            if action == "pause" { intent.userPaused() }
-            if action == "play" { intent.userPlayed(now: Date()) }
-            record("Lock screen (WebKit): \(action)")
-        default:
-            record("Page event \(name)")
-        }
-        counters.save()
-    }
-
-    // MARK: Lock screen and audio session
-
-    private func applyLockScreenSetting() {
-        if settings.ownLockScreen {
-            nowPlaying.enable { [weak self] command in self?.lockScreen(command) }
-            nowPlaying.update(state)
-        } else {
-            nowPlaying.disable()
-        }
-    }
-
-    private func lockScreen(_ command: NowPlayingCenter.Command) {
-        counters.lockScreenCommands += 1
-        counters.save()
-        record("Lock screen: \(command.name)")
-        control(command)
-    }
-
-    /// A press of the app's own play, pause, next, previous or scrubber: Akshat's pause stops the
-    /// background layers from resuming, the same as a lock-screen pause.
-    func control(_ command: NowPlayingCenter.Command) {
-        if command == .previous, onPrevious?() == true { return }
-        switch command {
-        case .pause: intent.userPaused()
-        case .play: intent.userPlayed(now: Date())
-        case .toggle:
-            if state.isPlaying { intent.userPaused() } else { intent.userPlayed(now: Date()) }
-        default: break
-        }
-        send(command)
-    }
-
-    private func activateAudioSession() {
-        do {
-            let session = AVAudioSession.sharedInstance()
-            // Mixable: the page's audio plays in WebKit's own process with its own session, and a
-            // non-mixable app session starting the silent keep-alive interrupts it (WebKit then
-            // pauses the song about two seconds in).
-            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
-            try session.setActive(true)
-        } catch {
-            record("Audio session: \(error.localizedDescription)")
-        }
-    }
-
-    private func observeAudioSession() {
-        let center = NotificationCenter.default
-        observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
-            let type = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? NSNumber)?.uintValue
-            let options = (note.userInfo?[AVAudioSessionInterruptionOptionKey] as? NSNumber)?.uintValue
-            Task { @MainActor in self?.interruption(type: type, options: options) }
-        })
-        observers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in
-            let reason = (note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? NSNumber)?.uintValue
-            Task { @MainActor in self?.routeChanged(reason: reason) }
-        })
-        observers.append(center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in
-                self?.record("Audio services reset; reactivating")
-                self?.activateAudioSession()
-                self?.tick()
-            }
-        })
-    }
-
-    private func interruption(type: UInt?, options: UInt?) {
-        guard let type, let kind = AVAudioSession.InterruptionType(rawValue: type) else { return }
-        switch kind {
-        case .began:
-            record("Audio interrupted (call, Siri or another app)")
-        case .ended:
-            let shouldResume = options.map { AVAudioSession.InterruptionOptions(rawValue: $0).contains(.shouldResume) } ?? false
-            record("Interruption ended\(shouldResume ? "; resuming" : "; staying paused")")
-            activateAudioSession()
-            if shouldResume {
-                intent.userPlayed(now: Date())
-                send(.play)
-            } else {
-                intent.userPaused()
-            }
-            tick()
-        @unknown default:
-            break
-        }
-    }
-
-    /// Headphones or a Bluetooth speaker gone: pause, as every music app does, rather than let
-    /// the background resume carry on through the phone speaker.
-    private func routeChanged(reason: UInt?) {
-        guard let reason, AVAudioSession.RouteChangeReason(rawValue: reason) == .oldDeviceUnavailable else { return }
-        intent.userPaused()
-        send(.pause)
-        record("Headphones or speaker disconnected; paused")
     }
 
     // MARK: Log

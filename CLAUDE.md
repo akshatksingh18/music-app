@@ -5,8 +5,8 @@ runs YouTube Music's own web player inside the app, removes the ads and keeps pl
 background the way Brave does, and (from phase 1) draws its own native screens on top. Sideloaded
 with a free Apple ID; for Akshat's own use only, never distributed.
 
-**Status:** in daily use and testing on Akshat's phone (`setup.md`); next: his checks in `todo.md`,
-then the offline cache if the offline test passes. What is built: `features.md`.
+**Status:** in daily use and testing on Akshat's phone (`setup.md`); Downloads (offline listening)
+built and awaiting his checks in `todo.md`. What is built: `features.md`.
 
 ## Files
 
@@ -22,7 +22,7 @@ then the offline cache if the offline test passes. What is built: `features.md`.
   quick actions, Tests panel), `Catalog/` (catalogue requests, playing, up-next, the phone
   library store, the LRCLIB lyrics client), `Screens/` (Home, Search, Library, player, car mode,
   queue, settings, shared components), `Player/` (web player, bridge, lock screen, keep-alive,
-  crash recorder, test counters, the offline test).
+  crash recorder, test counters, saving songs, downloads and their player).
 - `Shared/` — the remote-control App Intents (play/pause, next, previous, like), compiled into
   the app and the controls extension.
 - `MusicControls/` — the Control Center and lock-screen controls extension (WidgetKit).

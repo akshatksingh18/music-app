@@ -1,0 +1,192 @@
+import Foundation
+import MusicCore
+import WebKit
+
+/// The page: scripts and request rules installed before each load, and the messages its
+/// scripts send (state, events, log lines, offline pieces).
+extension PlayerController {
+    // MARK: Page set-up
+
+    func compileRules() async -> WKContentRuleList? {
+        guard let source = Self.webFile("blocklist", ext: "json") else {
+            record("Blocklist missing from the app")
+            return nil
+        }
+        do {
+            let list: WKContentRuleList? = try await WKContentRuleListStore.default()
+                .compileContentRuleList(forIdentifier: "music-app-blocklist", encodedContentRuleList: source)
+            return list
+        } catch {
+            record("Blocklist failed: \(error.localizedDescription)")
+            return nil
+        }
+    }
+
+    /// Scripts and rules apply from the next page load.
+    func installScripts() {
+        let controller = webView.configuration.userContentController
+        controller.removeAllUserScripts()
+        controller.removeAllContentRuleLists()
+        if settings.adRemoval, let rules { controller.add(rules) }
+
+        var sources = ["window.__musicAppConfig = { adRemoval: \(settings.adRemoval), version: '\(Self.versionText)' };"]
+        for name in Self.scriptFiles where settings.adRemoval || !Self.adScriptFiles.contains(name) {
+            if let source = Self.webFile(name, ext: "js") {
+                sources.append(source)
+            } else {
+                record("Script \(name).js missing from the app")
+            }
+        }
+        if settings.offlineTest {
+            if let source = Self.webFile("offline", ext: "js") { sources.append(source) } else { record("Script offline.js missing from the app") }
+        }
+        // A reload starts the page in the foreground state; tell it the real one.
+        sources.append("window.__musicApp && window.__musicApp.setBackground(\(isBackground));")
+        for source in sources {
+            controller.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
+        }
+    }
+
+    private static func webFile(_ name: String, ext: String) -> String? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: ext, subdirectory: "Web") else { return nil }
+        return try? String(contentsOf: url, encoding: .utf8)
+    }
+
+    func pageCrashed() {
+        counters.pageReloads += 1
+        counters.save()
+        restorePage(because: "iOS ended the page's process")
+    }
+
+    // MARK: Messages from the page
+
+    func handle(_ body: Any) {
+        guard let message = body as? [String: Any], let type = message["type"] as? String else { return }
+        switch type {
+        case "state":
+            updateState(PlaybackState(message: message))
+        case "event":
+            handleEvent(message["name"] as? String ?? "", detail: message["detail"])
+        case "log":
+            record("Page: \(message["text"] as? String ?? "")")
+        case "offline":
+            offline.handle(message, state: state)
+        default:
+            break
+        }
+    }
+
+    func updateState(_ new: PlaybackState) {
+        // While a saved song plays, the paused page's reports are not the song playing. If the
+        // page itself starts playing (after the pause has had time to land), it takes over.
+        if saved.isActive {
+            guard new.isPlaying, !new.adShowing, Date().timeIntervalSince(savedStartedAt) > 4 else { return }
+            record("The page started playing; the saved song stops")
+            stopSaved()
+        }
+        let now = Date()
+        let old = state
+        state = new
+        lastStateAt = now
+        intent.observed(isPlaying: new.isPlaying, now: now)
+        watchdog.stateReceived(PlaybackSnapshot(isPlaying: new.isPlaying, adShowing: new.adShowing))
+        if new.isPlaying, !new.adShowing, let point = RestorePoint(pageURL: new.pageURL, position: new.position) {
+            restorePoint = point
+        }
+        if let pending = pendingRestore, new.duration > 0, !new.adShowing {
+            pendingRestore = nil
+            counters.restores += 1
+            counters.save()
+            record("Reopened at \(Int(pending.position)) s")
+            if pending.position > 3 { send(.seek(pending.position)) }
+            if !new.isPlaying { send(.play) }
+        }
+        if !new.adShowing, !new.title.isEmpty, new.trackKey != old.trackKey {
+            counters.songsStarted += 1
+            counters.save()
+            record("Song \(counters.songsStarted): \(new.title) — \(new.artist)")
+        }
+        // Address and metadata change at slightly different moments: record once both have.
+        if let item = new.item, item.videoId != lastRecordedVideoId, new.trackKey != lastRecordedTrackKey {
+            lastRecordedVideoId = item.videoId
+            lastRecordedTrackKey = new.trackKey
+            if let videoId = item.videoId { downloads.played(videoId) }
+            onTrackStarted?(item)
+        }
+        if let pending = pendingSeek, new.videoId == pending.videoId, new.duration > 0, !new.adShowing {
+            pendingSeek = nil
+            send(.seek(pending.position))
+            record("Resumed at \(Int(pending.position)) s")
+        }
+        trackListening(new, now: now)
+        if settings.offlineTest { offline.observe(new) }
+        nowPlaying.update(new)
+    }
+
+    /// Counts a play once it passes `ListenRule` (again after a restart from the top, as with
+    /// repeat one), and keeps where the song is for Resume after the app restarts.
+    func trackListening(_ new: PlaybackState, now: Date) {
+        guard let item = new.item, let videoId = item.videoId else { return }
+        if listenedVideoId == videoId, new.position < 3 { listenedVideoId = nil }
+        if listenedVideoId != videoId, ListenRule.counts(position: new.position, duration: new.duration) {
+            listenedVideoId = videoId
+            onListened?(item)
+        }
+        if now.timeIntervalSince(resumeSavedAt) >= 10 || !new.isPlaying {
+            resumeSavedAt = now
+            ResumePoint(item: item, playlistId: new.playlistId, position: new.position, at: now).save()
+        }
+    }
+
+    private func handleEvent(_ name: String, detail: Any?) {
+        let info = detail as? [String: Any]
+        switch name {
+        case "adDataRemoved":
+            let count = (info?["count"] as? NSNumber)?.intValue ?? 1
+            counters.adDataRemoved += count
+            adTally.add(removed: count, on: Date())
+            adTally.save()
+            record("Removed \(count) ad entr\(count == 1 ? "y" : "ies") (\(info?["source"] as? String ?? "?"))")
+        case "adDetected":
+            counters.adsDetected += 1
+            adTally.add(played: 1, on: Date())
+            adTally.save()
+            record("An ad started; muting it")
+        case "adEnded":
+            let how = info?["how"] as? String ?? "ran out"
+            let seconds = (info?["seconds"] as? NSNumber)?.doubleValue ?? 0
+            switch how {
+            case "skip button": counters.adsSkippedByButton += 1
+            case "seeked to end": counters.adsSeekedToEnd += 1
+            default: counters.adsRanOut += 1
+            }
+            counters.adSecondsMuted += seconds
+            record("Ad ended after \(String(format: "%.1f", seconds)) s (\(how))")
+        case "backgroundResume":
+            counters.backgroundResumes += 1
+            record("Resumed a pause in the background")
+        case "resumeFailed":
+            counters.resumeFailures += 1
+            record("Could not resume in the background: \(detail as? String ?? "?")")
+        case "unmuteFix":
+            counters.unmuteFixes += 1
+            record("Undid a mute in the background")
+        case "userPause":
+            intent.userPaused()
+            record("You paused")
+        case "upNextStarted":
+            let videoId = detail as? String ?? ""
+            record("Playing your queued song \(videoId)")
+            onUpNextStarted?(videoId)
+        case "remoteAction":
+            let action = detail as? String ?? "?"
+            counters.webKitLockScreenCommands += 1
+            if action == "pause" { intent.userPaused() }
+            if action == "play" { intent.userPlayed(now: Date()) }
+            record("Lock screen (WebKit): \(action)")
+        default:
+            record("Page event \(name)")
+        }
+        counters.save()
+    }
+}

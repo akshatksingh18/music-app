@@ -30,6 +30,9 @@ public struct OfflineTake: Codable, Equatable, Identifiable, Sendable {
     public var take: Int
     public var title: String
     public var artist: String
+    /// From the page as the take started; optional so takes saved without them still load.
+    public var album: String?
+    public var artworkURL: URL?
     public var mime: String
     public var container: MediaContainer
     public var startedAt: Date
@@ -45,6 +48,8 @@ public struct OfflineTake: Codable, Equatable, Identifiable, Sendable {
     /// Filled in after the take ends: whether iOS can play the joined file, and its length.
     public var playable: Bool?
     public var fileDuration: Double?
+    /// The file went to Downloads (a whole song that plays).
+    public var keptInDownloads: Bool?
 
     /// Seeks this close to the start are the page's own (start, resume), not a jump.
     public static let startSeekLimit: Double = 3

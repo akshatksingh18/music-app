@@ -22,6 +22,15 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s in), Shuffle reshuffles the rest, Repeat all
   starts the list again.
+- **Downloads** (Settings → Offline: Save songs as you play them, on by default; switching
+  reloads the page): every song played to its end is kept on the phone from what the page
+  already received (no extra downloading; WebM/Opus repackaged as CAF without re-encoding),
+  with its artwork. Library → Downloads finds, plays and shuffles them from the phone. With no
+  connection a downloaded song tapped anywhere plays from the phone with the other downloads
+  after it, and a list plays only its downloaded songs. History, stats, Resume and the lock
+  screen follow saved songs too. A storage limit (500 MB to 10 GB, 2 GB by default) removes
+  songs not liked first, least recently played first; Remove download in a song's menu and
+  Remove all in Settings.
 - **Queue:** the song playing, the app's queued songs (reorder, remove, clear), then the rest of
   the phone list or YouTube Music's own queue (tap to jump); Save as playlist.
 - **Every song's menu:** play, play next, add to queue, start radio, like, add to playlist (with
@@ -109,17 +118,15 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - Notices for no internet connection (the page reloads itself when it returns) and for
   "YouTube Music did not load" with Try again.
 - **Settings:** account state, the page (for signing in), ad removal, keep-alive and
-  lock-screen switches with today's ad counts, LRCLIB lyrics, library backup, and Tests and log.
+  lock-screen switches with today's ad counts, Offline (saving, storage limit, Remove all),
+  LRCLIB lyrics, library backup, and Tests and log.
 - **Tests panel:** songs started, ad data removed, ads detected and how they ended, the longest
   unbroken background play, keep-alive state, resumes, unmute fixes, watchdog presses, page
   reloads and reopenings, lock-screen presses (app and WebKit), switches for ad removal, own
   lock-screen controls and keep-alive, and a log kept on the phone.
-- **Offline test** (Tests → Save played songs, off by default; switching reloads the page):
-  copies the audio of songs played, as the page buffers it, into files on the phone (newest
-  six), repackages the page's WebM/Opus as CAF without re-encoding, reports how the page plays
-  and whether each file is the whole song and plays in iOS, and plays a saved file without the
-  page. A test of whether offline listening can be built; no
-  new request.
+- **Offline test** (Tests → Offline test): each try at saving a song (newest six), how the page
+  plays, whether the file is the whole song and plays in iOS, and Play saved file for tries
+  not kept in Downloads.
 
 ## Accepted scope
 
@@ -137,8 +144,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Out
 
 - CarPlay: needs an Apple entitlement a free Apple ID cannot get.
-- Offline downloads by request: the web player streams only and would need stream extraction;
-  saving songs as they play is under test before anything is decided.
+- Downloading songs not yet played (by request): the web player streams only and would need
+  stream extraction; Downloads keeps songs as they play instead.
 - iCloud sync and push: not available to a free Apple ID.
 - Crossfade: needs two players; later, if wanted.
 - Sleep-timer fade and an equalizer: iOS keeps a web page's media volume fixed and gives no
