@@ -1,11 +1,12 @@
 # Setup
 
-Current: build 14 (0.13.1) from `db94ed3`, release `build-14`, in
-`../final-ipas/music-app/testing/`: `MusicApp-0.13.1-14-db94ed318a44.ipa` (SHA-256
-`1f7ee06d…2a46`, installed) and `…-controls.ipa` (`dc2d4bec…6107`), dSYM UUID
+Current: build 15 (0.13.2) from `1e574bb`, release `build-15`, in
+`../final-ipas/music-app/testing/`: `MusicApp-0.13.2-15-1e574bb84a49.ipa` (SHA-256
+`208e7848…e4f2`, staged in Downloads) and `…-controls.ipa` (`31c0e6d8…a05e`), dSYM UUID
 `1FA9E660-AA79-3A85-9ED6-0108C4C6D4D5`; CI checks and the downloaded checksums pass. On the phone
-(iOS 27): the page loads, the spare account signs in, and songs keep playing with *Silent
-keep-alive audio* on.
+(iOS 27), with the previous build: the page loads, the spare account signs in, songs keep playing
+with *Silent keep-alive audio* on, and the core checks (ads, locked playback, lock-screen
+buttons, staying signed in) pass. Build 15 makes the offline test capture on iPhone.
 
 ## Identity
 
