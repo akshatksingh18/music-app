@@ -22,7 +22,10 @@
 │ │ bridge.js       state out, commands in                    │ │
 │ │ adskip.js       last resort: an ad that plays is muted,   │ │
 │ │                 skipped or run to its end                 │ │
+│ │ offline.js      copies the audio pieces (Downloads)       │ │
 │ └───────────────────────────────────────────────────────────┘ │
+│ Hidden second WKWebView (same sign-in): downloads, with       │
+│   download.js playing each queued song muted and fast        │
 │ Lock screen: MPNowPlayingInfoCenter + MPRemoteCommandCenter  │
 │ AVAudioSession .playback + UIBackgroundModes audio           │
 │ Keep-alive: silent AVAudioPlayer loop while music is wanted  │
@@ -144,7 +147,8 @@
   `NSCache` of images downsampled to the shown size (60 MB) over a URL cache (200 MB on
   disk), no cookies, one request per URL at a time. `PlayerController` watches the
   connection (`NWPathMonitor`) and reloads the page when it returns after a load error.
-- **Saving songs:** `offline.js`, installed while Save songs as you play them is on, wraps
+- **Saving songs:** `offline.js`, installed on the download page and, while Also keep songs
+  played to the end is on, on the main page, wraps
   `addSourceBuffer` to note each buffer's MIME type, and `appendBuffer` to copy audio buffers'
   pieces (base64, tagged with the song, buffer and piece number) to Swift before passing them
   on; no ad pieces. iPhone exposes only `ManagedMediaSource` and `ManagedSourceBuffer`, whose
@@ -159,11 +163,27 @@
   pre-skip as priming, `data`). AVFoundation then says whether the CAF plays. CI's macOS job
   runs `scripts/check-opus.swift`, so Apple's own decoder plays a synthetic fixture
   (`scripts/make-opus-fixture.py`) before each build.
+- **Downloading:** Download on a song, album, playlist or Liked songs queues its songs not on
+  the phone yet (`MusicService+Downloads`; an album page is loaded for its tracks, which get its
+  name and artwork). `Downloader` keeps the queue (saved across launches) and a second, hidden
+  `WKWebView` with the same website data, so the same sign-in; it sits at 320×240 behind the
+  main page, because WebKit may pause muted video it thinks is invisible. That page gets the
+  main page's scripts (ad removal always on), `offline.js` and `download.js`
+  (`downloader: true` in the config): the first song opens `watch?v=`, later ones start with
+  the page's own `play`. `download.js` mutes the media and asks for 16× speed, stepping down
+  (8, 4, 2, 1) when the player keeps resetting it, re-presses play on a pause, and on the end
+  stops and reports. Its own `OfflineTest` (`DownloadTakes/`) joins the pieces; a kept song goes
+  to Downloads as requested, a failed take is tried once more, then listed under failed. The
+  queue moves only while the app is in front, online and started (iOS stops muted page media
+  in the background), pauses otherwise with the song back at the front, retries after 45 s
+  without progress, and empties the page to `about:blank` when done. Each download plays once
+  on the spare account.
 - **Downloads:** a whole song whose CAF plays and is about as long as the song goes from
   `OfflineTest` to `Downloads` (file moved to Application Support `Downloads/`, not backed up,
   with a copy of the artwork the page named; WebM copy deleted). Songs already downloaded are
-  not copied again. `OfflineLibrary` (MusicCore) keeps the list and picks what to delete over
-  the limit: not liked first, least recently played first, never the song playing.
+  not copied again. `OfflineLibrary` (MusicCore) keeps the list; downloads asked for stay until
+  removed, and only songs kept from playing count toward the limit, which deletes those not
+  liked first, least recently played first, never the song playing.
 - **Saved playback:** `SavedPlayer` plays one file with `AVPlayer` and reports a
   `PlaybackState` (the address names the song), so the screens, history, stats, Resume and the
   lock screen work unchanged (`PlayerController+Saved.swift`). While it is active the page is
@@ -232,15 +252,16 @@
 | `MusicApp/App/QuickActions.swift` | The icon's quick actions and the app and scene delegates that receive them |
 | `MusicApp/App/RootView.swift` | Tabs (Home, Search, Library) with the mini player, the page behind them, player and settings sheets |
 | `MusicApp/App/TestPanel.swift` | The four phase 0 checks, counters, options and the on-phone log (Settings → Tests and log) |
-| `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page and parsing; `+Playing` (what to play and from where, Siri, sleep timer, the app's up-next), `+Discovery` (suggestions, releases, Spotify import) |
+| `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page and parsing; `+Playing` (what to play and from where, Siri, sleep timer, the app's up-next), `+Discovery` (suggestions, releases, Spotify import), `+Downloads` (a list's songs to download, its download state) |
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/ArtworkLoader.swift` | Cached, downsampled artwork loading for every cover |
 | `MusicApp/Catalog/LRCLIBClient.swift` | The LRCLIB lyrics request (no cookies), behind the Settings switch |
-| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer, double-tap like) and mini player, CarMode, Lyrics (timed fill, full screen, per-song timing), Spotify import, Queue, Settings (library backup, automatic backup, Offline), Downloads, hidden songs, playlist covers |
+| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (history, local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer, double-tap like) and mini player, CarMode, Lyrics (timed fill, full screen, per-song timing), Spotify import, Queue, Settings (library backup, automatic backup, Offline), Downloads, DownloadControls (Download button, row marks, Downloading section), hidden songs, playlist covers |
 | `MusicApp/Player/PlayerController.swift` | Owns the web view, connection, keep-alive, watchdog and commands; `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads) |
 | `MusicApp/Player/OfflineTest.swift` | Saving songs: joins the page's audio pieces into files, repackages and checks them, hands whole songs to Downloads (Tests shows each try) |
 | `MusicApp/Player/Downloads.swift` | The downloaded songs: files, artwork copies, storage limit, removal |
+| `MusicApp/Player/Downloader.swift` | The download queue and its hidden page: starts, watches, retries and hands over each song |
 | `MusicApp/Player/SavedPlayer.swift` | Plays one downloaded file with `AVPlayer`, reporting the page's `PlaybackState` |
 | `Shared/RemoteIntents.swift` | Play/pause, next, previous and like actions for Siri, Shortcuts and the controls |
 | `MusicControls/MusicControls.swift` | The Control Center and lock-screen controls |

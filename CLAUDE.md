@@ -5,8 +5,9 @@ runs YouTube Music's own web player inside the app, removes the ads and keeps pl
 background the way Brave does, and (from phase 1) draws its own native screens on top. Sideloaded
 with a free Apple ID; for Akshat's own use only, never distributed.
 
-**Status:** in daily use and testing on Akshat's phone (`setup.md`); Downloads (offline listening)
-built and awaiting his checks in `todo.md`. What is built: `features.md`.
+**Status:** in daily use and testing on Akshat's phone (`setup.md`); Spotify-style Downloads
+(download a song, album, playlist or liked songs; offline playback) built and awaiting his checks
+in `todo.md`. What is built: `features.md`.
 
 ## Files
 
@@ -22,7 +23,8 @@ built and awaiting his checks in `todo.md`. What is built: `features.md`.
   quick actions, Tests panel), `Catalog/` (catalogue requests, playing, up-next, the phone
   library store, the LRCLIB lyrics client), `Screens/` (Home, Search, Library, player, car mode,
   queue, settings, shared components), `Player/` (web player, bridge, lock screen, keep-alive,
-  crash recorder, test counters, saving songs, downloads and their player).
+  crash recorder, test counters, saving songs, the download queue and its hidden page,
+  downloads and their player).
 - `Shared/` — the remote-control App Intents (play/pause, next, previous, like), compiled into
   the app and the controls extension.
 - `MusicControls/` — the Control Center and lock-screen controls extension (WidgetKit).
@@ -31,8 +33,8 @@ built and awaiting his checks in `todo.md`. What is built: `features.md`.
   up-next, offline takes and the WebM-to-CAF repackager); its tests and anonymous or synthetic
   fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
 - `Web/` — the scripts injected into the YouTube Music page (including `api.js`: catalogue
-  requests with the page's session, starting songs, the app's up-next) and the request
-  blocklist; bundled into the app as a folder.
+  requests with the page's session, starting songs, the app's up-next; `offline.js` and
+  `download.js` for Downloads) and the request blocklist; bundled into the app as a folder.
 - `Support/` — `Info.plist` (background audio, which Xcode cannot generate) and
   `ControlsInfo.plist` (the controls extension point).
 - `mockups/phase1.html` — phase 1 screen mockups with synthetic data and switchable choices; open

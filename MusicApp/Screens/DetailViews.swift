@@ -91,6 +91,7 @@ struct CollectionView: View {
                     music.shuffle(list: page.tracks, name: page.title, source: item.browseId.map { page.listItem(browseId: $0) })
                 }
                 .buttonStyle(.bordered)
+                DownloadButton(tracks: music.downloadTracks(of: page))
             }
             .disabled(page.tracks.isEmpty)
             .padding(.top, 4)
@@ -131,7 +132,10 @@ private struct TrackRow: View {
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(track.title).lineLimit(1).foregroundStyle(isCurrent ? Color.appAccent : .primary)
-                        Text(track.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                        HStack(spacing: 4) {
+                            DownloadMark(videoId: track.videoId)
+                            Text(track.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                        }
                     }
                     Spacer(minLength: 0)
                     if let duration = track.duration {

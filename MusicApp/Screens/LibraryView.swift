@@ -98,7 +98,9 @@ struct LibraryView: View {
         }
         .buttonStyle(.plain)
         NavigationLink(value: Route.downloads) {
-            LibraryRow(title: "Downloads", subtitle: "\(player.downloads.songs.count) songs · plays with no connection") {
+            let waiting = player.downloader.queue.count + (player.downloader.current == nil ? 0 : 1)
+            LibraryRow(title: "Downloads", subtitle: "\(player.downloads.songs.count) songs · "
+                + (waiting > 0 ? "\(waiting) downloading" : "plays with no connection")) {
                 Image(systemName: "arrow.down.circle").frame(width: 56, height: 56)
                     .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
             }
@@ -308,6 +310,7 @@ struct PlayShuffleButtons: View {
                 .buttonStyle(.borderedProminent)
             Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: list, name: name, source: source) }
                 .buttonStyle(.bordered)
+            DownloadButton(tracks: list)
         }
         .padding(.bottom, 10)
         .disabled(list.isEmpty)

@@ -396,3 +396,36 @@ test('page errors name a failed load by element and host, never its path', () =>
   assert.equal(describe({ type: 'error', target: { tagName: 'SCRIPT', src: '' } }), 'script failed to load');
   assert.equal(describe({ type: 'error' }), 'error');
 });
+
+test('the downloader page mutes, speeds up, steps down when refused and reports the end', () => {
+  const { result: download } = load(['download.js'], 'MusicAppDownload');
+  assert.equal(download.lower(16), 8);
+  assert.equal(download.lower(2), 1);
+  assert.equal(download.lower(1), 1);
+
+  const context = vm.createContext({});
+  context.window = context;
+  vm.runInContext(FAKE_PAGE + "\nwindow.__musicAppConfig = { downloader: true };", context, { filename: 'fake-page.js' });
+  for (const file of ['core.js', 'download.js']) vm.runInContext(read(file), context, { filename: file });
+  const result = vm.runInContext(`
+    const on = document.listeners;
+    const media = { muted: false, playbackRate: 1, paused: false, ended: false };
+    on.loadedmetadata({ target: media });
+    const first = [media.muted, media.playbackRate];
+    on.playing({ target: media });
+    // The player sets its own speed back four times: the downloader settles for 8.
+    for (let i = 0; i < 4; i += 1) { media.playbackRate = 1; on.ratechange({ target: media }); }
+    const settled = media.playbackRate;
+    media.muted = false;
+    on.volumechange({ target: media });
+    on.ended({ target: media });
+    const events = window.__events.filter((e) => e.type === 'event').map((e) => e.name + ':' + e.detail);
+    [first, settled, media.muted, window.__musicApp.stopDownload, events]
+  `, context);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [[true, 16], 8, true, true, ['downloadRate:16', 'downloadEnded:null']]);
+});
+
+test('the downloader script stays out of the main page', () => {
+  const events = loadPage(['core.js', 'download.js'], 'Object.keys(document.listeners || {})');
+  assert.deepEqual(Array.from(events), []);
+});

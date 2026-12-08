@@ -137,10 +137,10 @@ struct TestPanel: View {
     private var offlineSection: some View {
         Section {
             Toggle("Save played songs", isOn: Binding(
-                get: { player.settings.offlineTest },
+                get: { player.settings.keepPlayedSongs },
                 set: { value in
                     var settings = player.settings
-                    settings.offlineTest = value
+                    settings.keepPlayedSongs = value
                     player.updateSettings(settings)
                 }
             ))

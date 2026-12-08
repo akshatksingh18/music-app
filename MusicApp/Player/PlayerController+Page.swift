@@ -37,7 +37,7 @@ extension PlayerController {
                 record("Script \(name).js missing from the app")
             }
         }
-        if settings.offlineTest {
+        if settings.keepPlayedSongs {
             if let source = Self.webFile("offline", ext: "js") { sources.append(source) } else { record("Script offline.js missing from the app") }
         }
         // A reload starts the page in the foreground state; tell it the real one.
@@ -45,6 +45,21 @@ extension PlayerController {
         for source in sources {
             controller.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
         }
+    }
+
+    /// The hidden download page's scripts: the main page's, always with ad removal, plus the
+    /// audio copy (`offline.js`) and the fast muted player (`download.js`).
+    func downloaderScripts() -> (sources: [String], rules: WKContentRuleList?) {
+        var sources = ["window.__musicAppConfig = { adRemoval: true, version: '\(Self.versionText)', downloader: true };"]
+        for name in Self.scriptFiles + ["offline", "download"] {
+            if let source = Self.webFile(name, ext: "js") {
+                sources.append(source)
+            } else {
+                record("Script \(name).js missing from the app")
+            }
+        }
+        sources.append("window.__musicApp && window.__musicApp.setBackground(false);")
+        return (sources, rules)
     }
 
     private static func webFile(_ name: String, ext: String) -> String? {
@@ -119,7 +134,7 @@ extension PlayerController {
             record("Resumed at \(Int(pending.position)) s")
         }
         trackListening(new, now: now)
-        if settings.offlineTest { offline.observe(new) }
+        if settings.keepPlayedSongs { offline.observe(new) }
         nowPlaying.update(new)
     }
 

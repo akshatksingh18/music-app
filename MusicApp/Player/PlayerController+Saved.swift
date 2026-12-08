@@ -15,9 +15,21 @@ extension PlayerController {
         downloads.playingId = { [weak self] in self?.state.videoId }
         offline.isSaved = { [weak self] videoId in self?.downloads.contains(videoId) ?? false }
         offline.onWholeSong = { [weak self] take, file, duration in
-            self?.downloads.save(take: take, file: file, duration: duration)
+            self?.downloads.save(take: take, file: file, duration: duration, requested: false)
         }
         offline.handOverSaved()
+    }
+
+    func wireDownloader() {
+        downloader.log = { [weak self] text in self?.record(text) }
+        downloader.scripts = { [weak self] in self?.downloaderScripts() ?? ([], nil) }
+        downloader.blocker = { [weak self] in
+            guard let self else { return "The app is closing" }
+            if !isOnline { return "Waiting for a connection" }
+            if isBackground { return "Open the app to carry on downloading" }
+            if !startedUp { return "Starting" }
+            return nil
+        }
     }
 
     /// Plays a saved song from its file; false when it is not saved.

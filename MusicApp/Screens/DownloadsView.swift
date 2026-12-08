@@ -1,8 +1,9 @@
 import MusicCore
 import SwiftUI
 
-/// Songs saved on the phone: every song played to its end is kept here and plays with no
-/// connection. Play and Shuffle always play from the phone.
+/// Songs on the phone: the ones downloaded (a song, album, playlist or liked songs) and, when
+/// that setting is on, songs played to the end. They play with no connection; Play and Shuffle
+/// always play from the phone. The Downloading section shows the queue.
 struct DownloadsView: View {
     @Environment(MusicService.self) private var music
     @Environment(PlayerController.self) private var player
@@ -14,9 +15,10 @@ struct DownloadsView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 let items = shown
+                DownloadingSection()
                 Text(summary).font(.footnote).foregroundStyle(.secondary).padding(.bottom, 10)
                 if downloads.songs.isEmpty {
-                    Text("Songs you play to the end are saved here, so they play with no connection. Saving is on in Settings → Offline.")
+                    Text("Tap Download on a song's menu, an album, a playlist or Liked songs. Downloaded songs play here with no connection.")
                         .foregroundStyle(.secondary).padding(.vertical, 30)
                 } else {
                     HStack(spacing: 6) {
@@ -62,7 +64,7 @@ struct DownloadsView: View {
 
     private var summary: String {
         let count = downloads.songs.count
-        return "\(count) song\(count == 1 ? "" : "s") · \(Self.size(downloads.totalBytes)) of \(Self.size(downloads.limitMB * 1_000_000)) · on this phone"
+        return "\(count) song\(count == 1 ? "" : "s") · \(Self.size(downloads.totalBytes)) on this phone"
     }
 
     static func size(_ bytes: Int) -> String {
@@ -70,7 +72,8 @@ struct DownloadsView: View {
     }
 }
 
-/// Settings → Offline: saving songs as they play, the storage limit, and removing downloads.
+/// Settings → Offline: also keeping songs played to the end, their storage limit, and removing
+/// downloads.
 struct OfflineSection: View {
     @Environment(PlayerController.self) private var player
     @State private var confirmRemove = false
@@ -78,14 +81,14 @@ struct OfflineSection: View {
     var body: some View {
         let downloads = player.downloads
         Section {
-            Toggle("Save songs as you play them", isOn: Binding(
-                get: { player.settings.offlineTest },
+            Toggle("Also keep songs played to the end", isOn: Binding(
+                get: { player.settings.keepPlayedSongs },
                 set: { value in
                     var settings = player.settings
-                    settings.offlineTest = value
+                    settings.keepPlayedSongs = value
                     player.updateSettings(settings)
                 }))
-            Picker("Storage limit", selection: Binding(get: { downloads.limitMB }, set: { downloads.setLimit($0) })) {
+            Picker("Limit for those", selection: Binding(get: { downloads.limitMB }, set: { downloads.setLimit($0) })) {
                 ForEach(OfflineLibrary.limitChoices, id: \.self) { megabytes in
                     Text(DownloadsView.size(megabytes * 1_000_000)).tag(megabytes)
                 }
@@ -103,7 +106,7 @@ struct OfflineSection: View {
         } header: {
             Text("Offline")
         } footer: {
-            Text("Songs played to the end are copied from what the page already received (no extra downloading) and play with no connection from Library → Downloads. When the limit is reached, songs you have not liked go first, least recently played first. Changing saving reloads the page.")
+            Text("Downloads are the songs, albums and playlists you download; they stay until you remove them. Kept songs are copied from what the page already received (no extra downloading); past their limit, the ones you have not liked go first, least recently played first. Changing keeping reloads the page.")
         }
     }
 }

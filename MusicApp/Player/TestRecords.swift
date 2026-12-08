@@ -128,9 +128,8 @@ struct TestSettings: Codable, Equatable {
     var adRemoval = true
     var ownLockScreen = true
     var keepAlive = true
-    /// Saves songs as they play: copies their audio into files on the phone; whole ones go to
-    /// Downloads (the key keeps its offline-test name so the setting carries over).
-    var offlineTest = true
+    /// Also keeps songs played to the end in Downloads (off: only songs asked for are downloaded).
+    var keepPlayedSongs = false
 
     private static let key = "testSettings"
 
@@ -142,7 +141,7 @@ struct TestSettings: Codable, Equatable {
         adRemoval = try values.decodeIfPresent(Bool.self, forKey: .adRemoval) ?? true
         ownLockScreen = try values.decodeIfPresent(Bool.self, forKey: .ownLockScreen) ?? true
         keepAlive = try values.decodeIfPresent(Bool.self, forKey: .keepAlive) ?? true
-        offlineTest = try values.decodeIfPresent(Bool.self, forKey: .offlineTest) ?? true
+        keepPlayedSongs = try values.decodeIfPresent(Bool.self, forKey: .keepPlayedSongs) ?? false
     }
 
     static func load(from defaults: UserDefaults = .standard) -> TestSettings {

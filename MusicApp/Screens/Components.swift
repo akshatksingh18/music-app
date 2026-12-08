@@ -156,7 +156,10 @@ struct ItemRow: View {
                     Artwork(url: item.thumbnail, size: 48, corner: item.kind == .artist ? 24 : 6, circle: item.kind == .artist)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.title).lineLimit(1).foregroundStyle(isCurrent ? Color.appAccent : .primary)
-                        Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                        HStack(spacing: 4) {
+                            if item.isTrack { DownloadMark(videoId: item.videoId) }
+                            Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                        }
                     }
                     Spacer(minLength: 0)
                 }
@@ -250,11 +253,19 @@ struct ItemActions: View {
                 // Hiding the song playing skips it at once.
                 if !hidden, item.videoId == music.player.state.videoId { music.player.control(.next) }
             }
-            if let videoId = item.videoId, music.player.downloads.contains(videoId) {
-                Button("Remove download", systemImage: "arrow.down.circle.dotted", role: .destructive) {
-                    music.player.downloads.remove(videoId)
+            if let videoId = item.videoId {
+                if music.player.downloads.contains(videoId) {
+                    Button("Remove download", systemImage: "arrow.down.circle.dotted", role: .destructive) {
+                        music.removeDownloads([item])
+                    }
+                } else if music.player.downloader.isQueued(videoId) {
+                    Button("Cancel download", systemImage: "stop.circle") { music.player.downloader.cancel(videoId) }
+                } else {
+                    Button("Download", systemImage: "arrow.down.circle") { music.download(item) }
                 }
             }
+        } else if item.kind == .album || item.kind == .playlist {
+            Button("Download", systemImage: "arrow.down.circle") { music.download(item) }
         }
         if let link = item.shareLink {
             ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }

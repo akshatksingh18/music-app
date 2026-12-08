@@ -39,6 +39,36 @@ final class OfflineLibraryTests: XCTestCase {
                        ["old", "mid", "liked-old"], "the song playing stays even when still over")
     }
 
+    func testAskedForSongsAreNeverRemovedNorCounted() {
+        var asked = song("asked", mb: 10, playedDaysAgo: 90)
+        asked.requested = true
+        let library = OfflineLibrary(songs: [asked, song("kept", mb: 4, playedDaysAgo: 1)])
+        XCTAssertEqual(library.overLimit(5_000_000, liked: []), [], "only the 4 MB kept from playing counts")
+        XCTAssertEqual(library.overLimit(3_000_000, liked: []).map(\.videoId), ["kept"])
+    }
+
+    func testMarkRequestedAndReplaceKeepIt() {
+        var library = OfflineLibrary(songs: [song("a", mb: 1)])
+        XCTAssertFalse(library.song("a")!.isRequested)
+        library.markRequested("a")
+        XCTAssertTrue(library.song("a")!.isRequested)
+        library.add(song("a", mb: 2))
+        XCTAssertTrue(library.song("a")!.isRequested, "a new copy of an asked-for song stays asked for")
+    }
+
+    func testMissingSkipsSavedWaitingRepeatsAndLists() {
+        let library = OfflineLibrary(songs: [song("saved", mb: 1)])
+        let items = [
+            MediaItem(kind: .song, title: "Saved", videoId: "saved"),
+            MediaItem(kind: .song, title: "New", videoId: "new"),
+            MediaItem(kind: .song, title: "New again", videoId: "new"),
+            MediaItem(kind: .video, title: "Waiting", videoId: "waiting"),
+            MediaItem(kind: .album, title: "An album", browseId: "MPRE1"),
+            MediaItem(kind: .video, title: "Video", videoId: "video"),
+        ]
+        XCTAssertEqual(library.missing(items, waiting: ["waiting"]).map(\.videoId), ["new", "video"])
+    }
+
     func testItemUsesTheLocalArtwork() {
         let saved = song("a", mb: 1)
         let local = URL(fileURLWithPath: "/tmp/a.jpg")

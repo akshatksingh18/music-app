@@ -2,9 +2,10 @@ import Foundation
 import MusicCore
 import Observation
 
-/// Songs saved for offline listening: whole songs the page played, kept as CAF files with a copy
-/// of their artwork in Application Support (not backed up), under the size limit set in
-/// Settings. `OfflineTest` hands over each whole song it saved; `SavedPlayer` plays them.
+/// Songs saved for offline listening, as CAF files with a copy of their artwork in Application
+/// Support (not backed up): songs Akshat downloaded (kept until he removes them) and, when that
+/// setting is on, songs played to their end (kept under the size limit). `Downloader` and
+/// `OfflineTest` hand over each whole song; `SavedPlayer` plays them.
 @MainActor
 @Observable
 final class Downloads {
@@ -59,7 +60,7 @@ final class Downloads {
     // MARK: Saving
 
     /// Moves a whole song's playable file in, copies its artwork, and makes room under the limit.
-    func save(take: OfflineTake, file: URL, duration: Double) {
+    func save(take: OfflineTake, file: URL, duration: Double, requested: Bool) {
         let manager = FileManager.default
         let fileName = "\(take.videoId).\(file.pathExtension)"
         let target = Self.folder.appendingPathComponent(fileName)
@@ -74,7 +75,7 @@ final class Downloads {
         let bytes = (try? target.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? take.bytes
         let song = SavedSong(videoId: take.videoId, title: take.title.isEmpty ? take.videoId : take.title,
                              artist: take.artist, album: take.album ?? "", artworkURL: take.artworkURL,
-                             duration: duration, bytes: bytes, fileName: fileName, savedAt: Date())
+                             duration: duration, bytes: bytes, fileName: fileName, savedAt: Date(), requested: requested)
         library.add(song)
         save()
         log?("Downloads: saved \(song.title) (\(bytes / 1024) KB)")
@@ -91,6 +92,13 @@ final class Downloads {
                   (response as? HTTPURLResponse)?.statusCode == 200, !data.isEmpty else { return }
             try? data.write(to: target, options: .atomic)
         }
+    }
+
+    /// Download pressed on a song kept from playing: it is kept for good now.
+    func markRequested(_ videoId: String) {
+        guard let song = library.song(videoId), !song.isRequested else { return }
+        library.markRequested(videoId)
+        save()
     }
 
     func played(_ videoId: String) {

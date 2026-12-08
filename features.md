@@ -22,15 +22,22 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s in), Shuffle reshuffles the rest, Repeat all
   starts the list again.
-- **Downloads** (Settings → Offline: Save songs as you play them, on by default; switching
-  reloads the page): every song played to its end is kept on the phone from what the page
-  already received (no extra downloading; WebM/Opus repackaged as CAF without re-encoding),
-  with its artwork. Library → Downloads finds, plays and shuffles them from the phone. With no
+- **Downloads**, Spotify-style: Download in a song's menu, on an album or playlist page (and
+  its menu), and beside Play and Shuffle in Liked songs and phone playlists. The button cancels
+  while the list downloads and offers to remove it once all of it is on the phone; rows mark
+  downloaded and waiting songs. Library → Downloads shows the song downloading (progress,
+  speed), how many wait, why it is paused, Cancel all and Try again for failed songs, and keeps
+  the screen on while downloading. A hidden second page plays each song muted at up to 16×, so
+  downloading needs the app open and online, uses data, and counts a play on the account.
+  Songs are WebM/Opus repackaged as CAF without re-encoding, with their artwork; downloads stay
+  until removed. Settings → Offline: Also keep songs played to the end (off by default;
+  switching reloads the page) keeps those too, from what the page already received. Library →
+  Downloads finds, plays and shuffles them from the phone. With no
   connection a downloaded song tapped anywhere plays from the phone with the other downloads
   after it, and a list plays only its downloaded songs. History, stats, Resume and the lock
-  screen follow saved songs too. A storage limit (500 MB to 10 GB, 2 GB by default) removes
-  songs not liked first, least recently played first; Remove download in a song's menu and
-  Remove all in Settings.
+  screen follow saved songs too. A limit for kept songs (500 MB to 10 GB, 2 GB by default)
+  removes those not liked first, least recently played first; Remove download in a song's menu
+  and Remove all in Settings.
 - **Queue:** the song playing, the app's queued songs (reorder, remove, clear), then the rest of
   the phone list or YouTube Music's own queue (tap to jump); Save as playlist.
 - **Every song's menu:** play, play next, add to queue, start radio, like, add to playlist (with
@@ -118,7 +125,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - Notices for no internet connection (the page reloads itself when it returns) and for
   "YouTube Music did not load" with Try again.
 - **Settings:** account state, the page (for signing in), ad removal, keep-alive and
-  lock-screen switches with today's ad counts, Offline (saving, storage limit, Remove all),
+  lock-screen switches with today's ad counts, Offline (keeping played songs, their limit, Remove all),
   LRCLIB lyrics, library backup, and Tests and log.
 - **Tests panel:** songs started, ad data removed, ads detected and how they ended, the longest
   unbroken background play, keep-alive state, resumes, unmute fixes, watchdog presses, page
@@ -144,8 +151,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Out
 
 - CarPlay: needs an Apple entitlement a free Apple ID cannot get.
-- Downloading songs not yet played (by request): the web player streams only and would need
-  stream extraction; Downloads keeps songs as they play instead.
+- Downloading in the background or without playing: the web player streams only, so each
+  download is a muted, sped-up play on a hidden page while the app is open.
 - iCloud sync and push: not available to a free Apple ID.
 - Crossfade: needs two players; later, if wanted.
 - Sleep-timer fade and an equalizer: iOS keeps a web page's media volume fixed and gives no

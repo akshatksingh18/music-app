@@ -10,7 +10,12 @@ struct RootView: View {
 
     var body: some View {
         @Bindable var screens = screens
-        ZStack {
+        ZStack(alignment: .topLeading) {
+            // The download page, covered by the main page (Downloader.pageSize says why).
+            WebViewContainer(webView: player.downloader.webView)
+                .frame(width: Downloader.pageSize.width, height: Downloader.pageSize.height)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             WebViewContainer(webView: player.webView)
                 .ignoresSafeArea(edges: .bottom)
             tabs

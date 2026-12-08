@@ -5,8 +5,14 @@ check gets a fix build before anything new.
 
 ## 1. Downloads (Akshat, on the phone)
 
-- The two whole test songs show in Library → Downloads; a new song played to its end appears
-  there too (Tests → Offline test reads "kept in Downloads").
+- Download a single song from its menu, then an album and a playlist from their pages, then
+  Liked songs: rows show waiting, then downloading, then downloaded; Library → Downloads shows
+  progress and the speed reached (report it: 16×, 8×… or 1×).
+- While downloading, the song playing on the main page keeps playing without stutter or
+  pauses ("used on another device" counts as a failure), and its lock screen stays.
+- Cancel all and a list's cancel stop the queue; going to the background pauses it with
+  "Open the app to carry on downloading", and coming back carries on.
+- Downloaded songs play in airplane mode; Settings → Offline's keep-played switch is off.
 - Online: Downloads → Play plays from the phone, Next and Previous step through the downloads,
   and the lock screen shows the song with working buttons; tapping a Home song returns to the page.
 - Airplane mode: the banner's Downloads button opens them; a downloaded song tapped in Liked

@@ -19,15 +19,23 @@ final class OfflineTest {
     @ObservationIgnored var isSaved: ((String) -> Bool)?
     /// A whole song whose file iOS plays: its take, the file and its length (Downloads takes the file).
     @ObservationIgnored var onWholeSong: ((OfflineTake, URL, Double) -> Void)?
+    /// Each finished take once its file was checked: whether it went to Downloads.
+    @ObservationIgnored var onChecked: ((OfflineTake, Bool) -> Void)?
     @ObservationIgnored private var active: [String: OfflineTake] = [:]
     @ObservationIgnored private var player: AVPlayer?
     @ObservationIgnored private var endObserver: NSObjectProtocol?
 
-    private static let key = "offlineTakes"
+    private let key: String
+    /// Where the pieces and files are kept (Application Support, not backed up).
+    let folder: URL
     static let keep = 6
 
-    init() {
-        if let data = UserDefaults.standard.data(forKey: Self.key),
+    /// `name` keeps each user's takes apart: the played-songs test and the downloader.
+    init(storageKey: String = "offlineTakes", folderName: String = "OfflineTest") {
+        key = storageKey
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        folder = base.appendingPathComponent(folderName, isDirectory: true)
+        if let data = UserDefaults.standard.data(forKey: storageKey),
            let saved = try? JSONDecoder().decode([OfflineTake].self, from: data) {
             takes = saved
         } else {
@@ -41,15 +49,10 @@ final class OfflineTest {
         }
     }
 
-    static var folder: URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("OfflineTest", isDirectory: true)
-    }
-
-    func url(of take: OfflineTake) -> URL { Self.folder.appendingPathComponent(take.fileName) }
+    func url(of take: OfflineTake) -> URL { folder.appendingPathComponent(take.fileName) }
 
     /// The file played: the joined pieces, or their CAF copy when the page sent WebM.
-    func playURL(of take: OfflineTake) -> URL { Self.folder.appendingPathComponent(take.playFileName) }
+    func playURL(of take: OfflineTake) -> URL { folder.appendingPathComponent(take.playFileName) }
 
     var totalBytes: Int { takes.reduce(0) { $0 + $1.bytes } }
 
@@ -119,11 +122,11 @@ final class OfflineTest {
     private func append(_ data: Data, to url: URL) throws {
         let manager = FileManager.default
         if !manager.fileExists(atPath: url.path) {
-            try manager.createDirectory(at: Self.folder, withIntermediateDirectories: true)
-            var folder = Self.folder
+            try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+            var directory = folder
             var values = URLResourceValues()
             values.isExcludedFromBackup = true
-            try? folder.setResourceValues(values)
+            try? directory.setResourceValues(values)
             try data.write(to: url)
             return
         }
@@ -178,6 +181,9 @@ final class OfflineTest {
             log?("Offline test: file \(playable ? "plays" : "does not play") in iOS, \(Int(duration.isFinite ? duration : 0)) s")
             save()
             handOver(takes[index])
+            if let checked = takes.first(where: { $0.id == take.id }) {
+                onChecked?(checked, checked.keptInDownloads == true)
+            }
         }
     }
 
@@ -212,7 +218,7 @@ final class OfflineTest {
     }
 
     private func save() {
-        if let data = try? JSONEncoder().encode(takes) { UserDefaults.standard.set(data, forKey: Self.key) }
+        if let data = try? JSONEncoder().encode(takes) { UserDefaults.standard.set(data, forKey: key) }
     }
 
     // MARK: Playing a saved file
@@ -242,7 +248,7 @@ final class OfflineTest {
         stop()
         active = [:]
         takes = []
-        try? FileManager.default.removeItem(at: Self.folder)
+        try? FileManager.default.removeItem(at: folder)
         save()
         log?("Offline test: saved test songs deleted")
     }

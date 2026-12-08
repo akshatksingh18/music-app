@@ -45,7 +45,9 @@ final class PlayerController {
     /// Copies songs as the page plays them (Tests shows each try); whole ones go to Downloads.
     let offline = OfflineTest()
     /// Songs saved for offline listening.
-    let downloads = Downloads()
+    let downloads: Downloads
+    /// Downloads the songs, albums and playlists Akshat asks for, on a hidden second page.
+    let downloader: Downloader
     /// A saved song is playing from its file instead of the page.
     var playsSavedFile = false
     /// Next pressed, or a saved song ended, while saved songs play: MusicService picks the next.
@@ -72,12 +74,17 @@ final class PlayerController {
     @ObservationIgnored var resumeSavedAt = Date.distantPast
     @ObservationIgnored var crashRecorder: CrashRecorder?
     @ObservationIgnored let pathMonitor = NWPathMonitor()
+    /// The blocklist is compiled and the page scripts are installed.
+    @ObservationIgnored var startedUp = false
 
     init() {
         counters = TestCounters.load()
         log = EventLog.load()
         settings = TestSettings.load()
         backgroundRun = BackgroundRun(longest: TestCounters.load().longestBackgroundPlay)
+        let downloads = Downloads()
+        self.downloads = downloads
+        downloader = Downloader(downloads: downloads)
 
         let proxy = WebEventProxy()
         self.proxy = proxy
@@ -112,6 +119,7 @@ final class PlayerController {
         watchConnection()
         offline.log = { [weak self] text in self?.record(text) }
         wireSaved()
+        wireDownloader()
         crashRecorder = CrashRecorder { [weak self] lines in
             Task { @MainActor in lines.forEach { self?.record($0) } }
         }
@@ -133,6 +141,7 @@ final class PlayerController {
         guard online != isOnline else { return }
         isOnline = online
         record(online ? "Back online" : "Offline")
+        downloader.conditionsChanged()
         if online, loadError != nil {
             record("Reloading the page after the connection came back")
             reload()
@@ -148,6 +157,8 @@ final class PlayerController {
         installScripts()
         record("Started \(Self.versionText)")
         webView.load(URLRequest(url: Self.homeURL))
+        startedUp = true
+        downloader.conditionsChanged()
         timer = Timer.scheduledTimer(withTimeInterval: Self.tickInterval, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
@@ -161,6 +172,7 @@ final class PlayerController {
         run("window.__musicApp && window.__musicApp.setBackground(\(background))")
         record(background ? "App in the background" : "App back in front")
         if !background { run("window.__musicApp && window.__musicApp.sendState && window.__musicApp.sendState()") }
+        downloader.conditionsChanged()
         tick()
     }
 
@@ -187,9 +199,9 @@ final class PlayerController {
         settings.save()
         if old.ownLockScreen != newValue.ownLockScreen { applyLockScreenSetting() }
         if old.keepAlive != newValue.keepAlive { tick() }
-        if old.offlineTest != newValue.offlineTest {
+        if old.keepPlayedSongs != newValue.keepPlayedSongs {
             installScripts()
-            record("Offline test \(newValue.offlineTest ? "on" : "off"); page reloaded")
+            record("Keeping played songs \(newValue.keepPlayedSongs ? "on" : "off"); page reloaded")
             reload()
         }
         if old.adRemoval != newValue.adRemoval {

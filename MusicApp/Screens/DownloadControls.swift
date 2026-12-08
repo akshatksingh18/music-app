@@ -1,0 +1,128 @@
+import MusicCore
+import SwiftUI
+
+/// The Download button beside a list's Play and Shuffle: downloads every song, cancels while
+/// they are downloading, and once all are on the phone offers to remove them.
+struct DownloadButton: View {
+    let tracks: [MediaItem]
+    @Environment(MusicService.self) private var music
+    @State private var confirmRemove = false
+
+    var body: some View {
+        let status = music.downloadStatus(of: tracks)
+        Button {
+            switch status {
+            case .none, .some: music.download(tracks)
+            case .queued: music.cancelDownloads(tracks)
+            case .done: confirmRemove = true
+            }
+        } label: {
+            Label(label(status), systemImage: icon(status))
+                .labelStyle(.iconOnly)
+        }
+        .buttonStyle(.bordered)
+        .tint(status == .done || status == .queued ? Color.appAccent : Color.primary)
+        .disabled(tracks.isEmpty)
+        .accessibilityLabel(label(status))
+        .sensoryFeedback(.selection, trigger: status == .queued)
+        .confirmationDialog("Remove these \(tracks.count) downloads from this phone?", isPresented: $confirmRemove, titleVisibility: .visible) {
+            Button("Remove downloads", role: .destructive) { music.removeDownloads(tracks) }
+        }
+    }
+
+    private func label(_ status: MusicService.DownloadStatus) -> String {
+        switch status {
+        case .none: "Download"
+        case .some: "Download the rest"
+        case .queued: "Cancel download"
+        case .done: "Downloaded"
+        }
+    }
+
+    private func icon(_ status: MusicService.DownloadStatus) -> String {
+        switch status {
+        case .none, .some: "arrow.down.circle"
+        case .queued: "stop.circle"
+        case .done: "arrow.down.circle.fill"
+        }
+    }
+}
+
+/// A small mark after a song's name: on the phone, or waiting to download.
+struct DownloadMark: View {
+    let videoId: String?
+    @Environment(PlayerController.self) private var player
+
+    var body: some View {
+        if let videoId {
+            if player.downloads.contains(videoId) {
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.caption2).foregroundStyle(Color.appAccent)
+                    .accessibilityLabel("Downloaded")
+            } else if player.downloader.current?.videoId == videoId {
+                ProgressView(value: player.downloader.progress)
+                    .progressViewStyle(.circular).controlSize(.mini).tint(Color.appAccent)
+                    .accessibilityLabel("Downloading")
+            } else if player.downloader.isQueued(videoId) {
+                Image(systemName: "arrow.down.circle.dotted")
+                    .font(.caption2).foregroundStyle(.secondary)
+                    .accessibilityLabel("Waiting to download")
+            }
+        }
+    }
+}
+
+/// Downloads → Downloading: the song downloading, how many wait, why the queue is not moving,
+/// and the songs that failed.
+struct DownloadingSection: View {
+    @Environment(PlayerController.self) private var player
+    @Environment(MusicService.self) private var music
+
+    var body: some View {
+        let downloader = player.downloader
+        if downloader.isActive || !downloader.failed.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHeader(title: "Downloading") {
+                    if downloader.isActive {
+                        Button("Cancel all", role: .destructive) { downloader.cancelAll() }.font(.subheadline)
+                    }
+                }
+                if let item = downloader.current {
+                    HStack(spacing: 12) {
+                        Artwork(url: item.thumbnail, size: 40, corner: 5)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(item.title).lineLimit(1)
+                            ProgressView(value: downloader.progress).tint(Color.appAccent)
+                        }
+                        if let speed = downloader.speed {
+                            Text("\(Int(speed))×").font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                        }
+                        Button("Cancel", systemImage: "xmark") { downloader.cancel(item.videoId ?? "") }
+                            .labelStyle(.iconOnly).foregroundStyle(.secondary)
+                    }
+                }
+                if !downloader.queue.isEmpty {
+                    Text("\(downloader.queue.count) more waiting").font(.footnote).foregroundStyle(.secondary)
+                }
+                if let reason = downloader.waitingReason {
+                    Text(reason).font(.footnote).foregroundStyle(Color.appAccent)
+                } else if downloader.isActive {
+                    Text("Downloads run while the app is open; the screen stays on here.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                if !downloader.failed.isEmpty {
+                    HStack {
+                        Text("\(downloader.failed.count) did not download").font(.footnote).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Try again") { downloader.retryFailed() }.font(.subheadline)
+                    }
+                }
+            }
+            .padding(.bottom, 16)
+            // Downloading stops in the background, so the phone stays awake while this shows it.
+            .onAppear { UIApplication.shared.isIdleTimerDisabled = downloader.isActive }
+            .onChange(of: downloader.isActive) { _, active in UIApplication.shared.isIdleTimerDisabled = active }
+            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        }
+    }
+}

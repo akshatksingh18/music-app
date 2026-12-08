@@ -15,11 +15,14 @@ public struct SavedSong: Codable, Equatable, Identifiable, Sendable {
     public var fileName: String
     public var savedAt: Date
     public var lastPlayedAt: Date
+    /// Downloaded because Akshat asked (a song or a list), so never removed to make room;
+    /// nil or false for a song kept only because it was played to its end.
+    public var requested: Bool?
 
     public var id: String { videoId }
 
     public init(videoId: String, title: String, artist: String, album: String = "", artworkURL: URL? = nil,
-                duration: Double, bytes: Int, fileName: String, savedAt: Date) {
+                duration: Double, bytes: Int, fileName: String, savedAt: Date, requested: Bool = false) {
         self.videoId = videoId
         self.title = title
         self.artist = artist
@@ -30,7 +33,10 @@ public struct SavedSong: Codable, Equatable, Identifiable, Sendable {
         self.fileName = fileName
         self.savedAt = savedAt
         self.lastPlayedAt = savedAt
+        self.requested = requested
     }
+
+    public var isRequested: Bool { requested == true }
 
     /// The song as a library item; `thumbnail` is the local artwork copy when there is one.
     public func item(thumbnail: URL?) -> MediaItem {
@@ -62,7 +68,10 @@ public struct OfflineLibrary: Codable, Equatable, Sendable {
     public mutating func add(_ song: SavedSong) -> SavedSong? {
         let old = remove(song.videoId)
         var song = song
-        if let old { song.lastPlayedAt = max(song.lastPlayedAt, old.lastPlayedAt) }
+        if let old {
+            song.lastPlayedAt = max(song.lastPlayedAt, old.lastPlayedAt)
+            if old.isRequested { song.requested = true }
+        }
         songs.insert(song, at: 0)
         return old
     }
@@ -78,17 +87,34 @@ public struct OfflineLibrary: Codable, Equatable, Sendable {
         return songs
     }
 
+    /// A song kept from playing becomes one Akshat asked for (Download on a song already here).
+    public mutating func markRequested(_ videoId: String) {
+        guard let index = songs.firstIndex(where: { $0.videoId == videoId }) else { return }
+        songs[index].requested = true
+    }
+
+    /// The tracks of a list still to download: not saved, not already waiting, each once.
+    public func missing(_ items: [MediaItem], waiting: Set<String> = []) -> [MediaItem] {
+        var seen = waiting
+        return items.filter { item in
+            guard item.isTrack, let id = item.videoId, !contains(id) else { return false }
+            return seen.insert(id).inserted
+        }
+    }
+
     public mutating func played(_ videoId: String, at date: Date) {
         guard let index = songs.firstIndex(where: { $0.videoId == videoId }) else { return }
         songs[index].lastPlayedAt = date
     }
 
-    /// The songs to delete so the rest fit in `limit` bytes: not liked first, then liked, each
-    /// least recently played first. `keeping` (the song playing) is never chosen.
+    /// The songs to delete so the songs kept from playing fit in `limit` bytes: not liked
+    /// first, then liked, each least recently played first. Songs Akshat asked for and `keeping`
+    /// (the song playing) are never chosen and do not count.
     public func overLimit(_ limit: Int, liked: Set<String>, keeping: String? = nil) -> [SavedSong] {
-        var total = totalBytes
+        let kept = songs.filter { !$0.isRequested }
+        var total = kept.reduce(0) { $0 + $1.bytes }
         guard total > limit else { return [] }
-        let candidates = songs
+        let candidates = kept
             .filter { $0.videoId != keeping }
             .sorted {
                 let likedA = liked.contains($0.videoId), likedB = liked.contains($1.videoId)
