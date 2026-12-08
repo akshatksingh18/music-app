@@ -3,18 +3,14 @@
 Open work, highest priority first. Install steps and the current build: `setup.md`. A failed
 check gets a fix build before anything new.
 
-## 1. Core checks (Akshat, on the phone)
+## 1. Offline listening
 
-Sign in with the spare Google account only, then report the Tests counters and anything odd:
-
-1. **No ads:** play about 30 songs across a few playlists and radios. *Ads that still started*
-   stays at 0, or every one ended muted and skipped. Compare once with Ad removal off.
-2. **Plays while locked:** start a playlist, lock the phone 30+ minutes, including song changes
-   and other apps. *Longest unbroken background play* passes 30 min. Unplug headphones once (it
-   pauses and stays paused). If it fails, repeat with *Silent keep-alive audio* off.
-3. **Lock-screen buttons:** play/pause, next, previous and scrubbing from the lock screen,
-   Control Center and the Watch's Now Playing, with artwork; next skips exactly one song.
-4. **Sign-in:** still signed in after closing and reopening the app.
+- **Test (Akshat):** Tests → Offline test → Save played songs on; play two songs to the end
+  without jumping; report "Page plays through", each song's line and whether Play saved file
+  plays in airplane mode.
+- **Then:** if whole songs play, build an offline cache (liked and recently played songs saved as
+  they play, a size limit, played with no connection); if the page sends WebM/Opus, repackage it
+  for iOS first; if it plays through HLS, the page cannot hand the audio over and this stops.
 
 ## 2. Feature checks (Akshat, on the phone, as he uses it)
 
@@ -42,22 +38,13 @@ Sign in with the spare Google account only, then report the Tests counters and a
   Resume and Shuffle liked songs; Back up to Files saves a file and Restore reports "already
   here"; Automatic backup to an iCloud Drive folder writes "Music App library.json".
 
-## 3. Offline listening
-
-- **Test (Akshat):** Tests → Offline test → Save played songs on; play two songs to the end
-  without jumping; report "Page plays through", each song's line and whether Play saved file
-  plays in airplane mode.
-- **Then:** if whole songs play, build an offline cache (liked and recently played songs saved as
-  they play, a size limit, played with no connection); if the page sends WebM/Opus, repackage it
-  for iOS first; if it plays through HLS, the page cannot hand the audio over and this stops.
-
-## 4. Control Center controls
+## 3. Control Center controls
 
 - After WHOOP is removed (FlowState replaces it), install the `-controls` IPA over the app, add
   Play or Pause, Next, Previous and Like to Control Center and the lock screen, and try each with
   the app playing and after closing it.
 
-## 5. Not built (each blocked or waiting on a decision)
+## 4. Not built (each blocked or waiting on a decision)
 
 - "More" on card shelves (YouTube Music's "see all" pages) and paging past the first 50 or so
   tracks of a long playlist (playing it still plays all of it).
@@ -70,7 +57,7 @@ Sign in with the spare Google account only, then report the Tests counters and a
   Apple ID allows on the phone (a second Apple ID adds none) and Sideloadly may strip Watch apps;
   a Watch app needs another slot or the paid Developer Program.
 
-## 6. Hardening
+## 5. Hardening
 
 - Remote page-script updates from Akshat's GitHub with a pinned hash (approve the request).
 - Scheduled CI check that ads stay removed and playback starts.

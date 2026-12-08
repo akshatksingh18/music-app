@@ -60,6 +60,17 @@ keep-alive audio* on.
 1. Install `MusicApp-…ipa` from Downloads with Sideloadly (same Apple ID as WHOOP), keep
    automatic refresh on, and say when it is installed so the Downloads copy is cleared.
 2. Open Music App, sign in on the page with the spare Google account.
-3. Run the checks in `todo.md` (Settings → Tests and log); each panel section names its passing
-   condition.
+3. Run the open checks in `todo.md` (Settings → Tests and log); each panel section names its
+   passing condition.
 4. Report the counters (and the log, if something failed); no screenshot of account details.
+
+**Core checks** (all pass on the current build; rerun after an iOS update or a change to the
+page scripts, audio or lock-screen code):
+
+1. **No ads:** about 30 songs across playlists and radios; *Ads that still started* stays at 0,
+   or each ended muted and skipped.
+2. **Plays while locked:** 30+ minutes locked, with song changes and other apps; *Longest
+   unbroken background play* passes 30 min; unplugging headphones pauses and stays paused.
+3. **Lock-screen buttons:** play/pause, next, previous and scrubbing from the lock screen,
+   Control Center and the Watch's Now Playing, with artwork; next skips exactly one song.
+4. **Sign-in:** still signed in after closing and reopening the app.
