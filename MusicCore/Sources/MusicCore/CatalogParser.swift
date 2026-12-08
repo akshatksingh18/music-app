@@ -22,7 +22,8 @@ public enum CatalogParser {
             let shelfItems = CatalogParser.items(in: children)
             guard !shelfItems.isEmpty else { return true }
             let rows = children.filter { ($0 as? [String: Any])?["musicResponsiveListItemRenderer"] != nil }.count
-            shelves.append(Shelf(title: shelfTitle(value), items: shelfItems, style: rows * 2 > children.count ? .rows : .cards))
+            shelves.append(Shelf(title: shelfTitle(value), items: shelfItems, style: rows * 2 > children.count ? .rows : .cards,
+                                 more: moreLink(value)))
             return true
         }
         return shelves
@@ -383,6 +384,19 @@ public enum CatalogParser {
             if !title.isEmpty { return title }
         }
         return text(shelf["title"])
+    }
+
+    /// A shelf's "More" button, else its linked title, else its bottom link (browse pages only).
+    static func moreLink(_ shelf: [String: Any]) -> ShelfLink? {
+        let header = dict(shelf["header"])
+        let basic = dict(header?["musicCarouselShelfBasicHeaderRenderer"]) ?? dict(header?["musicImmersiveCarouselShelfBasicHeaderRenderer"])
+        let button = dict(dict(dict(basic?["moreContentButton"])?["buttonRenderer"])?["navigationEndpoint"])
+        for endpoint in [button, firstRunEndpoint(basic?["title"]), dict(shelf["bottomEndpoint"])] {
+            guard let browse = dict(endpoint?["browseEndpoint"]), let browseId = string(browse["browseId"]) else { continue }
+            let config = dict(dict(browse["browseEndpointContextSupportedConfigs"])?["browseEndpointContextMusicConfig"])
+            return ShelfLink(browseId: browseId, params: string(browse["params"]), pageType: string(config?["pageType"]))
+        }
+        return nil
     }
 
     static func firstRunEndpoint(_ textObject: Any?) -> [String: Any]? {

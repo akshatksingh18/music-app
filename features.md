@@ -91,6 +91,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Artist pages:** photo, Shuffle and Mix, top five songs (All opens the full list), albums,
   singles, videos, similar artists, plays here, and Follow (followed artists come first in
   Library → Artists and feed Home's new releases).
+- **See all** on shelves (Home, moods, artist and album pages): YouTube Music's own "More" page
+  (an artist's albums or singles, a mood's playlists, a Home shelf's list) as a grid of cards or
+  songs with Play all; a list or artist link opens that page; a song shelf without one shows all
+  its songs.
 - Tapping an album, playlist or artist anywhere opens its page; radios and mixes play.
 
 ## Library (on the phone)

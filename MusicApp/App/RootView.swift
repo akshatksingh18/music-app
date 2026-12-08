@@ -120,6 +120,7 @@ private extension View {
             case .hidden: HiddenSongsView()
             case .liked: LikedSongsPage()
             case .downloads: DownloadsView()
+            case .seeAll(let shelf): SeeAllView(shelf: shelf)
             }
         }
     }

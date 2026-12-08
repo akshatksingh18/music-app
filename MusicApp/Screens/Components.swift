@@ -41,6 +41,17 @@ final class AppScreens {
         if let route = Self.route(for: item) { open(route) } else { music.play(item) }
     }
 
+    /// A shelf's See all: an album or playlist page, an artist page, or the shelf in full.
+    func openAll(_ shelf: Shelf) {
+        if let link = shelf.more, link.isList {
+            open(.collection(MediaItem(kind: .playlist, title: shelf.title, browseId: link.browseId)))
+        } else if let link = shelf.more, link.isArtist {
+            open(.artist(MediaItem(kind: .artist, title: shelf.title, browseId: link.browseId)))
+        } else {
+            open(.seeAll(shelf))
+        }
+    }
+
     /// The page an item opens: albums and playlists their track list, artists their page.
     static func route(for item: MediaItem) -> Route? {
         switch item.kind {
@@ -74,6 +85,8 @@ enum Route: Hashable {
     case hidden
     case liked
     case downloads
+    /// A shelf in full: its "More" page from YouTube Music, or all of its own items.
+    case seeAll(Shelf)
 }
 
 /// Artwork from YouTube Music, or a plain tile while it loads or when there is none. Images

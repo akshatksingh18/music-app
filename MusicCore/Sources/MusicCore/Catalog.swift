@@ -66,14 +66,37 @@ public struct Shelf: Codable, Hashable, Sendable, Identifiable {
     public var title: String
     public var items: [MediaItem]
     public var style: Style
+    /// The shelf's "More" page (YouTube Music's see-all), when it has one.
+    public var more: ShelfLink?
 
-    public init(title: String, items: [MediaItem], style: Style) {
+    public init(title: String, items: [MediaItem], style: Style, more: ShelfLink? = nil) {
         self.title = title
         self.items = items
         self.style = style
+        self.more = more
     }
 
     public var id: String { "\(title)|\(items.first?.id ?? "")" }
+}
+
+/// Where a shelf's "More" leads: a `browse` with optional params, and YouTube Music's page type
+/// (`MUSIC_PAGE_TYPE_PLAYLIST`, `…_ALBUM`, `…_ARTIST`, `…_ARTIST_DISCOGRAPHY`, or none for a
+/// page of shelves or a grid).
+public struct ShelfLink: Codable, Hashable, Sendable {
+    public var browseId: String
+    public var params: String?
+    public var pageType: String?
+
+    public init(browseId: String, params: String? = nil, pageType: String? = nil) {
+        self.browseId = browseId
+        self.params = params
+        self.pageType = pageType
+    }
+
+    /// An album or playlist page, opened as one.
+    public var isList: Bool { pageType == "MUSIC_PAGE_TYPE_PLAYLIST" || pageType == "MUSIC_PAGE_TYPE_ALBUM" }
+    /// An artist's own page; with params the artist link is a list of its playlists or videos.
+    public var isArtist: Bool { pageType == "MUSIC_PAGE_TYPE_ARTIST" && params == nil }
 }
 
 /// Search results grouped the way the Search screen shows them.

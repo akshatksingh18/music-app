@@ -116,6 +116,13 @@ final class MusicService {
         return try await fetch("browse", body) { CatalogParser.shelves(in: $0) }
     }
 
+    /// A shelf's "More" page: its shelves (often one grid).
+    func shelves(for link: ShelfLink) async throws -> [Shelf] {
+        var body: [String: Any] = ["browseId": link.browseId]
+        if let params = link.params { body["params"] = params }
+        return try await fetch("browse", body) { CatalogParser.shelves(in: $0) }
+    }
+
     func search(_ query: String) async throws -> SearchResults {
         try await fetch("search", ["query": query]) { CatalogParser.searchResults(in: $0) }
     }

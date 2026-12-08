@@ -239,13 +239,22 @@ struct ShelfView: View {
     var body: some View {
         if shelf.style == .rows {
             SectionHeader(title: shelf.title) {
-                Button("Play all") { music.play(list: shelf.items, startingAt: 0, name: shelf.title) }
+                HStack(spacing: 16) {
+                    if shelf.more != nil || shelf.items.count > 4 {
+                        Button("See all") { screens.openAll(shelf) }
+                    }
+                    Button("Play all") { music.play(list: shelf.items, startingAt: 0, name: shelf.title) }
+                }
             }
             ForEach(Array(shelf.items.prefix(4))) { item in
                 ItemRow(item: item) { open(item) }
             }
         } else {
-            SectionHeader(shelf.title)
+            SectionHeader(title: shelf.title) {
+                if shelf.more != nil {
+                    Button("See all") { screens.openAll(shelf) }
+                }
+            }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(shelf.items) { item in
