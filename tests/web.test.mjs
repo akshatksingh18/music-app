@@ -360,6 +360,34 @@ test('the offline wrappers pass every buffer through and copy only audio', () =>
   assert.deepEqual(Array.from(result), [2, 2, 1, 2, 'ftyp,moof', 'synthetic01', 1, 1, true]);
 });
 
+test('the offline wrappers find methods iPhone hides on unnamed parent classes', () => {
+  const context = vm.createContext({ ArrayBuffer, Uint8Array });
+  context.window = context;
+  vm.runInContext(FAKE_PAGE, context, { filename: 'fake-page.js' });
+  // Like iPhone: only the Managed classes are on window; the methods live on their parents.
+  vm.runInContext(`
+    class HiddenBuffer {}
+    HiddenBuffer.prototype.appendBuffer = function appendBuffer(data) { (this.appended ||= []).push(data.byteLength); };
+    class ManagedSourceBuffer extends HiddenBuffer {}
+    class HiddenSource {}
+    HiddenSource.prototype.addSourceBuffer = function addSourceBuffer(mime) { this.added = (this.added || 0) + 1; return new ManagedSourceBuffer(); };
+    class ManagedMediaSource extends HiddenSource {}
+    window.ManagedSourceBuffer = ManagedSourceBuffer;
+    window.ManagedMediaSource = ManagedMediaSource;
+    window.btoa = (text) => 'b64:' + text.length;
+  `, context);
+  for (const file of ['core.js', 'offline.js']) vm.runInContext(read(file), context, { filename: file });
+  const result = vm.runInContext(`
+    const source = new ManagedMediaSource();
+    const audio = source.addSourceBuffer('audio/mp4; codecs="mp4a.40.2"');
+    audio.appendBuffer(new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112, 1, 2]));
+    const events = window.__events.filter((e) => e.type === 'offline');
+    [source.added, audio.appended.length,
+     events.filter((e) => e.kind === 'buffer').length, events.filter((e) => e.kind === 'chunk').length]
+  `, context);
+  assert.deepEqual(Array.from(result), [1, 1, 1, 1]);
+});
+
 test('page errors name a failed load by element and host, never its path', () => {
   const { result: describe } = load(['core.js'], '__musicApp.describeError', { URL });
   assert.equal(describe({ message: 'boom' }), 'boom');

@@ -38,6 +38,14 @@ const MusicAppOffline = (() => {
     return btoaFn(text);
   }
 
+  // The object in `start`'s prototype chain that defines `name` itself, or null.
+  function ownerOf(start, name) {
+    for (let proto = start; proto; proto = Object.getPrototypeOf(proto)) {
+      if (Object.prototype.hasOwnProperty.call(proto, name)) return proto;
+    }
+    return null;
+  }
+
   function bytesOf(data) {
     if (!data) return null;
     if (data instanceof ArrayBuffer) return new Uint8Array(data);
@@ -56,8 +64,13 @@ const MusicAppOffline = (() => {
       return Boolean(player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting')));
     };
 
-    const wrapAddSourceBuffer = (proto) => {
-      if (!proto || !Object.prototype.hasOwnProperty.call(proto, 'addSourceBuffer')) return;
+    // iPhone exposes only ManagedMediaSource and ManagedSourceBuffer; their methods live on a
+    // parent prototype the page cannot name (MediaSource, SourceBuffer), so wrap the owner, once.
+    const wrapped = new WeakSet();
+    const wrapAddSourceBuffer = (start) => {
+      const proto = ownerOf(start, 'addSourceBuffer');
+      if (!proto || wrapped.has(proto)) return;
+      wrapped.add(proto);
       const originalAdd = proto.addSourceBuffer;
       proto.addSourceBuffer = api.disguise(function addSourceBufferWatched(mime) {
         const buffer = originalAdd.call(this, mime);
@@ -85,10 +98,12 @@ const MusicAppOffline = (() => {
       });
     };
 
-    const SourceBufferClass = win.SourceBuffer;
-    if (SourceBufferClass && SourceBufferClass.prototype.appendBuffer) {
-      const originalAppend = SourceBufferClass.prototype.appendBuffer;
-      SourceBufferClass.prototype.appendBuffer = api.disguise(function appendBufferWatched(data) {
+    for (const BufferClass of [win.SourceBuffer, win.ManagedSourceBuffer]) {
+      const proto = ownerOf(BufferClass && BufferClass.prototype, 'appendBuffer');
+      if (!proto || wrapped.has(proto)) continue;
+      wrapped.add(proto);
+      const originalAppend = proto.appendBuffer;
+      proto.appendBuffer = api.disguise(function appendBufferWatched(data) {
         try { capture(this, data); } catch (_) { /* never break the page */ }
         return originalAppend.call(this, data);
       }, originalAppend);
@@ -113,7 +128,7 @@ const MusicAppOffline = (() => {
     doc.addEventListener('ended', () => report('ended'), true);
   }
 
-  return { boxType, sourceKind, videoIdOf, toBase64, bytesOf, install };
+  return { boxType, sourceKind, videoIdOf, toBase64, bytesOf, ownerOf, install };
 })();
 
 if (typeof window !== 'undefined' && window.__musicApp) {
