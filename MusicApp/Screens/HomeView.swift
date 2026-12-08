@@ -139,9 +139,7 @@ struct HomeView: View {
     private var recentlyPlayed: some View {
         let recent = Mixes.recentlyPlayed(history: library.library.history, limit: 12)
         if !recent.isEmpty {
-            SectionHeader(title: "Recently played") {
-                NavigationLink("History", value: Route.history)
-            }
+            SectionHeader("Recently played")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(recent) { item in

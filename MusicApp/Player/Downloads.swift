@@ -12,8 +12,8 @@ final class Downloads {
     private(set) var library: OfflineLibrary
     private(set) var limitMB: Int
     /// Lists downloaded whole (Liked songs, phone playlists): songs added to them later download
-    /// too, as in Spotify.
-    private(set) var keptLists: [String: Set<String>]
+    /// too, as in Spotify (`DownloadedLists`).
+    private(set) var keptLists: DownloadedLists
 
     /// The liked songs' IDs, kept longest when space runs out. Set by AppModel.
     @ObservationIgnored var likedIds: () -> Set<String> = { [] }
@@ -36,8 +36,12 @@ final class Downloads {
         }
         let limit = UserDefaults.standard.integer(forKey: Self.limitKey)
         limitMB = limit > 0 ? limit : OfflineLibrary.defaultLimitMB
-        let lists = UserDefaults.standard.dictionary(forKey: Self.listsKey) as? [String: [String]] ?? [:]
-        keptLists = lists.mapValues { Set($0) }
+        if let data = UserDefaults.standard.data(forKey: Self.listsKey),
+           let saved = try? JSONDecoder().decode(DownloadedLists.self, from: data) {
+            keptLists = saved
+        } else {
+            keptLists = DownloadedLists()
+        }
         dropMissingFiles()
     }
 
@@ -124,32 +128,28 @@ final class Downloads {
 
     // MARK: Lists kept downloaded
 
-    func isKept(_ listId: String?) -> Bool { listId.map { keptLists[$0] != nil } ?? false }
+    func isKept(_ listId: String?) -> Bool { keptLists.contains(listId) }
 
     /// Download pressed on a whole list: its songs now are known, later ones download too.
     func keepList(_ listId: String, songs: [String]) {
-        keptLists[listId] = Set(songs)
+        keptLists.keep(listId, songs: songs)
         saveLists()
     }
 
     func dropList(_ listId: String) {
-        guard keptLists.removeValue(forKey: listId) != nil else { return }
-        saveLists()
+        if keptLists.drop(listId) { saveLists() }
     }
 
-    /// The songs added to a kept list since it was last looked at (not ones whose download was
-    /// removed by hand, which stay removed).
-    func addedSongs(to listId: String, now songs: [String]) -> Set<String> {
-        guard let known = keptLists[listId] else { return [] }
-        let current = Set(songs)
-        guard current != known else { return [] }
-        keptLists[listId] = current
-        saveLists()
-        return current.subtracting(known)
+    /// Compares each kept list with its songs now (nil: the list is gone); returns the songs
+    /// added since, to download.
+    func syncLists(songs: (String) -> [String]?) -> [String] {
+        let (toDownload, changed) = keptLists.sync(songs: songs)
+        if changed { saveLists() }
+        return toDownload
     }
 
     private func saveLists() {
-        UserDefaults.standard.set(keptLists.mapValues { Array($0) }, forKey: Self.listsKey)
+        if let data = try? JSONEncoder().encode(keptLists) { UserDefaults.standard.set(data, forKey: Self.listsKey) }
     }
 
     // MARK: Lyrics kept with a download, so they show offline
@@ -183,7 +183,7 @@ final class Downloads {
 
     func removeAll() {
         for song in library.removeAll() { deleteFiles(of: song) }
-        keptLists = [:]
+        keptLists.removeAll()
         UserDefaults.standard.removeObject(forKey: Self.listsKey)
         save()
         log?("Downloads: all removed")

@@ -49,14 +49,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   the phone list or YouTube Music's own queue (tap to jump); Save as playlist.
 - **Every song's menu:** play, play next, add to queue, start radio, like, add to playlist (with
   New playlist), go to album, go to artist (or More by the artist), share (a YouTube Music link)
-  and Never play this song. Swipe right on a song in History, a playlist or the queue: Play next
+  and Never play this song. Swipe right on a song in a playlist or the queue: Play next
   (full swipe) or Add to queue.
 - **Never play this song:** skipped whenever it starts (radio, YouTube Music's queue, mixes) and
   left out of lists from the phone; tapping it directly still plays it once. Library → Hidden
   songs lists them; swipe to unhide.
 - **Plays count after 30 s** (or half of a song shorter than a minute), as Spotify counts
   streams, so skipped songs stay out of history, stats and mixes.
-- **Private session** (player menu or History): songs played stay out of history, stats and
+- **Private session** (player menu): songs played stay out of history, stats and
   mixes; it ends six hours after the last song or when turned off.
 
 ## Lyrics
@@ -104,7 +104,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   duplicate, four-artwork covers, total length, find and sort inside (title, artist or your
   order), and Suggested songs: YouTube Music's radios for three of its songs (newest additions
   first), taken in turn, without songs already in it or hidden; + adds one, Refresh fetches more.
-- **History:** 90 days, swipe left to remove a play, Clear history (asks first).
+- **Plays** are kept 90 days on the phone for Recently played, stats, mixes and Resume; there is
+  no History page (hidden, as Home's Recently played shows the same), and Settings → Your
+  library → Clear listening history clears them (asks first).
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;
   the artists played most and the ones followed.
 - **Your stats:** minutes, plays, streak, artists, a bar per day, busiest hour, the listening

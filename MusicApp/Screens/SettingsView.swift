@@ -100,6 +100,7 @@ struct LibraryBackupSection: View {
     @State private var picking: Picking?
     @State private var file: LibraryBackupFile?
     @State private var message: String?
+    @State private var confirmingClear = false
 
     var body: some View {
         Section {
@@ -113,6 +114,14 @@ struct LibraryBackupSection: View {
             }
             Button("Restore from a backup") { picking = .restore }
             LabeledContent("Last backup", value: Self.when(lastBackup))
+            // The History page is hidden (Home's Recently played shows the same); clearing stays here.
+            Button("Clear listening history", role: .destructive) { confirmingClear = true }
+                .disabled(library.library.history.isEmpty)
+                .confirmationDialog("Clear all \(library.library.history.count) plays?", isPresented: $confirmingClear, titleVisibility: .visible) {
+                    Button("Clear history", role: .destructive) { library.clearHistory() }
+                } message: {
+                    Text("Stats, Recently played and the mixes start again from nothing. Likes and playlists stay. A library backup can bring the history back.")
+                }
         } header: {
             Text("Your library")
         } footer: {

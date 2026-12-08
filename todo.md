@@ -24,7 +24,7 @@ check gets a fix build before anything new.
 - Online: Downloads → Play plays from the phone, Next and Previous step through the downloads,
   and the lock screen shows the song with working buttons; tapping a Home song returns to the page.
 - Airplane mode: the banner's Downloads button opens them; a downloaded song tapped in Liked
-  songs or History plays, a list plays only its downloaded songs, and Next skips the rest.
+  songs or Recently played plays, a list plays only its downloaded songs, and Next skips the rest.
 - After a call or Siri, a saved song resumes; headphones out pause it.
 - Settings → Offline: the storage limit and Remove all; a song's menu has Remove download.
 - If the lock screen still shows WebKit's controls during a saved song, report it.
@@ -34,7 +34,7 @@ check gets a fix build before anything new.
 - **Playing:** Home and Search load; a tapped song plays with its radio; Play next / Add to
   queue play in order (also from the lock screen's next); in a phone playlist Previous goes back
   a song, Shuffle reshuffles the rest and Repeat all starts again; a song skipped within 30 s
-  stays out of History; closing mid-song and tapping play on the mini player resumes there; the
+  stays out of Recently played; closing mid-song and tapping play on the mini player resumes there; the
   mini player swipes both ways; sleep timer (try End of this song); car mode; double tap likes.
 - **Pages and menus:** an album, a playlist and an artist page open and play; Go to album /
   artist from a menu and the player; Save to Library on an album shows it in Library → Albums;
@@ -46,8 +46,8 @@ check gets a fix build before anything new.
   time-of-day mix fill in after a few days; suggestions while typing; a liked song's name shows
   "In your library"; airplane mode shows the offline notice and the page recovers after it.
 - **Library:** search and sort liked songs; pin, duplicate, sort and search a playlist; Suggested
-  songs + adds one; swipe right on History (Play next) and left (remove a play); a private
-  session keeps songs out of History; Stats shows Your week and the listening clock; Save as
+  songs + adds one; swipe right on a playlist song (Play next); a private session keeps songs
+  out of Recently played; Settings → Your library → Clear listening history; Stats shows Your week and the listening clock; Save as
   playlist from the queue; import a Spotify export (or one playlist file) and check the
   not-found list.
 - **Siri and backup:** "Play my liked songs in Music App" (also with the app closed); Shortcuts

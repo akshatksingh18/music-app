@@ -89,15 +89,14 @@ extension MusicService {
 
     /// Songs added to a downloaded phone list download too; a deleted list is forgotten.
     func syncDownloadedLists() {
-        for listId in player.downloads.keptLists.keys {
-            guard let tracks = phoneTracks(ofList: listId) else {
-                player.downloads.dropList(listId)
-                continue
-            }
-            let added = player.downloads.addedSongs(to: listId, now: tracks.compactMap(\.videoId))
-            guard !added.isEmpty else { continue }
-            player.downloader.enqueue(tracks.filter { added.contains($0.videoId ?? "") })
+        var tracksById: [String: MediaItem] = [:]
+        let added = player.downloads.syncLists { [self] listId in
+            guard let tracks = phoneTracks(ofList: listId) else { return nil }
+            for track in tracks { if let id = track.videoId { tracksById[id] = track } }
+            return tracks.compactMap(\.videoId)
         }
+        let items = added.compactMap { tracksById[$0] }
+        if !items.isEmpty { player.downloader.enqueue(items) }
     }
 
     /// Keeps a downloaded song's lyrics beside it, so they show with no connection.

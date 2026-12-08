@@ -2,7 +2,9 @@ import MusicCore
 import SwiftUI
 
 /// History: every song played in the last 90 days, newest first. Swipe left to remove a play;
-/// the menu clears it all or starts a private session.
+/// the menu clears it all or starts a private session. Hidden (Akshat found it repeats Home's
+/// Recently played): nothing opens it now; plays are still recorded for stats and mixes, and
+/// Settings → Your library clears them.
 struct HistoryView: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
