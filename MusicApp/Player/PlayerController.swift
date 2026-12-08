@@ -337,6 +337,7 @@ final class PlayerController {
     func play(videoId: String?, playlistId: String?) {
         // Offline mode streams nothing: a downloaded song plays from the phone, others not at all.
         if settings.offlineMode {
+            pendingSeek = nil
             if let videoId, downloads.contains(videoId) {
                 playSaved(videoId)
             } else {

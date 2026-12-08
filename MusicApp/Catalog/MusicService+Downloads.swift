@@ -31,10 +31,13 @@ extension MusicService {
     /// Downloads songs; with a phone list's ID (Liked songs, a phone playlist), songs added to
     /// that list later download too.
     func download(_ tracks: [MediaItem], listId: String? = nil) {
+        // A phone list downloads whole, as in Spotify, even while a search narrows what shows.
         if let listId, let all = phoneTracks(ofList: listId) {
             player.downloads.keepList(listId, songs: all.compactMap(\.videoId))
+            player.downloader.enqueue(all)
+        } else {
+            player.downloader.enqueue(tracks)
         }
-        player.downloader.enqueue(tracks)
     }
 
     /// Downloads a song, or every song of a list (an album or playlist page is loaded first).

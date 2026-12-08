@@ -6,18 +6,17 @@ import WebKit
 /// Downloads the songs Akshat asks for (a song, an album, a playlist, liked songs), Spotify-style:
 /// a hidden second YouTube Music page with the same sign-in plays each queued song muted and as
 /// fast as the player allows (`download.js`), `offline.js` copies its audio, and `OfflineTest`
-/// hands the whole song to `Downloads`. iOS stops muted page playback in the background, so it
-/// runs while the app is open and online; the queue survives restarts.
+/// hands the whole song to `Downloads`. The queue's rules are `DownloadQueue` (MusicCore). iOS
+/// stops muted page playback in the background, so it runs while the app is open and online; the
+/// queue, the song downloading first, survives restarts.
 @MainActor
 @Observable
 final class Downloader {
-    private(set) var queue: [MediaItem]
-    private(set) var current: MediaItem?
+    private(set) var state: DownloadQueue
     /// How far the current song is, 0 to 1.
     private(set) var progress: Double = 0
     /// The speed the player accepted for the current song (16 is sixteen times real time).
     private(set) var speed: Double?
-    private(set) var failed: [MediaItem] = []
     /// Why the queue is not moving (offline, in the background), if it is not.
     private(set) var waitingReason: String?
 
@@ -36,7 +35,6 @@ final class Downloader {
     @ObservationIgnored private var lastState = PlaybackState()
     @ObservationIgnored private var pageReady = false
     @ObservationIgnored private var scriptsInstalled = false
-    @ObservationIgnored private var attempts: [String: Int] = [:]
     @ObservationIgnored private var startedAt = Date.distantPast
     @ObservationIgnored private var lastPosition: Double = 0
     @ObservationIgnored private var lastProgressAt = Date.distantPast
@@ -44,7 +42,6 @@ final class Downloader {
     @ObservationIgnored private var timer: Timer?
 
     private static let key = "downloadQueue"
-    static let maxAttempts = 2
     /// No progress this long and the song is tried again.
     static let stallLimit: TimeInterval = 45
     /// The hidden page sits in the window behind the main one at a real size: WebKit may pause
@@ -53,12 +50,8 @@ final class Downloader {
 
     init(downloads: Downloads) {
         self.downloads = downloads
-        if let data = UserDefaults.standard.data(forKey: Self.key),
-           let saved = try? JSONDecoder().decode([MediaItem].self, from: data) {
-            queue = saved
-        } else {
-            queue = []
-        }
+        let saved = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode([MediaItem].self, from: $0) }
+        state = DownloadQueue(saved: saved ?? [])
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
@@ -89,12 +82,13 @@ final class Downloader {
         }
     }
 
-    var isActive: Bool { current != nil || !queue.isEmpty }
+    /// The songs waiting (not the one downloading).
+    var queue: [MediaItem] { state.waiting }
+    var current: MediaItem? { state.current }
+    var failed: [MediaItem] { state.failed }
+    var isActive: Bool { state.isActive }
 
-    func isQueued(_ videoId: String?) -> Bool {
-        guard let videoId else { return false }
-        return current?.videoId == videoId || queue.contains { $0.videoId == videoId }
-    }
+    func isQueued(_ videoId: String?) -> Bool { state.contains(videoId) }
 
     // MARK: Queue
 
@@ -104,51 +98,43 @@ final class Downloader {
         for item in items where item.isTrack {
             if let videoId = item.videoId, downloads.contains(videoId) { downloads.markRequested(videoId) }
         }
-        let waiting = Set(queue.compactMap(\.videoId) + [current?.videoId].compactMap { $0 })
-        let new = downloads.library.missing(items, waiting: waiting)
+        let new = state.add(downloads.library.missing(items, waiting: Set(state.saved.compactMap(\.videoId))))
         guard !new.isEmpty else { return }
-        let ids = Set(new.compactMap(\.videoId))
-        failed.removeAll { ids.contains($0.videoId ?? "") }
-        for id in ids { attempts[id] = nil }
-        queue += new
         save()
         log?("Downloads: \(new.count) song\(new.count == 1 ? "" : "s") queued")
         startNext()
     }
 
     func cancel(_ videoId: String) {
-        if current?.videoId == videoId {
-            stopCurrent()
-            startNext()
-        } else {
-            queue.removeAll { $0.videoId == videoId }
-            save()
-        }
+        cancel(ids: [videoId])
     }
 
     /// Cancels the songs of a list (the Download button of a list being downloaded).
     func cancel(_ items: [MediaItem]) {
-        let ids = Set(items.compactMap(\.videoId))
-        queue.removeAll { ids.contains($0.videoId ?? "") }
+        cancel(ids: Set(items.compactMap(\.videoId)))
+    }
+
+    private func cancel(ids: Set<String>) {
+        let wasCurrent = state.cancel(ids)
         save()
-        if let id = current?.videoId, ids.contains(id) {
-            stopCurrent()
+        if wasCurrent {
+            stopPage()
             startNext()
         }
     }
 
     func cancelAll() {
-        queue = []
+        let wasActive = state.current != nil
+        state.cancelAll()
         save()
-        stopCurrent()
+        if wasActive { stopPage() }
+        waitingReason = nil
         unload()
         log?("Downloads: queue cancelled")
     }
 
     func retryFailed() {
-        let items = failed
-        failed = []
-        enqueue(items)
+        enqueue(state.takeFailed())
     }
 
     /// The connection or the app's state changed: pause (the song goes back to the front of the
@@ -156,11 +142,10 @@ final class Downloader {
     func conditionsChanged() {
         if let reason = blocker() {
             waitingReason = isActive ? reason : nil
-            if let item = current {
-                stopCurrent()
-                queue.insert(item, at: 0)
+            if let item = state.pause() {
+                stopPage()
                 save()
-                log?("Downloads: paused (\(reason))")
+                log?("Downloads: paused \(item.title) (\(reason))")
             }
         } else {
             waitingReason = nil
@@ -170,8 +155,8 @@ final class Downloader {
 
     /// Starts the next song when nothing is downloading and it may run.
     func startNext() {
-        guard current == nil else { return }
-        guard !queue.isEmpty else {
+        guard state.current == nil else { return }
+        guard !state.waiting.isEmpty else {
             waitingReason = nil
             unload()
             return
@@ -181,13 +166,15 @@ final class Downloader {
             return
         }
         waitingReason = nil
-        let item = queue.removeFirst()
+        // Songs already on the phone (kept from playing, or a try that finished while it looked
+        // stalled) are passed over.
+        let (next, skipped) = state.start { [downloads] videoId in downloads.contains(videoId) }
+        for videoId in skipped { downloads.markRequested(videoId) }
         save()
-        guard let videoId = item.videoId else {
-            startNext()
+        guard let item = next, let videoId = item.videoId else {
+            unload()
             return
         }
-        current = item
         progress = 0
         speed = nil
         lastState = PlaybackState()
@@ -225,13 +212,15 @@ final class Downloader {
         guard let message = body as? [String: Any], let type = message["type"] as? String else { return }
         switch type {
         case "state":
-            let state = PlaybackState(message: message)
-            lastState = state
-            capture.observe(state)
-            guard let current, state.videoId == current.videoId, state.duration > 0, !state.adShowing else { return }
-            progress = min(1, max(0, state.position / state.duration))
-            if state.position > lastPosition + 0.5 {
-                lastPosition = state.position
+            let page = PlaybackState(message: message)
+            lastState = page
+            capture.observe(page)
+            // An ad that plays is not a stall.
+            if page.adShowing { lastProgressAt = Date() }
+            guard let current, page.videoId == current.videoId, page.duration > 0, !page.adShowing else { return }
+            progress = min(1, max(0, page.position / page.duration))
+            if page.position > lastPosition + 0.5 {
+                lastPosition = page.position
                 lastProgressAt = Date()
             }
         case "offline":
@@ -266,8 +255,7 @@ final class Downloader {
     /// A whole song: kept as a download, with the queued item's names where the page gave none.
     private func keep(_ take: OfflineTake, file: URL, duration: Double) {
         var take = take
-        let item = current?.videoId == take.videoId ? current : nil
-        if let item {
+        if let item = current, item.videoId == take.videoId {
             if take.title.isEmpty { take.title = item.title }
             if take.artist.isEmpty { take.artist = item.artist }
             if (take.album ?? "").isEmpty { take.album = item.album }
@@ -280,37 +268,33 @@ final class Downloader {
     }
 
     private func checked(_ take: OfflineTake, kept: Bool) {
-        // Takes of songs the page moved on to, or from before this try, are not this download.
-        guard let current, take.videoId == current.videoId, take.startedAt >= startedAt.addingTimeInterval(-1) else { return }
+        guard let current, take.videoId == current.videoId else { return }
         if kept {
-            attempts[take.videoId] = nil
-            self.current = nil
+            // Whole and kept: done, even when the take began before a pause and resume.
+            state.finish()
+            save()
             progress = 0
             startNext()
-        } else {
+        } else if take.startedAt >= startedAt.addingTimeInterval(-1) {
             retryCurrent(because: take.verdict)
         }
+        // A broken take from before this try (cut off by a pause) is not this try's result.
     }
 
     private func retryCurrent(because reason: String) {
-        guard let item = current, let videoId = item.videoId else { return }
-        stopCurrent()
-        let tries = (attempts[videoId] ?? 0) + 1
-        attempts[videoId] = tries
-        if tries < Self.maxAttempts {
-            log?("Downloads: trying \(item.title) again (\(reason))")
-            queue.insert(item, at: 0)
-            save()
-        } else {
-            log?("Downloads: \(item.title) failed (\(reason))")
-            failed.append(item)
+        guard let item = current else { return }
+        stopPage()
+        switch state.failCurrent() {
+        case .retrying: log?("Downloads: trying \(item.title) again (\(reason))")
+        case .failed: log?("Downloads: \(item.title) failed (\(reason))")
+        case nil: break
         }
+        save()
         startNext()
     }
 
-    private func stopCurrent() {
-        guard current != nil else { return }
-        current = nil
+    /// Stops the hidden page's song (the queue already moved on).
+    private func stopPage() {
         progress = 0
         speed = nil
         webView.evaluateJavaScript("if (window.__musicApp) { window.__musicApp.stopDownload = true; window.__musicApp.command && window.__musicApp.command('pause'); } void 0", completionHandler: nil)
@@ -324,6 +308,6 @@ final class Downloader {
     }
 
     private func save() {
-        if let data = try? JSONEncoder().encode(queue) { UserDefaults.standard.set(data, forKey: Self.key) }
+        if let data = try? JSONEncoder().encode(state.saved) { UserDefaults.standard.set(data, forKey: Self.key) }
     }
 }
