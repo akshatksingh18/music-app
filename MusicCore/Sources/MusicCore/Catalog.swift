@@ -202,6 +202,8 @@ public struct CollectionPage: Hashable, Sendable {
     public var playlistId: String?
     public var tracks: [MediaItem]
     public var more: [Shelf]
+    /// More tracks to fetch (`CatalogParser.moreTracks`); nil when all are here.
+    public var continuation: String?
 
     public init(
         kind: ItemKind, title: String, subtitle: String = "", artist: String = "", artistId: String? = nil,

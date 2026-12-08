@@ -17,6 +17,8 @@ check gets a fix build before anything new.
 - Like a new song after downloading Liked songs: it downloads by itself.
 - Offline mode: the banner shows, only downloads play, Turn off brings streaming back.
 - The log shows "Data saver: video set to the lowest quality" (or that the player has none).
+- A playlist of a few hundred songs lists all of them (they fill in after the first ones), and
+  Download on it queues all of them.
 - Online: Downloads → Play plays from the phone, Next and Previous step through the downloads,
   and the lock screen shows the song with working buttons; tapping a Home song returns to the page.
 - Airplane mode: the banner's Downloads button opens them; a downloaded song tapped in Liked
@@ -59,8 +61,7 @@ check gets a fix build before anything new.
 
 ## 4. Not built (each blocked or waiting on a decision)
 
-- "More" on card shelves (YouTube Music's "see all" pages) and paging past the first 50 or so
-  tracks of a long playlist (playing it still plays all of it).
+- "More" on card shelves (YouTube Music's "see all" pages).
 - Reordering or removing songs in YouTube Music's own queue: the page's queue has no reliable
   edit control on mobile (the app's own queued songs can be edited).
 - "Keep playing similar songs" switch: the page's autoplay control on mobile is unverified.

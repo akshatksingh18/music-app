@@ -83,7 +83,13 @@ extension MusicService {
     /// Plays the tracks of an album or playlist page as a list from the phone.
     @discardableResult
     func playPage(_ browseId: String, name: String, shuffled: Bool) async -> Bool {
-        guard let page = try? await collection(browseId), !page.tracks.isEmpty else { return false }
+        let loaded: CollectionPage?
+        if shuffled {
+            loaded = try? await fullCollection(browseId)
+        } else {
+            loaded = try? await collection(browseId)
+        }
+        guard let page = loaded, !page.tracks.isEmpty else { return false }
         library.noteList(page.listItem(browseId: browseId))
         if shuffled {
             shuffle(list: page.tracks, name: name)

@@ -84,8 +84,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   searches, moods and genres pages, "In your library" first (matching phone playlists and liked
   or played songs), then grouped results (top result with Play and Radio, songs, albums,
   playlists, artists, videos) and filters for songs, albums, artists and playlists.
-- **Album and playlist pages:** artwork, artist link, year and length, Play and Shuffle, the
-  track list (tap a track to play the list from it), the shelves under it, and Save to Library
+- **Album and playlist pages:** artwork, artist link, year and length, Play, Shuffle and
+  Download, the whole track list (a long playlist's later tracks fill in after the first ones,
+  up to 5,000; tap a track to play the list from it), the shelves under it, and Save to Library
   (kept on the phone; the account is not changed).
 - **Artist pages:** photo, Shuffle and Mix, top five songs (All opens the full list), albums,
   singles, videos, similar artists, plays here, and Follow (followed artists come first in

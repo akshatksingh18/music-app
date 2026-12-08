@@ -139,6 +139,7 @@ public enum CatalogParser {
             if track.playlistId == nil { track.playlistId = page.playlistId }
             return track
         }
+        page.continuation = trackShelf.flatMap { trackContinuation(shelf: $0) }
         page.more = shelves(in: root).filter { shelf in !shelf.items.contains { $0.videoId != nil && tracks.first?.videoId == $0.videoId } }
         return page
     }

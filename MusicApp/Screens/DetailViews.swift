@@ -106,10 +106,18 @@ struct CollectionView: View {
             return
         }
         do {
-            page = try await music.collection(browseId)
+            var loaded = try await music.collection(browseId)
+            page = loaded
             problem = nil
+            // A long playlist's other tracks follow, so the list, Shuffle and Download have them all.
+            while loaded.continuation != nil, loaded.tracks.count < 5_000, !Task.isCancelled {
+                let before = loaded.tracks.count
+                try await music.loadRest(of: &loaded, limit: before + 1)
+                page = loaded
+                if loaded.tracks.count == before { break }
+            }
         } catch {
-            problem = "This list did not load: \(PlayerController.describe(error))"
+            if page == nil { problem = "This list did not load: \(PlayerController.describe(error))" }
         }
     }
 }

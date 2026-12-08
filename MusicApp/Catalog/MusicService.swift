@@ -149,6 +149,36 @@ final class MusicService {
         return page
     }
 
+    /// The tracks after a long playlist's first ones, and the token for the next ones.
+    func moreTracks(_ token: String) async throws -> (tracks: [MediaItem], continuation: String?) {
+        try await fetch("browse", ["continuation": token]) { CatalogParser.moreTracks(in: $0) }
+    }
+
+    /// Fetches the rest of a page's tracks (up to `limit`), for showing, shuffling and downloading.
+    func loadRest(of page: inout CollectionPage, limit: Int = 5_000) async throws {
+        while let token = page.continuation, page.tracks.count < limit {
+            let (tracks, next) = try await moreTracks(token)
+            guard !tracks.isEmpty, next != token else {
+                page.continuation = nil
+                break
+            }
+            let listId = page.playlistId
+            page.tracks += tracks.map { track in
+                var track = track
+                if track.playlistId == nil { track.playlistId = listId }
+                return track
+            }
+            page.continuation = next
+        }
+    }
+
+    /// An album or playlist page with all its tracks.
+    func fullCollection(_ browseId: String) async throws -> CollectionPage {
+        var page = try await collection(browseId)
+        try await loadRest(of: &page)
+        return page
+    }
+
     /// An artist page.
     func artist(_ browseId: String) async throws -> ArtistPage {
         let page = try await fetch("browse", ["browseId": browseId]) { CatalogParser.artist(in: $0) }
