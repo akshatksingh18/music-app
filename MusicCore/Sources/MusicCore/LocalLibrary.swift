@@ -78,6 +78,9 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     public var recentSearches: [String] = []
     /// Songs never to play: skipped whenever they start, left out of lists from the phone.
     public var hidden: [MediaItem] = []
+    /// Artists never to play (Don't play this artist): their songs are treated as hidden. Each is
+    /// an artist item: the name as `title`, the page as `browseId` when known.
+    public var hiddenArtists: [MediaItem] = []
     /// Artists followed in the app (their YouTube Music pages), newest first.
     public var followed: [MediaItem] = []
     /// Albums and playlists from YouTube Music saved to Library on the phone, newest first.
@@ -102,6 +105,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         history = try container.decodeIfPresent([Play].self, forKey: .history) ?? []
         recentSearches = try container.decodeIfPresent([String].self, forKey: .recentSearches) ?? []
         hidden = try container.decodeIfPresent([MediaItem].self, forKey: .hidden) ?? []
+        hiddenArtists = try container.decodeIfPresent([MediaItem].self, forKey: .hiddenArtists) ?? []
         followed = try container.decodeIfPresent([MediaItem].self, forKey: .followed) ?? []
         saved = try container.decodeIfPresent([MediaItem].self, forKey: .saved) ?? []
         recentLists = try container.decodeIfPresent([MediaItem].self, forKey: .recentLists) ?? []
@@ -201,30 +205,6 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     /// Playlists for Library: pinned ones first, each group in its saved order.
     public var orderedPlaylists: [LocalPlaylist] {
         playlists.filter(\.pinned) + playlists.filter { !$0.pinned }
-    }
-
-    public func isHidden(_ videoId: String?) -> Bool {
-        guard let videoId else { return false }
-        return hidden.contains { $0.videoId == videoId }
-    }
-
-    /// Hides or unhides a song; returns whether it is now hidden.
-    @discardableResult
-    public mutating func toggleHidden(_ item: MediaItem) -> Bool {
-        guard let videoId = item.videoId else { return false }
-        if let index = hidden.firstIndex(where: { $0.videoId == videoId }) {
-            hidden.remove(at: index)
-            return false
-        }
-        hidden.insert(item, at: 0)
-        return true
-    }
-
-    /// The songs of a list that are not hidden.
-    public func playable(_ items: [MediaItem]) -> [MediaItem] {
-        guard !hidden.isEmpty else { return items }
-        let ids = Set(hidden.compactMap(\.videoId))
-        return items.filter { $0.videoId.map { !ids.contains($0) } ?? true }
     }
 
     public mutating func togglePin(_ id: UUID) {
@@ -330,6 +310,19 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
               !playlists[index].items.contains(where: { $0.videoId == item.videoId }) else { return }
         playlists[index].items.append(item)
         playlists[index].updated = date
+    }
+
+    public func playlist(_ id: UUID, contains videoId: String?) -> Bool {
+        guard let videoId else { return false }
+        return playlists.first { $0.id == id }?.items.contains { $0.videoId == videoId } ?? false
+    }
+
+    /// Takes a song out of a playlist (the add menu's checkmark tapped again).
+    public mutating func remove(_ videoId: String, fromPlaylist id: UUID, at date: Date) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        let before = playlists[index].items.count
+        playlists[index].items.removeAll { $0.videoId == videoId }
+        if playlists[index].items.count != before { playlists[index].updated = date }
     }
 
     public mutating func removeItems(at offsets: IndexSet, fromPlaylist id: UUID, at date: Date) {

@@ -48,12 +48,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Queue:** the song playing, the app's queued songs (reorder, remove, clear), then the rest of
   the phone list or YouTube Music's own queue (tap to jump); Save as playlist.
 - **Every song's menu:** play, play next, add to queue, start radio, like, add to playlist (with
-  New playlist), go to album, go to artist (or More by the artist), share (a YouTube Music link)
-  and Never play this song. Swipe right on a song in a playlist or the queue: Play next
+  New playlist; a checkmark marks playlists that have it, and tapping one takes it out), go to
+  album, go to artist (or More by the artist), share (a YouTube Music link), Never play this song
+  and Don't play (its first artist). Swipe right on a song in a playlist or the queue: Play next
   (full swipe) or Add to queue.
-- **Never play this song:** skipped whenever it starts (radio, YouTube Music's queue, mixes) and
-  left out of lists from the phone; tapping it directly still plays it once. Library → Hidden
-  songs lists them; swipe to unhide.
+- **Never play this song / Don't play an artist** (song or artist menu): skipped whenever it
+  starts (radio, YouTube Music's queue, mixes), left out of lists from the phone, history and
+  playlist suggestions; tapping a song directly still plays it once. An artist matches by page or
+  by name among a song's credited artists. Library → Hidden lists both; swipe to unhide.
 - **Plays count after 30 s** (or half of a song shorter than a minute), as Spotify counts
   streams, so skipped songs stay out of history, stats and mixes.
 - **Private session** (player menu): songs played stay out of history, stats and
@@ -72,7 +74,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Finding music
 
-- **Home:** Jump back in (a grid of up to six lists played recently, with Liked songs), the
+- **Home:** with no connection or in offline mode, Your downloads comes first (Play, Shuffle,
+  the latest twelve, See all) in place of the shelves that cannot load; then Jump back in (a grid of up to six lists played recently, with Liked songs), the
   account's YouTube Music shelves (song lists as rows with Play all, the rest as cards), Recently
   played, Made for you, New from artists you follow (albums and singles from about the last
   year), and Your playlists (pins first, with covers). It reloads after 30 minutes or a sign-in

@@ -296,8 +296,8 @@ extension MusicService {
     /// A new song started: hidden songs are skipped (unless chosen directly); the rest become the
     /// song Previous steps back from.
     func trackStarted(_ item: MediaItem) {
-        if let videoId = item.videoId, library.isHidden(videoId), videoId != playAnyway {
-            player.record("Skipped a hidden song")
+        if library.isBlocked(item), item.videoId != playAnyway {
+            player.record(library.isHidden(item.videoId) ? "Skipped a hidden song" : "Skipped a hidden artist's song")
             player.control(.next)
             return
         }
@@ -308,7 +308,7 @@ extension MusicService {
 
     /// The song played long enough to count: into history, unless private or hidden.
     func listened(_ item: MediaItem) {
-        guard !isPrivate, !library.isHidden(item.videoId) else { return }
+        guard !isPrivate, !library.isBlocked(item) else { return }
         library.recordPlay(item)
     }
 
@@ -397,7 +397,7 @@ extension MusicService {
     func nextAfterSaved() {
         while let next = upNext.next, let videoId = next.videoId {
             upNext.started(videoId)
-            if library.isHidden(videoId) { continue }
+            if library.isBlocked(next) { continue }
             if playsSaved(videoId) || player.canStream {
                 playAnyway = videoId
                 start(videoId: videoId, playlistId: nil)

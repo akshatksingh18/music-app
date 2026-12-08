@@ -140,6 +140,23 @@ final class LibraryStore {
         save()
     }
 
+    /// Hidden by song or by artist.
+    func isBlocked(_ item: MediaItem) -> Bool { library.isBlocked(item) }
+
+    func isArtistHidden(_ name: String, id: String?) -> Bool { library.isArtistHidden(name: name, id: id) }
+
+    func toggleHiddenArtist(_ name: String, id: String?, thumbnail: URL? = nil) {
+        library.toggleHiddenArtist(name: name, id: id, thumbnail: thumbnail)
+        save()
+    }
+
+    func playlist(_ id: UUID, contains videoId: String?) -> Bool { library.playlist(id, contains: videoId) }
+
+    func remove(_ videoId: String, fromPlaylist id: UUID) {
+        library.remove(videoId, fromPlaylist: id, at: Date())
+        save()
+    }
+
     func togglePin(_ id: UUID) {
         library.togglePin(id)
         save()

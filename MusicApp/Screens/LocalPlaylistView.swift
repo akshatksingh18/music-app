@@ -63,7 +63,7 @@ struct LocalPlaylistView: View {
                     ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
                         music.play(list: shown, startingAt: index, name: playlist.name, source: .phoneList(playlist))
                     }
-                    .opacity(library.isHidden(item.videoId) ? 0.45 : 1)
+                    .opacity(library.isBlocked(item) ? 0.45 : 1)
                     .queueSwipes(item, music)
                 }
                 // Removing and moving use the saved order, so they work only while it is shown whole.

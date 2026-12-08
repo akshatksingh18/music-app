@@ -65,35 +65,58 @@ struct PrivateSessionBanner: View {
     }
 }
 
-/// Songs Akshat never wants to hear: skipped when they start, left out of lists. Swipe to unhide.
+/// Songs and artists Akshat never wants to hear: skipped when they start, left out of lists.
+/// Swipe to unhide.
 struct HiddenSongsView: View {
     @Environment(LibraryStore.self) private var library
 
     var body: some View {
         let hidden = library.library.hidden
+        let artists = library.library.hiddenArtists
         List {
-            ForEach(hidden) { item in
-                HStack(spacing: 12) {
-                    Artwork(url: item.thumbnail, size: 44, corner: 5)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.title).lineLimit(1)
-                        Text(item.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+            if !artists.isEmpty {
+                Section("Artists") {
+                    ForEach(artists) { artist in
+                        HStack(spacing: 12) {
+                            Artwork(url: artist.thumbnail, size: 44, circle: true)
+                            Text(artist.title).lineLimit(1)
+                        }
+                        .swipeActions {
+                            Button("Unhide", systemImage: "eye") { library.toggleHiddenArtist(artist.title, id: artist.browseId) }
+                                .tint(Color.appAccent)
+                        }
+                        .contextMenu {
+                            Button("Unhide", systemImage: "eye") { library.toggleHiddenArtist(artist.title, id: artist.browseId) }
+                        }
                     }
                 }
-                .swipeActions {
-                    Button("Unhide", systemImage: "eye") { library.toggleHidden(item) }.tint(Color.appAccent)
+            }
+            Section {
+                ForEach(hidden) { item in
+                    HStack(spacing: 12) {
+                        Artwork(url: item.thumbnail, size: 44, corner: 5)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.title).lineLimit(1)
+                            Text(item.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }
+                    .swipeActions {
+                        Button("Unhide", systemImage: "eye") { library.toggleHidden(item) }.tint(Color.appAccent)
+                    }
+                    .contextMenu {
+                        Button("Unhide", systemImage: "eye") { library.toggleHidden(item) }
+                    }
                 }
-                .contextMenu {
-                    Button("Unhide", systemImage: "eye") { library.toggleHidden(item) }
-                }
+            } header: {
+                if !artists.isEmpty { Text("Songs") }
             }
         }
         .listStyle(.plain)
         .overlay {
-            if hidden.isEmpty {
-                Text("Songs you choose Never play this song for appear here.").foregroundStyle(.secondary).padding()
+            if hidden.isEmpty, artists.isEmpty {
+                Text("Songs and artists you choose not to play appear here.").foregroundStyle(.secondary).padding()
             }
         }
-        .navigationTitle("Hidden songs")
+        .navigationTitle("Hidden")
     }
 }

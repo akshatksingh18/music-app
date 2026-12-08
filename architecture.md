@@ -123,9 +123,9 @@
   with ISO 8601 dates and reads either a backup or the app's own `library.json`;
   `LocalLibrary.merge` adds a backup without removing anything (likes appended, playlists by id
   with the newer edit winning, plays combined within the usual limits).
-- **Hidden songs:** `LocalLibrary.hidden`; `MusicService.trackStarted` presses next
-  when a hidden song starts unless it was the song Akshat chose (`playAnyway`), and lists from
-  the phone pass through `LocalLibrary.playable`.
+- **Hidden songs and artists** (`LocalLibrary+Hidden`): `trackStarted` presses next when
+  `isBlocked` (song, or artist by page or credited name) unless Akshat chose it (`playAnyway`);
+  lists from the phone pass through `playable`.
 - **Library file compatibility:** `LocalLibrary` and `LocalPlaylist` decode every field with a
   default, so adding a field never makes the saved `library.json` unreadable; restore therefore
   checks for the library's own keys before accepting a bare file.
@@ -166,19 +166,18 @@
   (`scripts/make-opus-fixture.py`) before each build.
 - **Downloading:** Download on a song, album, playlist or Liked songs queues its songs not on
   the phone (`MusicService+Downloads`; an album's tracks get its name and artwork).
-  `Downloader` keeps the queue (`DownloadQueue`; saved across launches, the song downloading first) and a hidden second `WKWebView` with the
-  same website data (same sign-in), at 320×240 behind the main page, as WebKit may pause muted
-  video it thinks invisible. It gets the main page's scripts, `offline.js` and `download.js`
+  `Downloader` runs the queue (`DownloadQueue`, saved with the current song first) on a hidden
+  second `WKWebView` with the same sign-in, 320×240 behind the main page (WebKit may pause muted
+  video it thinks invisible), with the main page's scripts, `offline.js` and `download.js`
   (`downloader: true`); the first song opens `watch?v=`, later ones use the page's `play`.
-  `download.js` mutes, asks for 16× (stepping down to 8, 4, 2, 1 when the player keeps
-  resetting it), re-presses play on a pause and reports the end. Its own `OfflineTest`
-  (`DownloadTakes/`) joins the pieces; a kept song goes to Downloads as requested, a failed take
-  is tried once more, then listed as failed. The queue moves only in front, online, started,
-  not in offline mode, not on an expensive path (mobile data, hotspot) unless allowed, and with
-  1 GB free (iOS stops muted page media in the background); otherwise the song goes back to the
-  front. It retries after 45 s without progress and empties the page to `about:blank` when done.
-  Each download is a play on the spare account. Download on Liked songs or a phone playlist
-  records its songs (`DownloadedLists`, MusicCore); each library save downloads songs added since. A
+  `download.js` mutes, asks for 16× (stepping down to 8, 4, 2, 1 when reset), re-presses play
+  and reports the end. Its own `OfflineTest` (`DownloadTakes/`) joins the pieces; a kept song
+  goes to Downloads, a failed take is tried once more, then listed as failed. The queue moves
+  only in front, online, started, not in offline mode, not on an expensive path unless allowed,
+  and with 1 GB free; otherwise the song goes back to the front. It retries after 45 s without
+  progress and empties the page to `about:blank` when done.
+  Each download is a play on the spare account. A downloaded phone list records its songs
+  (`DownloadedLists`); each library save downloads songs added since. A
   download's lyrics (`songLyrics`) are saved beside it as JSON and read first, for offline.
 - **Offline mode:** `canStream` is false, so `MusicService.start` plays downloads from their
   files, and `PlayerController.play` refuses the page (a downloaded song plays from its file).

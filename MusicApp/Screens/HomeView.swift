@@ -18,7 +18,10 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                if let problem, shelves.isEmpty {
+                if !player.canStream {
+                    // Offline (or offline mode): the downloads come first, in place of a spinner.
+                    yourDownloads
+                } else if let problem, shelves.isEmpty {
                     LoadProblem(message: problem) { Task { await load() } }
                 } else if shelves.isEmpty {
                     ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
@@ -54,6 +57,36 @@ struct HomeView: View {
         .task(id: player.state.loggedIn) {
             if let loaded, loaded.signedIn == player.state.loggedIn, Date().timeIntervalSince(loaded.at) < 1800, !shelves.isEmpty { return }
             await load()
+        }
+    }
+
+    /// With no stream: what plays now, the songs on the phone.
+    @ViewBuilder
+    private var yourDownloads: some View {
+        let items = player.downloads.items
+        SectionHeader("Your downloads") {
+            if !items.isEmpty { NavigationLink("See all", value: Route.downloads) }
+        }
+        if items.isEmpty {
+            Text("Nothing downloaded yet. Download songs, albums and playlists while online to play them here without a connection.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        } else {
+            HStack(spacing: 12) {
+                Button("Play", systemImage: "play.fill") { music.playDownloads() }
+                    .buttonStyle(.borderedProminent)
+                Button("Shuffle", systemImage: "shuffle") { music.playDownloads(shuffled: true) }
+                    .buttonStyle(.bordered)
+            }
+            .tint(Color.appAccent)
+            .padding(.bottom, 12)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(items.prefix(12)) { item in
+                        ItemCard(item: item, size: 110) { music.playDownloads(startingWith: item.videoId) }
+                    }
+                }
+            }
         }
     }
 

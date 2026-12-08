@@ -23,7 +23,7 @@ extension MusicService {
         }
         if radios.isEmpty, let lastError { throw lastError }
         let exclude = Set(playlist.items.compactMap(\.videoId) + library.library.hidden.compactMap(\.videoId))
-        return PlaylistSuggestions.pick(from: radios, excluding: exclude)
+        return PlaylistSuggestions.pick(from: radios.map(library.library.playable), excluding: exclude)
     }
 
     /// Reads the followed artists' pages (at most 15, one at a time) for releases from about the

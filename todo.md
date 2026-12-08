@@ -41,7 +41,9 @@ check gets a fix build before anything new.
 - **Pages and menus:** an album, a playlist and an artist page open and play; Go to album /
   artist from a menu and the player; Save to Library on an album shows it in Library → Albums;
   Follow two artists and see their new releases on Home (pull to refresh); Never play this song
-  skips it in a radio and Library → Hidden songs unhides it.
+  skips it in a radio and Library → Hidden unhides it; Don't play an artist skips their songs
+  (also "A feat. B"); a song's Add to playlist ticks its playlists and a tick takes it out; in
+  airplane mode Home starts with Your downloads.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the

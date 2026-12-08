@@ -266,8 +266,14 @@ struct ItemActions: View {
                     let id = library.createPlaylist(named: item.title)
                     library.add(item, toPlaylist: id)
                 }
+                // A checkmark marks playlists that have the song; tapping one takes it out.
                 ForEach(library.library.orderedPlaylists) { playlist in
-                    Button(playlist.name) { library.add(item, toPlaylist: playlist.id) }
+                    if library.playlist(playlist.id, contains: item.videoId), let videoId = item.videoId {
+                        Button(playlist.name, systemImage: "checkmark") { library.remove(videoId, fromPlaylist: playlist.id) }
+                            .accessibilityValue("Added")
+                    } else {
+                        Button(playlist.name) { library.add(item, toPlaylist: playlist.id) }
+                    }
                 }
             }
             let hidden = library.isHidden(item.videoId)
@@ -276,6 +282,7 @@ struct ItemActions: View {
                 // Hiding the song playing skips it at once.
                 if !hidden, item.videoId == music.player.state.videoId { music.player.control(.next) }
             }
+            hideArtistButton
             if let videoId = item.videoId {
                 if music.player.downloads.contains(videoId) {
                     Button("Remove download", systemImage: "arrow.down.circle.dotted", role: .destructive) {
@@ -289,9 +296,26 @@ struct ItemActions: View {
             }
         } else if item.kind == .album || item.kind == .playlist {
             Button("Download", systemImage: "arrow.down.circle") { music.download(item) }
+        } else if item.kind == .artist {
+            hideArtistButton
         }
         if let link = item.shareLink {
             ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }
+        }
+    }
+
+    /// Don't play this artist (the song's first credited artist, or the artist itself).
+    @ViewBuilder
+    private var hideArtistButton: some View {
+        let name = LocalLibrary.mainArtist(of: item)
+        let id = item.kind == .artist ? item.browseId : item.artistId
+        if !name.isEmpty {
+            let hidden = library.isArtistHidden(name, id: id)
+            Button(hidden ? "Play \(name) again" : "Don't play \(name)", systemImage: hidden ? "person" : "person.slash") {
+                library.toggleHiddenArtist(name, id: id, thumbnail: item.kind == .artist ? item.thumbnail : nil)
+                // Hiding the artist playing skips the song at once.
+                if !hidden, let state = music.player.state.item, library.isBlocked(state) { music.player.control(.next) }
+            }
         }
     }
 }

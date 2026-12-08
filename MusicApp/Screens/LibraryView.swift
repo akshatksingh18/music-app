@@ -129,9 +129,9 @@ struct LibraryView: View {
                 Button("Duplicate", systemImage: "plus.square.on.square") { library.duplicatePlaylist(playlist.id) }
             }
         }
-        if !library.library.hidden.isEmpty {
+        if !library.library.hidden.isEmpty || !library.library.hiddenArtists.isEmpty {
             NavigationLink(value: Route.hidden) {
-                LibraryRow(title: "Hidden songs", subtitle: "\(library.library.hidden.count) songs never played") {
+                LibraryRow(title: "Hidden", subtitle: library.hiddenSummary) {
                     Image(systemName: "eye.slash").frame(width: 56, height: 56)
                         .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
                 }
@@ -267,6 +267,16 @@ struct LibraryView: View {
         } catch {
             albumsProblem = "Albums did not load: \(PlayerController.describe(error))"
         }
+    }
+}
+
+extension LibraryStore {
+    /// "3 songs, 1 artist" for Library's Hidden row.
+    var hiddenSummary: String {
+        let songs = library.hidden.count, artists = library.hiddenArtists.count
+        let parts = [songs > 0 ? "\(songs) song\(songs == 1 ? "" : "s")" : nil,
+                     artists > 0 ? "\(artists) artist\(artists == 1 ? "" : "s")" : nil]
+        return parts.compactMap { $0 }.joined(separator: ", ") + " never played"
     }
 }
 

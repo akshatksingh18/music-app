@@ -1,0 +1,94 @@
+import Foundation
+
+/// Never play this song and Don't play this artist: hidden songs and artists are skipped when
+/// they start, left out of lists from the phone, history and suggestions.
+extension LocalLibrary {
+    public func isHidden(_ videoId: String?) -> Bool {
+        guard let videoId else { return false }
+        return hidden.contains { $0.videoId == videoId }
+    }
+
+    /// Hides or unhides a song; returns whether it is now hidden.
+    @discardableResult
+    public mutating func toggleHidden(_ item: MediaItem) -> Bool {
+        guard let videoId = item.videoId else { return false }
+        if let index = hidden.firstIndex(where: { $0.videoId == videoId }) {
+            hidden.remove(at: index)
+            return false
+        }
+        hidden.insert(item, at: 0)
+        return true
+    }
+
+    /// Never to play: the song is hidden, or one of its artists is.
+    public func isBlocked(_ item: MediaItem) -> Bool {
+        isHidden(item.videoId) || hiddenArtist(of: item) != nil
+    }
+
+    /// The hidden artist a song is by, if any: the same artist page, or the same name as one of
+    /// the song's credited artists ("A & B", "A, B", "A feat. B").
+    public func hiddenArtist(of item: MediaItem) -> MediaItem? {
+        guard !hiddenArtists.isEmpty else { return nil }
+        if let id = item.artistId, let match = hiddenArtists.first(where: { $0.browseId == id }) { return match }
+        let names = Set(Self.artistNames(item.artist.isEmpty ? item.subtitle : item.artist))
+        guard !names.isEmpty else { return nil }
+        return hiddenArtists.first { names.contains(Self.normalized($0.title)) }
+    }
+
+    public func isArtistHidden(name: String, id: String?) -> Bool {
+        hiddenArtists.contains { Self.sameArtist($0, name: name, id: id) }
+    }
+
+    /// Hides or unhides an artist by name (and page, when known); returns whether it is now hidden.
+    @discardableResult
+    public mutating func toggleHiddenArtist(name: String, id: String?, thumbnail: URL? = nil) -> Bool {
+        let name = name.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return false }
+        if let index = hiddenArtists.firstIndex(where: { Self.sameArtist($0, name: name, id: id) }) {
+            hiddenArtists.remove(at: index)
+            return false
+        }
+        hiddenArtists.insert(MediaItem(kind: .artist, title: name, thumbnail: thumbnail, browseId: id), at: 0)
+        return true
+    }
+
+    private static func sameArtist(_ artist: MediaItem, name: String, id: String?) -> Bool {
+        if let id, let own = artist.browseId { return id == own }
+        return normalized(artist.title) == normalized(name)
+    }
+
+    /// The credited artists of a song's artist line, normalized, with the whole line too (so
+    /// "Simon & Garfunkel" matches as one name and as each).
+    static func artistNames(_ line: String) -> [String] {
+        let (whole, parts) = credited(line)
+        return ([whole] + parts).map(normalized).filter { !$0.isEmpty }
+    }
+
+    /// The first credited artist of a song (or an artist's own name), as shown: what Don't play
+    /// this artist hides.
+    public static func mainArtist(of item: MediaItem) -> String {
+        if item.kind == .artist { return item.title }
+        return credited(item.artist.isEmpty ? item.subtitle : item.artist).parts.first ?? ""
+    }
+
+    /// An artist line's artist part (a subtitle's text before " • ") and its credited names.
+    private static func credited(_ line: String) -> (whole: String, parts: [String]) {
+        let whole = (line.components(separatedBy: " • ").first ?? line).trimmingCharacters(in: .whitespaces)
+        var text = whole
+        for separator in [" & ", ", ", " feat. ", " ft. ", " featuring "] {
+            text = text.replacingOccurrences(of: separator, with: "|", options: .caseInsensitive)
+        }
+        let parts = text.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        return (whole, parts)
+    }
+
+    static func normalized(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespaces).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+    }
+
+    /// The songs of a list that are not hidden (by song or artist).
+    public func playable(_ items: [MediaItem]) -> [MediaItem] {
+        guard !hidden.isEmpty || !hiddenArtists.isEmpty else { return items }
+        return items.filter { !isBlocked($0) }
+    }
+}

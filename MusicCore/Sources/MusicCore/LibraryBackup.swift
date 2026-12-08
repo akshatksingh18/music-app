@@ -105,6 +105,9 @@ extension LocalLibrary {
 
         var hiddenIds = Set(hidden.compactMap(\.videoId))
         hidden += other.hidden.filter { item in item.videoId.map { hiddenIds.insert($0).inserted } ?? false }
+        for artist in other.hiddenArtists where !isArtistHidden(name: artist.title, id: artist.browseId) {
+            hiddenArtists.append(artist)
+        }
         var followedIds = Set(followed.compactMap(\.browseId))
         followed += other.followed.filter { item in item.browseId.map { followedIds.insert($0).inserted } ?? false }
         for item in other.saved where !isSaved(item) { saved.append(item) }
