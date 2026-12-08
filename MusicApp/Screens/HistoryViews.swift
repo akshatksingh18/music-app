@@ -52,7 +52,7 @@ struct PrivateSessionBanner: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "eye.slash").foregroundStyle(Color.appAccent)
+            Image(systemName: "eye.slash").foregroundStyle(Color.appAccent).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Private session").font(.subheadline.bold())
                 Text("Songs you play now stay out of history, stats and mixes.").font(.caption).foregroundStyle(.secondary)

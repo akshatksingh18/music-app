@@ -99,7 +99,7 @@ struct DownloadingSection: View {
                         if let speed = downloader.speed {
                             Text("\(Int(speed))×").font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                         }
-                        Button("Cancel", systemImage: "xmark") { downloader.cancel(item.videoId ?? "") }
+                        Button("Cancel downloading \(item.title)", systemImage: "xmark") { downloader.cancel(item.videoId ?? "") }
                             .labelStyle(.iconOnly).foregroundStyle(.secondary)
                     }
                 }

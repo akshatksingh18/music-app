@@ -79,6 +79,7 @@ struct PlayerView: View {
             } label: {
                 Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44)
             }
+            .accessibilityLabel("More")
         }
         .padding(.top, 8)
     }
@@ -95,11 +96,15 @@ struct PlayerView: View {
                         .opacity(heartFlash ? 0.9 : 0)
                         .scaleEffect(heartFlash ? 1 : 0.6)
                         .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
         }
         .aspectRatio(1, contentMode: .fit)
         .contentShape(Rectangle())
         .onTapGesture(count: 2) { likeFromArtwork() }
+        .accessibilityElement()
+        .accessibilityLabel("Artwork")
+        .accessibilityAction(named: "Like") { likeFromArtwork() }
     }
 
     /// A double tap on the artwork likes the song (never unlikes it) and flashes a heart.
@@ -151,6 +156,8 @@ struct PlayerView: View {
                         }
                     })
                     .disabled(state.duration <= 0 || state.adShowing)
+                    .accessibilityLabel("Position")
+                    .accessibilityValue("\(formatTime(shown)) of \(formatTime(state.duration))")
                 HStack {
                     Text(formatTime(shown))
                     Spacer()
@@ -181,6 +188,7 @@ struct PlayerView: View {
                 .font(.title)
             Spacer()
             Button("Repeat", systemImage: state.repeatMode == "one" ? "repeat.1" : "repeat") { player.command("repeat") }
+                .accessibilityValue(state.repeatMode == "one" ? "One song" : state.repeatMode == "all" ? "All" : "Off")
                 .font(.title3)
                 .foregroundStyle(state.repeatMode == "off" ? Color.primary : Color.appAccent)
         }
@@ -196,12 +204,15 @@ struct PlayerView: View {
             Spacer()
             Button("Lyrics", systemImage: showLyrics ? "quote.bubble.fill" : "quote.bubble") { showLyrics.toggle() }
                 .foregroundStyle(showLyrics ? Color.appAccent : Color.primary)
+                .accessibilityAddTraits(showLyrics ? .isSelected : [])
                 .disabled(state.videoId == nil)
             Spacer()
             Menu { sleepOptions } label: {
                 Image(systemName: music.sleepTimer == nil ? "moon.zzz" : "moon.zzz.fill")
                     .foregroundStyle(music.sleepTimer == nil ? Color.primary : Color.appAccent)
             }
+            .accessibilityLabel("Sleep timer")
+            .accessibilityValue(music.sleepTimer == nil ? "Off" : "On")
             Spacer()
             Button("Queue", systemImage: "list.bullet") { screens.showQueue = true }
         }
@@ -273,6 +284,13 @@ struct MiniPlayer: View {
                     Text(state.artist).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
+            // VoiceOver: the song is one button that opens the player; the swipes are actions.
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Opens the player")
+            .accessibilityAction { screens.showPlayer = true }
+            .accessibilityAction(named: "Previous song") { player.control(.previous) }
+            .accessibilityAction(named: "Next song") { player.control(.next) }
             Spacer(minLength: 0)
             Button(state.isPlaying ? "Pause" : "Play", systemImage: state.isPlaying ? "pause.fill" : "play.fill") {
                 if resume != nil {
@@ -311,6 +329,7 @@ struct MiniPlayer: View {
                 Rectangle().fill(Color.appAccent).frame(width: geometry.size.width * fraction, height: 2)
             }
             .frame(height: 2)
+            .accessibilityHidden(true)
         }
         .padding(.horizontal, 16)
         .opacity(state.duration > 0 && !state.adShowing ? 1 : 0)

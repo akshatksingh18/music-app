@@ -72,7 +72,7 @@ struct RootView: View {
     /// A plain strip above the tabs when the connection or the page is down.
     private func notice(_ title: String, detail: String, action: (String, () -> Void)?) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: "wifi.exclamationmark").foregroundStyle(.orange)
+            Image(systemName: "wifi.exclamationmark").foregroundStyle(.orange).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.subheadline.bold())
                 Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)

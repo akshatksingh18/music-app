@@ -115,6 +115,9 @@ struct SyncedLyricsView: View {
                         .font(.caption.monospacedDigit())
                         .frame(minWidth: 64)
                 }
+                .accessibilityLabel("Lyrics timing")
+                .accessibilityValue(offset == 0 ? "In time" : String(format: "%+.2f seconds", offset))
+                .accessibilityHint(offset == 0 ? "" : "Resets the timing")
                 Button("Later", systemImage: "plus") { nudge(0.25) }
                     .frame(width: 40, height: 36)
             }
@@ -151,6 +154,8 @@ struct SyncedLyricsView: View {
                                 font: large ? .title.weight(.bold) : .title2.weight(.bold))
                                 .id(line.index)
                                 .onTapGesture { player.control(.seek(max(line.time + offset, 0))) }
+                                .accessibilityAddTraits(.isButton)
+                                .accessibilityHint("Plays from this line")
                         }
                         Text(source).font(.caption).foregroundStyle(.secondary).padding(.top, 12)
                     }

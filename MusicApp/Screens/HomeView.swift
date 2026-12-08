@@ -62,7 +62,7 @@ struct HomeView: View {
     private var signInCard: some View {
         if !player.state.loggedIn, !player.isLoading, player.loadError == nil {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "person.crop.circle.badge.plus").font(.title2).foregroundStyle(Color.appAccent)
+                Image(systemName: "person.crop.circle.badge.plus").font(.title2).foregroundStyle(Color.appAccent).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Sign in to YouTube Music").font(.headline)
                     Text("With the spare account: Home becomes yours, and Library shows its saved albums and playlists. Likes and playlists in this app work without it.")
@@ -117,6 +117,7 @@ struct HomeView: View {
     private func tileArt(_ item: MediaItem) -> some View {
         if item.browseId == LocalLibrary.likedListId {
             Image(systemName: "heart.fill").foregroundStyle(.white).frame(width: 52, height: 52).background(Color.appAccent)
+                .accessibilityHidden(true)
         } else if let id = item.phonePlaylistId, let playlist = library.playlist(id) {
             PlaylistCover(items: playlist.items, size: 52)
         } else {
@@ -290,6 +291,7 @@ struct MixCard: View {
                             .frame(width: 30, height: 30)
                             .background(Color.appAccent, in: Circle())
                             .padding(8)
+                            .accessibilityHidden(true)
                     }
                 Text(title).font(.subheadline).lineLimit(1)
                 Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)

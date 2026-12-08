@@ -119,6 +119,8 @@ struct Artwork: View {
         }
         .frame(width: size, height: size)
         .clipShape(circle ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: corner)))
+        // Covers are decoration for VoiceOver; the title beside them says what it is.
+        .accessibilityHidden(true)
         .task(id: url) {
             guard let url else {
                 image = nil
@@ -185,12 +187,17 @@ struct ItemRow: View {
             } label: {
                 Image(systemName: "ellipsis").foregroundStyle(.secondary).frame(width: 32, height: 40)
             }
+            .accessibilityLabel("More for \(item.title)")
         }
         .padding(.vertical, 4)
         // With no stream (offline, offline mode), songs not downloaded cannot play.
-        .opacity(item.isTrack && !player.canStream && !player.downloads.contains(item.videoId) ? 0.4 : 1)
+        .opacity(unplayable ? 0.4 : 1)
+        .accessibilityHint(unplayable ? "Not downloaded; needs a connection" : "")
         .contextMenu { ItemActions(item: item) }
     }
+
+    /// With no stream (offline, offline mode), a song not downloaded cannot play.
+    private var unplayable: Bool { item.isTrack && !player.canStream && !player.downloads.contains(item.videoId) }
 
     private var subtitle: String {
         var text = item.subtitle.isEmpty ? item.artist : item.subtitle

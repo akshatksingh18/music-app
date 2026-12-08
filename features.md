@@ -136,6 +136,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Status and tests
 
+- **VoiceOver:** every control has a spoken name (menus, sort, timers, repeat and lyrics state,
+  the scrubber's position), covers and decorative icons are skipped, the mini player opens the
+  player with previous and next as actions, the artwork offers Like, and unplayable songs say
+  why.
+
 - Notices for no internet connection (the page reloads itself when it returns) and for
   "YouTube Music did not load" with Try again.
 - **Settings:** account state, the page (for signing in), ad removal, keep-alive and

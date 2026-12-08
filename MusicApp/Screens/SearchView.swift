@@ -67,10 +67,10 @@ struct SearchView: View {
                 run()
             } label: {
                 HStack {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
                     Text(text)
                     Spacer()
-                    Image(systemName: "arrow.up.left").foregroundStyle(.secondary).font(.footnote)
+                    Image(systemName: "arrow.up.left").foregroundStyle(.secondary).font(.footnote).accessibilityHidden(true)
                 }
                 .padding(.vertical, 9)
                 .contentShape(Rectangle())
@@ -90,7 +90,7 @@ struct SearchView: View {
 
     private var field: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
             TextField("Songs, artists, albums, playlists", text: $query)
                 .focused($fieldFocused)
                 .submitLabel(.search)
@@ -122,10 +122,10 @@ struct SearchView: View {
                     run()
                 } label: {
                     HStack {
-                        Image(systemName: "clock").foregroundStyle(.secondary)
+                        Image(systemName: "clock").foregroundStyle(.secondary).accessibilityHidden(true)
                         Text(text)
                         Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(.secondary).font(.footnote)
+                        Image(systemName: "chevron.right").foregroundStyle(.secondary).font(.footnote).accessibilityHidden(true)
                     }
                     .padding(.vertical, 8)
                     .contentShape(Rectangle())

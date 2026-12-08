@@ -41,7 +41,7 @@ struct LocalPlaylistView: View {
                 if playlist.items.count > 8 {
                     HStack(spacing: 8) {
                         HStack(spacing: 6) {
-                            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                            Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
                             TextField("Find in playlist", text: $filter).autocorrectionDisabled()
                         }
                         .padding(.horizontal, 10)
@@ -54,6 +54,7 @@ struct LocalPlaylistView: View {
                             Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
                         } label: {
                             Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
+                                .accessibilityLabel("Sort and filter")
                         }
                     }
                     .listRowSeparator(.hidden)

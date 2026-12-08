@@ -26,7 +26,7 @@ struct DownloadsView: View {
                 } else {
                     HStack(spacing: 8) {
                         HStack(spacing: 6) {
-                            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                            Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
                             TextField("Find in downloads", text: $filter).autocorrectionDisabled()
                         }
                         .padding(.horizontal, 10)
@@ -38,6 +38,7 @@ struct DownloadsView: View {
                             }
                         } label: {
                             Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
+                                .accessibilityLabel("Sort")
                         }
                     }
                     .padding(.bottom, 10)

@@ -159,6 +159,7 @@ private struct TrackRow: View {
             } label: {
                 Image(systemName: "ellipsis").foregroundStyle(.secondary).frame(width: 32, height: 40)
             }
+            .accessibilityLabel("More for \(track.title)")
         }
         .padding(.vertical, 4)
         .opacity(!player.canStream && !player.downloads.contains(track.videoId) ? 0.4 : 1)

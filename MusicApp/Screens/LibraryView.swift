@@ -277,7 +277,7 @@ private struct LibraryRow<Icon: View>: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            icon()
+            icon().accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).lineLimit(1)
                 Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)

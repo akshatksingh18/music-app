@@ -19,6 +19,8 @@ check gets a fix build before anything new.
 - The log shows "Data saver: video set to the lowest quality" (or that the player has none).
 - See all on a Home shelf, a mood's shelf and an artist's Albums opens the full list (a grid of
   cards, or songs with Play all); a song shelf with more than four songs shows them all.
+- VoiceOver: the mini player reads the song and opens the player, with next and previous as
+  actions; the player reads the position, repeat and sleep timer; "…" menus say what they are for.
 - A playlist of a few hundred songs lists all of them (they fill in after the first ones), and
   Download on it queues all of them.
 - Online: Downloads → Play plays from the phone, Next and Previous step through the downloads,
