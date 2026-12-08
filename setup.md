@@ -1,12 +1,13 @@
 # Setup
 
-Current: build 15 (0.13.2) from `1e574bb`, release `build-15`, in
-`../final-ipas/music-app/testing/`: `MusicApp-0.13.2-15-1e574bb84a49.ipa` (SHA-256
-`208e7848…e4f2`, staged in Downloads) and `…-controls.ipa` (`31c0e6d8…a05e`), dSYM UUID
-`1FA9E660-AA79-3A85-9ED6-0108C4C6D4D5`; CI checks and the downloaded checksums pass. On the phone
-(iOS 27), with the previous build: the page loads, the spare account signs in, songs keep playing
-with *Silent keep-alive audio* on, and the core checks (ads, locked playback, lock-screen
-buttons, staying signed in) pass. Build 15 makes the offline test capture on iPhone.
+Current: build 16 (0.13.3) from `c1aa184`, release `build-16`, in
+`../final-ipas/music-app/testing/`: `MusicApp-0.13.3-16-c1aa184660d8.ipa` (SHA-256
+`5d1aa312…fcf6`, staged in Downloads) and `…-controls.ipa` (`4032877e…28dd`), dSYM UUID
+`3257F4C7-4ECB-368B-95DD-6E61EC1E35A2`; CI checks (including Apple's decoder playing the
+repackaged Opus fixture) and the downloaded checksums pass. On the phone (iOS 27), with earlier
+builds: the page loads, the spare account signs in, songs keep playing with *Silent keep-alive
+audio* on, the core checks (ads, locked playback, lock-screen buttons, staying signed in) pass,
+and the offline test saves whole songs as WebM/Opus. Build 16 repackages them as CAF.
 
 ## Identity
 
