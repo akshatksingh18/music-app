@@ -5,8 +5,8 @@ runs YouTube Music's own web player inside the app, removes the ads and keeps pl
 background the way Brave does, and (from phase 1) draws its own native screens on top. Sideloaded
 with a free Apple ID; for Akshat's own use only, never distributed.
 
-**Status:** in testing on Akshat's phone: build 14 (fix for songs pausing two seconds in) is the
-next install (`setup.md`), then the checks in `todo.md`; what is built: `features.md`.
+**Status:** in daily use and testing on Akshat's phone (`setup.md`); next: his checks in `todo.md`,
+then the offline cache if the offline test passes. What is built: `features.md`.
 
 ## Files
 
