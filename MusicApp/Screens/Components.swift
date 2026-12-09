@@ -235,6 +235,10 @@ struct ItemActions: View {
     @Environment(AppScreens.self) private var screens
 
     var body: some View {
+        // How often it played here (the 90 days of history kept), as the menu's first line.
+        if item.isTrack, let line = PlayCount(of: item.videoId, in: library.library.history).line(now: Date()) {
+            Section { Text(line) }
+        }
         if item.kind != .artist {
             Button("Play", systemImage: "play.fill") { music.play(item) }
         }
