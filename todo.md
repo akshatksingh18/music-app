@@ -54,7 +54,9 @@ check gets a fix build before anything new.
   song; a song's menu starts with its play count; Downloads → Storage lists space per list and
   removes downloads not played in 90 days; "Play my downloads in Music App" in airplane mode;
   an album's menu: Play next, Add to queue, Add songs to playlist, Like all songs (each with a
-  notice); Find on a long playlist; long-press the mini player for the song's menu.
+  notice); Find on a long playlist; long-press the mini player for the song's menu; Forgotten
+  favourites on Home; an artist page lists your liked songs by them; sleep timer Add 10 minutes
+  and One more song; Stats → Top songs → Save as playlist.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the

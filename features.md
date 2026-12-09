@@ -24,7 +24,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
   haptic), like, scrubber, shuffle, previous, play/pause, next, repeat (off, all, one), output
   picker, queue, today's removed-ad count, sleep timer (15–90 minutes, end of the song, after 3 or 5 songs, or the end of the phone
-  list playing), car
+  list playing; while it runs, Add 10 minutes or One more song), car
   mode (large type, three big buttons, swipe to skip, screen kept awake) and private session.
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s in), Shuffle reshuffles the rest, Repeat all
@@ -94,8 +94,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   year), and Your playlists (pins first, with covers). It reloads after 30 minutes or a sign-in
   change, not on every visit. A sign-in card shows when the page is signed out.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist, Rediscover,
-  and a time-of-day mix (Morning, Afternoon, Evening or Late night: songs played around this hour
-  in the last 30 days).
+  a time-of-day mix (Morning, Afternoon, Evening or Late night: songs played around this hour
+  in the last 30 days), and Forgotten favourites (liked songs not played in 30 days, leaving out
+  the 20 liked last, in a new order each day; also a Siri mix).
 - **Search:** suggestions while typing (searches, then songs, artists and lists), recent
   searches, moods and genres pages, "In your library" first (matching phone playlists and liked
   or played songs), then grouped results (top result with Play and Radio, songs, albums,
@@ -109,7 +110,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   playing it plays the list), Add songs to playlist (or a new playlist named after it) and Like
   all songs; a short notice at the bottom confirms each.
 - **Artist pages:** photo, Shuffle and Mix, top five songs (All opens the full list), albums,
-  singles, videos, similar artists, plays here, and Follow (followed artists come first in
+  singles, videos, similar artists, your liked songs by them (Shuffle, Show all), plays here,
+  and Follow (followed artists come first in
   Library → Artists and feed Home's new releases).
 - **See all** on shelves (Home, moods, artist and album pages): YouTube Music's own "More" page
   (an artist's albums or singles, a mood's playlists, a Home shelf's list) as a grid of cards or
@@ -132,7 +134,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;
   the artists played most and the ones followed.
 - **Your stats:** minutes, plays, streak, artists, a bar per day, busiest hour, the listening
-  clock (plays per hour), top songs and artists for 7, 30 or 90 days, and Your week (minutes
+  clock (plays per hour), top songs and artists for 7, 30 or 90 days (play, shuffle or save the top 50 as a
+  playlist), and Your week (minutes
   against last week, top song and artist, artists new this week, streak).
 - **Import from Spotify** (Library → +): pick `YourLibrary.json` and the `Playlist…json` files
   of a Spotify account-data export; each song is found on YouTube Music by title and artist,
