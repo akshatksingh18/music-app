@@ -41,7 +41,7 @@ extension PlayerController {
             if let source = Self.webFile("offline", ext: "js") { sources.append(source) } else { record("Script offline.js missing from the app") }
         }
         // A reload starts the page in the foreground state; tell it the real one.
-        sources.append("window.__musicApp && window.__musicApp.setBackground(\(isBackground));")
+        sources.append("window.__musicApp && window.__musicApp.setBackground(\(pageAway));")
         for source in sources {
             controller.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
         }
@@ -103,6 +103,7 @@ extension PlayerController {
         let old = state
         state = new
         lastStateAt = now
+        if old.isPlaying, !new.isPlaying { pageStoppedAt = now }
         intent.observed(isPlaying: new.isPlaying, now: now)
         watchdog.stateReceived(PlaybackSnapshot(isPlaying: new.isPlaying, adShowing: new.adShowing))
         if new.isPlaying, !new.adShowing, let point = RestorePoint(pageURL: new.pageURL, position: new.position) {

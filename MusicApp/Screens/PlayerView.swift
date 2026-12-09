@@ -11,6 +11,8 @@ struct PlayerView: View {
 
     @State private var scrubbing: Double?
     @State private var showLyrics = false
+    /// The Video view, remembered between openings of the player.
+    @AppStorage("playerVideo") private var wantsVideo = false
     @State private var carMode = false
     /// Bumped by a like from a double tap, for the haptic and the heart that flashes.
     @State private var likeTaps = 0
@@ -26,6 +28,8 @@ struct PlayerView: View {
             Spacer(minLength: 12)
             if showLyrics {
                 LyricsPanel(item: nowPlaying)
+            } else if videoOn {
+                videoSquare
             } else {
                 artwork(state)
             }
@@ -43,6 +47,36 @@ struct PlayerView: View {
         .sheet(isPresented: $screens.showQueue) { QueueView() }
         .fullScreenCover(isPresented: $carMode) { CarModeView() }
         .sensoryFeedback(.impact(weight: .light), trigger: likeTaps)
+        .onAppear { player.setVideoShown(videoOn) }
+        .onChange(of: videoOn) { _, on in player.setVideoShown(on) }
+        .onDisappear { player.setVideoShown(false) }
+    }
+
+    /// The page's video shows only for a streamed song, and not over the lyrics.
+    private var canShowVideo: Bool { player.canStream && !player.playsSavedFile && player.state.videoId != nil }
+    private var videoOn: Bool { wantsVideo && !showLyrics && canShowVideo }
+
+    /// The song's video, playing in the page, in place of the artwork; a double tap still likes.
+    private var videoSquare: some View {
+        VideoSquare(webView: player.webView)
+            .allowsHitTesting(false)
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) { likeFromArtwork() }
+            .overlay {
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 90))
+                    .foregroundStyle(Color.appAccent)
+                    .opacity(heartFlash ? 0.9 : 0)
+                    .scaleEffect(heartFlash ? 1 : 0.6)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            .accessibilityElement()
+            .accessibilityLabel("Music video")
+            .accessibilityAction(named: "Like") { likeFromArtwork() }
     }
 
     /// The app's next song (queued or the phone list's), when it knows it; opens the queue.
@@ -233,6 +267,14 @@ struct PlayerView: View {
                 .foregroundStyle(showLyrics ? Color.appAccent : Color.primary)
                 .accessibilityAddTraits(showLyrics ? .isSelected : [])
                 .disabled(state.videoId == nil)
+            Spacer()
+            Button("Video", systemImage: videoOn ? "play.rectangle.fill" : "play.rectangle") {
+                if showLyrics, wantsVideo { showLyrics = false } else { wantsVideo.toggle() }
+                if wantsVideo { showLyrics = false }
+            }
+            .foregroundStyle(videoOn ? Color.appAccent : Color.primary)
+            .accessibilityAddTraits(videoOn ? .isSelected : [])
+            .disabled(!canShowVideo)
             Spacer()
             Menu { sleepOptions } label: {
                 Image(systemName: music.sleepTimer == nil ? "moon.zzz" : "moon.zzz.fill")

@@ -48,6 +48,8 @@
     },
     setBackground(value) {
       api.background = Boolean(value);
+      // background.js undoes a pause WebKit made just before this message arrived.
+      if (api.background && typeof api.resumeRecentPause === 'function') api.resumeRecentPause();
     },
   };
 

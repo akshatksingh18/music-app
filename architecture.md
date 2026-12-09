@@ -22,7 +22,8 @@
 │ │ bridge.js       state out, commands in                    │ │
 │ │ adskip.js       last resort: an ad that plays is muted,   │ │
 │ │                 skipped or run to its end                 │ │
-│ │ datasaver.js    lowest video quality (never shown)        │ │
+│ │ datasaver.js    lowest video quality unless shown         │ │
+│ │ video.js        player Video view: only the video shows   │ │
 │ │ offline.js      copies the audio pieces (Downloads)       │ │
 │ └───────────────────────────────────────────────────────────┘ │
 │ Hidden second WKWebView (same sign-in): downloads, with       │
@@ -45,15 +46,15 @@
   apps (PWAs) are known for it. Akshat's Brave, also a WKWebView app, keeps playing, so the
   method works on his phone; the layers below add margin.
 - **Layers, from the page out:** the page always looks visible and its own pauses and mutes are
-  undone (`background.js`); a silent native loop keeps the app itself running (`KeepAlive`),
+  undone (`background.js`; away once the app leaves the front, a pause up to 3 s
+  before is undone too, and back in front `AwayResume` plays music that stopped as it left); a silent native loop keeps the app itself running (`KeepAlive`),
   from first play until ten minutes after the last; a watchdog asks a
   quiet page for its state, presses play after six seconds of an unwanted pause (three times at
   most), and after three unanswered pings, or when iOS ends the page's process, reopens the last
   song page and seeks back (`BackgroundWatchdog`, `RestorePoint`).
 - **The app's audio session mixes with others** (`.playback` with `.mixWithOthers`). WebKit
   plays the page in its own process with its own session; on iOS 27 a non-mixable app session
-  starting the silent loop interrupts it, and WebKit pauses each song about two seconds in (the
-  log shows "Keep-alive audio on", then "Lock screen (WebKit): pause"). A mixable
+  starting the silent loop interrupts it, and WebKit pauses each song about two seconds in. A mixable
   app cannot be iOS's Now Playing app, so the lock screen shows WebKit's controls for the page,
   which `bridge.js` already handles (up-next, one press per action); the app's own
   `NowPlayingCenter` stays as the Tests comparison. While a saved song plays (page paused), the
@@ -66,8 +67,7 @@
 - **One press, one action.** WebKit publishes its own lock-screen controls for the page's Media
   Session as well as the app's; `bridge.js` drops a second press of the same group (play/pause,
   next, previous, seek) within 800 ms, so next never skips two songs.
-- **If this still fails on the phone,** the next options are Picture in Picture for the video
-  element, then native playback of streams (the Spotless route), in that order.
+- **If this still fails,** next are Picture in Picture, then native stream playback (Spotless).
 
 ## Phase 1: native screens
 
@@ -184,7 +184,9 @@
 - **Offline mode:** `canStream` is false, so `MusicService.start` plays downloads from their
   files, and `PlayerController.play` refuses the page (a downloaded song plays from its file).
 - **Data saver:** `datasaver.js` asks YouTube's player for `tiny` quality on each song, if it
-  offers the calls; the first try logs whether it does.
+  offers the calls; the first try logs whether it does. The Video view moves the web view into
+  the player's artwork square (given back before the square leaves the window); `video.js`
+  shows only the video at `large` quality while it is on and the app is in front.
 - **Downloads:** a whole song whose CAF plays and is about as long as the song goes from
   `OfflineTest` to `Downloads` (file moved to Application Support `Downloads/`, not backed up,
   with a copy of the artwork the page named; WebM copy deleted). Songs already downloaded are
@@ -213,10 +215,8 @@
 - **YouTube Music's own web player, not stream extraction.** Google's page handles the stream
   signatures, PO tokens and SABR, the part that breaks extraction clients such as Spotless every
   few weeks. What can break here is smaller: the ad scripts and page selectors.
-- **Brave's method, extended.** Brave on iOS is a WKWebView browser: content-blocker rules plus
-  injected scripts for ads, and a background script that makes the page look visible and resumes
-  pauses the page did not ask for (`MediaBackgroundingScript.js` in `brave/brave-core`). Akshat's
-  Brave keeps YouTube Music playing on a locked phone, so the method works for him. This app
+- **Brave's method, extended.** Brave on iOS (a WKWebView browser) blocks ads with content rules
+  and scripts, and its `MediaBackgroundingScript.js` makes the page look visible and resumes pauses. This app
   serves one site, so it can go further: it hides every visibility signal, swallows the events,
   undoes unasked-for mutes, and knows the real background state from Swift.
 - **Ads in four layers**, each a fallback for the one before: block ad requests, prune
@@ -265,7 +265,7 @@
 | `MusicApp/Catalog/ArtworkLoader.swift` | Cached, downsampled artwork loading for every cover |
 | `MusicApp/Catalog/LRCLIBClient.swift` | The LRCLIB lyrics request (no cookies), behind the Settings switch |
 | `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (local playlists; the History page is hidden), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer, double-tap like) and mini player, CarMode, Lyrics (timed fill, full screen, per-song timing), Spotify import, Queue, Settings (library backup, automatic backup, Offline), SeeAll (a shelf in full), Downloads, DownloadControls (Download button, row marks, Downloading section), hidden songs, playlist covers |
-| `MusicApp/Player/PlayerController.swift` | Owns the web view, connection, keep-alive, watchdog and commands; `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads) |
+| `MusicApp/Player/PlayerController.swift` | Owns the web view, connection, keep-alive, watchdog and commands; `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads), `+Video` (the Video view, `PageHost`) |
 | `MusicApp/Player/OfflineTest.swift` | Saving songs: joins the page's audio pieces into files, repackages and checks them, hands whole songs to Downloads (Tests shows each try) |
 | `MusicApp/Player/Downloads.swift` | The downloaded songs: files, artwork copies, storage limit, removal |
 | `MusicApp/Player/Downloader.swift` | The download queue and its hidden page: starts, watches, retries and hands over each song |
@@ -273,7 +273,7 @@
 | `Shared/RemoteIntents.swift` | Play/pause, next, previous and like actions for Siri, Shortcuts and the controls |
 | `MusicControls/MusicControls.swift` | The Control Center and lock-screen controls |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
-| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`; `Catalog` and `CatalogParser` (YouTube Music responses: shelves, search, queue, moods, album/playlist/artist pages, shelves' "More" links (`ShelfLink`) and long playlists' continuations, lyrics, suggestions; anonymous fixtures in `Tests/…/Fixtures`, lyrics and descriptions as placeholders); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` (export files and song matching); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions`; `ListenRule`, phone-list Previous/Shuffle/Repeat in `UpNext`, saved and recent lists, library search; `OfflineTake` and `MediaContainer`; `OfflineLibrary` (downloads, deletions over the limit), `DownloadedLists` (downloaded phone lists), `DownloadQueue`, `LibraryChange`, `LyricsShare`, `ReconnectResume`, `SleepCountdown`, `PlayCount`, `LikedMixes`, `ListTools`, `LongPlaces`, `ListProgress`, `MonthSummary`; `OpusRepackager` (WebM/Opus to CAF; synthetic fixture `opus-silence.webm`) |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`, `AwayResume`; `Catalog` and `CatalogParser` (every YouTube Music response the app reads, `ShelfLink`, continuations; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` (export files and song matching); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions`; `ListenRule`, phone-list Previous/Shuffle/Repeat in `UpNext`, saved and recent lists, library search; `OfflineTake` and `MediaContainer`; `OfflineLibrary` (downloads, deletions over the limit), `DownloadedLists` (downloaded phone lists), `DownloadQueue`, `LibraryChange`, `LyricsShare`, `ReconnectResume`, `SleepCountdown`, `PlayCount`, `LikedMixes`, `ListTools`, `LongPlaces`, `ListProgress`, `MonthSummary`; `OpusRepackager` (WebM/Opus to CAF; synthetic fixture `opus-silence.webm`) |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
 | `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |

@@ -14,7 +14,7 @@ final class PlayerController {
     static let homeURL = URL(string: "https://music.youtube.com/")!
     /// Appended to WebKit's user agent so it reads exactly like Safari's.
     static let safariSuffix = "Version/26.0 Mobile/15E148 Safari/604.1"
-    static let scriptFiles = ["core", "adprune", "background", "api", "bridge", "adskip", "datasaver"]
+    static let scriptFiles = ["core", "adprune", "background", "api", "bridge", "adskip", "datasaver", "video"]
     static let adScriptFiles: Set<String> = ["adprune", "adskip"]
     static let tickInterval: TimeInterval = 5
 
@@ -69,6 +69,13 @@ final class PlayerController {
     @ObservationIgnored var watchdog = BackgroundWatchdog()
     @ObservationIgnored var backgroundRun: BackgroundRun
     @ObservationIgnored var lastStateAt: Date?
+    /// The page is told it is away as soon as the app leaves the front (inactive too), not only
+    /// in the background; `awayAt` is when, and `pageStoppedAt` when the page last stopped.
+    @ObservationIgnored var pageAway = false
+    /// The player's Video view is on (PlayerController+Video.swift).
+    var videoShown = false
+    @ObservationIgnored var awayAt: Date?
+    @ObservationIgnored var pageStoppedAt: Date?
     @ObservationIgnored var lastRecordedVideoId: String?
     @ObservationIgnored var lastRecordedTrackKey: String?
     @ObservationIgnored var restorePoint: RestorePoint?
@@ -112,6 +119,7 @@ final class PlayerController {
         proxy.onFinish = { [weak self] in
             self?.isLoading = false
             self?.loadError = nil
+            if self?.videoShown == true { self?.applyVideoMode() }
             self?.onPageReady?()
         }
         proxy.onFail = { [weak self] error in
@@ -176,11 +184,26 @@ final class PlayerController {
     }
 
     func sceneChanged(to phase: ScenePhase) {
+        // Away for the page from the first moment the app leaves the front (the app switcher,
+        // Control Center, another app), so a pause WebKit makes on the way out is undone at once;
+        // back in front, music that stopped as the app left plays again.
+        let away = phase != .active
+        if away != pageAway {
+            pageAway = away
+            run("window.__musicApp && window.__musicApp.setBackground(\(away))")
+            if away {
+                awayAt = Date()
+                videoLeftFront()
+            } else {
+                resumeAfterAway()
+                awayAt = nil
+                videoBackInFront()
+            }
+        }
         let background = phase == .background
         guard background != isBackground else { return }
         isBackground = background
         watchdog.reset()
-        run("window.__musicApp && window.__musicApp.setBackground(\(background))")
         record(background ? "App in the background" : "App back in front")
         if !background { run("window.__musicApp && window.__musicApp.sendState && window.__musicApp.sendState()") }
         downloader.conditionsChanged()
@@ -293,6 +316,17 @@ final class PlayerController {
             counters.save()
             restorePage(because: "the page stopped answering")
         }
+    }
+
+    /// Back in front: plays again when the page stopped as the app left and Akshat did not pause.
+    private func resumeAfterAway() {
+        guard !saved.isActive, AwayResume.shouldPlay(
+            wantsPlayback: intent.wantsPlayback, isPlaying: state.isPlaying, adShowing: state.adShowing,
+            hasSong: !state.title.isEmpty, stoppedAt: pageStoppedAt, awayAt: awayAt) else { return }
+        counters.watchdogNudges += 1
+        counters.save()
+        record("Music stopped as the app left; playing again")
+        send(.play)
     }
 
     /// Reopens the last song page at its position when music was wanted; otherwise reloads.

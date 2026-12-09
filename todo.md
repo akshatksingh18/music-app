@@ -17,6 +17,11 @@ check gets a fix build before anything new.
 - Like a new song after downloading Liked songs: it downloads by itself.
 - Offline mode: the banner shows, only downloads play, Turn off brings streaming back.
 - The log shows "Data saver: video set to the lowest quality" (or that the player has none).
+- Quick app switch: with music playing, open the app switcher or another app for a second and
+  come back; the music never stops (or "Music stopped as the app left; playing again" shows).
+- Video: on a song with a music video, the player's Video button plays the video in place of the
+  artwork in sync with the sound, sharper than before; off, closing the player or leaving the app
+  goes back to artwork and lowest quality, and the music never pauses on any of these.
 - See all on a Home shelf, a mood's shelf and an artist's Albums opens the full list (a grid of
   cards, or songs with Play all); a song shelf with more than four songs shows them all.
 - VoiceOver: the mini player reads the song and opens the player, with next and previous as

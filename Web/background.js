@@ -19,6 +19,14 @@ const MusicAppBackground = (() => {
     return api.hasUserIntent() && !media.ended && media.readyState >= 2;
   }
 
+  // A pause made just before the page heard the app was leaving (WebKit pauses on the way out,
+  // before Swift's message arrives) is undone when it does hear.
+  const RECENT_MS = 3000;
+  function shouldResumeRecent(media, api, pausedAt, now) {
+    return Boolean(media) && api.background && !api.hasUserIntent() && !media.ended && media.paused
+      && typeof pausedAt === 'number' && now - pausedAt <= RECENT_MS;
+  }
+
   function install(win, api) {
     const doc = win.document;
     const docProto = win.Document.prototype;
@@ -52,12 +60,28 @@ const MusicAppBackground = (() => {
       doc.addEventListener(type, () => api.markUserIntent(), true);
     }
 
+    let lastPause = null;
+    api.resumeRecentPause = () => {
+      if (!lastPause || !shouldResumeRecent(lastPause.media, api, lastPause.at, Date.now())) return;
+      const { media } = lastPause;
+      lastPause = null;
+      media.play().then(
+        () => api.event('backgroundResume', 'paused as the app left'),
+        (error) => api.event('resumeFailed', String(error && error.name || error)),
+      );
+    };
+
     const watched = new WeakSet();
     const watch = (media) => {
       if (!media || watched.has(media)) return;
       watched.add(media);
       media.addEventListener('pause', () => {
-        if (isUserPause(media, api)) api.event('userPause');
+        if (isUserPause(media, api)) {
+          api.event('userPause');
+          lastPause = null;
+        } else if (!media.ended) {
+          lastPause = { media, at: Date.now() };
+        }
         if (!shouldResume(media, api)) return;
         // Give a track change a moment; resume only if it is still paused.
         win.setTimeout(() => {
@@ -92,7 +116,7 @@ const MusicAppBackground = (() => {
     new win.MutationObserver(scan).observe(doc, { childList: true, subtree: true });
   }
 
-  return { shouldResume, shouldUnmute, isUserPause, install };
+  return { shouldResume, shouldUnmute, isUserPause, shouldResumeRecent, RECENT_MS, install };
 })();
 
 if (typeof window !== 'undefined' && window.__musicApp) {

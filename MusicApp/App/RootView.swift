@@ -16,7 +16,7 @@ struct RootView: View {
                 .frame(width: Downloader.pageSize.width, height: Downloader.pageSize.height)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-            WebViewContainer(webView: player.webView)
+            WebViewContainer(webView: player.webView, isHome: true)
                 .ignoresSafeArea(edges: .bottom)
             tabs
                 .opacity(screens.showPage ? 0 : 1)

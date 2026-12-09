@@ -10,9 +10,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   menu; with nothing playing it
   resumes the last song at the position it stopped, from the start if within 8 s of the end).
 - **Ads removed** in four layers (`architecture.md`), switchable for comparison.
-- **Data saver:** the page's player is asked for its lowest video quality, since the video is
-  never shown (audio is unaffected).
-- **Plays on locked or in other apps:** undoes pauses and mutes the page did not ask for,
+- **Data saver:** the page's player is asked for its lowest video quality while the video is
+  not shown (audio is unaffected).
+- **Video view:** the player's Video button shows the song's video playing in place of the
+  artwork (at about 480p; remembered between openings; not over lyrics or for a download).
+- **Plays on locked, in other apps or through a quick app switch:** undoes pauses and mutes the page did not ask for,
   keeps the app running with a silent loop, presses play when music stops on its own, and
   reopens the last song where it was if iOS ends the page. Pauses for headphones out, calls
   that do not resume, and Akshat's own pauses (in-app presses count as his). **Resume on

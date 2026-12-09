@@ -94,6 +94,38 @@ test('background rules resume and unmute only when the page did it in the backgr
   assert.equal(background.shouldUnmute({ muted: true }, { ...api, adMuting: true }), false);
 });
 
+test('a pause just before the page heard the app leave is undone only when recent and not his', () => {
+  const { result: background } = load(['background.js'], 'MusicAppBackground');
+  const api = { background: true, hasUserIntent: () => false };
+  const media = { paused: true, ended: false };
+  assert.equal(background.shouldResumeRecent(media, api, 1000, 1000 + background.RECENT_MS), true);
+  assert.equal(background.shouldResumeRecent(media, api, 1000, 1001 + background.RECENT_MS), false, 'too old');
+  assert.equal(background.shouldResumeRecent(media, { ...api, background: false }, 1000, 1500), false);
+  assert.equal(background.shouldResumeRecent(media, { ...api, hasUserIntent: () => true }, 1000, 1500), false);
+  assert.equal(background.shouldResumeRecent({ paused: false, ended: false }, api, 1000, 1500), false);
+  assert.equal(background.shouldResumeRecent({ paused: true, ended: true }, api, 1000, 1500), false);
+  assert.equal(background.shouldResumeRecent(media, api, undefined, 1500), false);
+  assert.equal(background.shouldResumeRecent(null, api, 1000, 1500), false);
+});
+
+test('setBackground(true) plays a media WebKit paused a moment before, but not his own pause', () => {
+  const result = loadPage(['core.js', 'background.js'], `
+    const media = new HTMLMediaElement();
+    media.play();
+    Object.assign(media, { paused: true, ended: false, readyState: 4 });
+    media.listeners.pause();
+    window.__musicApp.setBackground(true);
+    const afterSystemPause = media.plays;
+    window.__musicApp.setBackground(false);
+    window.__musicApp.markUserIntent();
+    media.listeners.pause();
+    window.__musicApp.userIntentUntil = 0;
+    window.__musicApp.setBackground(true);
+    [afterSystemPause, media.plays]
+  `);
+  assert.deepEqual(Array.from(result), [2, 2]);
+});
+
 test('a pause is the user\'s only with intent, data loaded and the song not over', () => {
   const { result: background } = load(['background.js'], 'MusicAppBackground');
   const intent = { hasUserIntent: () => true };
@@ -451,4 +483,83 @@ test('the data saver asks the player for its lowest video quality and logs once'
     [player.calls, window.__events.filter((e) => e.type === 'log').map((e) => e.text)]
   `);
   assert.deepEqual(JSON.parse(JSON.stringify(result)), [2, ['Data saver: video set to the lowest quality']]);
+});
+
+// A tiny element tree with classList, enough for video.js.
+function fakeTree() {
+  const node = (parent) => {
+    const classes = new Set();
+    return { parentElement: parent, classes, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) } };
+  };
+  const html = node(null);
+  const body = node(html);
+  const box = node(body);
+  const media = node(box);
+  return { html, body, box, media };
+}
+
+test('the video view marks the video and the elements above it, and unmarks them', () => {
+  const { result: video } = load(['video.js'], 'MusicAppVideo');
+  const { html, body, box, media } = fakeTree();
+  video.mark(media, true);
+  assert.deepEqual([...media.classes], [video.TARGET]);
+  for (const parent of [box, body, html]) assert.deepEqual([...parent.classes], [video.CHAIN]);
+  video.mark(media, false);
+  for (const node of [media, box, body, html]) assert.equal(node.classes.size, 0);
+  assert.equal(video.setQuality(null, 'large'), false);
+  assert.equal(video.setQuality({ setPlaybackQuality: () => { throw new Error('no'); } }, 'large'), false);
+});
+
+test('setVideoMode shows only the video at a watchable quality, then puts the page back', () => {
+  const { result: video } = load(['video.js'], 'MusicAppVideo');
+  const { html, box, media } = fakeTree();
+  const quality = [];
+  const styles = [];
+  const listeners = {};
+  const player = { setPlaybackQualityRange: (low, high) => quality.push(`${low}-${high}`) };
+  const doc = {
+    documentElement: html,
+    head: { appendChild: (element) => styles.push(element) },
+    getElementById: (id) => styles.find((style) => style.id === id) || null,
+    createElement: () => ({}),
+    querySelector: (selector) => (selector === '#movie_player' ? player : selector.includes('video') ? media : null),
+    addEventListener: (type, fn) => { listeners[type] = fn; },
+  };
+  const logs = [];
+  let lowered = 0;
+  const api = { log: (text) => logs.push(text), lowerQuality: () => { lowered += 1; } };
+  video.install({ document: doc }, api);
+
+  api.setVideoMode(true);
+  api.setVideoMode(true);
+  assert.equal(html.classes.has(video.CLASS), true);
+  assert.equal(media.classes.has(video.TARGET), true);
+  assert.equal(box.classes.has(video.CHAIN), true);
+  assert.equal(styles.length, 1, 'one style element');
+  assert.match(styles[0].textContent, /position: fixed/);
+  assert.deepEqual(quality, [`${video.QUALITY}-${video.QUALITY}`, `${video.QUALITY}-${video.QUALITY}`]);
+  listeners.playing();
+  assert.equal(quality.length, 3, 'a new song keeps the quality up');
+
+  api.setVideoMode(false);
+  assert.equal(html.classes.has(video.CLASS), false);
+  assert.equal(media.classes.size, 0);
+  assert.equal(box.classes.size, 0);
+  assert.equal(lowered, 1, 'the data saver quality comes back');
+  listeners.playing();
+  assert.equal(quality.length, 3, 'nothing while off');
+  assert.deepEqual(logs, ['Video shown', 'Video shown', 'Video hidden']);
+});
+
+test('the data saver leaves the quality alone while the video shows', () => {
+  const result = loadPage(['core.js', 'datasaver.js'], `
+    const player = { calls: 0, setPlaybackQualityRange() { this.calls += 1; } };
+    document.querySelector = (selector) => (selector === '#movie_player' ? player : null);
+    window.__musicApp.videoMode = true;
+    document.listeners.playing({ target: {} });
+    const whileVideo = player.calls;
+    window.__musicApp.lowerQuality();
+    [whileVideo, player.calls]
+  `);
+  assert.deepEqual(Array.from(result), [0, 1]);
 });
