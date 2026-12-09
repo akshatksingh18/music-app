@@ -16,16 +16,7 @@ struct PlayerView: View {
     @State private var likeTaps = 0
     @State private var heartFlash = false
 
-    /// The song playing, with its artist and album links once they loaded.
-    private var nowPlaying: MediaItem? {
-        guard let item = player.state.item else { return nil }
-        if let current = music.current, current.videoId == item.videoId {
-            var merged = current
-            merged.thumbnail = item.thumbnail ?? current.thumbnail
-            return merged
-        }
-        return item
-    }
+    private var nowPlaying: MediaItem? { music.nowPlayingItem }
 
     var body: some View {
         @Bindable var screens = screens
@@ -318,6 +309,10 @@ struct MiniPlayer: View {
         .overlay(alignment: .bottom) { progress(state) }
         .contentShape(Rectangle())
         .onTapGesture { screens.showPlayer = true }
+        // Long-press for the song's menu (like, add to playlist, go to album…) without opening the player.
+        .contextMenu {
+            if !state.adShowing, let item = music.nowPlayingItem { ItemActions(item: item) }
+        }
         // Swipe left for the next song, right for the previous one; a short swipe does nothing.
         .gesture(
             DragGesture(minimumDistance: 30).onEnded { drag in

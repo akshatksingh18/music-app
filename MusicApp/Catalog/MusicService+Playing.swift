@@ -281,6 +281,17 @@ extension MusicService {
         play(seed, from: "\(item.title) radio")
     }
 
+    /// The song playing, with its artist and album links once they loaded (player and mini player menus).
+    var nowPlayingItem: MediaItem? {
+        guard let item = player.state.item else { return nil }
+        if let current, current.videoId == item.videoId {
+            var merged = current
+            merged.thumbnail = item.thumbnail ?? current.thumbnail
+            return merged
+        }
+        return item
+    }
+
     func playNext(_ item: MediaItem) {
         guard item.videoId != nil else { return }
         upNext.playNext(item)
