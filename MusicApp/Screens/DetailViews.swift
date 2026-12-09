@@ -11,13 +11,37 @@ struct CollectionView: View {
     @Environment(LibraryStore.self) private var library
     @State private var page: CollectionPage?
     @State private var problem: String?
+    @State private var find = ""
+
+    /// Lists this long get a find field.
+    private static let findFrom = 15
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if let page {
                     header(page)
-                    ForEach(Array(page.tracks.enumerated()), id: \.offset) { index, track in
+                    if page.tracks.count >= Self.findFrom {
+                        HStack(spacing: 6) {
+                            Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                            TextField("Find in \(page.kind == .album ? "album" : "playlist")", text: $find)
+                                .autocorrectionDisabled()
+                                .submitLabel(.search)
+                            if !find.isEmpty {
+                                Button("Clear", systemImage: "xmark.circle.fill") { find = "" }
+                                    .labelStyle(.iconOnly)
+                                    .foregroundStyle(.secondary)
+                                    .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 8))
+                        .padding(.bottom, 8)
+                    }
+                    // Tapping a found song plays the whole list from it (its place in the list kept).
+                    let shown = Array(page.tracks.enumerated()).filter { $0.element.matches(find) }
+                    ForEach(shown, id: \.offset) { index, track in
                         TrackRow(
                             track: track, number: page.kind == .album ? index + 1 : nil,
                             isCurrent: track.videoId != nil && track.videoId == player.state.videoId
@@ -25,6 +49,8 @@ struct CollectionView: View {
                     }
                     if page.tracks.isEmpty {
                         Text("This list has no songs to show.").foregroundStyle(.secondary).padding(.vertical, 30)
+                    } else if shown.isEmpty {
+                        Text("No songs match.").foregroundStyle(.secondary).padding(.vertical, 20)
                     }
                     ForEach(page.more) { ShelfView(shelf: $0) }
                 } else if let problem {

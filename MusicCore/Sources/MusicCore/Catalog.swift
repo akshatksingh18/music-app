@@ -293,3 +293,14 @@ public struct SearchSuggestions: Hashable, Sendable {
         self.items = items
     }
 }
+
+extension MediaItem {
+    /// Find in a list: every word of `query` appears in the title, artist or album, ignoring
+    /// case and accents ("beyonce halo" finds "Halo" by "Beyoncé"). An empty query matches.
+    public func matches(_ query: String) -> Bool {
+        let words = query.split(whereSeparator: \.isWhitespace)
+        guard !words.isEmpty else { return true }
+        let text = [title, artist, album, subtitle].joined(separator: " ")
+        return words.allSatisfy { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+    }
+}
