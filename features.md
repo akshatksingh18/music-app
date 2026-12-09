@@ -20,7 +20,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   away plays again when they come back within 10 minutes, unless he pressed play or pause
   between; the phone speaker or AirPlay never resumes it. **Long mixes carry on** (Settings, on
   by default): a track of 20 minutes or more starts again where it was left (the last 30 kept;
-  played to its last minute, it starts over).
+  played to its last minute, it starts over); in such tracks the player shows back 15 s and
+  forward 30 s.
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing (WebKit's controls for the page; the app's own stay as a Tests comparison).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
@@ -112,7 +113,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   playing it plays the list), Add songs to playlist (or a new playlist named after it) and Like
   all songs; a short notice at the bottom confirms each.
 - **Artist pages:** photo, Shuffle and Mix, top five songs (All opens the full list), albums,
-  singles, videos, similar artists, your liked songs by them (Shuffle, Show all), plays here,
+  singles, videos, similar artists, your liked songs by them (Download, Shuffle, Show all), plays here,
   and Follow (followed artists come first in
   Library → Artists and feed Home's new releases).
 - **See all** on shelves (Home, moods, artist and album pages): YouTube Music's own "More" page
@@ -125,9 +126,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **Liked songs:** search (title, artist, album) and sort (recently liked, title, artist); its
   sort menu also has Share song list and Remove duplicates (as for phone playlists).
+- **Continue:** liked songs or a phone playlist played in order part way shows Continue: <song>
+  under Play, until it plays to its end.
 - **Undo:** unliking, taking songs out of a playlist and deleting a playlist show Undo above the
   mini player for six seconds; it puts them back in their places.
 - **Phone playlists:** create, rename, reorder, remove, delete (asks first), pin to the top,
+  sorted in Library by your order, recently played, recently changed or name (kept),
   duplicate, four-artwork covers, total length, find and sort inside (title, artist or your
   order), and Suggested songs: YouTube Music's radios for three of its songs (newest additions
   first), taken in turn, without songs already in it or hidden; + adds one, Refresh fetches more.

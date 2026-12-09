@@ -58,7 +58,9 @@ check gets a fix build before anything new.
   favourites on Home; an artist page lists your liked songs by them; sleep timer Add 10 minutes
   and One more song; Stats → Top songs → Save as playlist; Remove duplicates and Share song
   list on a playlist and Liked songs; "Play my <artist> songs in Music App"; leave an hour-long
-  mix halfway, play another song, then the mix again: it carries on.
+  mix halfway, play another song, then the mix again: it carries on (and shows −15/+30 s);
+  play a playlist in order, stop part way, reopen it: Continue: <song>; sort Library's
+  playlists; an artist's liked songs Download.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the
