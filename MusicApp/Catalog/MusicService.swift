@@ -27,6 +27,8 @@ final class MusicService {
     var sleepTimer: SleepTimer?
     /// Songs still to finish before the sleep timer pauses (`.songs`), the one playing included.
     var sleepSongsLeft: Int?
+    /// The song each phone list was last at, for its page's Continue.
+    var listProgress = ListProgress.load()
 
     enum SleepTimer: Equatable {
         case at(Date)
@@ -77,6 +79,8 @@ final class MusicService {
     @ObservationIgnored var playAnyway: String?
     @ObservationIgnored var releasesFor: (key: String, at: Date)?
     @ObservationIgnored let savedResumePoint = ResumePoint.load()
+    /// The phone list playing in its own order (not shuffled): its ID and the name UpNext shows.
+    @ObservationIgnored var listInOrder: (id: String, name: String)?
 
     init(player: PlayerController, library: LibraryStore) {
         self.player = player

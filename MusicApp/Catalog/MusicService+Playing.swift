@@ -58,6 +58,7 @@ extension MusicService {
         playAnyway = videoId
         // The list first: a saved song reports that it started at once.
         upNext.startContext(Array(library.library.playable(Array(tracks[(index + 1)...])).prefix(300)), name: name, first: tracks[index])
+        listInOrder = source?.browseId.flatMap { $0.hasPrefix("phone:") ? (id: $0, name: name) : nil }
         start(videoId: videoId, playlistId: nil)
         if let source { library.noteList(source) }
         playingFrom = name
@@ -66,6 +67,7 @@ extension MusicService {
 
     func shuffle(list: [MediaItem], name: String, source: MediaItem? = nil) {
         play(list: library.library.playable(list.filter { $0.videoId != nil }).shuffled(), startingAt: 0, name: name, source: source)
+        listInOrder = nil
     }
 
     /// Shuffles an album or playlist: its page's tracks in a random order, or YouTube Music's own
@@ -354,8 +356,21 @@ extension MusicService {
         }
         upNext.nowPlaying(item)
         saveUpNext()
+        noteListProgress(item)
         if isPrivate { setPrivate(true) }
         loopPhoneListIfRepeating()
+    }
+
+    /// Keeps the song a phone list playing in order is at; its last song forgets the list (Play
+    /// starts it again from the top).
+    private func noteListProgress(_ item: MediaItem) {
+        guard let list = listInOrder, upNext.contextName == list.name, let videoId = item.videoId else { return }
+        if upNext.context.isEmpty {
+            listProgress.forget(list.id)
+        } else {
+            listProgress.played(videoId, inList: list.id)
+        }
+        listProgress.save()
     }
 
     /// The song played long enough to count: into history, unless private or hidden.

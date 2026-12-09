@@ -195,6 +195,21 @@ struct EventLog {
     }
 }
 
+extension ListProgress {
+    private static let key = "listProgress"
+
+    static func load(from defaults: UserDefaults = .standard) -> ListProgress {
+        guard let data = defaults.data(forKey: key), let progress = try? JSONDecoder().decode(ListProgress.self, from: data) else {
+            return ListProgress()
+        }
+        return progress
+    }
+
+    func save(to defaults: UserDefaults = .standard) {
+        if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key) }
+    }
+}
+
 extension LongPlaces {
     private static let key = "longPlaces"
 

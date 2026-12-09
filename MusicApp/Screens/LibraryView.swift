@@ -308,12 +308,25 @@ struct PlayShuffleButtons: View {
     @Environment(LibraryStore.self) private var library
 
     var body: some View {
-        HStack(spacing: 10) {
-            Button("Play", systemImage: "play.fill") { music.play(list: library.library.playable(list), startingAt: 0, name: name, source: source) }
-                .buttonStyle(.borderedProminent)
-            Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: list, name: name, source: source) }
-                .buttonStyle(.bordered)
-            DownloadButton(tracks: list, listId: source?.browseId)
+        let playable = library.library.playable(list)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Button("Play", systemImage: "play.fill") { music.play(list: playable, startingAt: 0, name: name, source: source) }
+                    .buttonStyle(.borderedProminent)
+                Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: list, name: name, source: source) }
+                    .buttonStyle(.bordered)
+                DownloadButton(tracks: list, listId: source?.browseId)
+            }
+            // A phone list played in order part way: carry on from the song it was at.
+            if let index = music.listProgress.continueIndex(inList: source?.browseId, items: playable) {
+                Button {
+                    music.play(list: playable, startingAt: index, name: name, source: source)
+                } label: {
+                    Label("Continue: \(playable[index].title)", systemImage: "arrow.uturn.forward").lineLimit(1)
+                }
+                .font(.subheadline)
+                .foregroundStyle(Color.appAccent)
+            }
         }
         .padding(.bottom, 10)
         .disabled(list.isEmpty)
