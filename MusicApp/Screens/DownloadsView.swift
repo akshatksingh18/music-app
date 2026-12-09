@@ -101,6 +101,7 @@ struct DownloadsView: View {
 /// downloads.
 struct OfflineSection: View {
     @Environment(PlayerController.self) private var player
+    @Environment(MusicService.self) private var music
     @State private var confirmRemove = false
 
     private func setting(_ key: WritableKeyPath<TestSettings, Bool>) -> Binding<Bool> {
@@ -115,6 +116,10 @@ struct OfflineSection: View {
         let downloads = player.downloads
         Section {
             Toggle("Offline mode", isOn: setting(\.offlineMode))
+            Toggle(isOn: Binding(get: { music.keepsOnRepeat }, set: { music.setKeepsOnRepeat($0) })) {
+                Text("Keep On repeat downloaded")
+                Text("Your most played songs of the last 30 days, kept up to date")
+            }
             Toggle("Download using mobile data", isOn: setting(\.downloadOnMobileData))
             Toggle("Also keep songs played to the end", isOn: setting(\.keepPlayedSongs))
             Picker("Limit for those", selection: Binding(get: { downloads.limitMB }, set: { downloads.setLimit($0) })) {
@@ -136,7 +141,7 @@ struct OfflineSection: View {
         } header: {
             Text("Offline")
         } footer: {
-            Text("Offline mode plays only downloads, even with a connection, and pauses downloading. Without mobile data, downloads wait for Wi-Fi. Downloads are the songs, albums and playlists you download; they stay until you remove them. Kept songs are copied from what the page already received (no extra downloading); past their limit, the ones you have not liked go first, least recently played first. Changing keeping reloads the page.")
+            Text("Offline mode plays only downloads, even with a connection, and pauses downloading. Without mobile data, downloads wait for Wi-Fi. Downloads are the songs, albums and playlists you download; they stay until you remove them. Keeping On repeat downloads songs as they join it. Kept songs are copied from what the page already received (no extra downloading); past their limit, the ones you have not liked go first, least recently played first. Changing keeping reloads the page.")
         }
     }
 }

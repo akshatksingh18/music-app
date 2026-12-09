@@ -177,7 +177,8 @@
   and with 1 GB free; otherwise the song goes back to the front. It retries after 45 s without
   progress and empties the page to `about:blank` when done.
   Each download is a play on the spare account. A downloaded phone list records its songs
-  (`DownloadedLists`); each library save downloads songs added since. A
+  (`DownloadedLists`); each library save downloads songs added since. Smart downloads keep On
+  repeat the same way (`Mixes.onRepeatListId`, recomputed from history). A
   download's lyrics (`songLyrics`) are saved beside it as JSON and read first, for offline.
 - **Offline mode:** `canStream` is false, so `MusicService.start` plays downloads from their
   files, and `PlayerController.play` refuses the page (a downloaded song plays from its file).

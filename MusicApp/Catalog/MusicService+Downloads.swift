@@ -68,12 +68,29 @@ extension MusicService {
         }
     }
 
-    /// The songs of the phone's own lists (liked songs, phone playlists) by their list ID.
+    /// The songs of the phone's own lists (liked songs, phone playlists, On repeat for Smart
+    /// downloads) by their list ID.
     func phoneTracks(ofList listId: String) -> [MediaItem]? {
         if listId == LocalLibrary.likedListId { return library.library.liked }
+        if listId == Mixes.onRepeatListId {
+            return library.library.playable(Mixes.onRepeat(history: library.library.history, now: Date()))
+        }
         let item = MediaItem(kind: .playlist, title: "", browseId: listId)
         if let id = item.phonePlaylistId { return library.playlist(id)?.items }
         return nil
+    }
+
+    /// Smart downloads: On repeat (the songs played most in 30 days) kept on the phone; songs
+    /// that join it download too. Turning it off keeps what is already downloaded.
+    var keepsOnRepeat: Bool { player.downloads.isKept(Mixes.onRepeatListId) }
+
+    func setKeepsOnRepeat(_ on: Bool) {
+        if on {
+            download(phoneTracks(ofList: Mixes.onRepeatListId) ?? [], listId: Mixes.onRepeatListId)
+            player.record("Smart downloads: On repeat kept on the phone")
+        } else {
+            player.downloads.dropList(Mixes.onRepeatListId)
+        }
     }
 
     func cancelDownloads(_ tracks: [MediaItem], listId: String? = nil) {

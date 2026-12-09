@@ -103,6 +103,10 @@ public struct ListeningStats: Hashable, Sendable {
 
 /// Lists made from the phone's history for Home's "Made for you".
 public enum Mixes {
+    /// The download list ID of On repeat kept downloaded (Smart downloads): songs that join it
+    /// download too.
+    public static let onRepeatListId = "smart:onrepeat"
+
     /// The songs played most in the last 30 days (at least twice each), most first.
     public static func onRepeat(history: [Play], now: Date, limit: Int = 30) -> [MediaItem] {
         ListeningStats(history: history, days: 30, now: now).topSongs

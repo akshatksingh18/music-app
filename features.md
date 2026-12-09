@@ -33,7 +33,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   downloading needs the app open and online, uses data, and counts a play on the account; it
   waits for Wi-Fi unless Settings → Offline allows mobile data, and for 1 GB free. Downloaded
   Liked songs and phone playlists stay in step: songs added later download too (a download
-  removed by hand stays removed). Songs are WebM/Opus repackaged as CAF without re-encoding,
+  removed by hand stays removed). **Smart downloads** (Settings → Offline, Keep On repeat
+  downloaded): the songs played most in the last 30 days stay on the phone, and songs that join
+  On repeat download too; turning it off keeps what is there. Songs are WebM/Opus repackaged as CAF without re-encoding,
   with their artwork and lyrics (shown offline); downloads stay until removed. **Offline mode**
   (Settings → Offline, with a banner to turn it off) plays only downloads even with a
   connection and pauses downloading. Also keep songs played to the end (off by default;

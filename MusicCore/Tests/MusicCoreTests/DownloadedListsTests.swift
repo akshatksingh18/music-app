@@ -59,4 +59,26 @@ final class DownloadedListsTests: XCTestCase {
         let copy = try JSONDecoder().decode(DownloadedLists.self, from: JSONEncoder().encode(lists))
         XCTAssertEqual(copy, lists)
     }
+
+    /// Smart downloads: On repeat kept downloaded picks up songs as they start being played most.
+    func testOnRepeatKeptDownloadedFollowsWhatIsPlayedMost() {
+        let now = Date(timeIntervalSince1970: 1_799_604_000)
+        func song(_ id: String) -> MediaItem { MediaItem(kind: .song, title: id, videoId: id) }
+        func plays(_ id: String, _ count: Int, hoursAgo: Double = 1) -> [Play] {
+            (0..<count).map { Play(item: song(id), at: now.addingTimeInterval(-hoursAgo * 3600 - Double($0) * 600)) }
+        }
+        var history = plays("a", 3) + plays("b", 2) + plays("c", 1)
+        func onRepeat() -> [String] { Mixes.onRepeat(history: history, now: now).compactMap(\.videoId) }
+        XCTAssertEqual(onRepeat(), ["a", "b"], "played twice or more")
+        var lists = DownloadedLists()
+        lists.keep(Mixes.onRepeatListId, songs: onRepeat())
+        XCTAssertEqual(lists.sync { _ in onRepeat() }.toDownload, [])
+        history += plays("c", 1, hoursAgo: 0.5)
+        let sync = lists.sync { $0 == Mixes.onRepeatListId ? onRepeat() : nil }
+        XCTAssertEqual(sync.toDownload, ["c"], "c now played twice joins On repeat and downloads")
+        XCTAssertTrue(lists.contains(Mixes.onRepeatListId))
+        // Plays older than 30 days leave On repeat; nothing new downloads.
+        history = plays("a", 3, hoursAgo: 24 * 40)
+        XCTAssertEqual(lists.sync { _ in onRepeat() }.toDownload, [])
+    }
 }
