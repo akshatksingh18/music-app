@@ -88,6 +88,8 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     /// Lists played lately (albums, playlists, artist mixes, phone playlists, liked songs),
     /// newest first, for Home's Jump back in.
     public var recentLists: [MediaItem] = []
+    /// Months of listening older than the history, newest first (`ListeningMonths.swift`).
+    public var months: [MonthSummary] = []
 
     public static let recentListLimit = 12
     /// `browseId` of the entries in `recentLists` that stand for lists on the phone.
@@ -109,6 +111,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         followed = try container.decodeIfPresent([MediaItem].self, forKey: .followed) ?? []
         saved = try container.decodeIfPresent([MediaItem].self, forKey: .saved) ?? []
         recentLists = try container.decodeIfPresent([MediaItem].self, forKey: .recentLists) ?? []
+        months = try container.decodeIfPresent([MonthSummary].self, forKey: .months) ?? []
     }
 
     private static func listKey(_ item: MediaItem) -> String {
@@ -200,6 +203,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
 
     public mutating func clearHistory() {
         history.removeAll()
+        months.removeAll()
     }
 
     /// Playlists for Library: pinned ones first, each group in its saved order.
@@ -255,8 +259,12 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
            date.timeIntervalSince(newest.at) < Self.repeatWindow { return }
         history.insert(Play(item: item, at: date), at: 0)
         let cutoff = date.addingTimeInterval(-Double(Self.historyDays) * 86_400)
+        archive(history.filter { $0.at < cutoff })
         history.removeAll { $0.at < cutoff }
-        if history.count > Self.historyLimit { history.removeLast(history.count - Self.historyLimit) }
+        if history.count > Self.historyLimit {
+            archive(Array(history.suffix(history.count - Self.historyLimit)))
+            history.removeLast(history.count - Self.historyLimit)
+        }
     }
 
     /// The artists played most, most first; ties go to the one played more recently.

@@ -125,7 +125,7 @@ struct LibraryBackupSection: View {
             // The History page is hidden (Home's Recently played shows the same); clearing stays here.
             Button("Clear listening history", role: .destructive) { confirmingClear = true }
                 .disabled(library.library.history.isEmpty)
-                .confirmationDialog("Clear all \(library.library.history.count) plays?", isPresented: $confirmingClear, titleVisibility: .visible) {
+                .confirmationDialog("Clear all \(library.library.history.count) plays" + (library.library.months.isEmpty ? "?" : " and past months?"), isPresented: $confirmingClear, titleVisibility: .visible) {
                     Button("Clear history", role: .destructive) { library.clearHistory() }
                 } message: {
                     Text("Stats, Recently played and the mixes start again from nothing. Likes and playlists stay. A library backup can bring the history back.")

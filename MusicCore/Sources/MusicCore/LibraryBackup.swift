@@ -96,6 +96,15 @@ extension LocalLibrary {
         history = (history + extra).filter { $0.at >= cutoff }.sorted { $0.at > $1.at }
         if history.count > Self.historyLimit { history.removeLast(history.count - Self.historyLimit) }
         summary.plays = max(0, history.count - before)
+        // Archived months: each month from whichever copy counted more plays.
+        for month in other.months {
+            if let index = months.firstIndex(where: { $0.month == month.month }) {
+                if month.plays > months[index].plays { months[index] = month }
+            } else {
+                months.append(month)
+            }
+        }
+        months.sort { $0.month > $1.month }
 
         for query in other.recentSearches
         where !recentSearches.contains(where: { $0.caseInsensitiveCompare(query) == .orderedSame }) {

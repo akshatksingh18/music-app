@@ -42,6 +42,7 @@ struct StatsView: View {
                     topSongs(stats)
                     topArtists(stats)
                 }
+                MonthsSection()
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
@@ -207,5 +208,54 @@ private struct Tile: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Color.surface, in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+/// Every month listened in, kept past the 90 days of history: plays, minutes, top song and
+/// artist; a month's menu plays or saves its most played songs.
+private struct MonthsSection: View {
+    @Environment(MusicService.self) private var music
+    @Environment(LibraryStore.self) private var library
+
+    var body: some View {
+        let months = library.library.listeningMonths()
+        if months.count > 1 || library.library.months.count > 0 {
+            SectionHeader("Months")
+            ForEach(months) { month in
+                let songs = library.library.playable(month.songs.map(\.item))
+                let name = Self.title(month.month)
+                Menu {
+                    Button("Play its top \(songs.count)", systemImage: "play.fill") {
+                        music.play(list: songs, startingAt: 0, name: "Top songs, \(name)")
+                    }
+                    Button("Save as playlist", systemImage: "text.badge.plus") {
+                        library.createPlaylist(named: "Top songs, \(name)", items: songs)
+                        library.notify("Saved \(MusicService.songs(songs.count)) as Top songs, \(name)")
+                    }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name).font(.headline)
+                        Text("\(month.plays) plays · \(month.minutes.formatted()) min" + (month.artists.first.map { " · \($0.name)" } ?? ""))
+                            .font(.subheadline).foregroundStyle(.secondary)
+                        if let top = month.songs.first {
+                            Text("Top song: \(top.item.title) (\(top.plays)×)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 8)
+                }
+                .buttonStyle(.plain)
+                .disabled(songs.isEmpty)
+            }
+        }
+    }
+
+    /// "2026-09" as "September 2026".
+    static func title(_ month: String) -> String {
+        let parts = month.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 2, let date = Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: 1)) else {
+            return month
+        }
+        return date.formatted(.dateTime.month(.wide).year())
     }
 }
