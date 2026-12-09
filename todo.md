@@ -60,7 +60,9 @@ check gets a fix build before anything new.
   list on a playlist and Liked songs; "Play my <artist> songs in Music App"; leave an hour-long
   mix halfway, play another song, then the mix again: it carries on (and shows −15/+30 s);
   play a playlist in order, stop part way, reopen it: Continue: <song>; sort Library's
-  playlists; an artist's liked songs Download.
+  playlists; an artist's liked songs Download; Stats → Months (after a month changes); a
+  playlist's Choose cover photo; Edit in a playlist, pick three songs, Add to queue and Remove
+  (Undo); the player's Next line.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the

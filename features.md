@@ -26,7 +26,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   scrubbing (WebKit's controls for the page; the app's own stay as a Tests comparison).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
   haptic), like, scrubber, shuffle, previous, play/pause, next, repeat (off, all, one), output
-  picker, queue, today's removed-ad count, sleep timer (15–90 minutes, end of the song, after 3 or 5 songs, or the end of the phone
+  picker, queue, the next song (queued or the phone list's; opens the queue), today's
+  removed-ad count, sleep timer (15–90 minutes, end of the song, after 3 or 5 songs, or the end of the phone
   list playing; while it runs, Add 10 minutes or One more song), car
   mode (large type, three big buttons, swipe to skip, screen kept awake) and private session.
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
@@ -132,20 +133,24 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   mini player for six seconds; it puts them back in their places.
 - **Phone playlists:** create, rename, reorder, remove, delete (asks first), pin to the top,
   sorted in Library by your order, recently played, recently changed or name (kept),
-  duplicate, four-artwork covers, total length, find and sort inside (title, artist or your
+  duplicate, four-artwork covers or your own cover photo (More → Choose cover photo; kept in
+  the library file), Edit to pick several songs (play next, queue, add to another playlist,
+  remove with Undo), total length, find and sort inside (title, artist or your
   order), and Suggested songs: YouTube Music's radios for three of its songs (newest additions
   first), taken in turn, without songs already in it or hidden; + adds one, Refresh fetches more.
   More → Share song list (the name, then numbered "Title – Artist" lines) and Remove duplicates
   (later copies: the same song, or the same title by the same main artist; with Undo).
 - **Plays** are kept 90 days on the phone for Recently played, stats, mixes and Resume; there is
   no History page (hidden, as Home's Recently played shows the same), and Settings → Your
-  library → Clear listening history clears them (asks first).
+  library → Clear listening history clears them and the months (asks first).
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;
   the artists played most and the ones followed.
 - **Your stats:** minutes, plays, streak, artists, a bar per day, busiest hour, the listening
   clock (plays per hour), top songs and artists for 7, 30 or 90 days (play, shuffle or save the top 50 as a
   playlist), and Your week (minutes
-  against last week, top song and artist, artists new this week, streak).
+  against last week, top song and artist, artists new this week, streak). **Months** keep
+  listening past the 90 days: plays leaving the history fold into their month (plays, minutes,
+  top 50 songs, top 20 artists; in backups); each month plays or saves its top songs.
 - **Import from Spotify** (Library → +): pick `YourLibrary.json` and the `Playlist…json` files
   of a Spotify account-data export; each song is found on YouTube Music by title and artist,
   liked songs join Liked songs and each playlist becomes a phone playlist. It runs on when the
