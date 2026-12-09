@@ -1,17 +1,17 @@
 # Setup
 
-Current: build 25 (0.18.0) from `e53f724`, release `build-25`, in
-`../final-ipas/music-app/testing/`: `MusicApp-0.18.0-25-e53f7246248f.ipa` (SHA-256
-`0c5c636b…120195`, staged in Downloads) and `…-controls.ipa` (`59ac22fd…291e4a`), dSYM UUID
-`377EE6E6-D7A6-3887-B62E-BAD9E8DC385B`; CI checks (including Apple's decoder playing the
+Current: build 26 (0.19.0) from `3382e6a`, release `build-26`, in
+`../final-ipas/music-app/testing/`: `MusicApp-0.19.0-26-3382e6acbd39.ipa` (SHA-256
+`1b54b9cb…322b9c`, staged in Downloads) and `…-controls.ipa` (`e7ab7a23…72c429`), dSYM UUID
+`7CE9AB1A-9FCF-3744-8502-28D14017CCFE`; CI checks (including Apple's decoder playing the
 repackaged Opus fixture) and the downloaded checksums pass. On the phone (iOS 27), with earlier
 builds: the page loads, the spare account signs in, songs keep playing with *Silent keep-alive
 audio* on, the core checks (ads, locked playback, lock-screen buttons, staying signed in) pass,
 and whole songs saved from the page, repackaged as CAF, play in airplane mode (build 16).
 Build 25's downloads (with Smart downloads and Storage), offline mode, data saver, See all,
 hidden artists, Undo, Share lyrics, Resume on reconnect, the kept queue, sleep by songs, play
-counts, Play my downloads, whole-list actions, Find and the mini player menu await the checks
-in `todo.md`.
+counts, Play my downloads, whole-list actions, Find, the mini player menu, liked mixes,
+duplicates, song lists, Siri by artist and long mixes await the checks in `todo.md`.
 
 ## Identity
 
