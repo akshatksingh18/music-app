@@ -64,7 +64,7 @@ struct HomeView: View {
     @ViewBuilder
     private var yourDownloads: some View {
         let items = player.downloads.items
-        SectionHeader("Your downloads") {
+        SectionHeader(title: "Your downloads") {
             if !items.isEmpty { NavigationLink("See all", value: Route.downloads) }
         }
         if items.isEmpty {

@@ -103,6 +103,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Library (on the phone)
 
 - **Liked songs:** search (title, artist, album) and sort (recently liked, title, artist).
+- **Undo:** unliking, taking songs out of a playlist and deleting a playlist show Undo above the
+  mini player for six seconds; it puts them back in their places.
 - **Phone playlists:** create, rename, reorder, remove, delete (asks first), pin to the top,
   duplicate, four-artwork covers, total length, find and sort inside (title, artist or your
   order), and Suggested songs: YouTube Music's radios for three of its songs (newest additions

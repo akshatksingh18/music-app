@@ -39,6 +39,7 @@ struct RootView: View {
                 notice("YouTube Music did not load", detail: player.loadError ?? "", action: ("Try again", { player.reload() }))
             }
         }
+        .overlay(alignment: .bottom) { UndoToast().padding(.bottom, 124) }
         .sheet(isPresented: $screens.showPlayer) { PlayerView() }
         .sheet(isPresented: $screens.showSettings) { SettingsView() }
         // The song's artist and album links and lyrics tab, for its menus and the player.

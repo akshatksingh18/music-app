@@ -11,6 +11,15 @@ final class LibraryStore {
     /// The library changed and was saved (downloaded lists follow it). Set by MusicService.
     @ObservationIgnored var onChange: (() -> Void)?
 
+    /// The last removal, offered for a few seconds as Undo at the bottom of the screen.
+    private(set) var undoNote: UndoNote?
+
+    struct UndoNote: Identifiable {
+        let id = UUID()
+        let message: String
+        let change: LibraryChange
+    }
+
     @ObservationIgnored private let fileURL: URL
 
     init() {
@@ -34,8 +43,35 @@ final class LibraryStore {
     func isLiked(_ videoId: String?) -> Bool { library.isLiked(videoId) }
 
     func toggleLike(_ item: MediaItem) {
-        library.toggleLike(item)
+        if let videoId = item.videoId, library.isLiked(videoId) {
+            offerUndo(library.unlike([videoId]), "Removed from liked songs")
+        } else {
+            library.toggleLike(item)
+        }
         save()
+    }
+
+    /// Puts back what the last removal took out.
+    func undoLast() {
+        guard let note = undoNote else { return }
+        undoNote = nil
+        library.undo(note.change, at: Date())
+        save()
+    }
+
+    func dismissUndo(_ id: UUID) {
+        if undoNote?.id == id { undoNote = nil }
+    }
+
+    private func offerUndo(_ change: LibraryChange?, _ message: String) {
+        guard let change else { return }
+        undoNote = UndoNote(message: message, change: change)
+    }
+
+    private func removalMessage(_ change: LibraryChange?, from id: UUID) -> String {
+        let name = playlist(id)?.name ?? "the playlist"
+        guard case .removedFromPlaylist(_, let placed) = change, placed.count > 1 else { return "Removed from \(name)" }
+        return "Removed \(placed.count) songs from \(name)"
     }
 
     func recordPlay(_ item: MediaItem) {
@@ -81,7 +117,8 @@ final class LibraryStore {
     }
 
     func removeItems(at offsets: IndexSet, fromPlaylist id: UUID) {
-        library.removeItems(at: offsets, fromPlaylist: id, at: Date())
+        let change = library.removeUndoably(at: offsets, fromPlaylist: id, at: Date())
+        offerUndo(change, removalMessage(change, from: id))
         save()
     }
 
@@ -97,7 +134,8 @@ final class LibraryStore {
     }
 
     func deletePlaylist(_ id: UUID) {
-        library.deletePlaylist(id)
+        let name = playlist(id)?.name ?? "playlist"
+        offerUndo(library.deleteUndoably(id), "Deleted \(name)")
         save()
     }
 
@@ -153,7 +191,8 @@ final class LibraryStore {
     func playlist(_ id: UUID, contains videoId: String?) -> Bool { library.playlist(id, contains: videoId) }
 
     func remove(_ videoId: String, fromPlaylist id: UUID) {
-        library.remove(videoId, fromPlaylist: id, at: Date())
+        let change = library.removeUndoably(videoId, fromPlaylist: id, at: Date())
+        offerUndo(change, removalMessage(change, from: id))
         save()
     }
 
