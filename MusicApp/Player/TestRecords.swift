@@ -134,6 +134,9 @@ struct TestSettings: Codable, Equatable {
     var downloadOnMobileData = false
     /// Only downloaded songs play, even with a connection; downloading pauses.
     var offlineMode = false
+    /// Music paused by headphones, Bluetooth or the car going away plays again when they come
+    /// back within ten minutes.
+    var resumeOnReconnect = true
 
     private static let key = "testSettings"
 
@@ -148,6 +151,7 @@ struct TestSettings: Codable, Equatable {
         keepPlayedSongs = try values.decodeIfPresent(Bool.self, forKey: .keepPlayedSongs) ?? false
         downloadOnMobileData = try values.decodeIfPresent(Bool.self, forKey: .downloadOnMobileData) ?? false
         offlineMode = try values.decodeIfPresent(Bool.self, forKey: .offlineMode) ?? false
+        resumeOnReconnect = try values.decodeIfPresent(Bool.self, forKey: .resumeOnReconnect) ?? true
     }
 
     static func load(from defaults: UserDefaults = .standard) -> TestSettings {

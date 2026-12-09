@@ -64,6 +64,8 @@ final class PlayerController {
     @ObservationIgnored var observers: [NSObjectProtocol] = []
     @ObservationIgnored var timer: Timer?
     @ObservationIgnored var intent = PlaybackIntent()
+    /// Music paused by headphones or the car going away, to resume when they come back.
+    @ObservationIgnored var reconnect = ReconnectResume()
     @ObservationIgnored var watchdog = BackgroundWatchdog()
     @ObservationIgnored var backgroundRun: BackgroundRun
     @ObservationIgnored var lastStateAt: Date?

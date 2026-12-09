@@ -47,7 +47,8 @@ check gets a fix build before anything new.
   playlist and deleting a playlist puts it back in place; Share lyrics makes a card of the lines
   picked (try a bright and a dark cover) and shares it to Photos or Messages; Keep On repeat
   downloaded (Settings → Offline) downloads the On repeat songs on Wi-Fi, and a song played a
-  second time this month downloads too.
+  second time this month downloads too; with AirPods playing, put them in the case (it
+  pauses) and take them out within 10 minutes (it plays again), also with the phone locked.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the

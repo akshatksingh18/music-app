@@ -14,7 +14,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Plays on locked or in other apps:** undoes pauses and mutes the page did not ask for,
   keeps the app running with a silent loop, presses play when music stops on its own, and
   reopens the last song where it was if iOS ends the page. Pauses for headphones out, calls
-  that do not resume, and Akshat's own pauses (in-app presses count as his).
+  that do not resume, and Akshat's own pauses (in-app presses count as his). **Resume on
+  reconnect** (Settings, on by default): music paused by headphones, Bluetooth or the car going
+  away plays again when they come back within 10 minutes, unless he pressed play or pause
+  between; the phone speaker or AirPlay never resumes it.
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing (WebKit's controls for the page; the app's own stay as a Tests comparison).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light

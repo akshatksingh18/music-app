@@ -28,14 +28,20 @@ extension PlayerController {
         if command == .previous, onPrevious?() == true { return }
         // A saved song's presses are its own; they must not ask the page's layers to resume.
         if saved.isActive {
+            if [.play, .pause, .toggle].contains(command) { reconnect.userActed() }
             send(command)
             return
         }
         switch command {
-        case .pause: intent.userPaused()
-        case .play: intent.userPlayed(now: Date())
+        case .pause:
+            intent.userPaused()
+            reconnect.userActed()
+        case .play:
+            intent.userPlayed(now: Date())
+            reconnect.userActed()
         case .toggle:
             if state.isPlaying { intent.userPaused() } else { intent.userPlayed(now: Date()) }
+            reconnect.userActed()
         default: break
         }
         send(command)
@@ -97,11 +103,26 @@ extension PlayerController {
     }
 
     /// Headphones or a Bluetooth speaker gone: pause, as every music app does, rather than let
-    /// the background resume carry on through the phone speaker.
+    /// the background resume carry on through the phone speaker. Headphones, Bluetooth or the
+    /// car back soon after: play again (`ReconnectResume`).
     private func routeChanged(reason: UInt?) {
-        guard let reason, AVAudioSession.RouteChangeReason(rawValue: reason) == .oldDeviceUnavailable else { return }
-        intent.userPaused()
-        send(.pause)
-        record("Headphones or speaker disconnected; paused")
+        guard let reason, let change = AVAudioSession.RouteChangeReason(rawValue: reason) else { return }
+        switch change {
+        case .oldDeviceUnavailable:
+            reconnect.disconnected(wasPlaying: state.isPlaying, now: Date())
+            intent.userPaused()
+            send(.pause)
+            record("Headphones or speaker disconnected; paused")
+        case .newDeviceAvailable:
+            let port = AVAudioSession.sharedInstance().currentRoute.outputs.first?.portType.rawValue ?? ""
+            guard reconnect.connected(portType: port, enabled: settings.resumeOnReconnect, now: Date()) else { return }
+            record("Headphones or car reconnected; resuming")
+            activateAudioSession()
+            intent.userPlayed(now: Date())
+            send(.play)
+            tick()
+        default:
+            break
+        }
     }
 }

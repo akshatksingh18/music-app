@@ -65,6 +65,10 @@ struct SettingsView: View {
         return Section {
             Toggle("Remove ads", isOn: binding(\.adRemoval))
             Toggle("Keep playing when locked", isOn: binding(\.keepAlive))
+            Toggle(isOn: binding(\.resumeOnReconnect)) {
+                Text("Resume when headphones reconnect")
+                Text("Also Bluetooth and the car, within 10 minutes of the pause")
+            }
             Toggle("App's own lock-screen controls", isOn: binding(\.ownLockScreen))
             LabeledContent("Ads removed today", value: "\(today.removed)")
             LabeledContent("Ads that still started today", value: "\(today.played)")
