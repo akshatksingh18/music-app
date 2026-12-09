@@ -52,7 +52,9 @@ check gets a fix build before anything new.
   reopen and tap Resume: the song carries on, the queued song comes next, then the playlist;
   sleep timer After 3 songs pauses at the end of the third, End of <list> at the list's last
   song; a song's menu starts with its play count; Downloads → Storage lists space per list and
-  removes downloads not played in 90 days; "Play my downloads in Music App" in airplane mode.
+  removes downloads not played in 90 days; "Play my downloads in Music App" in airplane mode;
+  an album's menu: Play next, Add to queue, Add songs to playlist, Like all songs (each with a
+  notice); Find on a long playlist; long-press the mini player for the song's menu.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the

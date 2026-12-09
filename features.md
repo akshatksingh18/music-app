@@ -6,7 +6,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - YouTube Music's mobile site runs in the app, signed in with a spare Google account, behind
   dark native screens with a teal accent: Home, Search and Library tabs and a mini player above
-  the tab bar (shows the progress line; swipe left or right to skip; with nothing playing it
+  the tab bar (shows the progress line; swipe left or right to skip; long-press for the song's
+  menu; with nothing playing it
   resumes the last song at the position it stopped, from the start if within 8 s of the end).
 - **Ads removed** in four layers (`architecture.md`), switchable for comparison.
 - **Data saver:** the page's player is asked for its lowest video quality, since the video is
@@ -101,8 +102,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   playlists, artists, videos) and filters for songs, albums, artists and playlists.
 - **Album and playlist pages:** artwork, artist link, year and length, Play, Shuffle and
   Download, the whole track list (a long playlist's later tracks fill in after the first ones,
-  up to 5,000; tap a track to play the list from it), the shelves under it, and Save to Library
-  (kept on the phone; the account is not changed).
+  up to 5,000; tap a track to play the list from it; lists of 15 or more have Find, matching
+  every word in title, artist or album), the shelves under it, and Save to Library (kept on the
+  phone; the account is not changed). The menu of an album or playlist (on its page or in any
+  list) also has Play next and Add to queue for all its songs (up to 500 queued; with nothing
+  playing it plays the list), Add songs to playlist (or a new playlist named after it) and Like
+  all songs; a short notice at the bottom confirms each.
 - **Artist pages:** photo, Shuffle and Mix, top five songs (All opens the full list), albums,
   singles, videos, similar artists, plays here, and Follow (followed artists come first in
   Library → Artists and feed Home's new releases).
