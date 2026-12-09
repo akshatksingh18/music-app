@@ -137,6 +137,8 @@ struct TestSettings: Codable, Equatable {
     /// Music paused by headphones, Bluetooth or the car going away plays again when they come
     /// back within ten minutes.
     var resumeOnReconnect = true
+    /// Tracks of 20 minutes or more (mixes, talks) carry on where they were left.
+    var rememberLongPlaces = true
 
     private static let key = "testSettings"
 
@@ -152,6 +154,7 @@ struct TestSettings: Codable, Equatable {
         downloadOnMobileData = try values.decodeIfPresent(Bool.self, forKey: .downloadOnMobileData) ?? false
         offlineMode = try values.decodeIfPresent(Bool.self, forKey: .offlineMode) ?? false
         resumeOnReconnect = try values.decodeIfPresent(Bool.self, forKey: .resumeOnReconnect) ?? true
+        rememberLongPlaces = try values.decodeIfPresent(Bool.self, forKey: .rememberLongPlaces) ?? true
     }
 
     static func load(from defaults: UserDefaults = .standard) -> TestSettings {
@@ -189,6 +192,21 @@ struct EventLog {
     mutating func clear(in defaults: UserDefaults = .standard) {
         lines = []
         defaults.removeObject(forKey: Self.key)
+    }
+}
+
+extension LongPlaces {
+    private static let key = "longPlaces"
+
+    static func load(from defaults: UserDefaults = .standard) -> LongPlaces {
+        guard let data = defaults.data(forKey: key), let places = try? JSONDecoder().decode(LongPlaces.self, from: data) else {
+            return LongPlaces()
+        }
+        return places
+    }
+
+    func save(to defaults: UserDefaults = .standard) {
+        if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key) }
     }
 }
 

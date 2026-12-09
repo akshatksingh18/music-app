@@ -127,6 +127,11 @@ extension PlayerController {
             lastRecordedTrackKey = new.trackKey
             if let videoId = item.videoId { downloads.played(videoId) }
             onTrackStarted?(item)
+            // A long mix left part way carries on there (Resume's own place comes first).
+            if settings.rememberLongPlaces, pendingSeek == nil, let videoId = item.videoId, let place = longPlaces.place(of: videoId) {
+                pendingSeek = (videoId, place)
+                record("Carrying on a long track at \(Int(place) / 60) min")
+            }
         }
         if let pending = pendingSeek, new.videoId == pending.videoId, new.duration > 0, !new.adShowing {
             pendingSeek = nil
@@ -150,6 +155,10 @@ extension PlayerController {
         if now.timeIntervalSince(resumeSavedAt) >= 10 || !new.isPlaying {
             resumeSavedAt = now
             ResumePoint(item: item, playlistId: new.playlistId, position: new.position, at: now).save()
+            if settings.rememberLongPlaces, !new.adShowing,
+               longPlaces.note(videoId: videoId, position: new.position, duration: new.duration, at: now) {
+                longPlaces.save()
+            }
         }
     }
 

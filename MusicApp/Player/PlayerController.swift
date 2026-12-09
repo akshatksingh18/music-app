@@ -74,6 +74,8 @@ final class PlayerController {
     @ObservationIgnored var restorePoint: RestorePoint?
     @ObservationIgnored var pendingRestore: RestorePoint?
     @ObservationIgnored var pendingSeek: (videoId: String, position: Double)?
+    /// Where long mixes were left (`LongPlaces`), to carry on there.
+    @ObservationIgnored var longPlaces = LongPlaces.load()
     @ObservationIgnored var listenedVideoId: String?
     @ObservationIgnored var resumeSavedAt = Date.distantPast
     @ObservationIgnored var crashRecorder: CrashRecorder?

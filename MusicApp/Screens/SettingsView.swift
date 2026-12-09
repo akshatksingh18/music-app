@@ -69,6 +69,10 @@ struct SettingsView: View {
                 Text("Resume when headphones reconnect")
                 Text("Also Bluetooth and the car, within 10 minutes of the pause")
             }
+            Toggle(isOn: binding(\.rememberLongPlaces)) {
+                Text("Carry on long mixes where you left off")
+                Text("Tracks of 20 minutes or more")
+            }
             Toggle("App's own lock-screen controls", isOn: binding(\.ownLockScreen))
             LabeledContent("Ads removed today", value: "\(today.removed)")
             LabeledContent("Ads that still started today", value: "\(today.played)")
