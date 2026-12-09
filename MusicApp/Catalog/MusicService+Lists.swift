@@ -19,14 +19,22 @@ extension MusicService {
             guard let tracks = await tracks(of: item) else { return library.notify("\(item.title) did not load") }
             let songs = library.library.playable(tracks)
             guard !songs.isEmpty else { return library.notify("\(item.title) has no songs to play") }
-            if player.state.title.isEmpty {
-                play(list: songs, startingAt: 0, name: item.title, source: item)
-                return
-            }
-            let added = next ? upNext.playNext(songs) : upNext.add(songs)
-            syncUpNext()
-            library.notify(next ? "\(Self.songs(added)) play next" : "Added \(Self.songs(added)) to the queue")
+            queue(songs: songs, name: item.title, source: item, next: next)
         }
+    }
+
+    /// Puts songs after the song playing (`next`) or at the end of the queue; with nothing
+    /// playing, plays them.
+    func queue(songs: [MediaItem], name: String, source: MediaItem? = nil, next: Bool) {
+        let songs = library.library.playable(songs)
+        guard !songs.isEmpty else { return }
+        if player.state.title.isEmpty {
+            play(list: songs, startingAt: 0, name: name, source: source)
+            return
+        }
+        let added = next ? upNext.playNext(songs) : upNext.add(songs)
+        syncUpNext()
+        library.notify(next ? "\(Self.songs(added)) play next" : "Added \(Self.songs(added)) to the queue")
     }
 
     /// Adds a list's songs to a phone playlist, or to a new one named after it (`playlist` nil).

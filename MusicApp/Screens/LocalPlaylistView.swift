@@ -22,12 +22,15 @@ struct LocalPlaylistView: View {
     @State private var suggestionsNote: String?
     @State private var loadingSuggestions = false
     @State private var added = 0
+    @State private var editMode: EditMode = .inactive
+    /// Songs picked while editing (their IDs), for the actions bar.
+    @State private var selection = Set<String>()
 
     var body: some View {
         if let playlist = library.playlist(id) {
             let shown = arranged(playlist.items)
             let editable = order == .custom && filter.trimmingCharacters(in: .whitespaces).isEmpty && !downloadedOnly
-            List {
+            List(selection: $selection) {
                 HStack(spacing: 14) {
                     PlaylistCover(items: playlist.items, size: 96)
                     VStack(alignment: .leading, spacing: 4) {
@@ -61,8 +64,12 @@ struct LocalPlaylistView: View {
                 }
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
                     ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
-                        music.play(list: shown, startingAt: index, name: playlist.name, source: .phoneList(playlist))
+                        // While editing, a tap picks the row (the list's own selection).
+                        if !editMode.isEditing {
+                            music.play(list: shown, startingAt: index, name: playlist.name, source: .phoneList(playlist))
+                        }
                     }
+                    .tag(item.id)
                     .opacity(library.isBlocked(item) ? 0.45 : 1)
                     .queueSwipes(item, music)
                 }
@@ -76,6 +83,11 @@ struct LocalPlaylistView: View {
                 }
             }
             .listStyle(.plain)
+            .environment(\.editMode, $editMode)
+            .safeAreaInset(edge: .top) {
+                if editMode.isEditing { selectionBar(playlist) }
+            }
+            .onChange(of: editMode.isEditing) { _, editing in if !editing { selection = [] } }
             .task(id: playlist.items.isEmpty) {
                 if suggestions.isEmpty, !playlist.items.isEmpty { await loadSuggestions(playlist) }
             }
@@ -89,7 +101,12 @@ struct LocalPlaylistView: View {
             .navigationTitle(playlist.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { EditButton().disabled(!editable) }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(editMode.isEditing ? "Done" : "Edit") {
+                        withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                    }
+                    .fontWeight(editMode.isEditing ? .bold : .regular)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("More", systemImage: "ellipsis.circle") {
                         Button("Rename", systemImage: "pencil") {
@@ -201,6 +218,43 @@ struct LocalPlaylistView: View {
                 return byArtist == .orderedSame ? $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending : byArtist == .orderedAscending
             }
         }
+    }
+
+    /// While editing: pick songs (tap or the circles), then queue them, add them to another
+    /// playlist or remove them (with Undo).
+    private func selectionBar(_ playlist: LocalPlaylist) -> some View {
+        let picked = playlist.items.filter { selection.contains($0.id) }
+        return HStack(spacing: 18) {
+            Text(picked.isEmpty ? "Pick songs" : "\(picked.count) picked")
+                .font(.subheadline.bold())
+            Spacer()
+            Group {
+                Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") {
+                    music.queue(songs: picked, name: playlist.name, next: true)
+                }
+                Button("Add to queue", systemImage: "text.append") {
+                    music.queue(songs: picked, name: playlist.name, next: false)
+                }
+                Menu("Add to playlist", systemImage: "text.badge.plus") {
+                    ForEach(library.library.orderedPlaylists.filter { $0.id != id }) { other in
+                        Button(other.name) {
+                            let added = library.add(picked, toPlaylist: other.id)
+                            library.notify("Added \(MusicService.songs(added)) to \(other.name)")
+                        }
+                    }
+                }
+                Button("Remove", systemImage: "trash", role: .destructive) {
+                    let offsets = IndexSet(playlist.items.indices.filter { selection.contains(playlist.items[$0].id) })
+                    library.removeItems(at: offsets, fromPlaylist: id)
+                    selection = []
+                }
+            }
+            .labelStyle(.iconOnly)
+            .disabled(picked.isEmpty)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.bar)
     }
 
     private func summary(_ items: [MediaItem]) -> String {
