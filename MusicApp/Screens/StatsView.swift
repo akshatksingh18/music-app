@@ -138,8 +138,20 @@ struct StatsView: View {
     @ViewBuilder
     private func topSongs(_ stats: ListeningStats) -> some View {
         let songs = Array(stats.topSongs.prefix(10))
+        // Play and Save take the top 50 of the period; the list shows ten.
+        let top = library.library.playable(stats.topSongs.prefix(50).map(\.item))
+        let name = "Top songs, \(period.title)"
         SectionHeader(title: "Top songs") {
-            Button("Play") { music.play(list: songs.map(\.item), startingAt: 0, name: "Top songs, \(period.title)") }
+            Menu("Play") {
+                Button("Play top \(top.count)", systemImage: "play.fill") { music.play(list: top, startingAt: 0, name: name) }
+                Button("Shuffle top \(top.count)", systemImage: "shuffle") { music.shuffle(list: top, name: name) }
+                Button("Save as playlist", systemImage: "text.badge.plus") {
+                    let title = "Top songs, " + Date().formatted(.dateTime.month(.abbreviated).year())
+                    library.createPlaylist(named: title, items: top)
+                    library.notify("Saved \(MusicService.songs(top.count)) as \(title)")
+                }
+            }
+            .disabled(top.isEmpty)
         }
         ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
             HStack(spacing: 10) {
