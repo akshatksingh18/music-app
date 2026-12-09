@@ -1,4 +1,5 @@
 import MusicCore
+import PhotosUI
 import SwiftUI
 
 /// A playlist on the phone: play, shuffle, find, sort, reorder, remove, rename, pin, duplicate,
@@ -25,6 +26,8 @@ struct LocalPlaylistView: View {
     @State private var editMode: EditMode = .inactive
     /// Songs picked while editing (their IDs), for the actions bar.
     @State private var selection = Set<String>()
+    @State private var pickingCover = false
+    @State private var coverPick: PhotosPickerItem?
 
     var body: some View {
         if let playlist = library.playlist(id) {
@@ -32,7 +35,7 @@ struct LocalPlaylistView: View {
             let editable = order == .custom && filter.trimmingCharacters(in: .whitespaces).isEmpty && !downloadedOnly
             List(selection: $selection) {
                 HStack(spacing: 14) {
-                    PlaylistCover(items: playlist.items, size: 96)
+                    PlaylistCover(items: playlist.items, cover: playlist.cover, size: 96)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(playlist.name).font(.title3.bold()).lineLimit(2)
                         Text(summary(playlist.items)).font(.footnote).foregroundStyle(.secondary)
@@ -88,6 +91,17 @@ struct LocalPlaylistView: View {
                 if editMode.isEditing { selectionBar(playlist) }
             }
             .onChange(of: editMode.isEditing) { _, editing in if !editing { selection = [] } }
+            // A photo from the library (no permission needed), cropped square and kept small.
+            .photosPicker(isPresented: $pickingCover, selection: $coverPick, matching: .images)
+            .onChange(of: coverPick) { _, pick in
+                guard let pick else { return }
+                Task {
+                    if let data = try? await pick.loadTransferable(type: Data.self), let cover = Self.coverJPEG(data) {
+                        library.setCover(cover, ofPlaylist: id)
+                    }
+                    coverPick = nil
+                }
+            }
             .task(id: playlist.items.isEmpty) {
                 if suggestions.isEmpty, !playlist.items.isEmpty { await loadSuggestions(playlist) }
             }
@@ -118,6 +132,10 @@ struct LocalPlaylistView: View {
                         }
                         Button("Duplicate", systemImage: "plus.square.on.square") {
                             if let copy = library.duplicatePlaylist(id) { screens.open(.localPlaylist(copy)) }
+                        }
+                        Button("Choose cover photo", systemImage: "photo") { pickingCover = true }
+                        if playlist.cover != nil {
+                            Button("Remove cover photo", systemImage: "photo.badge.minus") { library.setCover(nil, ofPlaylist: id) }
                         }
                         ShareLink(item: LocalLibrary.shareText(name: playlist.name, items: playlist.items)) {
                             Label("Share song list", systemImage: "square.and.arrow.up")
@@ -257,6 +275,20 @@ struct LocalPlaylistView: View {
         .background(.bar)
     }
 
+    /// A photo cropped to a 600-pixel square JPEG.
+    static func coverJPEG(_ data: Data) -> Data? {
+        guard let image = UIImage(data: data) else { return nil }
+        let side: CGFloat = 600
+        let scale = max(side / image.size.width, side / image.size.height)
+        let drawn = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let square = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
+            image.draw(in: CGRect(x: (side - drawn.width) / 2, y: (side - drawn.height) / 2, width: drawn.width, height: drawn.height))
+        }
+        return square.jpegData(compressionQuality: 0.8)
+    }
+
     private func summary(_ items: [MediaItem]) -> String {
         let seconds = items.reduce(0) { $0 + ($1.duration ?? 0) }
         let minutes = Int((seconds / 60).rounded())
@@ -268,9 +300,36 @@ struct LocalPlaylistView: View {
 /// A playlist's cover: four different artworks in a square, or the first one.
 struct PlaylistCover: View {
     let items: [MediaItem]
+    /// The playlist's own photo, shown instead of the artworks.
+    var cover: Data?
     let size: CGFloat
 
+    /// Decoded covers, so lists do not decode the JPEG on every redraw.
+    private static let decoded = NSCache<NSNumber, UIImage>()
+
     var body: some View {
+        if let cover, let image = Self.image(cover) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: size > 60 ? 10 : 6))
+                .accessibilityHidden(true)
+        } else {
+            artworks
+        }
+    }
+
+    private static func image(_ data: Data) -> UIImage? {
+        let key = NSNumber(value: data.hashValue)
+        if let image = decoded.object(forKey: key) { return image }
+        guard let image = UIImage(data: data) else { return nil }
+        decoded.setObject(image, forKey: key)
+        return image
+    }
+
+    @ViewBuilder
+    private var artworks: some View {
         var seen = Set<URL>()
         let art = Array(items.compactMap(\.thumbnail).filter { seen.insert($0).inserted }.prefix(4))
         if art.count == 4 {

@@ -47,3 +47,21 @@ final class PlaylistOrderTests: XCTestCase {
         XCTAssertEqual(library.orderedPlaylists(by: .played).map(\.name), ["cherry", "Apple", "banana"])
     }
 }
+
+/// A phone playlist's own cover photo.
+final class PlaylistCoverTests: XCTestCase {
+    func testSetRemoveAndReadOlderFiles() throws {
+        var library = LocalLibrary()
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let id = library.createPlaylist(named: "Road trip", at: start)
+        library.setCover(Data([1, 2, 3]), ofPlaylist: id, at: start.addingTimeInterval(5))
+        XCTAssertEqual(library.playlists.first?.cover, Data([1, 2, 3]))
+        XCTAssertEqual(library.playlists.first?.updated, start.addingTimeInterval(5))
+        let copy = try JSONDecoder().decode(LocalLibrary.self, from: JSONEncoder().encode(library))
+        XCTAssertEqual(copy.playlists.first?.cover, Data([1, 2, 3]), "the cover is kept in the library file and backups")
+        library.setCover(nil, ofPlaylist: id, at: start)
+        XCTAssertNil(library.playlists.first?.cover)
+        let old = #"{"id":"\#(id.uuidString)","name":"Old","items":[]}"#
+        XCTAssertNil(try JSONDecoder().decode(LocalPlaylist.self, from: Data(old.utf8)).cover)
+    }
+}

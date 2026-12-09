@@ -132,7 +132,7 @@ struct LibraryView: View {
         ForEach(library.library.orderedPlaylists(by: playlistOrder)) { playlist in
             NavigationLink(value: Route.localPlaylist(playlist.id)) {
                 LibraryRow(title: playlist.name, subtitle: (playlist.pinned ? "Pinned · " : "") + "\(playlist.items.count) songs · your playlist") {
-                    PlaylistCover(items: playlist.items, size: 56)
+                    PlaylistCover(items: playlist.items, cover: playlist.cover, size: 56)
                 }
             }
             .buttonStyle(.plain)

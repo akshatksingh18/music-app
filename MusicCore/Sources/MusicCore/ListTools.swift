@@ -58,3 +58,12 @@ extension LocalLibrary {
         return sorted.filter(\.pinned) + sorted.filter { !$0.pinned }
     }
 }
+
+extension LocalLibrary {
+    /// Sets or removes (nil) a phone playlist's own cover photo.
+    public mutating func setCover(_ data: Data?, ofPlaylist id: UUID, at date: Date) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        playlists[index].cover = data
+        playlists[index].updated = date
+    }
+}

@@ -152,7 +152,7 @@ struct HomeView: View {
             Image(systemName: "heart.fill").foregroundStyle(.white).frame(width: 52, height: 52).background(Color.appAccent)
                 .accessibilityHidden(true)
         } else if let id = item.phonePlaylistId, let playlist = library.playlist(id) {
-            PlaylistCover(items: playlist.items, size: 52)
+            PlaylistCover(items: playlist.items, cover: playlist.cover, size: 52)
         } else {
             Artwork(url: item.artwork(size: 200), size: 52, corner: 0, circle: false)
         }
@@ -238,7 +238,7 @@ struct HomeView: View {
                     ForEach(local) { playlist in
                         NavigationLink(value: Route.localPlaylist(playlist.id)) {
                             VStack(alignment: .leading, spacing: 4) {
-                                PlaylistCover(items: playlist.items, size: 120)
+                                PlaylistCover(items: playlist.items, cover: playlist.cover, size: 120)
                                 Text(playlist.name).font(.subheadline).lineLimit(1)
                                 Text("\(playlist.items.count) songs").font(.caption).foregroundStyle(.secondary)
                             }

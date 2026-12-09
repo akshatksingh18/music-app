@@ -236,6 +236,12 @@ final class LibraryStore {
         save()
     }
 
+    /// Sets or removes (nil) a playlist's own cover photo.
+    func setCover(_ data: Data?, ofPlaylist id: UUID) {
+        library.setCover(data, ofPlaylist: id, at: Date())
+        save()
+    }
+
     func togglePin(_ id: UUID) {
         library.togglePin(id)
         save()

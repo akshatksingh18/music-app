@@ -8,6 +8,8 @@ public struct LocalPlaylist: Codable, Hashable, Sendable, Identifiable {
     public var updated: Date
     /// Kept at the top of Library.
     public var pinned = false
+    /// Akshat's own cover photo (a small JPEG), in place of the four artworks.
+    public var cover: Data?
 
     public init(id: UUID = UUID(), name: String, items: [MediaItem] = [], updated: Date, pinned: Bool = false) {
         self.id = id
@@ -25,6 +27,7 @@ public struct LocalPlaylist: Codable, Hashable, Sendable, Identifiable {
         items = try container.decodeIfPresent([MediaItem].self, forKey: .items) ?? []
         updated = try container.decodeIfPresent(Date.self, forKey: .updated) ?? Date(timeIntervalSince1970: 0)
         pinned = try container.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
+        cover = try container.decodeIfPresent(Data.self, forKey: .cover)
     }
 }
 

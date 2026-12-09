@@ -186,7 +186,7 @@ struct SearchView: View {
             ForEach(playlists) { playlist in
                 NavigationLink(value: Route.localPlaylist(playlist.id)) {
                     HStack(spacing: 12) {
-                        PlaylistCover(items: playlist.items, size: 48)
+                        PlaylistCover(items: playlist.items, cover: playlist.cover, size: 48)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(playlist.name).lineLimit(1)
                             Text("Your playlist · \(playlist.items.count) songs").font(.footnote).foregroundStyle(.secondary)
