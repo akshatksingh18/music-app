@@ -30,3 +30,20 @@ final class ListToolsTests: XCTestCase {
         XCTAssertEqual(text, "Road trip (2 songs)\n1. Halo – Beyoncé\n2. Untitled")
     }
 }
+
+/// Library's playlist sort.
+final class PlaylistOrderTests: XCTestCase {
+    func testPinnedFirstThenEachOrder() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        var library = LocalLibrary()
+        let a = LocalPlaylist(name: "banana", updated: start)
+        let b = LocalPlaylist(name: "Apple", updated: start.addingTimeInterval(20))
+        let c = LocalPlaylist(name: "cherry", updated: start.addingTimeInterval(10), pinned: true)
+        library.playlists = [a, b, c]
+        library.recentLists = [MediaItem(kind: .playlist, title: "Apple", browseId: LocalLibrary.phoneListId(b.id))]
+        XCTAssertEqual(library.orderedPlaylists(by: .custom).map(\.name), ["cherry", "banana", "Apple"])
+        XCTAssertEqual(library.orderedPlaylists(by: .name).map(\.name), ["cherry", "Apple", "banana"])
+        XCTAssertEqual(library.orderedPlaylists(by: .updated).map(\.name), ["cherry", "Apple", "banana"])
+        XCTAssertEqual(library.orderedPlaylists(by: .played).map(\.name), ["cherry", "Apple", "banana"])
+    }
+}

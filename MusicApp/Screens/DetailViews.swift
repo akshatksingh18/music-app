@@ -254,9 +254,12 @@ struct ArtistView: View {
         if !songs.isEmpty {
             let name = "\(page.name): your liked songs"
             SectionHeader(title: "Your liked songs") {
-                Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: songs, name: name) }
-                    .labelStyle(.iconOnly)
-                    .accessibilityLabel("Shuffle your liked songs by \(page.name)")
+                HStack(spacing: 16) {
+                    DownloadButton(tracks: songs)
+                    Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: songs, name: name) }
+                        .labelStyle(.iconOnly)
+                        .accessibilityLabel("Shuffle your liked songs by \(page.name)")
+                }
             }
             ForEach(Array(songs.prefix(showAllLiked ? songs.count : 5).enumerated()), id: \.offset) { index, song in
                 ItemRow(item: song, isCurrent: false) { music.play(list: songs, startingAt: index, name: name) }

@@ -152,6 +152,22 @@ struct PlayerView: View {
                 HStack {
                     Text(formatTime(shown))
                     Spacer()
+                    // Long mixes and talks: jump back 15 s or on 30 s.
+                    if state.duration >= LongPlaces.minimumLength, !state.adShowing {
+                        HStack(spacing: 28) {
+                            Button("Back 15 seconds", systemImage: "gobackward.15") {
+                                player.control(.seek(max(player.position(at: Date()) - 15, 0)))
+                            }
+                            Button("Forward 30 seconds", systemImage: "goforward.30") {
+                                player.control(.seek(min(player.position(at: Date()) + 30, state.duration - 1)))
+                            }
+                        }
+                        .labelStyle(.iconOnly)
+                        .font(.title3)
+                        .foregroundStyle(.primary)
+                        .buttonStyle(.plain)
+                        Spacer()
+                    }
                     Text("-" + formatTime(max(state.duration - shown, 0)))
                 }
                 .font(.caption.monospacedDigit())

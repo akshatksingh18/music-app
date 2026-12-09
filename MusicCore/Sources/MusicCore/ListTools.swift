@@ -29,3 +29,32 @@ extension LocalLibrary {
         return ([name + " (\(songs.count) song\(songs.count == 1 ? "" : "s"))"] + lines).joined(separator: "\n")
     }
 }
+
+/// How Library sorts the phone playlists (pinned ones stay first).
+public enum PlaylistOrder: String, CaseIterable, Sendable {
+    case custom = "Your order", played = "Recently played", updated = "Recently changed", name = "Name"
+}
+
+extension LocalLibrary {
+    /// The phone playlists, pinned first, each part in `order`.
+    public func orderedPlaylists(by order: PlaylistOrder) -> [LocalPlaylist] {
+        let sorted: [LocalPlaylist]
+        switch order {
+        case .custom:
+            sorted = playlists
+        case .played:
+            // By place in Jump back in's recent lists; never played ones after, in their order.
+            let rank = Dictionary(recentLists.enumerated().compactMap { index, item in item.browseId.map { ($0, index) } },
+                                  uniquingKeysWith: { first, _ in first })
+            sorted = playlists.enumerated().sorted { a, b in
+                let ra = rank[Self.phoneListId(a.element.id)] ?? Int.max, rb = rank[Self.phoneListId(b.element.id)] ?? Int.max
+                return ra != rb ? ra < rb : a.offset < b.offset
+            }.map { $0.element }
+        case .updated:
+            sorted = playlists.sorted { $0.updated > $1.updated }
+        case .name:
+            sorted = playlists.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        }
+        return sorted.filter(\.pinned) + sorted.filter { !$0.pinned }
+    }
+}

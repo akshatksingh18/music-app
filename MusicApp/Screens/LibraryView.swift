@@ -12,6 +12,7 @@ struct LibraryView: View {
     @Environment(AppScreens.self) private var screens
 
     @State private var section: Part = .playlists
+    @AppStorage("playlistOrder") private var playlistOrder: PlaylistOrder = .custom
     @State private var savedPlaylists: [MediaItem] = []
     @State private var savedAlbums: [MediaItem] = []
     @State private var albumsProblem: String?
@@ -113,7 +114,22 @@ struct LibraryView: View {
             }
         }
         .buttonStyle(.plain)
-        ForEach(library.library.orderedPlaylists) { playlist in
+        if library.library.playlists.count > 1 {
+            HStack {
+                Text("Your playlists").font(.subheadline.bold())
+                Spacer()
+                Menu {
+                    Picker("Sort playlists", selection: $playlistOrder) {
+                        ForEach(PlaylistOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                } label: {
+                    Label(playlistOrder.rawValue, systemImage: "arrow.up.arrow.down").font(.footnote)
+                }
+                .accessibilityLabel("Sort playlists: \(playlistOrder.rawValue)")
+            }
+            .padding(.top, 12)
+        }
+        ForEach(library.library.orderedPlaylists(by: playlistOrder)) { playlist in
             NavigationLink(value: Route.localPlaylist(playlist.id)) {
                 LibraryRow(title: playlist.name, subtitle: (playlist.pinned ? "Pinned · " : "") + "\(playlist.items.count) songs · your playlist") {
                     PlaylistCover(items: playlist.items, size: 56)
