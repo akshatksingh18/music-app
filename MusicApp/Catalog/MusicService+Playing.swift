@@ -141,11 +141,22 @@ extension MusicService {
             return state.title
         }
         if let point = resumePoint, let videoId = point.item.videoId {
-            upNext.endContext()
             playAnyway = videoId
             let nearEnd = point.item.duration.map { point.position > $0 - 8 } ?? false
-            player.play(videoId: videoId, playlistId: point.playlistId ?? point.item.radioPlaylistId, startAt: nearEnd ? 0 : point.position)
-            playingFrom = "Where you left off"
+            // The phone list and queue playing when the app closed come back with their song;
+            // otherwise the song plays with its radio.
+            if let saved = Self.loadUpNext(), saved.isPhoneList || !saved.queued.isEmpty,
+               upNext.restore(saved, resuming: videoId) {
+                // A phone list steps on by itself; queued songs alone come before the page's list.
+                let pageList = upNext.isPhoneList ? nil : point.playlistId ?? point.item.radioPlaylistId
+                player.play(videoId: videoId, playlistId: pageList, startAt: nearEnd ? 0 : point.position)
+                playingFrom = upNext.contextName ?? "Where you left off"
+                player.record("Resumed with \(upNext.contextName ?? "the queue") (\(upNext.queued.count + upNext.context.count) songs after)")
+            } else {
+                upNext.endContext()
+                player.play(videoId: videoId, playlistId: point.playlistId ?? point.item.radioPlaylistId, startAt: nearEnd ? 0 : point.position)
+                playingFrom = "Where you left off"
+            }
             syncUpNext()
             return point.item.title
         }
@@ -302,6 +313,7 @@ extension MusicService {
             return
         }
         upNext.nowPlaying(item)
+        saveUpNext()
         if isPrivate { setPrivate(true) }
         loopPhoneListIfRepeating()
     }
@@ -356,6 +368,18 @@ extension MusicService {
 
     func syncUpNext() {
         player.setUpNext(upNext.next)
+        saveUpNext()
+    }
+
+    private static let upNextKey = "upNext"
+
+    /// The phone list and queue, saved for Resume after a relaunch.
+    func saveUpNext() {
+        if let data = try? JSONEncoder().encode(upNext) { UserDefaults.standard.set(data, forKey: Self.upNextKey) }
+    }
+
+    static func loadUpNext() -> UpNext? {
+        UserDefaults.standard.data(forKey: upNextKey).flatMap { try? JSONDecoder().decode(UpNext.self, from: $0) }
     }
 
     func upNextStarted(_ videoId: String) {

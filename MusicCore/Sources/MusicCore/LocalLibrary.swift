@@ -344,7 +344,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
 
 /// What plays after the current song, ahead of the page's own queue: songs Akshat queued,
 /// then the rest of a list from the phone (liked songs, a local playlist) that is playing.
-public struct UpNext: Equatable, Sendable {
+public struct UpNext: Codable, Equatable, Sendable {
     /// "Play next" and "Add to queue", in order.
     public private(set) var queued: [MediaItem] = []
     /// The rest of the phone list playing, and its name.
@@ -431,6 +431,15 @@ public struct UpNext: Equatable, Sendable {
     public mutating func loopIfFinished() -> Bool {
         guard isPhoneList, context.isEmpty, !fullContext.isEmpty else { return false }
         context = fullContext
+        return true
+    }
+
+    /// After a relaunch, Resume brings back the saved phone list and queue when the song it
+    /// resumes is the one that was playing. Returns whether it did.
+    @discardableResult
+    public mutating func restore(_ saved: UpNext, resuming videoId: String) -> Bool {
+        guard saved.playing?.videoId == videoId else { return false }
+        self = saved
         return true
     }
 

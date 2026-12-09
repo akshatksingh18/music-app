@@ -51,7 +51,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   removes those not liked first, least recently played first; Remove download in a song's menu
   and Remove all in Settings.
 - **Queue:** the song playing, the app's queued songs (reorder, remove, clear), then the rest of
-  the phone list or YouTube Music's own queue (tap to jump); Save as playlist.
+  the phone list or YouTube Music's own queue (tap to jump); Save as playlist. The queued songs
+  and the phone list playing survive the app closing: Resume carries on with them (Previous and
+  Repeat all included) instead of the song's radio.
 - **Every song's menu:** play, play next, add to queue, start radio, like, add to playlist (with
   New playlist; a checkmark marks playlists that have it, and tapping one takes it out), go to
   album, go to artist (or More by the artist), share (a YouTube Music link), Never play this song

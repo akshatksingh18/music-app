@@ -48,7 +48,8 @@ check gets a fix build before anything new.
   picked (try a bright and a dark cover) and shares it to Photos or Messages; Keep On repeat
   downloaded (Settings → Offline) downloads the On repeat songs on Wi-Fi, and a song played a
   second time this month downloads too; with AirPods playing, put them in the case (it
-  pauses) and take them out within 10 minutes (it plays again), also with the phone locked.
+  pauses) and take them out within 10 minutes (it plays again), also with the phone locked; play a phone playlist, queue a song, swipe the app away,
+  reopen and tap Resume: the song carries on, the queued song comes next, then the playlist.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the
