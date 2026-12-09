@@ -18,7 +18,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   that do not resume, and Akshat's own pauses (in-app presses count as his). **Resume on
   reconnect** (Settings, on by default): music paused by headphones, Bluetooth or the car going
   away plays again when they come back within 10 minutes, unless he pressed play or pause
-  between; the phone speaker or AirPlay never resumes it.
+  between; the phone speaker or AirPlay never resumes it. **Long mixes carry on** (Settings, on
+  by default): a track of 20 minutes or more starts again where it was left (the last 30 kept;
+  played to its last minute, it starts over).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing (WebKit's controls for the page; the app's own stay as a Tests comparison).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
@@ -121,13 +123,16 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Library (on the phone)
 
-- **Liked songs:** search (title, artist, album) and sort (recently liked, title, artist).
+- **Liked songs:** search (title, artist, album) and sort (recently liked, title, artist); its
+  sort menu also has Share song list and Remove duplicates (as for phone playlists).
 - **Undo:** unliking, taking songs out of a playlist and deleting a playlist show Undo above the
   mini player for six seconds; it puts them back in their places.
 - **Phone playlists:** create, rename, reorder, remove, delete (asks first), pin to the top,
   duplicate, four-artwork covers, total length, find and sort inside (title, artist or your
   order), and Suggested songs: YouTube Music's radios for three of its songs (newest additions
   first), taken in turn, without songs already in it or hidden; + adds one, Refresh fetches more.
+  More → Share song list (the name, then numbered "Title – Artist" lines) and Remove duplicates
+  (later copies: the same song, or the same title by the same main artist; with Undo).
 - **Plays** are kept 90 days on the phone for Recently played, stats, mixes and Resume; there is
   no History page (hidden, as Home's Recently played shows the same), and Settings → Your
   library → Clear listening history clears them (asks first).
@@ -150,7 +155,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Siri, Shortcuts and controls
 
 - **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (Siri knows the
-  phone playlists by name), Play a mix, Play my downloads (from the phone, also with no
+  phone playlists by name), Play a mix, Play my <artist> songs (the liked songs by one artist;
+  Siri knows the 50 most liked artists), Play my downloads (from the phone, also with no
   connection), Resume, Search and play, Like this song, Play or pause, Next song, Previous song
   and Set sleep timer. Those that start music open the app and wait for the page (downloads do
   not); the others work while it plays in the background ("Play my liked songs in Music

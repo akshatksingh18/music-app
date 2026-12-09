@@ -56,7 +56,9 @@ check gets a fix build before anything new.
   an album's menu: Play next, Add to queue, Add songs to playlist, Like all songs (each with a
   notice); Find on a long playlist; long-press the mini player for the song's menu; Forgotten
   favourites on Home; an artist page lists your liked songs by them; sleep timer Add 10 minutes
-  and One more song; Stats → Top songs → Save as playlist.
+  and One more song; Stats → Top songs → Save as playlist; Remove duplicates and Share song
+  list on a playlist and Liked songs; "Play my <artist> songs in Music App"; leave an hour-long
+  mix halfway, play another song, then the mix again: it carries on.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the
