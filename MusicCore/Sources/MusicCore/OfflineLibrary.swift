@@ -129,6 +129,22 @@ public struct OfflineLibrary: Codable, Equatable, Sendable {
         return removed
     }
 
+    /// Downloads not played (nor downloaded) since `cutoff`, least recently played first,
+    /// leaving out `keeping` (the song playing): Downloads' tidy-up.
+    public func unplayed(since cutoff: Date, keeping: String? = nil) -> [SavedSong] {
+        songs.filter { $0.lastPlayedAt < cutoff && $0.savedAt < cutoff && $0.videoId != keeping }
+            .sorted { $0.lastPlayedAt < $1.lastPlayedAt }
+    }
+
+    /// How many of `videoIds` are on the phone and the space they take.
+    public func usage(of videoIds: Set<String>) -> (songs: Int, bytes: Int) {
+        let present = songs.filter { videoIds.contains($0.videoId) }
+        return (present.count, present.reduce(0) { $0 + $1.bytes })
+    }
+
+    /// Days without a play before Downloads offers to remove a download.
+    public static let unplayedDays = 90
+
     /// Storage limits offered in Settings, in megabytes.
     public static let limitChoices = [500, 1_000, 2_000, 5_000, 10_000]
     public static let defaultLimitMB = 2_000

@@ -19,7 +19,14 @@ struct DownloadsView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 let items = shown
                 DownloadingSection()
-                Text(summary).font(.footnote).foregroundStyle(.secondary).padding(.bottom, 10)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(summary).font(.footnote).foregroundStyle(.secondary)
+                    Spacer()
+                    if !downloads.songs.isEmpty {
+                        NavigationLink("Storage") { DownloadsStorageView() }.font(.footnote)
+                    }
+                }
+                .padding(.bottom, 10)
                 if downloads.songs.isEmpty {
                     Text("Tap Download on a song's menu, an album, a playlist or Liked songs. Downloaded songs play here with no connection.")
                         .foregroundStyle(.secondary).padding(.vertical, 30)
