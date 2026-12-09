@@ -6,9 +6,11 @@ import SwiftUI
 struct LyricsPanel: View {
     let item: MediaItem?
     @Environment(MusicService.self) private var music
+    @Environment(PlayerController.self) private var player
     @State private var lyrics: MusicService.SongLyrics?
     @State private var message: String?
     @State private var fullScreen = false
+    @State private var sharing = false
 
     var body: some View {
         LyricsBody(lyrics: lyrics, message: message, large: false, videoId: item?.videoId)
@@ -16,17 +18,25 @@ struct LyricsPanel: View {
             .background(Color.surface, in: RoundedRectangle(cornerRadius: 10))
             .clipShape(RoundedRectangle(cornerRadius: 10))
             .overlay(alignment: .topTrailing) {
-                if lyrics != nil {
-                    Button("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") { fullScreen = true }
-                        .labelStyle(.iconOnly)
-                        .font(.footnote.weight(.semibold))
-                        .frame(width: 34, height: 34)
-                        .background(Color.surfaceRaised, in: Circle())
-                        .padding(8)
-                        .buttonStyle(.plain)
+                if let lyrics {
+                    HStack(spacing: 8) {
+                        if lyrics.canShare {
+                            Button("Share lyrics", systemImage: "square.and.arrow.up") { sharing = true }
+                        }
+                        Button("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") { fullScreen = true }
+                    }
+                    .labelStyle(.iconOnly)
+                    .font(.footnote.weight(.semibold))
+                    .buttonStyle(CircleIconStyle())
+                    .padding(8)
                 }
             }
             .fullScreenCover(isPresented: $fullScreen) { FullLyricsView(item: item, lyrics: lyrics) }
+            .sheet(isPresented: $sharing) {
+                if let lyrics {
+                    LyricsShareView(lyrics: lyrics, title: player.state.title, artist: player.state.artist, artworkURL: player.state.artworkURL)
+                }
+            }
             .task(id: item?.videoId) { await load() }
     }
 
@@ -44,6 +54,23 @@ struct LyricsPanel: View {
             message = "Lyrics did not load: \(PlayerController.describe(error))"
         }
     }
+}
+
+/// The small round buttons over the lyrics.
+private struct CircleIconStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(width: 34, height: 34)
+            .foregroundStyle(Color.primary)
+            .background(Color.surfaceRaised, in: Circle())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .contentShape(Circle())
+    }
+}
+
+extension MusicService.SongLyrics {
+    /// Lines to put on a card (not an instrumental).
+    var canShare: Bool { !instrumental && !LyricsShare.lines(synced: synced, plain: plain).isEmpty }
 }
 
 /// Timed lyrics when there are any, else plain text, else a message or a spinner.
@@ -222,6 +249,7 @@ private struct FullLyricsView: View {
     let lyrics: MusicService.SongLyrics?
     @Environment(PlayerController.self) private var player
     @Environment(\.dismiss) private var dismiss
+    @State private var sharing = false
 
     var body: some View {
         let state = player.state
@@ -233,6 +261,12 @@ private struct FullLyricsView: View {
                     Text(state.artist).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer()
+                if let lyrics, lyrics.canShare {
+                    Button("Share lyrics", systemImage: "square.and.arrow.up") { sharing = true }
+                        .labelStyle(.iconOnly)
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
+                }
                 Button("Close", systemImage: "chevron.down") { dismiss() }
                     .labelStyle(.iconOnly)
                     .font(.title3)
@@ -258,6 +292,11 @@ private struct FullLyricsView: View {
         }
         .background(Color.surface.ignoresSafeArea())
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $sharing) {
+            if let lyrics {
+                LyricsShareView(lyrics: lyrics, title: state.title, artist: state.artist, artworkURL: state.artworkURL)
+            }
+        }
         // A new song closes the full-screen lyrics of the old one.
         .onChange(of: state.videoId) { _, newValue in
             if newValue != item?.videoId { dismiss() }

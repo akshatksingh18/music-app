@@ -69,6 +69,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - Spotify-style: the line being sung fills in word by word (word stamps when present, else paced
   across the line) in the upper third, sung lines fade above it, tapping a line jumps there, and
   an expand button opens them full screen with play, previous and next.
+- **Share lyrics** (share button on the lyrics, also full screen): pick up to five lines in a
+  row (the line being sung first) and share them as an image card with the artwork, title and
+  artist on a dark shade of the artwork's colour, made on the phone.
 - **Timing nudge** (timer button on timed lyrics): earlier or later in quarter seconds, kept per
   song.
 

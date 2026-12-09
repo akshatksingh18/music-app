@@ -44,7 +44,8 @@ check gets a fix build before anything new.
   skips it in a radio and Library → Hidden unhides it; Don't play an artist skips their songs
   (also "A feat. B"); a song's Add to playlist ticks its playlists and a tick takes it out; in
   airplane mode Home starts with Your downloads; Undo after unliking, removing a song from a
-  playlist and deleting a playlist puts it back in place.
+  playlist and deleting a playlist puts it back in place; Share lyrics makes a card of the lines
+  picked (try a bright and a dark cover) and shares it to Photos or Messages.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the
