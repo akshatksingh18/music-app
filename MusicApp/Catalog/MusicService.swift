@@ -25,10 +25,15 @@ final class MusicService {
     /// The song playing with its artist and album links, once the page's queue for it loaded.
     private(set) var current: MediaItem?
     var sleepTimer: SleepTimer?
+    /// Songs still to finish before the sleep timer pauses (`.songs`), the one playing included.
+    var sleepSongsLeft: Int?
 
     enum SleepTimer: Equatable {
         case at(Date)
-        case endOfSong
+        /// At the end of this many songs, the one playing counted first (1: the end of this song).
+        case songs(Int)
+        /// At the end of the phone list playing.
+        case endOfList
     }
 
     /// New albums and singles from followed artists, for Home.

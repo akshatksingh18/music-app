@@ -226,34 +226,52 @@ extension MusicService {
 
     // MARK: Sleep timer
 
-    /// Pauses at a time or at the end of the song playing; nil turns the timer off.
+    /// Pauses at a time, after a number of songs or at the end of the phone list playing
+    /// (`SleepCountdown`); nil turns the timer off.
     func setSleepTimer(_ timer: SleepTimer?) {
         sleepTask?.cancel()
         sleepTimer = timer
+        sleepSongsLeft = nil
         guard let timer else { return }
-        let startedOn = player.state.trackKey
+        let start: SleepCountdown?
+        switch timer {
+        case .at: start = nil
+        case .songs(let count): start = SleepCountdown(.songs(count), trackKey: songKey(player.state))
+        case .endOfList: start = SleepCountdown(.endOfList, trackKey: songKey(player.state))
+        }
+        if case .songs = timer { sleepSongsLeft = start?.songsLeft }
         sleepTask = Task { [weak self] in
+            var countdown = start
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
                 guard let self, !Task.isCancelled else { return }
                 let now = Date()
                 let state = player.state
                 let due: Bool
-                switch timer {
-                case .at(let date):
+                if case .at(let date) = timer {
                     due = now >= date
-                case .endOfSong:
-                    // Just before the end, or right after the next song started if that was missed.
+                } else if var running = countdown {
                     let nearEnd = state.duration > 0 && !state.adShowing && player.position(at: now) >= state.duration - 1.2
-                    due = nearEnd || (!state.title.isEmpty && state.trackKey != startedOn)
+                    let lastInList = upNext.isPhoneList && upNext.next == nil && state.repeatMode != "all"
+                    due = running.due(trackKey: songKey(state), nearEnd: nearEnd, isLastInList: lastInList)
+                    countdown = running
+                    if case .songs = running.goal, sleepSongsLeft != running.songsLeft { sleepSongsLeft = running.songsLeft }
+                } else {
+                    due = false
                 }
                 if due {
                     if state.isPlaying { player.control(.pause) }
                     sleepTimer = nil
+                    sleepSongsLeft = nil
                     return
                 }
             }
         }
+    }
+
+    /// The song playing for the sleep countdown; empty between songs and during ads.
+    private func songKey(_ state: PlaybackState) -> String {
+        state.title.isEmpty || state.adShowing ? "" : state.trackKey
     }
 
     func startRadio(_ item: MediaItem) {

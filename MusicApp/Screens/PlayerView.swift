@@ -231,7 +231,13 @@ struct PlayerView: View {
             ForEach([15, 30, 45, 60, 90], id: \.self) { minutes in
                 Button("\(minutes) minutes") { music.setSleepTimer(.at(Date().addingTimeInterval(Double(minutes) * 60))) }
             }
-            Button("End of this song") { music.setSleepTimer(.endOfSong) }
+            Button("End of this song") { music.setSleepTimer(.songs(1)) }
+            ForEach([3, 5], id: \.self) { count in
+                Button("After \(count) songs") { music.setSleepTimer(.songs(count)) }
+            }
+            if music.upNext.isPhoneList {
+                Button("End of \(music.upNext.contextName ?? "this list")") { music.setSleepTimer(.endOfList) }
+            }
             if music.sleepTimer != nil {
                 Button("Turn off", role: .destructive) { music.setSleepTimer(nil) }
             }
@@ -245,7 +251,10 @@ struct PlayerView: View {
         var sleep = ""
         switch music.sleepTimer {
         case .at(let date): sleep = " · Sleep at " + date.formatted(date: .omitted, time: .shortened)
-        case .endOfSong: sleep = " · Sleep after this song"
+        case .songs:
+            let left = music.sleepSongsLeft ?? 1
+            sleep = left <= 1 ? " · Sleep after this song" : " · Sleep after \(left) songs"
+        case .endOfList: sleep = " · Sleep at the end of the list"
         case nil: break
         }
         let privately = music.isPrivate ? " · Private session" : ""
