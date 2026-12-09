@@ -1,14 +1,14 @@
 # Setup
 
-Current: build 18 (0.15.0) from `0d52624`, release `build-18`, in
-`../final-ipas/music-app/testing/`: `MusicApp-0.15.0-18-0d526241c2ee.ipa` (SHA-256
-`f2db6430…1b90e`, staged in Downloads) and `…-controls.ipa` (`8022c8dd…eed05`), dSYM UUID
-`9FF2904B-6E81-3462-9073-1FD300D1314E`; CI checks (including Apple's decoder playing the
+Current: build 19 (0.16.0) from `51ff188`, release `build-19`, in
+`../final-ipas/music-app/testing/`: `MusicApp-0.16.0-19-51ff188e0ecd.ipa` (SHA-256
+`480e4e9d…7e22d`, staged in Downloads) and `…-controls.ipa` (`e6616d16…5ce9a`), dSYM UUID
+`D2AB7997-1C1F-326C-95F1-73E7D9EAE95C`; CI checks (including Apple's decoder playing the
 repackaged Opus fixture) and the downloaded checksums pass. On the phone (iOS 27), with earlier
 builds: the page loads, the spare account signs in, songs keep playing with *Silent keep-alive
 audio* on, the core checks (ads, locked playback, lock-screen buttons, staying signed in) pass,
 and whole songs saved from the page, repackaged as CAF, play in airplane mode (build 16).
-Build 18's downloads await the checks in `todo.md`.
+Build 19's downloads, offline mode, data saver and See all await the checks in `todo.md`.
 
 ## Identity
 
