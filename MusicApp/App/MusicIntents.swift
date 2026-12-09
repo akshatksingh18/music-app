@@ -155,6 +155,28 @@ struct ResumeMusicIntent: AppIntent {
     }
 }
 
+/// Plays the downloads from the phone: no waiting for the page, so it works with no connection.
+struct PlayDownloadsIntent: AppIntent {
+    static let title: LocalizedStringResource = "Play Downloads"
+    static let description = IntentDescription("Plays the songs downloaded to this phone, also with no connection.")
+    static let openAppWhenRun = true
+
+    @Parameter(title: "Shuffle", default: true)
+    var shuffle: Bool
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Play downloads, shuffled: \(\.$shuffle)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let model = AppModel.shared
+        guard !model.player.downloads.songs.isEmpty else { throw MusicIntentError.empty("Nothing is downloaded yet.") }
+        model.music.playDownloads(shuffled: shuffle)
+        return .result()
+    }
+}
+
 struct SearchAndPlayIntent: AppIntent {
     static let title: LocalizedStringResource = "Search and Play"
     static let description = IntentDescription("Finds a song on YouTube Music and plays it with its radio.")
@@ -235,6 +257,15 @@ struct MusicAppShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Play a Mix",
             systemImageName: "sparkles"
+        )
+        AppShortcut(
+            intent: PlayDownloadsIntent(),
+            phrases: [
+                "Play my downloads in \(.applicationName)",
+                "Shuffle my downloads in \(.applicationName)",
+            ],
+            shortTitle: "Downloads",
+            systemImageName: "arrow.down.circle"
         )
         AppShortcut(
             intent: ResumeMusicIntent(),

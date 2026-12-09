@@ -49,7 +49,10 @@ check gets a fix build before anything new.
   downloaded (Settings → Offline) downloads the On repeat songs on Wi-Fi, and a song played a
   second time this month downloads too; with AirPods playing, put them in the case (it
   pauses) and take them out within 10 minutes (it plays again), also with the phone locked; play a phone playlist, queue a song, swipe the app away,
-  reopen and tap Resume: the song carries on, the queued song comes next, then the playlist.
+  reopen and tap Resume: the song carries on, the queued song comes next, then the playlist;
+  sleep timer After 3 songs pauses at the end of the third, End of <list> at the list's last
+  song; a song's menu starts with its play count; Downloads → Storage lists space per list and
+  removes downloads not played in 90 days; "Play my downloads in Music App" in airplane mode.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the

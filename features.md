@@ -22,7 +22,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   scrubbing (WebKit's controls for the page; the app's own stay as a Tests comparison).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
   haptic), like, scrubber, shuffle, previous, play/pause, next, repeat (off, all, one), output
-  picker, queue, today's removed-ad count, sleep timer (15–90 minutes or end of the song), car
+  picker, queue, today's removed-ad count, sleep timer (15–90 minutes, end of the song, after 3 or 5 songs, or the end of the phone
+  list playing), car
   mode (large type, three big buttons, swipe to skip, screen kept awake) and private session.
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s in), Shuffle reshuffles the rest, Repeat all
@@ -44,7 +45,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   connection and pauses downloading. Also keep songs played to the end (off by default;
   switching reloads the page) keeps those too, from what the page already received. Library →
   Downloads finds, sorts (recent, title, artist, album), plays and shuffles them from the
-  phone; Liked songs and phone playlists can show downloaded songs only. With no
+  phone, and its Storage page shows the space per downloaded list and the free space, and
+  removes downloads not played in 90 days (the song playing stays); Liked songs and phone playlists can show downloaded songs only. With no
   connection a downloaded song tapped anywhere plays from the phone with the other downloads
   after it, a list plays only its downloaded songs, and songs that cannot play are dimmed. History, stats, Resume and the lock
   screen follow saved songs too. A limit for kept songs (500 MB to 10 GB, 2 GB by default)
@@ -54,7 +56,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   the phone list or YouTube Music's own queue (tap to jump); Save as playlist. The queued songs
   and the phone list playing survive the app closing: Resume carries on with them (Previous and
   Repeat all included) instead of the song's radio.
-- **Every song's menu:** play, play next, add to queue, start radio, like, add to playlist (with
+- **Every song's menu:** how often it played here and when last (the 90 days kept), play, play next, add to queue, start radio, like, add to playlist (with
   New playlist; a checkmark marks playlists that have it, and tapping one takes it out), go to
   album, go to artist (or More by the artist), share (a YouTube Music link), Never play this song
   and Don't play (its first artist). Swipe right on a song in a playlist or the queue: Play next
@@ -140,9 +142,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Siri, Shortcuts and controls
 
 - **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (Siri knows the
-  phone playlists by name), Play a mix, Resume, Search and play, Like this song, Play or pause,
-  Next song, Previous song and Set sleep timer. Those that start music open the app and wait for
-  the page; the others work while it plays in the background ("Play my liked songs in Music
+  phone playlists by name), Play a mix, Play my downloads (from the phone, also with no
+  connection), Resume, Search and play, Like this song, Play or pause, Next song, Previous song
+  and Set sleep timer. Those that start music open the app and wait for the page (downloads do
+  not); the others work while it plays in the background ("Play my liked songs in Music
   App").
 - **Icon quick actions:** Search, Resume (with the last song), Shuffle liked songs, Mix for now.
 - **Control Center and lock-screen controls:** play/pause, next, previous and like, in a small
