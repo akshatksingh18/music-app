@@ -102,6 +102,15 @@ struct LocalPlaylistView: View {
                         Button("Duplicate", systemImage: "plus.square.on.square") {
                             if let copy = library.duplicatePlaylist(id) { screens.open(.localPlaylist(copy)) }
                         }
+                        ShareLink(item: LocalLibrary.shareText(name: playlist.name, items: playlist.items)) {
+                            Label("Share song list", systemImage: "square.and.arrow.up")
+                        }
+                        let copies = library.duplicateCount(inPlaylist: id)
+                        if copies > 0 {
+                            Button("Remove \(copies) duplicate\(copies == 1 ? "" : "s")", systemImage: "square.on.square.dashed") {
+                                library.removeDuplicates(inPlaylist: id)
+                            }
+                        }
                         Button("Delete playlist", systemImage: "trash", role: .destructive) { confirmingDelete = true }
                     }
                 }

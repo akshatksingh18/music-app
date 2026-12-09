@@ -32,9 +32,20 @@ struct LikedSongsList: View {
                         ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
                     Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
+                    Section {
+                        ShareLink(item: LocalLibrary.shareText(name: "Liked songs", items: all)) {
+                            Label("Share song list", systemImage: "square.and.arrow.up")
+                        }
+                        let copies = library.duplicateCount(inPlaylist: nil)
+                        if copies > 0 {
+                            Button("Remove \(copies) duplicate\(copies == 1 ? "" : "s")", systemImage: "square.on.square.dashed") {
+                                library.removeDuplicates(inPlaylist: nil)
+                            }
+                        }
+                    }
                 } label: {
                     Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
-                                .accessibilityLabel("Sort and filter")
+                                .accessibilityLabel("Sort, filter and more")
                 }
             }
             .padding(.bottom, 10)

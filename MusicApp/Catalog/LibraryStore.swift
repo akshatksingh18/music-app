@@ -205,6 +205,31 @@ final class LibraryStore {
 
     func playlist(_ id: UUID, contains videoId: String?) -> Bool { library.playlist(id, contains: videoId) }
 
+    /// Later copies of a song in a playlist (or liked songs, `id` nil), as Remove duplicates counts them.
+    func duplicateCount(inPlaylist id: UUID?) -> Int {
+        LocalLibrary.duplicateOffsets(id.flatMap { playlist($0)?.items } ?? library.liked).count
+    }
+
+    /// Takes the later copies out of a playlist (or liked songs, `id` nil), with Undo.
+    func removeDuplicates(inPlaylist id: UUID?) {
+        let message = { (count: Int) in "Removed \(count) duplicate\(count == 1 ? "" : "s")" }
+        if let id {
+            guard let items = playlist(id)?.items else { return }
+            let offsets = LocalLibrary.duplicateOffsets(items)
+            guard !offsets.isEmpty else { return }
+            offerUndo(library.removeUndoably(at: offsets, fromPlaylist: id, at: Date()), message(offsets.count))
+        } else {
+            let liked = library.liked
+            let offsets = LocalLibrary.duplicateOffsets(liked)
+            // Liked songs are unliked by ID: keep any ID a kept copy also has.
+            let kept = Set(liked.indices.filter { !offsets.contains($0) }.compactMap { liked[$0].videoId })
+            let ids = Set(offsets.compactMap { liked[$0].videoId }).subtracting(kept)
+            guard !ids.isEmpty else { return }
+            offerUndo(library.unlike(ids), message(ids.count))
+        }
+        save()
+    }
+
     func remove(_ videoId: String, fromPlaylist id: UUID) {
         let change = library.removeUndoably(videoId, fromPlaylist: id, at: Date())
         offerUndo(change, removalMessage(change, from: id))
