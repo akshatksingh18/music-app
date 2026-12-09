@@ -1,0 +1,53 @@
+import Foundation
+
+/// Lists made from liked songs: Forgotten favourites (liked, not played lately) and an artist's
+/// liked songs on their page.
+extension Mixes {
+    /// The newest liked songs, left out of Forgotten favourites (they are not forgotten yet).
+    public static let newLikesKept = 20
+    /// Days without a play before a liked song counts as forgotten.
+    public static let forgottenDays = 30
+
+    /// Liked songs not played in the last 30 days, apart from the 20 liked last, in an order
+    /// that changes once a day.
+    public static func forgotten(liked: [MediaItem], history: [Play], now: Date, calendar: Calendar = .current,
+                                 limit: Int = 50) -> [MediaItem] {
+        let cutoff = now.addingTimeInterval(-Double(forgottenDays) * 86_400)
+        let recent = Set(history.filter { $0.at >= cutoff }.compactMap(\.item.videoId))
+        let candidates = liked.dropFirst(newLikesKept).filter { song in
+            guard let id = song.videoId else { return false }
+            return !recent.contains(id)
+        }
+        let day = Int((calendar.startOfDay(for: now).timeIntervalSince1970 / 86_400).rounded())
+        var generator = DailyShuffle(seed: UInt64(max(day, 0)))
+        return Array(candidates.shuffled(using: &generator).prefix(limit))
+    }
+}
+
+extension LocalLibrary {
+    /// Liked songs by an artist (the same artist page, or the artist's name among a song's
+    /// credited artists), newest liked first.
+    public func likedSongs(byArtist name: String, id: String?) -> [MediaItem] {
+        let wanted = Self.normalized(name)
+        guard !wanted.isEmpty || id != nil else { return [] }
+        return liked.filter { song in
+            if let id, song.artistId == id { return true }
+            return !wanted.isEmpty && Self.artistNames(song.artist.isEmpty ? song.subtitle : song.artist).contains(wanted)
+        }
+    }
+}
+
+/// A seeded shuffle (SplitMix64): the same day gives the same order.
+struct DailyShuffle: RandomNumberGenerator {
+    private var state: UInt64
+
+    init(seed: UInt64) { state = seed }
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
+}

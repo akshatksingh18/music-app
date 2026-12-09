@@ -4,7 +4,7 @@ import Observation
 
 /// The mixes Siri, Shortcuts and the icon can start, built on the phone from history.
 enum MusicMix: String, CaseIterable, Sendable {
-    case timeOfDay, onRepeat, rediscover, recent
+    case timeOfDay, onRepeat, rediscover, forgotten, recent
 }
 
 /// What the screens use: YouTube Music's catalogue through the page, what to play, and the

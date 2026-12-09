@@ -205,6 +205,8 @@ extension MusicService {
             picked = ("On repeat", Mixes.onRepeat(history: history, now: now))
         case .rediscover:
             picked = ("Rediscover", Mixes.rediscover(history: history, now: now))
+        case .forgotten:
+            picked = ("Forgotten favourites", Mixes.forgotten(liked: library.library.liked, history: history, now: now))
         case .recent:
             picked = ("Recently played", Mixes.recentlyPlayed(history: history, limit: 50))
         }

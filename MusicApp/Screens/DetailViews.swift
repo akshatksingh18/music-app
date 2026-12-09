@@ -202,6 +202,7 @@ struct ArtistView: View {
     @Environment(AppScreens.self) private var screens
     @State private var page: ArtistPage?
     @State private var problem: String?
+    @State private var showAllLiked = false
 
     var body: some View {
         ScrollView {
@@ -226,6 +227,7 @@ struct ArtistView: View {
                             ShelfView(shelf: shelf)
                         }
                     }
+                    likedSongs(page)
                     let played = library.library.history.filter { $0.item.artist == page.name }.count
                     if played > 0 {
                         Text("You played \(page.name) \(played) time\(played == 1 ? "" : "s") in the last \(LocalLibrary.historyDays) days.")
@@ -243,6 +245,28 @@ struct ArtistView: View {
         .navigationTitle(page?.name ?? item.title)
         .navigationBarTitleDisplayMode(.inline)
         .task { if page == nil { await load() } }
+    }
+
+    /// The artist's songs Akshat liked: tap one to play them from it, Shuffle, and Show all past five.
+    @ViewBuilder
+    private func likedSongs(_ page: ArtistPage) -> some View {
+        let songs = library.library.playable(library.library.likedSongs(byArtist: page.name, id: item.browseId))
+        if !songs.isEmpty {
+            let name = "\(page.name): your liked songs"
+            SectionHeader(title: "Your liked songs") {
+                Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: songs, name: name) }
+                    .labelStyle(.iconOnly)
+                    .accessibilityLabel("Shuffle your liked songs by \(page.name)")
+            }
+            ForEach(Array(songs.prefix(showAllLiked ? songs.count : 5).enumerated()), id: \.offset) { index, song in
+                ItemRow(item: song, isCurrent: false) { music.play(list: songs, startingAt: index, name: name) }
+            }
+            if songs.count > 5, !showAllLiked {
+                Button("Show all \(songs.count)") { showAllLiked = true }
+                    .font(.subheadline)
+                    .padding(.vertical, 8)
+            }
+        }
     }
 
     private func header(_ page: ArtistPage) -> some View {

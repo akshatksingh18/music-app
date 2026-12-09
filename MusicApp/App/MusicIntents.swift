@@ -116,6 +116,7 @@ extension MusicMix: AppEnum {
         .timeOfDay: "Mix for this time of day",
         .onRepeat: "On repeat",
         .rediscover: "Rediscover",
+        .forgotten: "Forgotten favourites",
         .recent: "Recently played",
     ]
 }
