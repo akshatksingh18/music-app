@@ -229,6 +229,15 @@ struct PlayerView: View {
             if music.upNext.isPhoneList {
                 Button("End of \(music.upNext.contextName ?? "this list")") { music.setSleepTimer(.endOfList) }
             }
+            // A running timer can be stretched without starting over.
+            switch music.sleepTimer {
+            case .at(let date):
+                Button("Add 10 minutes", systemImage: "plus") { music.setSleepTimer(.at(max(date, Date()).addingTimeInterval(600))) }
+            case .songs:
+                Button("One more song", systemImage: "plus") { music.setSleepTimer(.songs((music.sleepSongsLeft ?? 1) + 1)) }
+            case .endOfList, nil:
+                EmptyView()
+            }
             if music.sleepTimer != nil {
                 Button("Turn off", role: .destructive) { music.setSleepTimer(nil) }
             }
