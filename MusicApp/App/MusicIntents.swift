@@ -85,6 +85,64 @@ struct PlaylistQuery: EntityStringQuery {
     }
 }
 
+/// An artist of the liked songs, for "Play my <artist> songs".
+struct LikedArtistEntity: AppEntity {
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Artist"
+    static let defaultQuery = LikedArtistQuery()
+
+    let id: String
+    let songs: Int
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(id)", subtitle: "\(songs) liked songs")
+    }
+}
+
+/// Reads the saved library file, so listing artists never starts the player.
+struct LikedArtistQuery: EntityStringQuery {
+    private var all: [LikedArtistEntity] {
+        (LibraryStore.saved()?.likedArtists ?? []).map { LikedArtistEntity(id: $0.name, songs: $0.songs) }
+    }
+
+    func entities(for identifiers: [String]) async throws -> [LikedArtistEntity] {
+        all.filter { identifiers.contains($0.id) }
+    }
+
+    func entities(matching string: String) async throws -> [LikedArtistEntity] {
+        all.filter { $0.id.localizedCaseInsensitiveContains(string) }
+    }
+
+    /// The 50 most liked, so Siri's list stays short.
+    func suggestedEntities() async throws -> [LikedArtistEntity] {
+        Array(all.prefix(50))
+    }
+}
+
+struct PlayLikedArtistIntent: AppIntent {
+    static let title: LocalizedStringResource = "Play Liked Songs by Artist"
+    static let description = IntentDescription("Plays the songs you liked by one artist.")
+    static let openAppWhenRun = true
+
+    @Parameter(title: "Artist")
+    var artist: LikedArtistEntity
+
+    @Parameter(title: "Shuffle", default: true)
+    var shuffle: Bool
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Play my \(\.$artist) songs, shuffled: \(\.$shuffle)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let model = try await readyModel()
+        guard model.music.playLiked(byArtist: artist.id, shuffled: shuffle) else {
+            throw MusicIntentError.empty("You have no liked songs by \(artist.id).")
+        }
+        return .result()
+    }
+}
+
 struct PlayPlaylistIntent: AppIntent {
     static let title: LocalizedStringResource = "Play Playlist"
     static let description = IntentDescription("Plays one of your playlists in Music App.")
@@ -249,6 +307,15 @@ struct MusicAppShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Play Playlist",
             systemImageName: "music.note.list"
+        )
+        AppShortcut(
+            intent: PlayLikedArtistIntent(),
+            phrases: [
+                "Play my \(\.$artist) songs in \(.applicationName)",
+                "Shuffle my \(\.$artist) songs in \(.applicationName)",
+            ],
+            shortTitle: "Liked by Artist",
+            systemImageName: "music.mic"
         )
         AppShortcut(
             intent: PlayMixIntent(),

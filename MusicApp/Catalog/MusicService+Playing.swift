@@ -180,6 +180,15 @@ extension MusicService {
         return true
     }
 
+    /// Plays the liked songs by an artist; false when there are none.
+    func playLiked(byArtist name: String, shuffled: Bool) -> Bool {
+        let songs = library.library.playable(library.library.likedSongs(byArtist: name, id: nil))
+        guard !songs.isEmpty else { return false }
+        let title = "\(name): your liked songs"
+        if shuffled { shuffle(list: songs, name: title) } else { play(list: songs, startingAt: 0, name: title) }
+        return true
+    }
+
     /// Plays a playlist on the phone; its name, or nil when it is missing or empty.
     @discardableResult
     func playLocalPlaylist(_ id: UUID, shuffled: Bool) -> String? {

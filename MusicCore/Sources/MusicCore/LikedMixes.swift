@@ -25,6 +25,21 @@ extension Mixes {
 }
 
 extension LocalLibrary {
+    /// The main artists of the liked songs, most liked first (then by name), for Siri's
+    /// "Play my <artist> songs".
+    public var likedArtists: [(name: String, songs: Int)] {
+        var counts: [String: (name: String, songs: Int)] = [:]
+        for song in liked {
+            let name = Self.mainArtist(of: song)
+            let key = Self.normalized(name)
+            guard !key.isEmpty else { continue }
+            counts[key, default: (name, 0)].songs += 1
+        }
+        return counts.values.sorted {
+            $0.songs != $1.songs ? $0.songs > $1.songs : $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+        }
+    }
+
     /// Liked songs by an artist (the same artist page, or the artist's name among a song's
     /// credited artists), newest liked first.
     public func likedSongs(byArtist name: String, id: String?) -> [MediaItem] {

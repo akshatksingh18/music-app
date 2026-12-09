@@ -43,4 +43,13 @@ final class LikedMixesTests: XCTestCase {
         XCTAssertEqual(library.likedSongs(byArtist: "Nobody", id: "UC1").compactMap(\.videoId), ["c"])
         XCTAssertTrue(library.likedSongs(byArtist: " ", id: nil).isEmpty)
     }
+
+    func testLikedArtistsMostLikedFirst() {
+        var library = LocalLibrary()
+        library.liked = [song("a", artist: "Beyoncé"), song("b", artist: "beyonce & Jay-Z"), song("c", artist: "Adele"),
+                         song("d", artist: "Coldplay"), song("e", artist: "")]
+        let artists = library.likedArtists
+        XCTAssertEqual(artists.map { $0.name }, ["Beyoncé", "Adele", "Coldplay"])
+        XCTAssertEqual(artists.map { $0.songs }, [2, 1, 1])
+    }
 }
