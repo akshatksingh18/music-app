@@ -33,6 +33,7 @@ struct PlayerView: View {
             titleRow(state)
             scrubber(state)
             controls(state)
+            nextUp
             bottomRow
             statusLine
         }
@@ -42,6 +43,25 @@ struct PlayerView: View {
         .sheet(isPresented: $screens.showQueue) { QueueView() }
         .fullScreenCover(isPresented: $carMode) { CarModeView() }
         .sensoryFeedback(.impact(weight: .light), trigger: likeTaps)
+    }
+
+    /// The app's next song (queued or the phone list's), when it knows it; opens the queue.
+    @ViewBuilder
+    private var nextUp: some View {
+        if let next = music.upNext.next {
+            Button { screens.showQueue = true } label: {
+                HStack(spacing: 6) {
+                    Text("Next").font(.caption.bold()).foregroundStyle(Color.appAccent)
+                    Text(next.artist.isEmpty ? next.title : "\(next.title) · \(next.artist)")
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 2)
+            .accessibilityLabel("Next: \(next.title)\(next.artist.isEmpty ? "" : " by \(next.artist)")")
+            .accessibilityHint("Opens the queue")
+        }
     }
 
     private var header: some View {
