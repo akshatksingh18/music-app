@@ -370,6 +370,25 @@ public struct UpNext: Codable, Equatable, Sendable {
     public mutating func playNext(_ item: MediaItem) { queued.insert(item, at: 0) }
     public mutating func add(_ item: MediaItem) { queued.append(item) }
 
+    /// The most songs queued at once (a long playlist added to the queue stops there).
+    public static let queueLimit = 500
+
+    /// A whole album or playlist after the song playing, in its order. Returns how many went in.
+    @discardableResult
+    public mutating func playNext(_ items: [MediaItem]) -> Int {
+        let songs = Array(items.filter { $0.videoId != nil }.prefix(max(Self.queueLimit - queued.count, 0)))
+        queued.insert(contentsOf: songs, at: 0)
+        return songs.count
+    }
+
+    /// A whole album or playlist at the end of the queue. Returns how many went in.
+    @discardableResult
+    public mutating func add(_ items: [MediaItem]) -> Int {
+        let songs = Array(items.filter { $0.videoId != nil }.prefix(max(Self.queueLimit - queued.count, 0)))
+        queued += songs
+        return songs.count
+    }
+
     public mutating func removeQueued(at offsets: IndexSet) {
         queued = queued.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
     }

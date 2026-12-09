@@ -12,9 +12,11 @@ struct UndoToast: View {
             HStack(spacing: 12) {
                 Text(note.message).font(.subheadline).lineLimit(2)
                 Spacer(minLength: 0)
-                Button("Undo") { library.undoLast() }
-                    .font(.subheadline.bold())
-                    .foregroundStyle(Color.appAccent)
+                if note.change != nil {
+                    Button("Undo") { library.undoLast() }
+                        .font(.subheadline.bold())
+                        .foregroundStyle(Color.appAccent)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -26,7 +28,9 @@ struct UndoToast: View {
                 try? await Task.sleep(for: .seconds(Self.seconds))
                 withAnimation { library.dismissUndo(note.id) }
             }
-            .onAppear { AccessibilityNotification.Announcement("\(note.message). Undo available.").post() }
+            .onAppear {
+                AccessibilityNotification.Announcement(note.change == nil ? note.message : "\(note.message). Undo available.").post()
+            }
         }
     }
 }

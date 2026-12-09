@@ -11,13 +11,19 @@ final class LibraryStore {
     /// The library changed and was saved (downloaded lists follow it). Set by MusicService.
     @ObservationIgnored var onChange: (() -> Void)?
 
-    /// The last removal, offered for a few seconds as Undo at the bottom of the screen.
+    /// The last removal, offered for a few seconds as Undo at the bottom of the screen, or a
+    /// short notice (songs queued, added or liked) with no Undo.
     private(set) var undoNote: UndoNote?
 
     struct UndoNote: Identifiable {
         let id = UUID()
         let message: String
-        let change: LibraryChange
+        let change: LibraryChange?
+    }
+
+    /// Shows a short notice at the bottom of the screen.
+    func notify(_ message: String) {
+        undoNote = UndoNote(message: message, change: nil)
     }
 
     @ObservationIgnored private let fileURL: URL
@@ -53,9 +59,9 @@ final class LibraryStore {
 
     /// Puts back what the last removal took out.
     func undoLast() {
-        guard let note = undoNote else { return }
+        guard let note = undoNote, let change = note.change else { return }
         undoNote = nil
-        library.undo(note.change, at: Date())
+        library.undo(change, at: Date())
         save()
     }
 
@@ -114,6 +120,15 @@ final class LibraryStore {
     func add(_ item: MediaItem, toPlaylist id: UUID) {
         library.add(item, toPlaylist: id, at: Date())
         save()
+    }
+
+    /// Adds songs to a playlist, leaving out ones already in it; returns how many went in.
+    @discardableResult
+    func add(_ items: [MediaItem], toPlaylist id: UUID) -> Int {
+        let before = playlist(id)?.items.count ?? 0
+        for item in items { library.add(item, toPlaylist: id, at: Date()) }
+        save()
+        return (playlist(id)?.items.count ?? 0) - before
     }
 
     func removeItems(at offsets: IndexSet, fromPlaylist id: UUID) {

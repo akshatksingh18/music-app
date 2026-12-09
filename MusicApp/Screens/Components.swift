@@ -299,6 +299,7 @@ struct ItemActions: View {
                 }
             }
         } else if item.kind == .album || item.kind == .playlist {
+            ListActions(item: item)
             Button("Download", systemImage: "arrow.down.circle") { music.download(item) }
         } else if item.kind == .artist {
             hideArtistButton
@@ -331,6 +332,27 @@ extension MediaItem {
         if let playlistId, !playlistId.hasPrefix("RD") { return URL(string: "https://music.youtube.com/playlist?list=\(playlistId)") }
         if let browseId { return URL(string: "https://music.youtube.com/browse/\(browseId)") }
         return nil
+    }
+}
+
+/// A whole album's or playlist's songs: into the queue, into a playlist, or liked.
+private struct ListActions: View {
+    let item: MediaItem
+    @Environment(MusicService.self) private var music
+    @Environment(LibraryStore.self) private var library
+
+    var body: some View {
+        Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") { music.queue(item, next: true) }
+        Button("Add to queue", systemImage: "text.append") { music.queue(item, next: false) }
+        Menu("Add songs to playlist", systemImage: "text.badge.plus") {
+            Button("New playlist", systemImage: "plus") { music.addSongs(of: item, toPlaylist: nil) }
+            ForEach(library.library.orderedPlaylists.filter { LocalLibrary.phoneListId($0.id) != item.browseId }) { playlist in
+                Button(playlist.name) { music.addSongs(of: item, toPlaylist: playlist.id) }
+            }
+        }
+        if item.browseId != LocalLibrary.likedListId {
+            Button("Like all songs", systemImage: "heart") { music.likeSongs(of: item) }
+        }
     }
 }
 
