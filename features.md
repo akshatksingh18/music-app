@@ -153,7 +153,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   playlist), and Your week (minutes
   against last week, top song and artist, artists new this week, streak). **Months** keep
   listening past the 90 days: plays leaving the history fold into their month (plays, minutes,
-  top 50 songs, top 20 artists; in backups); each month plays or saves its top songs.
+  top 50 songs, top 20 artists; in backups); each month plays or saves its top songs. **Your
+  year** adds a year's months up (minutes, plays, top five songs and artists, biggest month;
+  earlier years from a menu), plays or saves its top songs and shares a card image.
 - **Import from Spotify** (Library → +): pick `YourLibrary.json` and the `Playlist…json` files
   of a Spotify account-data export; each song is found on YouTube Music by title and artist,
   liked songs join Liked songs and each playlist becomes a phone playlist. It runs on when the

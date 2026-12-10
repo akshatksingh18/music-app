@@ -42,6 +42,7 @@ struct StatsView: View {
                     topSongs(stats)
                     topArtists(stats)
                 }
+                YearSection()
                 MonthsSection()
             }
             .padding(.horizontal, 16)
