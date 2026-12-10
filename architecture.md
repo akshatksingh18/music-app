@@ -238,8 +238,8 @@
   UIKit's touch delivery on the first tap on iOS 27.
 - **Wrapped functions keep their native `toString`**, so the page cannot tell a wrapper by its
   source text.
-- **Reference:** Kaset (`sozercan/kaset`, MIT) is a macOS YouTube Music client with the same
-  hidden-web-player design; the phase 1 parser approach and search params are credited to it.
+- **Reference:** Kaset (`sozercan/kaset`, MIT), a macOS YouTube Music client with the same
+  design; its parser approach and search params are credited.
 
 ## Rejected
 
