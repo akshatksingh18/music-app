@@ -11,6 +11,7 @@ struct LikedSongsList: View {
     @State private var filter = ""
     @State private var order: Order = .recent
     @State private var downloadedOnly = false
+    @State private var notPlayedOnly = false
 
     var body: some View {
         let all = library.library.liked
@@ -32,6 +33,7 @@ struct LikedSongsList: View {
                         ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
                     Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
+                    Toggle("Not played yet", systemImage: "sparkle", isOn: $notPlayedOnly)
                     Section {
                         ShareLink(item: LocalLibrary.shareText(name: "Liked songs", items: all)) {
                             Label("Share song list", systemImage: "square.and.arrow.up")
@@ -68,6 +70,7 @@ struct LikedSongsList: View {
                 || $0.album.localizedCaseInsensitiveContains(query)
         }
         if downloadedOnly { found = found.filter { player.downloads.contains($0.videoId) } }
+        if notPlayedOnly { found = library.library.notPlayedYet(found) }
         switch order {
         case .recent: return found
         case .title: return found.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }

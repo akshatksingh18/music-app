@@ -59,3 +59,18 @@ final class YearSummaryTests: XCTestCase {
         XCTAssertEqual(year.songs.first?.item.videoId, "a")
     }
 }
+
+/// Liked songs → Not played yet.
+final class NotPlayedYetTests: XCTestCase {
+    func testSongsWithAPlayInHistoryOrAMonthAreLeftOut() {
+        let song = { (id: String) in MediaItem(kind: .song, title: id, artist: "Alpha", videoId: id) }
+        var library = LocalLibrary()
+        library.history = [Play(item: song("recent"), at: Date())]
+        var month = MonthSummary(month: "2026-01")
+        month.add([Play(item: song("january"), at: Date())])
+        library.months = [month]
+        let liked = [song("new"), song("recent"), song("january"), song("imported"), MediaItem(kind: .album, title: "No ID")]
+        XCTAssertEqual(library.notPlayedYet(liked).compactMap { $0.videoId }, ["new", "imported"])
+        XCTAssertEqual(library.notPlayedYet([]), [])
+    }
+}

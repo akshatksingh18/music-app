@@ -25,6 +25,19 @@ extension Mixes {
 }
 
 extension LocalLibrary {
+    /// Songs the phone has no play of: none in the 90 days of history or in any month's top
+    /// songs (liked songs imported from Spotify, liked and never played). Order kept.
+    public func notPlayedYet(_ items: [MediaItem]) -> [MediaItem] {
+        var played = Set(history.compactMap { $0.item.videoId })
+        for month in months {
+            played.formUnion(month.songs.compactMap { $0.item.videoId })
+        }
+        return items.filter { song in
+            guard let id = song.videoId else { return false }
+            return !played.contains(id)
+        }
+    }
+
     /// The main artists of the liked songs, most liked first (then by name), for Siri's
     /// "Play my <artist> songs".
     public var likedArtists: [(name: String, songs: Int)] {

@@ -129,7 +129,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Library (on the phone)
 
 - **Liked songs:** search (title, artist, album) and sort (recently liked, title, artist); its
-  sort menu also has Share song list and Remove duplicates (as for phone playlists).
+  sort menu also has Share song list, Remove duplicates (as for phone playlists) and Not played
+  yet (songs with no play in history or any month, such as Spotify imports).
 - **Continue:** liked songs or a phone playlist played in order part way shows Continue: <song>
   under Play, until it plays to its end.
 - **Undo:** unliking, taking songs out of a playlist and deleting a playlist show Undo above the
