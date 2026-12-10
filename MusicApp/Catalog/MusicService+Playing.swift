@@ -66,7 +66,8 @@ extension MusicService {
     }
 
     func shuffle(list: [MediaItem], name: String, source: MediaItem? = nil) {
-        play(list: library.library.playable(list.filter { $0.videoId != nil }).shuffled(), startingAt: 0, name: name, source: source)
+        // Artists spread apart, so a shuffle does not play one artist's songs back to back.
+        play(list: SpreadShuffle.shuffled(library.library.playable(list.filter { $0.videoId != nil })), startingAt: 0, name: name, source: source)
         listInOrder = nil
     }
 

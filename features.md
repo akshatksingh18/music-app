@@ -34,7 +34,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   mode (large type, three big buttons, swipe to skip, screen kept awake) and private session.
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s in), Shuffle reshuffles the rest, Repeat all
-  starts the list again.
+  starts the list again. Their shuffles spread each artist's songs apart (none back to back
+  unless one artist has most of the list).
 - **Downloads**, Spotify-style: Download in a song's menu, on an album or playlist page (and
   its menu), and beside Play and Shuffle in Liked songs and phone playlists. The button cancels
   while the list downloads and offers to remove it once all of it is on the phone; rows mark

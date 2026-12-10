@@ -450,9 +450,9 @@ public struct UpNext: Codable, Equatable, Sendable {
         return before
     }
 
-    /// Shuffles the rest of the phone list (Shuffle while one plays).
+    /// Shuffles the rest of the phone list (Shuffle while one plays), artists spread apart.
     public mutating func shuffleContext() {
-        context.shuffle()
+        context = SpreadShuffle.shuffled(context)
     }
 
     /// Repeat all: when the phone list has run out, it starts again from its first song.
