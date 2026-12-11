@@ -187,7 +187,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   connection), Resume, Search and play, Like this song, Play or pause, Next song, Previous song
   and Set sleep timer. Those that start music open the app and wait for the page (downloads do
   not); the others work while it plays in the background ("Play my liked songs in Music
-  App").
+  App"). **Recognize and play:** a Shortcut recipe (`setup.md`) passes Shazam's match to
+  Search and play.
 - **Icon quick actions:** Search, Resume (with the last song), Shuffle liked songs, Mix for now.
 - **Control Center and lock-screen controls:** play/pause, next, previous and like, in a small
   extension shipped as a second IPA (`…-controls.ipa`), since it needs a free app slot

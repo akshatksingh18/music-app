@@ -81,3 +81,21 @@ page scripts, audio or lock-screen code):
 3. **Lock-screen buttons:** play/pause, next, previous and scrubbing from the lock screen,
    Control Center and the Watch's Now Playing, with artwork; next skips exactly one song.
 4. **Sign-in:** still signed in after closing and reopening the app.
+
+## Recognize and play (Shortcut)
+
+A Shortcut that names the song playing around you, then plays it in Music App. Recognition is
+Apple's (Shazam), run by Shortcuts, not the app; the app only gets the title and artist.
+
+1. Shortcuts → + → **Recognize Music** (Shazam). In its options, turn off *Show When Run* if you
+   do not want the listening sheet.
+2. **If** → *Shazam Media* → *has any value*; in the Otherwise branch, **Show Notification**
+   "No match" and **Stop This Shortcut**.
+3. Inside the If: **Get Details of Shazam Media** → *Title*, then a second one → *Artist*.
+4. **Text**: *Title* *Artist* (a space between).
+5. Music App → **Search and Play**, with *Song* set to that Text.
+6. Name it "What's playing" and, if you like, put it on the Action button, the lock screen
+   (Shortcuts widget or Control Center → Shortcut) or say "Hey Siri, what's playing".
+
+It needs a connection and microphone access for Shortcuts (asked the first time). Search and
+play takes YouTube Music's top song for the text, so a cover or live version can come first.

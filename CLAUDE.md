@@ -16,7 +16,7 @@ in `todo.md`. What is built: `features.md`.
 - `features.md` — read before adding or changing a feature: accepted scope and what is out.
 - `todo.md` — read before planning work: the phase 0 device checks, then the phases after it.
 - `setup.md` — read before building, signing or installing: identity, CI, sideloading, the test
-  procedure and the current build.
+  procedure, the current build and the Recognize and play Shortcut.
 - `project.yml` — XcodeGen spec: the app and controls targets, bundle IDs, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.
 - `MusicApp/` — Swift source: `App/` (entry, shared model, tabs, Siri and Shortcuts actions,
