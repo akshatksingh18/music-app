@@ -91,6 +91,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   artist on a dark shade of the artwork's colour, made on the phone.
 - **Timing nudge** (timer button on timed lyrics): earlier or later in quarter seconds, kept per
   song.
+- **Pronunciation and Translation** (speech-bubble button on the lyrics, kept): a second line
+  under each line. Pronunciation spells lines in other scripts in Latin letters: Hindi and
+  Punjabi the way people type them ("pyaar", "zindagi"), Japanese by its readings, the rest
+  (Korean, Chinese, Cyrillic, Greek, Arabic…) with iOS's transliteration. Translation is into
+  the phone's language with Apple's on-device translation (iOS asks before downloading a
+  language); both work full screen too.
 
 ## Finding music
 

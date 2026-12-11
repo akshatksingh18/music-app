@@ -11,15 +11,21 @@ struct LyricsPanel: View {
     @State private var message: String?
     @State private var fullScreen = false
     @State private var sharing = false
+    @AppStorage("lyricsExtra") private var extraMode: LyricsExtraMode = .off
+    @State private var extras: [Int: String] = [:]
+    @State private var extrasNote: String?
 
     var body: some View {
-        LyricsBody(lyrics: lyrics, message: message, large: false, videoId: item?.videoId)
+        LyricsBody(lyrics: lyrics, message: message, large: false, videoId: item?.videoId, extras: extras, note: extrasNote)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.surface, in: RoundedRectangle(cornerRadius: 10))
             .clipShape(RoundedRectangle(cornerRadius: 10))
             .overlay(alignment: .topTrailing) {
                 if let lyrics {
                     HStack(spacing: 8) {
+                        if !lyrics.instrumental {
+                            LyricsExtraMenu(lyrics: lyrics, mode: $extraMode)
+                        }
                         if lyrics.canShare {
                             Button("Share lyrics", systemImage: "square.and.arrow.up") { sharing = true }
                         }
@@ -31,13 +37,14 @@ struct LyricsPanel: View {
                     .padding(8)
                 }
             }
-            .fullScreenCover(isPresented: $fullScreen) { FullLyricsView(item: item, lyrics: lyrics) }
+            .fullScreenCover(isPresented: $fullScreen) { FullLyricsView(item: item, lyrics: lyrics, extras: extras, note: extrasNote) }
             .sheet(isPresented: $sharing) {
                 if let lyrics {
                     LyricsShareView(lyrics: lyrics, title: player.state.title, artist: player.state.artist, artworkURL: player.state.artworkURL)
                 }
             }
             .task(id: item?.videoId) { await load() }
+            .modifier(LyricsExtrasLoader(lyrics: lyrics, videoId: item?.videoId, mode: extraMode, extras: $extras, note: $extrasNote))
     }
 
     private func load() async {
@@ -79,10 +86,12 @@ private struct LyricsBody: View {
     let message: String?
     let large: Bool
     let videoId: String?
+    var extras: [Int: String] = [:]
+    var note: String?
 
     var body: some View {
         if let lyrics, let synced = lyrics.synced {
-            SyncedLyricsView(lyrics: synced, source: lyrics.source, large: large, videoId: videoId)
+            SyncedLyricsView(lyrics: synced, source: lyrics.source, large: large, videoId: videoId, extras: extras, note: note)
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
@@ -91,12 +100,25 @@ private struct LyricsBody: View {
                             Text("Instrumental").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
                         } else {
                             Text("These lyrics are not timed to the song.").font(.caption).foregroundStyle(.secondary)
-                            Text(lyrics.plain ?? "")
-                                .font(large ? .title2.weight(.bold) : .title3.weight(.semibold))
-                                .lineSpacing(6)
-                                .textSelection(.enabled)
+                            if extras.isEmpty {
+                                Text(lyrics.plain ?? "")
+                                    .font(large ? .title2.weight(.bold) : .title3.weight(.semibold))
+                                    .lineSpacing(6)
+                                    .textSelection(.enabled)
+                            } else {
+                                // Each line with its pronunciation or translation under it.
+                                ForEach(lyrics.indexedLines) { line in
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(line.text).font(large ? .title2.weight(.bold) : .title3.weight(.semibold))
+                                        if let extra = extras[line.index] {
+                                            Text(extra).font(large ? .title3 : .body).foregroundStyle(.secondary)
+                                        }
+                                    }
+                                    .textSelection(.enabled)
+                                }
+                            }
                         }
-                        Text(lyrics.source).font(.caption).foregroundStyle(.secondary)
+                        Text(note.map { "\(lyrics.source) · \($0)" } ?? lyrics.source).font(.caption).foregroundStyle(.secondary)
                     } else if let message {
                         Text(message).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.top, 60)
                     } else {
@@ -117,6 +139,9 @@ struct SyncedLyricsView: View {
     let source: String
     var large = false
     var videoId: String?
+    /// A pronunciation or translation under each line, by line index.
+    var extras: [Int: String] = [:]
+    var note: String?
     @Environment(PlayerController.self) private var player
     /// Akshat's correction for this song: positive shows the lines later.
     @State private var offset: Double = 0
@@ -178,13 +203,15 @@ struct SyncedLyricsView: View {
                                 text: line.text,
                                 phase: phase(of: line.index, current: current),
                                 progress: line.index == current ? lyrics.progress(ofLine: line.index, at: position) : 0,
-                                font: large ? .title.weight(.bold) : .title2.weight(.bold))
+                                font: large ? .title.weight(.bold) : .title2.weight(.bold),
+                                extra: extras[line.index],
+                                extraFont: large ? .title3.weight(.medium) : .body.weight(.medium))
                                 .id(line.index)
                                 .onTapGesture { player.control(.seek(max(line.time + offset, 0))) }
                                 .accessibilityAddTraits(.isButton)
                                 .accessibilityHint("Plays from this line")
                         }
-                        Text(source).font(.caption).foregroundStyle(.secondary).padding(.top, 12)
+                        Text(note.map { "\(source) · \($0)" } ?? source).font(.caption).foregroundStyle(.secondary).padding(.top, 12)
                     }
                     .padding(large ? 24 : 16)
                     .padding(.bottom, 200)
@@ -220,8 +247,24 @@ private struct LyricLineText: View {
     let phase: Phase
     let progress: Double
     let font: Font
+    var extra: String?
+    var extraFont: Font = .body
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            line
+            if let extra {
+                Text(extra)
+                    .font(extraFont)
+                    .foregroundStyle(Color.white.opacity(phase == .current ? 0.75 : phase == .sung ? 0.22 : 0.4))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .contentShape(Rectangle())
+    }
+
+    @ViewBuilder
+    private var line: some View {
         let shown = text.isEmpty ? "♪" : text
         Group {
             switch phase {
@@ -247,6 +290,8 @@ private struct LyricLineText: View {
 private struct FullLyricsView: View {
     let item: MediaItem?
     let lyrics: MusicService.SongLyrics?
+    var extras: [Int: String] = [:]
+    var note: String?
     @Environment(PlayerController.self) private var player
     @Environment(\.dismiss) private var dismiss
     @State private var sharing = false
@@ -274,7 +319,8 @@ private struct FullLyricsView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
-            LyricsBody(lyrics: lyrics, message: lyrics == nil ? "No lyrics for this song." : nil, large: true, videoId: item?.videoId)
+            LyricsBody(lyrics: lyrics, message: lyrics == nil ? "No lyrics for this song." : nil, large: true, videoId: item?.videoId,
+                       extras: extras, note: note)
             HStack(spacing: 44) {
                 Button("Previous", systemImage: "backward.fill") { player.control(.previous) }
                     .font(.title2)
