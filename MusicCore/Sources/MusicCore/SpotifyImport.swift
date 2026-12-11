@@ -30,23 +30,30 @@ public struct SpotifyPlaylist: Hashable, Sendable, Identifiable {
 }
 
 /// What a Spotify "Account data" export holds that the app can use: liked songs
-/// (`YourLibrary.json`) and playlists (`Playlist1.json`, `Playlist2.json`…). The files are read on
-/// the phone; only each song's title and artist are searched on YouTube Music.
+/// (`YourLibrary.json`), playlists (`Playlist1.json`, `Playlist2.json`…) and listening history
+/// (`SpotifyHistory`). The files are read on the phone; only song titles and artists are searched
+/// on YouTube Music.
 public struct SpotifyExport: Hashable, Sendable {
     public var liked: [SpotifyTrack] = []
     public var playlists: [SpotifyPlaylist] = []
+    public var listens: [SpotifyListen] = []
 
     public init(liked: [SpotifyTrack] = [], playlists: [SpotifyPlaylist] = []) {
         self.liked = liked
         self.playlists = playlists
     }
 
-    public var isEmpty: Bool { liked.isEmpty && playlists.allSatisfy(\.tracks.isEmpty) }
+    public var isEmpty: Bool { liked.isEmpty && playlists.allSatisfy(\.tracks.isEmpty) && listens.isEmpty }
     public var trackCount: Int { liked.count + playlists.reduce(0) { $0 + $1.tracks.count } }
 
     /// Reads one export file; files it does not recognise add nothing.
     public mutating func add(json data: Data) throws {
         let root = try JSONSerialization.jsonObject(with: data)
+        // History files are a list of plays.
+        if let entries = root as? [[String: Any]] {
+            listens += entries.compactMap(SpotifyHistory.listen)
+            return
+        }
         guard let object = root as? [String: Any] else { return }
         if let tracks = object["tracks"] as? [[String: Any]] {
             liked += tracks.compactMap { entry in

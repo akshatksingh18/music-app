@@ -223,7 +223,7 @@ private struct MonthsSection: View {
         if months.count > 1 || library.library.months.count > 0 {
             SectionHeader("Months")
             ForEach(months) { month in
-                let songs = library.library.playable(month.songs.map(\.item))
+                let songs = library.library.playable(month.songs.map(\.item).filter { $0.videoId != nil })
                 let name = Self.title(month.month)
                 Menu {
                     Button("Play its top \(songs.count)", systemImage: "play.fill") {

@@ -75,10 +75,13 @@ extension LocalLibrary {
         months.sort { $0.month > $1.month }
     }
 
-    /// Every month listened in, newest first: the archived part and the plays still in history
-    /// together.
+    /// Every month listened in, newest first: the archived part, Spotify's imported months and
+    /// the plays still in history together.
     public func listeningMonths(calendar: Calendar = .current) -> [MonthSummary] {
         var combined = Dictionary(months.map { ($0.month, $0) }, uniquingKeysWith: { a, _ in a })
+        for month in spotifyMonths {
+            combined[month.month, default: MonthSummary(month: month.month)].merge(month)
+        }
         for (month, plays) in Dictionary(grouping: history, by: { MonthSummary.key(of: $0.at, calendar: calendar) }) {
             combined[month, default: MonthSummary(month: month)].add(plays)
         }

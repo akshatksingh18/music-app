@@ -58,6 +58,9 @@ final class MusicService {
         var cancelled = false
         var playlistsMade = 0
         var likedAdded = 0
+        /// Listening history: plays read and months they fill.
+        var historyPlays = 0
+        var historyMonths = 0
     }
 
     @ObservationIgnored var importTask: Task<Void, Never>?

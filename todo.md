@@ -70,7 +70,8 @@ check gets a fix build before anything new.
   (Undo); the player's Next line; Shuffle on a big playlist never plays one artist twice in a row; Stats → Your 2026 (Play top songs,
   Save, Share card); Liked songs → Not played yet lists songs never played in the app;
   lyrics Pronunciation on a Hindi or Punjabi song reads naturally, and Translation asks to
-  download a language once, then shows each line in English.
+  download a language once, then shows each line in English; import Spotify's StreamingHistory
+  files: Stats → Months and Your 2025 fill in, and a month's Play top songs plays.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the

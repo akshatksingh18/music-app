@@ -109,7 +109,9 @@
   iOS transforms; translation through `TranslationSession`, on the phone, kept per song per run.
 - **Spotify import** reads the export files on the phone (`SpotifyExport`), then runs
   one YouTube Music songs search per song through the page (no Spotify request), a quarter
-  second apart, in a `MusicService` task that outlives the import screen.
+  second apart, in a `MusicService` task that outlives the import screen. History files become
+  `LocalLibrary.spotifyMonths` (`SpotifyHistory`, grouped off the main thread), kept apart
+  from the app's months and added to them in `listeningMonths`.
 - **Lyrics fill:** `SyncedLyrics.progress(ofLine:at:)` gives how much of the current
   line is sung, from enhanced-LRC word stamps when present, else spread over 90% of the gap to
   the next line (at most 0.09 s per character, at least 2.5 s); the view colours that many
@@ -145,23 +147,20 @@
   (30 s, or half a short song), and every 10 s and on pause the position is saved as a
   `ResumePoint` (UserDefaults) for Resume. Lists that are played are noted as recent lists
   for Jump back in; saved albums and playlists are `LocalLibrary.saved`.
-- **Artwork and connection:** `ArtworkLoader` replaces `AsyncImage` (no cache): an
-  `NSCache` of images downsampled to the shown size (60 MB) over a URL cache (200 MB on
-  disk), no cookies, one request per URL at a time. `PlayerController` watches the
+- **Artwork and connection:** `ArtworkLoader`: an `NSCache` of downsampled images (60 MB)
+  over a 200 MB disk URL cache, no cookies, one request per URL at a time. `PlayerController` watches the
   connection (`NWPathMonitor`) and reloads the page when it returns after a load error.
 - **Saving songs:** `offline.js`, installed on the download page and, while Also keep songs
   played to the end is on, on the main page, wraps
   `addSourceBuffer` to note each buffer's MIME type, and `appendBuffer` to copy audio buffers'
   pieces (base64, tagged with the song, buffer and piece number) to Swift before passing them
-  on; no ad pieces. iPhone exposes only `ManagedMediaSource` and `ManagedSourceBuffer`, whose
-  methods live on parent classes the page cannot name, so each method is wrapped once on the
-  prototype that defines it. `OfflineTest` appends the pieces to one file per buffer in
+  on; no ad pieces. On iPhone (`ManagedMediaSource`) each method is wrapped
+  once on the unnamed parent prototype that defines it. `OfflineTest` appends the pieces to one file per buffer in
   Application Support (not backed up, newest six kept), and `OfflineTake` (MusicCore) judges
   whether it is the whole song (one header, no lost pieces, no jumps, reached the end).
 - **WebM to CAF:** on iPhone the page receives WebM with Opus audio, which iOS decodes but cannot
-  play from a WebM file. `OpusRepackager` (MusicCore) reads the WebM (containers read in place,
-  so unknown sizes and a cut-off last piece are fine; repeated clusters kept once; all lacing
-  kinds) and writes the Opus packets unchanged into CAF (`desc`, `pakt` with the OpusHead
+  play from a WebM file. `OpusRepackager` (MusicCore) reads the WebM (unknown sizes, a cut-off
+  last piece, repeated clusters and all lacing kinds handled) and writes the Opus packets unchanged into CAF (`desc`, `pakt` with the OpusHead
   pre-skip as priming, `data`). AVFoundation then says whether the CAF plays. CI's macOS job
   runs `scripts/check-opus.swift`, so Apple's own decoder plays a synthetic fixture
   (`scripts/make-opus-fixture.py`) before each build.
@@ -273,7 +272,7 @@
 | `Shared/RemoteIntents.swift` | Play/pause, next, previous and like actions for Siri, Shortcuts and the controls |
 | `MusicControls/MusicControls.swift` | The Control Center and lock-screen controls |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
-| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`, `AwayResume`; `Catalog` and `CatalogParser` (every YouTube Music response the app reads, `ShelfLink`, continuations; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` (export files and song matching); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions`; `ListenRule`, phone-list Previous/Shuffle/Repeat in `UpNext`, saved and recent lists, library search; `OfflineTake` and `MediaContainer`; `OfflineLibrary` (downloads, deletions over the limit), `DownloadedLists` (downloaded phone lists), `DownloadQueue`, `LibraryChange`, `LyricsShare`, `ReconnectResume`, `SleepCountdown`, `PlayCount`, `LikedMixes`, `SpreadShuffle`, `ListTools`, `LongPlaces`, `ListProgress`, `MonthSummary`, `YearSummary`, `IndicRomanizer`; `OpusRepackager` (WebM/Opus to CAF; synthetic fixture `opus-silence.webm`) |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`, `AwayResume`; `Catalog` and `CatalogParser` (every YouTube Music response the app reads, `ShelfLink`, continuations; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` and `SpotifyHistory` (export files, song matching, history months); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions`; `ListenRule`, phone-list Previous/Shuffle/Repeat in `UpNext`, saved and recent lists, library search; `OfflineTake` and `MediaContainer`; `OfflineLibrary` (downloads, deletions over the limit), `DownloadedLists` (downloaded phone lists), `DownloadQueue`, `LibraryChange`, `LyricsShare`, `ReconnectResume`, `SleepCountdown`, `PlayCount`, `LikedMixes`, `SpreadShuffle`, `ListTools`, `LongPlaces`, `ListProgress`, `MonthSummary`, `YearSummary`, `IndicRomanizer`; `OpusRepackager` (WebM/Opus to CAF; synthetic fixture `opus-silence.webm`) |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
 | `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |

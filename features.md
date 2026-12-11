@@ -167,7 +167,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   of a Spotify account-data export; each song is found on YouTube Music by title and artist,
   liked songs join Liked songs and each playlist becomes a phone playlist. It runs on when the
   screen closes, shows progress, can be stopped (keeping what was found) and lists songs not
-  found.
+  found. **Listening history:** the export's `StreamingHistory…json` files (or the extended
+  history's `Streaming_History_Audio…json`) fill Stats → Months and Your year with the years
+  before the app (plays of 30 s or more, no podcasts; a second import replaces the months it
+  covers); each month's ten most played songs are found on YouTube Music so its lists play.
 - **Backup** (Settings → Your library): save likes, playlists, history and searches as a JSON
   file in Files or iCloud Drive, and restore one by adding what is missing (nothing is removed).
   **Automatic backup:** pick a folder once; a copy is saved there each day when the app goes to

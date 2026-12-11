@@ -105,6 +105,14 @@ extension LocalLibrary {
             }
         }
         months.sort { $0.month > $1.month }
+        for month in other.spotifyMonths {
+            if let index = spotifyMonths.firstIndex(where: { $0.month == month.month }) {
+                if month.plays > spotifyMonths[index].plays { spotifyMonths[index] = month }
+            } else {
+                spotifyMonths.append(month)
+            }
+        }
+        spotifyMonths.sort { $0.month > $1.month }
 
         for query in other.recentSearches
         where !recentSearches.contains(where: { $0.caseInsensitiveCompare(query) == .orderedSame }) {

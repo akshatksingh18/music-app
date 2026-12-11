@@ -93,6 +93,9 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     public var recentLists: [MediaItem] = []
     /// Months of listening older than the history, newest first (`ListeningMonths.swift`).
     public var months: [MonthSummary] = []
+    /// Months from a Spotify listening-history import (`SpotifyHistory`), kept apart from the
+    /// app's own so a second import replaces rather than adds.
+    public var spotifyMonths: [MonthSummary] = []
 
     public static let recentListLimit = 12
     /// `browseId` of the entries in `recentLists` that stand for lists on the phone.
@@ -115,6 +118,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         saved = try container.decodeIfPresent([MediaItem].self, forKey: .saved) ?? []
         recentLists = try container.decodeIfPresent([MediaItem].self, forKey: .recentLists) ?? []
         months = try container.decodeIfPresent([MonthSummary].self, forKey: .months) ?? []
+        spotifyMonths = try container.decodeIfPresent([MonthSummary].self, forKey: .spotifyMonths) ?? []
     }
 
     private static func listKey(_ item: MediaItem) -> String {
@@ -207,6 +211,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     public mutating func clearHistory() {
         history.removeAll()
         months.removeAll()
+        spotifyMonths.removeAll()
     }
 
     /// Playlists for Library: pinned ones first, each group in its saved order.

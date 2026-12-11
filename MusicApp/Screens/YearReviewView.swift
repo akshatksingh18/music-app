@@ -15,7 +15,8 @@ struct YearSection: View {
         let years = YearSummary.years(in: months)
         if let year = picked.flatMap({ years.contains($0) ? $0 : nil }) ?? years.first {
             let summary = YearSummary(year: year, months: months)
-            let songs = library.library.playable(summary.songs.map { $0.item })
+            // Spotify history songs not found on YouTube Music cannot play.
+            let songs = library.library.playable(summary.songs.map { $0.item }.filter { $0.videoId != nil })
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Text("Your \(String(year))").font(.title3.bold())

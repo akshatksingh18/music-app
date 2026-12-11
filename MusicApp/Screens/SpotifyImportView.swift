@@ -43,7 +43,7 @@ struct SpotifyImportView: View {
         Section {
             Text("1. On spotify.com, open Account → Privacy settings and request **Account data**.")
             Text("2. Spotify emails a link in a few days. Download the zip on this phone and open it in Files.")
-            Text("3. Choose **YourLibrary.json** (liked songs) and the **Playlist** files below.")
+            Text("3. Choose **YourLibrary.json** (liked songs), the **Playlist** files and, for your listening history, every **StreamingHistory** file (or the extended history's **Streaming_History_Audio** files) at once.")
         } header: {
             Text("Get your Spotify data")
         } footer: {
@@ -68,12 +68,15 @@ struct SpotifyImportView: View {
                 ForEach(export.playlists) { list in
                     LabeledContent(list.name, value: "\(list.tracks.count)")
                 }
-                Button("Import \(export.trackCount) songs", systemImage: "square.and.arrow.down") { music.startImport(export) }
+                if !export.listens.isEmpty {
+                    LabeledContent("Listening history", value: "\(export.listens.count.formatted()) plays")
+                }
+                Button(importTitle, systemImage: "square.and.arrow.down") { music.startImport(export) }
                     .bold()
             } header: {
                 Text("Found")
             } footer: {
-                Text("Liked songs join Liked songs here; each playlist becomes a playlist on this phone. It takes about a third of a second per song and keeps going if you close this screen.")
+                Text("Liked songs join Liked songs here; each playlist becomes a playlist on this phone. Listening history fills Stats, Months and Your year (plays under 30 seconds and podcasts are left out; importing it again replaces it). It takes about a third of a second per song looked up and keeps going if you close this screen.")
             }
         }
     }
@@ -84,6 +87,9 @@ struct SpotifyImportView: View {
             ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
             LabeledContent("Looked up", value: "\(progress.done) of \(progress.total)")
             LabeledContent("Found on YouTube Music", value: "\(progress.matched)")
+            if progress.historyPlays > 0 {
+                LabeledContent("Listening history", value: "\(progress.historyPlays.formatted()) plays in \(progress.historyMonths) months")
+            }
             if progress.finished {
                 LabeledContent("Added to liked songs", value: "\(progress.likedAdded)")
                 LabeledContent("Playlists made", value: "\(progress.playlistsMade)")
@@ -108,6 +114,12 @@ struct SpotifyImportView: View {
         }
     }
 
+    private var importTitle: String {
+        let songs = export.trackCount
+        if export.listens.isEmpty { return "Import \(songs) songs" }
+        return songs == 0 ? "Import listening history" : "Import \(songs) songs and history"
+    }
+
     private func read(_ result: Result<[URL], Error>) {
         problem = nil
         switch result {
@@ -118,10 +130,10 @@ struct SpotifyImportView: View {
                 let access = url.startAccessingSecurityScopedResource()
                 defer { if access { url.stopAccessingSecurityScopedResource() } }
                 do {
-                    let before = export.trackCount
+                    let before = export.trackCount + export.listens.count
                     try export.add(json: Data(contentsOf: url))
                     if !files.contains(url.lastPathComponent) {
-                        files.append(url.lastPathComponent + (export.trackCount == before ? " (nothing to import)" : ""))
+                        files.append(url.lastPathComponent + (export.trackCount + export.listens.count == before ? " (nothing to import)" : ""))
                     }
                 } catch {
                     problem = "\(url.lastPathComponent) could not be read: \(error.localizedDescription)"

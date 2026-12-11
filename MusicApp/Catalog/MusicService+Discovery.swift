@@ -51,13 +51,22 @@ extension MusicService {
     // MARK: Spotify import
 
     /// Finds each song of a Spotify export on YouTube Music (one songs search per song, a short
-    /// pause between them), then adds the liked songs and makes each playlist on the phone. Runs
-    /// on when the import screen closes; a cancel keeps what was matched so far.
+    /// pause between them), then adds the liked songs and makes each playlist on the phone. Its
+    /// listening history becomes months at once; then each month's top songs are looked up so
+    /// they can play. Runs on when the import screen closes; a cancel keeps what was matched so far.
     func startImport(_ export: SpotifyExport) {
         importTask?.cancel()
         importProgress = ImportProgress(total: export.trackCount)
         importTask = Task { [weak self] in
             guard let self else { return }
+            // Years of plays are grouped off the main thread.
+            let listens = export.listens
+            let history = await Task.detached(priority: .userInitiated) { SpotifyHistory.months(listens) }.value
+            if !history.isEmpty { library.importSpotifyMonths(history) }
+            let historyTracks = history.isEmpty ? [] : SpotifyHistory.tracksToMatch(library.library.spotifyMonths)
+            importProgress?.total += historyTracks.count
+            importProgress?.historyPlays = listens.count
+            importProgress?.historyMonths = history.count
             var liked: [MediaItem] = []
             for track in export.liked {
                 guard !Task.isCancelled else { break }
@@ -76,6 +85,12 @@ extension MusicService {
                     importProgress?.playlistsMade += 1
                 }
             }
+            var matches: [SpotifyTrack: MediaItem] = [:]
+            for track in historyTracks {
+                guard !Task.isCancelled else { break }
+                if let found = await find(track, listMissing: false) { matches[track] = found }
+            }
+            if !matches.isEmpty { library.applySpotifyMatches(matches) }
             importProgress?.finished = true
         }
     }
@@ -90,7 +105,8 @@ extension MusicService {
         importProgress = nil
     }
 
-    private func find(_ track: SpotifyTrack) async -> MediaItem? {
+    /// `listMissing`: songs not found go on the screen's Not found list (not for history songs).
+    private func find(_ track: SpotifyTrack, listMissing: Bool = true) async -> MediaItem? {
         defer { importProgress?.done += 1 }
         if let known = importMatches[track] {
             importProgress?.matched += 1
@@ -99,6 +115,7 @@ extension MusicService {
         let results = (try? await loadWithRetry(2) { try await self.search(track.query, filter: .songs) }) ?? []
         try? await Task.sleep(for: .milliseconds(250))
         guard let found = SpotifyExport.match(track, in: results) else {
+            guard listMissing else { return nil }
             importProgress?.missed.append(track.artist.isEmpty ? track.title : "\(track.title) — \(track.artist)")
             return nil
         }

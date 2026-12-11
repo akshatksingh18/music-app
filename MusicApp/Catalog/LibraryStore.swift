@@ -271,6 +271,18 @@ final class LibraryStore {
         save()
     }
 
+    /// Spotify's listening history as months (replacing the months it covers), then its top
+    /// songs swapped for the YouTube Music songs found.
+    func importSpotifyMonths(_ months: [MonthSummary]) {
+        library.importSpotifyMonths(months)
+        save()
+    }
+
+    func applySpotifyMatches(_ matches: [SpotifyTrack: MediaItem]) {
+        library.applySpotifyMatches(matches)
+        save()
+    }
+
     func isSaved(_ item: MediaItem) -> Bool { library.isSaved(item) }
 
     func toggleSaved(_ item: MediaItem) {
