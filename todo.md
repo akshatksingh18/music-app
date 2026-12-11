@@ -94,23 +94,15 @@ check gets a fix build before anything new.
   Play or Pause, Next, Previous and Like to Control Center and the lock screen, and try each with
   the app playing and after closing it.
 
-## 4. Next candidates (ranked; none built)
+## 4. Next candidates (ranked)
 
 From a review of Spotify, Apple Music, YouTube Music and the open-source YouTube
 Music clients against `features.md`.
 
 - **No approval needed** (on the phone, or YouTube Music requests the app already makes):
-  1. Lyrics translation under each line with Apple's on-device Translation framework (Apple
-     Music added it in iOS 26; iOS downloads a language only after asking).
-  2. Lyrics pronunciation: romanized lines for non-Latin scripts (Hindi and Punjabi with a
-     tested transliterator that drops the silent final "a"; others with iOS's own transforms).
-  3. Spotify listening-history import (`StreamingHistory…json` from the same export) into the
-     months, so Stats and Your year cover years of Spotify listening.
-  4. Smart shuffle for phone lists: one suggested song (the Suggested songs radios) about every
-     four, marked, with + to add it; on and off from the Shuffle button.
-  5. A "recognize and play" Shortcut recipe in `setup.md` (Shortcuts' Recognize Music, then
+  1. A "recognize and play" Shortcut recipe in `setup.md` (Shortcuts' Recognize Music, then
      Search and play).
-  6. Experimental: Picture in Picture from the Video view; a wake-up alarm (AlarmKit) whose
+  2. Experimental: Picture in Picture from the Video view; a wake-up alarm (AlarmKit) whose
      Open button plays a chosen playlist (the alarm sound itself cannot be a song).
 - **Needs Akshat's approval** (a new network request or dependency): skip the non-music parts
   of music videos with SponsorBlock's `music_offtopic` segments (sends only a 4-character hash
