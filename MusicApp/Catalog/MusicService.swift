@@ -29,6 +29,13 @@ final class MusicService {
     var sleepSongsLeft: Int?
     /// The song each phone list was last at, for its page's Continue.
     var listProgress = ListProgress.load()
+    /// Smart shuffle (beside Shuffle on liked songs and phone playlists): suggestions mixed in.
+    var smartShuffle = UserDefaults.standard.bool(forKey: "smartShuffle") {
+        didSet { UserDefaults.standard.set(smartShuffle, forKey: "smartShuffle") }
+    }
+    /// The phone list smart shuffle last mixed into (`phone:…`), where + keeps a suggestion.
+    @ObservationIgnored var smartShuffleList: (id: String, name: String)?
+    @ObservationIgnored var smartShuffleTask: Task<Void, Never>?
 
     enum SleepTimer: Equatable {
         case at(Date)

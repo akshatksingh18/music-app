@@ -8,9 +8,14 @@ extension MusicService {
     /// Songs to add to a phone playlist: YouTube Music's radios for up to three of its songs,
     /// taken in turn, without songs already in it or hidden.
     func playlistSuggestions(for playlist: LocalPlaylist) async throws -> [MediaItem] {
+        try await radioSuggestions(seeds: PlaylistSuggestions.seeds(playlist.items), excluding: Set(playlist.items.compactMap(\.videoId)))
+    }
+
+    /// The seeds' radios taken in turn, without the songs excluded or hidden.
+    func radioSuggestions(seeds: [MediaItem], excluding: Set<String>, limit: Int = 10) async throws -> [MediaItem] {
         var radios: [[MediaItem]] = []
         var lastError: Error?
-        for seed in PlaylistSuggestions.seeds(playlist.items) {
+        for seed in seeds {
             guard let id = seed.videoId else { continue }
             do {
                 let page = try await fetch("next", ["videoId": id, "playlistId": "RDAMVM" + id, "isAudioOnly": true]) {
@@ -22,8 +27,44 @@ extension MusicService {
             }
         }
         if radios.isEmpty, let lastError { throw lastError }
-        let exclude = Set(playlist.items.compactMap(\.videoId) + library.library.hidden.compactMap(\.videoId))
-        return PlaylistSuggestions.pick(from: radios.map(library.library.playable), excluding: exclude)
+        let exclude = excluding.union(library.library.hidden.compactMap(\.videoId))
+        return PlaylistSuggestions.pick(from: radios.map(library.library.playable), excluding: exclude, limit: limit)
+    }
+
+    // MARK: Smart shuffle
+
+    /// After a shuffle of liked songs or a phone playlist starts: suggestions from the radios of
+    /// its first three songs, mixed in one after every three songs (`SmartShuffle`).
+    func mixSuggestions(into list: [MediaItem], seeds: [MediaItem], name: String, listId: String) {
+        smartShuffleTask?.cancel()
+        smartShuffleList = (listId, name)
+        smartShuffleTask = Task { [weak self] in
+            guard let self else { return }
+            let exclude = Set(list.compactMap(\.videoId))
+            guard let found = try? await radioSuggestions(seeds: seeds, excluding: exclude, limit: SmartShuffle.limit),
+                  !Task.isCancelled, upNext.contextName == name else { return }
+            let added = upNext.mixIn(found)
+            guard added > 0 else { return }
+            syncUpNext()
+            player.record("Smart shuffle: \(added) suggested songs in \(name)")
+        }
+    }
+
+    /// Whether + in the queue can keep a suggestion (the list mixed into is on the phone).
+    var canKeepSuggestions: Bool { smartShuffleList?.id.hasPrefix("phone:") ?? false }
+
+    /// + on a suggestion: it joins the list that was shuffled (liked songs or the playlist).
+    func keepSuggestion(_ item: MediaItem) {
+        guard let list = smartShuffleList else { return }
+        upNext.keepSuggestion(item)
+        syncUpNext()
+        if list.id == LocalLibrary.likedListId {
+            if !library.isLiked(item.videoId) { library.toggleLike(item) }
+            library.notify("Added to Liked songs")
+        } else if let uuid = UUID(uuidString: String(list.id.dropFirst("phone:".count))) {
+            library.add(item, toPlaylist: uuid)
+            library.notify("Added to \(list.name)")
+        }
     }
 
     /// Reads the followed artists' pages (at most 15, one at a time) for releases from about the

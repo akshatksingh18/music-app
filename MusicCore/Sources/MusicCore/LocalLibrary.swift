@@ -372,6 +372,8 @@ public struct UpNext: Codable, Equatable, Sendable {
     public private(set) var previous: [MediaItem] = []
     /// The song playing, as last reported.
     public private(set) var playing: MediaItem?
+    /// Songs smart shuffle mixed into the phone list (optional, so queues saved before it read).
+    var suggestedIds: Set<String>?
 
     public static let previousLimit = 50
 
@@ -421,6 +423,7 @@ public struct UpNext: Codable, Equatable, Sendable {
 
     /// Starts a phone list: the songs after the one starting now play next.
     public mutating func startContext(_ items: [MediaItem], name: String, first: MediaItem? = nil) {
+        suggestedIds = nil
         context = items
         contextName = name
         fullContext = (first.map { [$0] } ?? []) + items
@@ -459,6 +462,9 @@ public struct UpNext: Codable, Equatable, Sendable {
     public mutating func shuffleContext() {
         context = SpreadShuffle.shuffled(context)
     }
+
+    /// The rest of the phone list, rearranged (smart shuffle's suggestions mixed in).
+    mutating func replaceContext(_ items: [MediaItem]) { context = items }
 
     /// Repeat all: when the phone list has run out, it starts again from its first song.
     /// Returns whether it refilled.

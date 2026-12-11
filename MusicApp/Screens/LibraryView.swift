@@ -331,6 +331,14 @@ struct PlayShuffleButtons: View {
                     .buttonStyle(.borderedProminent)
                 Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: list, name: name, source: source) }
                     .buttonStyle(.bordered)
+                if source?.browseId?.hasPrefix("phone:") ?? false {
+                    Button("Smart shuffle", systemImage: "sparkles") { music.smartShuffle.toggle() }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.bordered)
+                        .foregroundStyle(music.smartShuffle ? Color.appAccent : Color.secondary)
+                        .accessibilityValue(music.smartShuffle ? "On" : "Off")
+                        .accessibilityHint("Mixes suggested songs into shuffles")
+                }
                 DownloadButton(tracks: list, listId: source?.browseId)
             }
             // A phone list played in order part way: carry on from the song it was at.

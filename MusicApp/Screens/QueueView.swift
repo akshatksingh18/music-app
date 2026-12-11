@@ -87,8 +87,24 @@ struct QueueView: View {
         if !context.isEmpty {
             Section("Next from \(music.upNext.contextName ?? music.playingFrom ?? "your list")") {
                 ForEach(Array(context.enumerated()), id: \.offset) { index, item in
-                    ItemRow(item: item) { music.playContext(at: index) }
-                        .queueSwipes(item, music)
+                    HStack(spacing: 8) {
+                        ItemRow(item: item) { music.playContext(at: index) }
+                        // Smart shuffle's suggestions: + keeps one in the list.
+                        if music.upNext.isSuggested(item) {
+                            if music.canKeepSuggestions {
+                                Button("Add to \(music.smartShuffleList?.name ?? "the list")", systemImage: "plus.circle") {
+                                    music.keepSuggestion(item)
+                                }
+                                .labelStyle(.iconOnly)
+                                .font(.title3)
+                                .foregroundStyle(Color.appAccent)
+                                .buttonStyle(.plain)
+                            } else {
+                                Image(systemName: "sparkles").foregroundStyle(Color.appAccent).accessibilityLabel("Suggested")
+                            }
+                        }
+                    }
+                    .queueSwipes(item, music)
                 }
             }
         } else if let page = music.queuePage, !page.upcoming.isEmpty {
