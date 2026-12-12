@@ -87,6 +87,9 @@ final class PlayerController {
     /// Where long mixes were left (`LongPlaces`), to carry on there.
     @ObservationIgnored var longPlaces = LongPlaces.load()
     @ObservationIgnored var listenedVideoId: String?
+    /// The song last scrobbled (`ScrobbleRule`), and the callback with when it started.
+    @ObservationIgnored var scrobbledVideoId: String?
+    @ObservationIgnored var onScrobble: ((MediaItem, Date) -> Void)?
     @ObservationIgnored var resumeSavedAt = Date.distantPast
     @ObservationIgnored var crashRecorder: CrashRecorder?
     @ObservationIgnored let pathMonitor = NWPathMonitor()

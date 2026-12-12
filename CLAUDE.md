@@ -21,7 +21,7 @@ in `todo.md`. What is built: `features.md`.
   Xcode project from it; never commit a generated `.xcodeproj`.
 - `MusicApp/` — Swift source: `App/` (entry, shared model, tabs, Siri and Shortcuts actions,
   quick actions, Tests panel), `Catalog/` (catalogue requests, playing, up-next, the phone
-  library store, the LRCLIB lyrics client), `Screens/` (Home, Search, Library, player, car mode,
+  library store, the LRCLIB lyrics client, the ListenBrainz scrobbler), `Screens/` (Home, Search, Library, player, car mode,
   queue, settings, shared components), `Player/` (web player, bridge, lock screen, keep-alive,
   crash recorder, test counters, saving songs, the download queue and its hidden page,
   downloads and their player, SponsorBlock skips).
@@ -60,7 +60,8 @@ in `todo.md`. What is built: `features.md`.
   mockups with synthetic data first; build only after Akshat picks.
 - **Ask first** before adding a dependency or a new network request beyond YouTube Music's own
   page, the artwork it names, LRCLIB lyrics (approved; title, artist, album and length only)
-  and SponsorBlock (approved; a 4-character hash prefix of the video ID only).
+  SponsorBlock (approved; a 4-character hash prefix of the video ID only) and ListenBrainz
+  scrobbling (approved; finished songs, with Akshat's token, once he connects it).
   Remote script updates and similar are each a decision.
 - Page-script changes keep `tests/web.test.mjs` passing and add tests for new logic. Every
   wrapper of a page function is tested by calling through it in the fake page there; a named

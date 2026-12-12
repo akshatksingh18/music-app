@@ -362,6 +362,7 @@ extension MusicService {
         upNext.nowPlaying(item)
         saveUpNext()
         noteListProgress(item)
+        if !isPrivate { scrobbler.playingNow(item) }
         if isPrivate { setPrivate(true) }
         loopPhoneListIfRepeating()
     }

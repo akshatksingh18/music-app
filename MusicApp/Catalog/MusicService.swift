@@ -91,12 +91,15 @@ final class MusicService {
     @ObservationIgnored let savedResumePoint = ResumePoint.load()
     /// The phone list playing in its own order (not shuffled): its ID and the name UpNext shows.
     @ObservationIgnored var listInOrder: (id: String, name: String)?
+    /// Listens sent to ListenBrainz (Settings → Scrobbling).
+    let scrobbler = Scrobbler()
 
     init(player: PlayerController, library: LibraryStore) {
         self.player = player
         self.library = library
         player.onTrackStarted = { [weak self] item in self?.trackStarted(item) }
         player.onListened = { [weak self] item in self?.listened(item) }
+        player.onScrobble = { [weak self] item, startedAt in self?.scrobble(item, startedAt: startedAt) }
         player.onPrevious = { [weak self] in self?.previousInPhoneList() ?? false }
         player.onUpNextStarted = { [weak self] videoId in self?.upNextStarted(videoId) }
         player.onSavedNext = { [weak self] in self?.nextAfterSaved() }

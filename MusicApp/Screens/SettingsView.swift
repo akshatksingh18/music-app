@@ -16,6 +16,7 @@ struct SettingsView: View {
                 playback
                 OfflineSection()
                 LibraryBackupSection()
+                ScrobbleSection()
                 Section {
                     Toggle("Time-synced lyrics from LRCLIB", isOn: $syncedLyrics)
                 } header: {

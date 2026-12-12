@@ -181,6 +181,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   **Automatic backup:** pick a folder once; a copy is saved there each day when the app goes to
   the background. Library files from older versions still read when fields are added.
 
+## Scrobbling
+
+- **ListenBrainz** (Settings → Scrobbling, off until a user token is connected): a song counts
+  once half of it, or 4 minutes, has played (over 30 s), downloads included; it sends title,
+  artist, album, length, start time and the YouTube Music link, plus Playing now. Not in a
+  private session or for hidden songs. Listens wait on the phone (up to 1,000) when there is no
+  connection and go when the app comes back; Disconnect forgets the token and the waiting ones.
+
 ## Siri, Shortcuts and controls
 
 - **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (Siri knows the
@@ -206,7 +214,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - Notices for no internet connection (the page reloads itself when it returns) and for
   "YouTube Music did not load" with Try again.
 - **Settings:** account state, the page (for signing in), ad removal, keep-alive and
-  lock-screen switches with today's ad counts, skipping non-music parts, Offline (offline mode, mobile data for downloads, keeping played songs, their limit, Remove all),
+  lock-screen switches with today's ad counts, skipping non-music parts, Scrobbling, Offline (offline mode, mobile data for downloads, keeping played songs, their limit, Remove all),
   LRCLIB lyrics, library backup, and Tests and log.
 - **Tests panel:** songs started, ad data removed, ads detected and how they ended, the longest
   unbroken background play, keep-alive state, resumes, unmute fixes, watchdog presses, page
@@ -222,7 +230,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   first for screen changes, except where Akshat gives a free hand.
 - **Phase 2, extras Akshat picked:** mixes, Spotify import, LRCLIB lyrics (approved request:
   title, artist, album and length only), SponsorBlock skips (approved request: a 4-character
-  hash prefix of the video ID only), stats with a weekly recap and streaks, App Intents and
+  hash prefix of the video ID only), ListenBrainz scrobbling (approved request), stats with a weekly recap and streaks, App Intents and
   quick actions, Control Center controls (all built), and an Apple Watch remote (not built: a
   Watch target needs its own app slot; the Watch's Now Playing already shows the lock-screen
   controls).

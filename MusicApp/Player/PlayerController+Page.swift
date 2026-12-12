@@ -156,6 +156,11 @@ extension PlayerController {
             listenedVideoId = videoId
             onListened?(item)
         }
+        if scrobbledVideoId == videoId, new.position < 3 { scrobbledVideoId = nil }
+        if scrobbledVideoId != videoId, ScrobbleRule.counts(position: new.position, duration: new.duration) {
+            scrobbledVideoId = videoId
+            onScrobble?(item, now.addingTimeInterval(-new.position))
+        }
         if now.timeIntervalSince(resumeSavedAt) >= 10 || !new.isPlaying {
             resumeSavedAt = now
             ResumePoint(item: item, playlistId: new.playlistId, position: new.position, at: now).save()

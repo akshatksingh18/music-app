@@ -68,7 +68,6 @@
 - **One press, one action.** WebKit publishes its own lock-screen controls for the page's Media
   Session as well as the app's; `bridge.js` drops a second press of the same group (play/pause,
   next, previous, seek) within 800 ms, so next never skips two songs.
-- **If this still fails,** next are Picture in Picture, then native stream playback (Spotless).
 
 ## Phase 1: native screens
 
@@ -81,17 +80,15 @@
   Only those three endpoints, and only on music.youtube.com. Swift receives the JSON text and
   `MusicCore`'s `CatalogParser` turns it into shelves, items, search groups, the queue and moods
   off the main thread, written fresh after Kaset (Decisions); fixture tests pin the shapes.
-- **Starting playback** dispatches the page's own `yt-navigate` event with a watch endpoint
-  (song plus its radio, or a list); if the address has not changed after 2.5 s it loads
-  `/watch?v=…&list=…` instead.
+- **Starting playback** dispatches the page's `yt-navigate` with a watch endpoint, else
+  loads `/watch?v=…&list=…` after 2.5 s.
 - **The app's own up-next.** "Play next", "Add to queue" and lists from the phone (liked songs,
   history, local playlists, shelves) are kept in Swift (`UpNext`); the first one is handed to the
   page, which swaps it in during the last 0.8 s of a song or on a next press (app, lock screen or
-  WebKit's control). After the app's songs, the page's own queue (radio, album) carries on.
+  WebKit's control); then the page's own queue carries on.
 - **Library on the phone.** Likes, local playlists, 90 days of history (up to 5,000 plays),
   recent searches and most-played artists are one JSON file in Application Support
-  (`LibraryStore`); nothing is sent to the account. Saved playlists and albums of the signed-in
-  account are read from the account and shown beside them.
+  (`LibraryStore`); nothing is sent to the account, whose saved lists show beside them.
 - **Pages and extras:** album and playlist pages (`MPREb_…`/`VL…` browse,
   `CatalogParser.collection`), artist pages (`UC…`, `CatalogParser.artist`), lyrics (the `next`
   response's Lyrics tab `MPLYt…`, then its browse page), and suggestions
@@ -104,6 +101,9 @@
 - **SponsorBlock** (approved): `+Skips` asks `sponsor.ajay.app` by the video ID's SHA-256
   4-character prefix (no cookies); `SponsorBlock` keeps the video's `music_offtopic` parts and
   `skips.js` seeks past one when play runs into it.
+- **ListenBrainz** (approved): `Scrobbler` queues listens passing `ScrobbleRule`
+  (`ScrobbleQueue`, UserDefaults) and posts them to `submit-listens` with the token from the
+  keychain (`TokenStore`); `ListenBrainz` (MusicCore) builds the bodies and reads the answers.
 - **LRCLIB, approved for synced lyrics:**
   `LRCLIBClient` asks `lrclib.net/api/get` (title, artist, album, length), then `/api/search`,
   over an ephemeral session with no cookies; `MusicCore`'s `LRCLIB` builds the requests, cleans
@@ -273,7 +273,7 @@
 | `Shared/RemoteIntents.swift` | Play/pause, next, previous and like actions for Siri, Shortcuts and the controls |
 | `MusicControls/MusicControls.swift` | The Control Center and lock-screen controls |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
-| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`, `AwayResume`; `Catalog` and `CatalogParser` (every YouTube Music response the app reads, `ShelfLink`, continuations; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` and `SpotifyHistory` (export files, song matching, history months); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions`; `ListenRule`, phone-list Previous/Shuffle/Repeat in `UpNext`, saved and recent lists, library search; `OfflineTake` and `MediaContainer`; `OfflineLibrary` (downloads, deletions over the limit), `DownloadedLists` (downloaded phone lists), `DownloadQueue`, `LibraryChange`, `LyricsShare`, `ReconnectResume`, `SleepCountdown`, `PlayCount`, `LikedMixes`, `SpreadShuffle`, `SmartShuffle`, `SponsorBlock`, `ListTools`, `LongPlaces`, `ListProgress`, `MonthSummary`, `YearSummary`, `IndicRomanizer`; `OpusRepackager` (WebM/Opus to CAF; synthetic fixture `opus-silence.webm`) |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`, `AwayResume`; `Catalog` and `CatalogParser` (every YouTube Music response the app reads, `ShelfLink`, continuations; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` and `SpotifyHistory` (export files, song matching, history months); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions`; `ListenRule`, phone-list Previous/Shuffle/Repeat in `UpNext`, saved and recent lists, library search; `OfflineTake` and `MediaContainer`; `OfflineLibrary` (downloads, deletions over the limit), `DownloadedLists` (downloaded phone lists), `DownloadQueue`, `LibraryChange`, `LyricsShare`, `ReconnectResume`, `SleepCountdown`, `PlayCount`, `LikedMixes`, `SpreadShuffle`, `SmartShuffle`, `SponsorBlock`, `ListenBrainz`, `ListTools`, `LongPlaces`, `ListProgress`, `MonthSummary`, `YearSummary`, `IndicRomanizer`; `OpusRepackager` (WebM/Opus to CAF; synthetic fixture `opus-silence.webm`) |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
 | `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |
