@@ -99,8 +99,7 @@ struct LibraryView: View {
         }
         Button { section = .songs } label: {
             LibraryRow(title: "Liked songs", subtitle: "\(library.library.liked.count) songs · on this phone") {
-                Image(systemName: "heart.fill").foregroundStyle(.white).frame(width: 56, height: 56)
-                    .background(Color.appAccent, in: RoundedRectangle(cornerRadius: 6))
+                IconTile(systemName: "heart.fill", filled: true)
             }
         }
         .buttonStyle(.plain)
@@ -108,16 +107,12 @@ struct LibraryView: View {
             let waiting = player.downloader.queue.count + (player.downloader.current == nil ? 0 : 1)
             LibraryRow(title: "Downloads", subtitle: "\(player.downloads.songs.count) songs · "
                 + (waiting > 0 ? "\(waiting) downloading" : "plays with no connection")) {
-                Image(systemName: "arrow.down.circle").frame(width: 56, height: 56)
-                    .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
+                IconTile(systemName: "arrow.down.circle")
             }
         }
         .buttonStyle(.plain)
         NavigationLink(value: Route.stats) {
-            LibraryRow(title: "Your stats", subtitle: statsLine) {
-                Image(systemName: "chart.bar").frame(width: 56, height: 56)
-                    .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
-            }
+            LibraryRow(title: "Your stats", subtitle: statsLine) { IconTile(systemName: "chart.bar") }
         }
         .buttonStyle(.plain)
         if library.library.playlists.count > 1 {
@@ -142,15 +137,6 @@ struct LibraryView: View {
         ForEach(library.library.orderedPlaylists(by: playlistOrder).filter { $0.folder == nil }) { playlist in
             PhonePlaylistRow(playlist: playlist)
         }
-        if !library.library.hidden.isEmpty || !library.library.hiddenArtists.isEmpty || !library.library.snoozed.isEmpty {
-            NavigationLink(value: Route.hidden) {
-                LibraryRow(title: "Hidden", subtitle: library.hiddenSummary) {
-                    Image(systemName: "eye.slash").frame(width: 56, height: 56)
-                        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
-                }
-            }
-            .buttonStyle(.plain)
-        }
         ForEach(library.library.saved.filter { $0.kind != .album }) { item in
             Button { screens.openOrPlay(item, music) } label: {
                 LibraryRow(title: item.title, subtitle: "Saved playlist" + (item.subtitle.isEmpty ? "" : " · \(item.subtitle)")) {
@@ -172,23 +158,12 @@ struct LibraryView: View {
             .buttonStyle(.plain)
             .contextMenu { ItemActions(item: item) }
         }
-        let top = library.library.topArtists(limit: 10)
-        if !top.isEmpty {
-            SectionHeader("Artists you play most")
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(top) { artist in
-                        NavigationLink(value: artistRoute(artist)) {
-                            VStack(spacing: 6) {
-                                Artwork(url: artist.sample.thumbnail, size: 84, circle: true)
-                                Text(artist.name).font(.caption).lineLimit(1)
-                            }
-                            .frame(width: 84)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+        // Last: the songs and artists kept from playing (the Artists tab has the ones played most).
+        if !library.library.hidden.isEmpty || !library.library.hiddenArtists.isEmpty || !library.library.snoozed.isEmpty {
+            NavigationLink(value: Route.hidden) {
+                LibraryRow(title: "Hidden", subtitle: library.hiddenSummary) { IconTile(systemName: "eye.slash") }
             }
+            .buttonStyle(.plain)
         }
     }
 
@@ -326,6 +301,20 @@ struct LibraryRow<Icon: View>: View {
         }
         .padding(.vertical, 5)
         .contentShape(Rectangle())
+    }
+}
+
+/// A Library row's 56-point square for a symbol: grey, or teal with a white symbol when filled.
+struct IconTile: View {
+    let systemName: String
+    var filled = false
+    var tint: Color = .primary
+
+    var body: some View {
+        Image(systemName: systemName)
+            .foregroundStyle(filled ? Color.white : tint)
+            .frame(width: 56, height: 56)
+            .background(filled ? Color.appAccent : Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
     }
 }
 

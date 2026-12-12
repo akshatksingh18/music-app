@@ -99,8 +99,7 @@ struct FolderRow: View {
     var body: some View {
         NavigationLink(value: Route.folder(name)) {
             LibraryRow(title: name, subtitle: "\(count) playlist\(count == 1 ? "" : "s") · folder") {
-                Image(systemName: "folder.fill").foregroundStyle(Color.appAccent).frame(width: 56, height: 56)
-                    .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
+                IconTile(systemName: "folder.fill", tint: .appAccent)
             }
         }
         .buttonStyle(.plain)

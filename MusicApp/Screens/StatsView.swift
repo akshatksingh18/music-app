@@ -148,11 +148,7 @@ struct StatsView: View {
             Menu("Play") {
                 Button("Play top \(top.count)", systemImage: "play.fill") { music.play(list: top, startingAt: 0, name: name) }
                 Button("Shuffle top \(top.count)", systemImage: "shuffle") { music.shuffle(list: top, name: name) }
-                Button("Save as playlist", systemImage: "text.badge.plus") {
-                    let title = "Top songs, " + Date().formatted(.dateTime.month(.abbreviated).year())
-                    library.createPlaylist(named: title, items: top)
-                    library.notify("Saved \(MusicService.songs(top.count)) as \(title)")
-                }
+                SaveAsPlaylistButton(name: "Top songs, " + Date().formatted(.dateTime.month(.abbreviated).year()), items: top)
             }
             .disabled(top.isEmpty)
         }
@@ -265,10 +261,7 @@ private struct MonthsSection: View {
                     Button("Play its top \(songs.count)", systemImage: "play.fill") {
                         music.play(list: songs, startingAt: 0, name: "Top songs, \(name)")
                     }
-                    Button("Save as playlist", systemImage: "text.badge.plus") {
-                        library.createPlaylist(named: "Top songs, \(name)", items: songs)
-                        library.notify("Saved \(MusicService.songs(songs.count)) as Top songs, \(name)")
-                    }
+                    SaveAsPlaylistButton(name: "Top songs, \(name)", items: songs)
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).font(.headline)
@@ -296,5 +289,19 @@ extension MonthSummary {
             return month
         }
         return date.formatted(.dateTime.month(.wide).year())
+    }
+}
+
+/// Saves a list of songs as a new phone playlist and says so.
+struct SaveAsPlaylistButton: View {
+    @Environment(LibraryStore.self) private var library
+    let name: String
+    let items: [MediaItem]
+
+    var body: some View {
+        Button("Save as playlist", systemImage: "text.badge.plus") {
+            library.createPlaylist(named: name, items: items)
+            library.notify("Saved \(MusicService.songs(items.count)) as \(name)")
+        }
     }
 }

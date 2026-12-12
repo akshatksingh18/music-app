@@ -25,11 +25,14 @@ struct SettingsView: View {
                     Text("Asks lrclib.net for lyrics that follow the song, sending only the song's title, artist, album and length. Off: YouTube Music's own plain lyrics only.")
                 }
                 Section {
+                    let today = player.adTally.counts(on: Date())
+                    LabeledContent("Ads removed today", value: "\(today.removed)")
+                    LabeledContent("Ads that still started today", value: "\(today.played)")
                     NavigationLink("Tests and log") { TestPanel(player: player) }
                     Button("Reload the page") { player.reload() }
                     LabeledContent("Version", value: PlayerController.versionText)
                 } footer: {
-                    Text("The phase 0 checks, their counters and the log kept on this phone.")
+                    Text("Ad counts, the phase 0 checks, their counters and the log kept on this phone.")
                 }
             }
             .navigationTitle("Settings")
@@ -62,8 +65,7 @@ struct SettingsView: View {
     }
 
     private var playback: some View {
-        let today = player.adTally.counts(on: Date())
-        return Section {
+        Section {
             Toggle("Remove ads", isOn: binding(\.adRemoval))
             Toggle("Keep playing when locked", isOn: binding(\.keepAlive))
             Toggle(isOn: binding(\.resumeOnReconnect)) {
@@ -79,8 +81,6 @@ struct SettingsView: View {
                 Text("Intros and talking in music videos, as marked on SponsorBlock")
             }
             Toggle("App's own lock-screen controls", isOn: binding(\.ownLockScreen))
-            LabeledContent("Ads removed today", value: "\(today.removed)")
-            LabeledContent("Ads that still started today", value: "\(today.played)")
         } header: {
             Text("Playback")
         } footer: {
