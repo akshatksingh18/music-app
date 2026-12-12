@@ -37,7 +37,7 @@ struct YearSection: View {
                     Text("minutes · \(summary.plays.formatted()) plays").foregroundStyle(.secondary)
                 }
                 if let month = summary.topMonth {
-                    Label("Biggest month: \(Self.monthName(month))", systemImage: "chart.bar").font(.subheadline)
+                    Label("Biggest month: \(MonthSummary(month: month).name)", systemImage: "chart.bar").font(.subheadline)
                 }
                 Label("Music in \(summary.monthsListened) month\(summary.monthsListened == 1 ? "" : "s")", systemImage: "calendar")
                     .font(.subheadline)
@@ -96,15 +96,6 @@ struct YearSection: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-
-    /// "2026-09" as "September".
-    static func monthName(_ month: String) -> String {
-        let parts = month.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 2, let date = Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: 1)) else {
-            return month
-        }
-        return date.formatted(.dateTime.month(.wide))
     }
 }
 

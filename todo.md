@@ -150,7 +150,9 @@ each benchmarked against leading music apps. This section is the roadmap.
   ago; Play my top songs for the last 30 days, this month or this year; Your year's card adds
   the first song. Rejected: Friends playlist, landscape, widgets (social, no visual check,
   app slots).
-- **Iteration 18:** clean-up only.
+- **Iteration 18 (clean-up, building, build 51):** one month name helper for Stats and Your
+  year; Siri's playlists, artists, mixes and periods in their own file (`MusicIntentEntities`).
+- **Iteration 19:** next feature batch.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

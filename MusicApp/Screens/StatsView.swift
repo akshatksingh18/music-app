@@ -327,11 +327,13 @@ private struct MonthsSection: View {
 
 extension MonthSummary {
     /// "2026-09" as "September 2026".
-    var title: String {
+    var title: String { firstDay?.formatted(.dateTime.month(.wide).year()) ?? month }
+    /// "2026-09" as "September".
+    var name: String { firstDay?.formatted(.dateTime.month(.wide)) ?? month }
+
+    private var firstDay: Date? {
         let parts = month.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 2, let date = Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: 1)) else {
-            return month
-        }
-        return date.formatted(.dateTime.month(.wide).year())
+        guard parts.count == 2 else { return nil }
+        return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: 1))
     }
 }

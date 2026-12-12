@@ -256,7 +256,7 @@
 |---|---|
 | `MusicApp/App/MusicApp.swift` | App entry: puts `AppModel`'s objects into the environment; dark, teal tint |
 | `MusicApp/App/AppModel.swift` | The one shared player, library, music service and screen state |
-| `MusicApp/App/MusicIntents.swift` | Siri and Shortcuts actions, the playlist entity and the Siri phrases |
+| `MusicApp/App/MusicIntents.swift`, `MusicIntentEntities.swift` | Siri and Shortcuts actions, phrases, choices |
 | `MusicApp/App/QuickActions.swift` | The icon's quick actions and the app and scene delegates that receive them |
 | `MusicApp/App/RootView.swift` | Tabs (Home, Search, Library) with the mini player, the page behind them, player and settings sheets |
 | `MusicApp/App/TestPanel.swift` | The four phase 0 checks, counters, options and the on-phone log (Settings → Tests and log) |
@@ -264,7 +264,7 @@
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/LRCLIBClient.swift` | The LRCLIB lyrics request (no cookies), behind the Settings switch |
-| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards), ItemActions (item menu), ListActions (picked songs, queue, save), FindField, Home, MadeForYou (mix cards), Search (suggestions, moods, artist songs), Library (local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer) and mini player, CarMode, Lyrics (timed fill, full screen, timing), Spotify import, Queue, Settings (library backup, automatic backup, Offline), SeeAll, Downloads, DownloadControls (Download button, row marks, Downloading section), hidden songs, playlist covers |
+| `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards), ItemActions (item menu), ListActions (picked songs, queue, save), FindField, Home, MadeForYou (mixes), Search (suggestions, moods, artist songs), Library (local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer) and mini player, CarMode, Lyrics (timed fill, full screen, timing), Spotify import, Queue, Settings (library backup, automatic backup, Offline), SeeAll, Downloads, DownloadControls (Download button, row marks, Downloading section), hidden songs, playlist covers |
 | `MusicApp/Player/PlayerController.swift` | Owns the web view, connection, keep-alive, watchdog and commands; `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads), `+Video` (the Video view, `PageHost`), `+Skips` (SponsorBlock) |
 | `MusicApp/Player/OfflineTest.swift` | Saving songs: joins the page's audio pieces into files, repackages and checks them, hands whole songs to Downloads (Tests shows each try) |
 | `MusicApp/Player/Downloads.swift` | The downloaded songs: files, artwork copies, storage limit, removal |
