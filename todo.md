@@ -81,7 +81,10 @@ check gets a fix build before anything new.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the
   time-of-day mix fill in after a few days; suggestions while typing; a liked song's name shows
   "In your library"; airplane mode shows the offline notice and the page recovers after it.
-- **Library:** search and sort liked songs; pin, duplicate, sort and search a playlist; Suggested
+- **Library:** Library's search finds a liked song, a playlist by its folder and a saved album;
+  file two playlists in a new folder, rename it, remove it (they stay); pin an album and an
+  artist (cards at the top); sort saved albums; in the queue, Edit, pick two and Play next;
+  search and sort liked songs; pin, duplicate, sort and search a playlist; Suggested
   songs + adds one; swipe right on a playlist song (Play next); a private session keeps songs
   out of Recently played; Settings → Your library → Clear listening history; Stats shows Your week and the listening clock; Save as
   playlist from the queue; import a Spotify export (or one playlist file) and check the
@@ -97,7 +100,20 @@ check gets a fix build before anything new.
   Play or Pause, Next, Previous and Like to Control Center and the lock screen, and try each with
   the app playing and after closing it.
 
-## 4. Next candidates (ranked)
+## 4. Build loop
+
+Akshat's standing loop: batches of 5–8, every third iteration clean-up only (no new features),
+each benchmarked against leading music apps. This section is the roadmap.
+
+- **Iteration 1 (built, build 34):** Library search, playlist folders, pins (six albums,
+  playlists or artists), picking several queued songs, saved-album sort; after Spotify's 2026
+  folders and queue picking and Apple Music's pins.
+- **Iteration 2 (next):** features from the candidates below and fresh research.
+- **Iteration 3:** clean-up only: Library and Settings clutter, long files, repeated menus.
+- **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
+  service without approval; the items under "Checked and not possible here".
+
+## 5. Next candidates (ranked)
 
 From a review of Spotify, Apple Music, YouTube Music and the open-source YouTube
 Music clients against `features.md`.
@@ -106,12 +122,12 @@ Music clients against `features.md`.
   1. Experimental: Picture in Picture from the Video view; a wake-up alarm (AlarmKit) whose
      Open button plays a chosen playlist (the alarm sound itself cannot be a song).
 - **Needs Akshat's approval** (a new network request or dependency): Last.fm scrobbling
-  (an API key and secret in the app); the phase 3 items in section 6.
+  (an API key and secret in the app); the phase 3 items in section 7.
 - **Checked and not possible here:** crossfade or AutoMix (one page player), loudness
   normalisation and EQ (fixed page volume), widgets, Live Activities and Watch (app slots),
   ShazamKit (its entitlement is not available to a free team, as far as reports show).
 
-## 5. Not built (each blocked or waiting on a decision)
+## 6. Not built (each blocked or waiting on a decision)
 
 - Reordering or removing songs in YouTube Music's own queue: the page's queue has no reliable
   edit control on mobile (the app's own queued songs can be edited).
@@ -122,7 +138,7 @@ Music clients against `features.md`.
   Apple ID allows on the phone (a second Apple ID adds none) and Sideloadly may strip Watch apps;
   a Watch app needs another slot or the paid Developer Program.
 
-## 6. Hardening
+## 7. Hardening
 
 - Remote page-script updates from Akshat's GitHub with a pinned hash (approve the request).
 - Scheduled CI check that ads stay removed and playback starts.

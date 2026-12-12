@@ -1,0 +1,217 @@
+import MusicCore
+import SwiftUI
+
+/// Pin to Library or Unpin, for an album, playlist or artist (up to six pins).
+struct PinButton: View {
+    let item: MediaItem
+    @Environment(LibraryStore.self) private var library
+
+    var body: some View {
+        if library.library.isPinned(item) {
+            Button("Unpin from Library", systemImage: "pin.slash") { library.togglePinned(item) }
+        } else if library.library.canPin {
+            Button("Pin to Library", systemImage: "pin") { library.togglePinned(item) }
+        }
+    }
+}
+
+/// The pinned albums, playlists and artists: a row of cards at the top of Library.
+struct PinnedRow: View {
+    @Environment(LibraryStore.self) private var library
+    @Environment(MusicService.self) private var music
+    @Environment(AppScreens.self) private var screens
+
+    var body: some View {
+        let pins = library.library.pins
+        if !pins.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(pins) { item in
+                        Button { screens.openOrPlay(item, music) } label: {
+                            VStack(alignment: item.kind == .artist ? .center : .leading, spacing: 6) {
+                                Artwork(url: item.thumbnail, size: 96, corner: 8, circle: item.kind == .artist)
+                                Text(item.title).font(.caption).lineLimit(1)
+                            }
+                            .frame(width: 96)
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu { ItemActions(item: item) }
+                        .accessibilityLabel("\(item.title), pinned")
+                    }
+                }
+            }
+            .padding(.bottom, 12)
+        }
+    }
+}
+
+/// A phone playlist in Library or a folder; a long press plays, shuffles, pins, files it in a
+/// folder or duplicates it.
+struct PhonePlaylistRow: View {
+    let playlist: LocalPlaylist
+    @Environment(LibraryStore.self) private var library
+    @Environment(MusicService.self) private var music
+    @State private var naming = false
+    @State private var folderName = ""
+
+    var body: some View {
+        NavigationLink(value: Route.localPlaylist(playlist.id)) {
+            LibraryRow(title: playlist.name, subtitle: (playlist.pinned ? "Pinned · " : "") + "\(playlist.items.count) songs · your playlist") {
+                PlaylistCover(items: playlist.items, cover: playlist.cover, size: 56)
+            }
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(playlist.id, shuffled: false) }
+            Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(playlist.id, shuffled: true) }
+            Button(playlist.pinned ? "Unpin" : "Pin to top", systemImage: playlist.pinned ? "pin.slash" : "pin") {
+                library.togglePin(playlist.id)
+            }
+            Menu("Move to folder", systemImage: "folder") {
+                ForEach(library.library.folders.filter { $0 != playlist.folder }, id: \.self) { name in
+                    Button(name) { library.move(playlist: playlist.id, toFolder: name) }
+                }
+                Button("New folder", systemImage: "folder.badge.plus") {
+                    folderName = ""
+                    naming = true
+                }
+                if playlist.folder != nil {
+                    Button("Take out of folder", systemImage: "folder.badge.minus") { library.move(playlist: playlist.id, toFolder: nil) }
+                }
+            }
+            Button("Duplicate", systemImage: "plus.square.on.square") { library.duplicatePlaylist(playlist.id) }
+        }
+        .alert("New folder", isPresented: $naming) {
+            TextField("Name", text: $folderName)
+            Button("Cancel", role: .cancel) {}
+            Button("Create") { library.move(playlist: playlist.id, toFolder: folderName) }
+        } message: {
+            Text("\(playlist.name) goes into it.")
+        }
+    }
+}
+
+/// A Library folder row: its name and how many playlists it holds.
+struct FolderRow: View {
+    let name: String
+    let count: Int
+
+    var body: some View {
+        NavigationLink(value: Route.folder(name)) {
+            LibraryRow(title: name, subtitle: "\(count) playlist\(count == 1 ? "" : "s") · folder") {
+                Image(systemName: "folder.fill").foregroundStyle(Color.appAccent).frame(width: 56, height: 56)
+                    .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The playlists in one folder; rename or remove the folder (its playlists stay).
+struct PlaylistFolderView: View {
+    @Environment(LibraryStore.self) private var library
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("playlistOrder") private var playlistOrder: PlaylistOrder = .custom
+    @State private var name: String
+    @State private var renaming = false
+    @State private var newName = ""
+
+    init(name: String) {
+        _name = State(initialValue: name)
+    }
+
+    var body: some View {
+        let playlists = library.library.orderedPlaylists(by: playlistOrder).filter { $0.folder == name }
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(playlists) { PhonePlaylistRow(playlist: $0) }
+            }
+            .padding(.horizontal, 16)
+        }
+        .overlay {
+            if playlists.isEmpty { Text("No playlists in this folder.").foregroundStyle(.secondary) }
+        }
+        .navigationTitle(name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("Folder", systemImage: "ellipsis.circle") {
+                    Button("Rename", systemImage: "pencil") {
+                        newName = name
+                        renaming = true
+                    }
+                    Button("Remove folder", systemImage: "folder.badge.minus", role: .destructive) {
+                        library.removeFolder(name)
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .alert("Rename folder", isPresented: $renaming) {
+            TextField("Name", text: $newName)
+            Button("Cancel", role: .cancel) {}
+            Button("Rename") {
+                let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty else { return }
+                library.renameFolder(name, to: trimmed)
+                name = trimmed
+            }
+        } message: {
+            Text("Removing a folder keeps its playlists in Library.")
+        }
+    }
+}
+
+/// One search over the phone's library: songs (liked, playlists, downloads, played lately),
+/// phone playlists and folders, saved and pinned lists, and artists followed.
+struct LibrarySearchView: View {
+    @Environment(LibraryStore.self) private var library
+    @Environment(MusicService.self) private var music
+    @Environment(PlayerController.self) private var player
+    @Environment(AppScreens.self) private var screens
+    @State private var query = ""
+
+    var body: some View {
+        let results = library.library.search(query, downloads: player.downloads.items)
+        List {
+            if !results.playlists.isEmpty {
+                Section("Your playlists") {
+                    ForEach(results.playlists) { playlist in
+                        NavigationLink(value: Route.localPlaylist(playlist.id)) {
+                            LibraryRow(title: playlist.name, subtitle: (playlist.folder.map { "In \($0) · " } ?? "") + "\(playlist.items.count) songs") {
+                                PlaylistCover(items: playlist.items, cover: playlist.cover, size: 48)
+                            }
+                        }
+                    }
+                }
+            }
+            if !results.lists.isEmpty {
+                Section("Albums, playlists and artists") {
+                    ForEach(results.lists) { item in
+                        ItemRow(item: item) { screens.openOrPlay(item, music) }
+                    }
+                }
+            }
+            if !results.songs.isEmpty {
+                Section("Songs") {
+                    ForEach(results.songs) { item in
+                        ItemRow(item: item, showsDuration: true) { music.play(item) }
+                            .queueSwipes(item, music)
+                    }
+                }
+            }
+        }
+        .listStyle(.plain)
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Songs, playlists, albums, artists")
+        .overlay {
+            if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                ContentUnavailableView("Search your library", systemImage: "magnifyingglass",
+                                       description: Text("Liked songs, playlists and folders, downloads, saved albums and artists you follow."))
+            } else if results.isEmpty {
+                ContentUnavailableView.search(text: query)
+            }
+        }
+        .navigationTitle("Search Library")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

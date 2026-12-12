@@ -87,6 +87,9 @@ enum Route: Hashable {
     case downloads
     /// A shelf in full: its "More" page from YouTube Music, or all of its own items.
     case seeAll(Shelf)
+    /// A Library folder of phone playlists, by name.
+    case folder(String)
+    case librarySearch
 }
 
 /// Artwork from YouTube Music, or a plain tile while it loads or when there is none. Images
@@ -303,6 +306,9 @@ struct ItemActions: View {
             Button("Download", systemImage: "arrow.down.circle") { music.download(item) }
         } else if item.kind == .artist {
             hideArtistButton
+        }
+        if !item.isTrack, item.browseId != nil {
+            PinButton(item: item)
         }
         if let link = item.shareLink {
             ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }

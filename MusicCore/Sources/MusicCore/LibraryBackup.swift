@@ -128,6 +128,7 @@ extension LocalLibrary {
         var followedIds = Set(followed.compactMap(\.browseId))
         followed += other.followed.filter { item in item.browseId.map { followedIds.insert($0).inserted } ?? false }
         for item in other.saved where !isSaved(item) { saved.append(item) }
+        for item in other.pins where !isPinned(item) && pins.count < Self.pinLimit { pins.append(item) }
         return summary
     }
 }

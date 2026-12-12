@@ -4,6 +4,12 @@ import MusicCore
 /// A whole album or playlist from its menu: Play next, Add to queue, Add to playlist and Like
 /// all. The songs come from the phone for phone lists, else from the list's page (all of it).
 extension MusicService {
+    /// Songs picked in the queue go to its front, in their order.
+    func moveQueuedToFront(_ offsets: IndexSet) {
+        upNext.moveQueuedToFront(offsets)
+        syncUpNext()
+    }
+
     /// The songs of an album or playlist; nil when its page did not load.
     func tracks(of item: MediaItem) async -> [MediaItem]? {
         guard let browseId = item.browseId else { return nil }

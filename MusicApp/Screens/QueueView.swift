@@ -10,20 +10,34 @@ struct QueueView: View {
     @State private var naming = false
     @State private var name = ""
     @State private var saved = false
+    @State private var editMode: EditMode = .inactive
+    /// Queued songs picked while editing (their places), for the actions bar.
+    @State private var selection = Set<Int>()
 
     var body: some View {
         NavigationStack {
-            List {
+            List(selection: $selection) {
                 nowPlaying
                 queued
                 after
             }
             .listStyle(.plain)
+            .environment(\.editMode, $editMode)
+            .safeAreaInset(edge: .top) {
+                if editMode.isEditing { selectionBar }
+            }
+            .onChange(of: editMode.isEditing) { _, editing in if !editing { selection = [] } }
+            .onChange(of: music.upNext.queued.isEmpty) { _, empty in if empty { editMode = .inactive } }
             .navigationTitle("Queue")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    if !music.upNext.queued.isEmpty { EditButton() }
+                    if !music.upNext.queued.isEmpty {
+                        Button(editMode.isEditing ? "Done" : "Edit") {
+                            withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                        }
+                        .fontWeight(editMode.isEditing ? .bold : .regular)
+                    }
                 }
                 ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -66,8 +80,9 @@ struct QueueView: View {
         let items = music.upNext.queued
         if !items.isEmpty {
             Section {
-                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                     ItemRow(item: item) {}
+                        .tag(index)
                 }
                 .onDelete { music.removeQueued(at: $0) }
                 .onMove { music.moveQueued(from: $0, to: $1) }
@@ -119,6 +134,30 @@ struct QueueView: View {
                 LoadProblem(message: "The queue did not load: \(error)") { Task { await music.loadQueue() } }
             }
         }
+    }
+
+    /// While editing: how many queued songs are picked, and Play next or Remove for them.
+    private var selectionBar: some View {
+        HStack(spacing: 18) {
+            Text(selection.isEmpty ? "Pick songs" : "\(selection.count) picked").font(.subheadline.bold())
+            Spacer()
+            Group {
+                Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") {
+                    music.moveQueuedToFront(IndexSet(selection))
+                    selection = []
+                }
+                Button("Remove", systemImage: "trash", role: .destructive) {
+                    music.removeQueued(at: IndexSet(selection))
+                    selection = []
+                }
+            }
+            .labelStyle(.iconOnly)
+            .font(.title3)
+            .disabled(selection.isEmpty)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.bar)
     }
 
     private var modes: some View {

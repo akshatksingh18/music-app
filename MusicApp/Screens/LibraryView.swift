@@ -13,6 +13,7 @@ struct LibraryView: View {
 
     @State private var section: Part = .playlists
     @AppStorage("playlistOrder") private var playlistOrder: PlaylistOrder = .custom
+    @AppStorage("albumOrder") private var albumOrder: AlbumOrder = .saved
     @State private var savedPlaylists: [MediaItem] = []
     @State private var savedAlbums: [MediaItem] = []
     @State private var albumsProblem: String?
@@ -36,6 +37,10 @@ struct LibraryView: View {
         }
         .navigationTitle("Library")
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink(value: Route.librarySearch) { Image(systemName: "magnifyingglass") }
+                    .accessibilityLabel("Search your library")
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("Add", systemImage: "plus") {
                     Button("New playlist", systemImage: "music.note.list") {
@@ -77,6 +82,7 @@ struct LibraryView: View {
 
     @ViewBuilder
     private var playlists: some View {
+        PinnedRow()
         if let progress = music.importProgress {
             Button { importing = true } label: {
                 LibraryRow(
@@ -129,21 +135,12 @@ struct LibraryView: View {
             }
             .padding(.top, 12)
         }
-        ForEach(library.library.orderedPlaylists(by: playlistOrder)) { playlist in
-            NavigationLink(value: Route.localPlaylist(playlist.id)) {
-                LibraryRow(title: playlist.name, subtitle: (playlist.pinned ? "Pinned · " : "") + "\(playlist.items.count) songs · your playlist") {
-                    PlaylistCover(items: playlist.items, cover: playlist.cover, size: 56)
-                }
-            }
-            .buttonStyle(.plain)
-            .contextMenu {
-                Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(playlist.id, shuffled: false) }
-                Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(playlist.id, shuffled: true) }
-                Button(playlist.pinned ? "Unpin" : "Pin to top", systemImage: playlist.pinned ? "pin.slash" : "pin") {
-                    library.togglePin(playlist.id)
-                }
-                Button("Duplicate", systemImage: "plus.square.on.square") { library.duplicatePlaylist(playlist.id) }
-            }
+        // Folders, then the playlists in none (the others open from their folder).
+        ForEach(library.library.folders, id: \.self) { name in
+            FolderRow(name: name, count: library.library.playlists.filter { $0.folder == name }.count)
+        }
+        ForEach(library.library.orderedPlaylists(by: playlistOrder).filter { $0.folder == nil }) { playlist in
+            PhonePlaylistRow(playlist: playlist)
         }
         if !library.library.hidden.isEmpty || !library.library.hiddenArtists.isEmpty {
             NavigationLink(value: Route.hidden) {
@@ -201,12 +198,26 @@ struct LibraryView: View {
 
     @ViewBuilder
     private var albums: some View {
-        let phoneAlbums = library.library.saved.filter { $0.kind == .album }
+        let phoneAlbums = albumOrder.sorted(library.library.saved.filter { $0.kind == .album })
+        if phoneAlbums.count + savedAlbums.count > 1 {
+            HStack {
+                Spacer()
+                Menu {
+                    Picker("Sort albums", selection: $albumOrder) {
+                        ForEach(AlbumOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                } label: {
+                    Label(albumOrder.rawValue, systemImage: "arrow.up.arrow.down").font(.footnote)
+                }
+                .accessibilityLabel("Sort albums: \(albumOrder.rawValue)")
+            }
+        }
         if !phoneAlbums.isEmpty {
             SectionHeader("Saved in this app")
             ForEach(phoneAlbums) { item in
                 ItemRow(item: item) { screens.openOrPlay(item, music) }
                     .contextMenu {
+                        PinButton(item: item)
                         Button("Remove from Library", systemImage: "minus.circle") { library.toggleSaved(item) }
                     }
             }
@@ -224,7 +235,7 @@ struct LibraryView: View {
                 .task { await loadAlbums() }
         } else {
             if !phoneAlbums.isEmpty { SectionHeader("In your YouTube Music account") }
-            ForEach(savedAlbums) { item in
+            ForEach(albumOrder.sorted(savedAlbums)) { item in
                 ItemRow(item: item) { screens.openOrPlay(item, music) }
             }
         }
@@ -244,6 +255,7 @@ struct LibraryView: View {
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
+                    PinButton(item: artist)
                     Button("Unfollow", systemImage: "minus.circle") { library.toggleFollow(artist) }
                 }
             }
@@ -296,7 +308,7 @@ extension LibraryStore {
     }
 }
 
-private struct LibraryRow<Icon: View>: View {
+struct LibraryRow<Icon: View>: View {
     let title: String
     let subtitle: String
     @ViewBuilder var icon: () -> Icon

@@ -122,6 +122,8 @@ private extension View {
             case .liked: LikedSongsPage()
             case .downloads: DownloadsView()
             case .seeAll(let shelf): SeeAllView(shelf: shelf)
+            case .folder(let name): PlaylistFolderView(name: name)
+            case .librarySearch: LibrarySearchView()
             }
         }
     }

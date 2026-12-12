@@ -1,36 +1,5 @@
 import Foundation
 
-/// A playlist kept on the phone.
-public struct LocalPlaylist: Codable, Hashable, Sendable, Identifiable {
-    public var id: UUID
-    public var name: String
-    public var items: [MediaItem]
-    public var updated: Date
-    /// Kept at the top of Library.
-    public var pinned = false
-    /// Akshat's own cover photo (a small JPEG), in place of the four artworks.
-    public var cover: Data?
-
-    public init(id: UUID = UUID(), name: String, items: [MediaItem] = [], updated: Date, pinned: Bool = false) {
-        self.id = id
-        self.name = name
-        self.items = items
-        self.updated = updated
-        self.pinned = pinned
-    }
-
-    /// Reads files saved before a field existed (a missing field takes its default).
-    public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        id = try container.decode(UUID.self, forKey: .id)
-        name = try container.decode(String.self, forKey: .name)
-        items = try container.decodeIfPresent([MediaItem].self, forKey: .items) ?? []
-        updated = try container.decodeIfPresent(Date.self, forKey: .updated) ?? Date(timeIntervalSince1970: 0)
-        pinned = try container.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
-        cover = try container.decodeIfPresent(Data.self, forKey: .cover)
-    }
-}
-
 /// One play of a song, for history and the most-played artists.
 public struct Play: Codable, Hashable, Sendable {
     public var item: MediaItem
@@ -96,6 +65,8 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     /// Months from a Spotify listening-history import (`SpotifyHistory`), kept apart from the
     /// app's own so a second import replaces rather than adds.
     public var spotifyMonths: [MonthSummary] = []
+    /// Albums, playlists and artists pinned to the top of Library (`LibraryOrganize.swift`).
+    public var pins: [MediaItem] = []
 
     public static let recentListLimit = 12
     /// `browseId` of the entries in `recentLists` that stand for lists on the phone.
@@ -119,9 +90,10 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         recentLists = try container.decodeIfPresent([MediaItem].self, forKey: .recentLists) ?? []
         months = try container.decodeIfPresent([MonthSummary].self, forKey: .months) ?? []
         spotifyMonths = try container.decodeIfPresent([MonthSummary].self, forKey: .spotifyMonths) ?? []
+        pins = try container.decodeIfPresent([MediaItem].self, forKey: .pins) ?? []
     }
 
-    private static func listKey(_ item: MediaItem) -> String {
+    static func listKey(_ item: MediaItem) -> String {
         item.browseId ?? item.playlistId ?? "\(item.kind.rawValue)|\(item.title)"
     }
 
@@ -228,7 +200,8 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     @discardableResult
     public mutating func duplicatePlaylist(_ id: UUID, at date: Date) -> UUID? {
         guard let index = playlists.firstIndex(where: { $0.id == id }) else { return nil }
-        let copy = LocalPlaylist(name: playlists[index].name + " copy", items: playlists[index].items, updated: date)
+        var copy = LocalPlaylist(name: playlists[index].name + " copy", items: playlists[index].items, updated: date)
+        copy.folder = playlists[index].folder
         playlists.insert(copy, at: index + 1)
         return copy.id
     }
@@ -420,6 +393,13 @@ public struct UpNext: Codable, Equatable, Sendable {
     }
 
     public mutating func clearQueued() { queued = [] }
+
+    /// Moves the queued songs at these places to the front, keeping their order (Play next on
+    /// songs picked in the queue).
+    public mutating func moveQueuedToFront(_ offsets: IndexSet) {
+        let picked = offsets.sorted().filter { $0 < queued.count }.map { queued[$0] }
+        queued = picked + queued.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
+    }
 
     /// Starts a phone list: the songs after the one starting now play next.
     public mutating func startContext(_ items: [MediaItem], name: String, first: MediaItem? = nil) {

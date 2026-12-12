@@ -1,0 +1,124 @@
+import Foundation
+
+/// Sorting saved albums in Library.
+public enum AlbumOrder: String, CaseIterable, Sendable {
+    case saved = "Recently saved", title = "Title", artist = "Artist"
+
+    public func sorted(_ albums: [MediaItem]) -> [MediaItem] {
+        func before(_ a: String, _ b: String) -> Bool { a.localizedStandardCompare(b) == .orderedAscending }
+        switch self {
+        case .saved:
+            return albums
+        case .title:
+            return albums.sorted { before($0.title, $1.title) }
+        case .artist:
+            return albums.sorted { first, second in
+                let a = Self.artist(of: first), b = Self.artist(of: second)
+                return a == b ? before(first.title, second.title) : before(a, b)
+            }
+        }
+    }
+
+    /// An album's artist: its own field, else the first part of its subtitle ("Album • Artist • 2024").
+    static func artist(of album: MediaItem) -> String {
+        if !album.artist.isEmpty { return album.artist }
+        let parts = album.subtitle.components(separatedBy: " • ").filter { !["Album", "EP", "Single"].contains($0) }
+        return parts.first ?? album.subtitle
+    }
+}
+
+/// What a search of the phone's library found.
+public struct LibrarySearchResults: Equatable, Sendable {
+    /// Songs: liked, in phone playlists, downloaded, then played lately; each once.
+    public var songs: [MediaItem] = []
+    /// Phone playlists whose name or folder matches.
+    public var playlists: [LocalPlaylist] = []
+    /// Albums and playlists saved or pinned, and artists followed.
+    public var lists: [MediaItem] = []
+
+    public var isEmpty: Bool { songs.isEmpty && playlists.isEmpty && lists.isEmpty }
+}
+
+extension LocalLibrary {
+    /// At most this many pins at the top of Library, as Apple Music allows.
+    public static let pinLimit = 6
+
+    // MARK: Folders
+
+    /// Folder names in use, A to Z.
+    public var folders: [String] {
+        Set(playlists.compactMap(\.folder)).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    /// Puts a playlist in a folder (a new name makes the folder), or takes it out (nil or blank).
+    public mutating func move(playlist id: UUID, toFolder folder: String?) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        let name = folder?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        playlists[index].folder = name.isEmpty ? nil : name
+    }
+
+    /// Renames a folder; a name already in use merges the two.
+    public mutating func renameFolder(_ old: String, to new: String) {
+        let name = new.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return }
+        for index in playlists.indices where playlists[index].folder == old { playlists[index].folder = name }
+    }
+
+    /// Removes a folder; its playlists stay, out of any folder.
+    public mutating func removeFolder(_ name: String) {
+        for index in playlists.indices where playlists[index].folder == name { playlists[index].folder = nil }
+    }
+
+    // MARK: Pins
+
+    public func isPinned(_ item: MediaItem) -> Bool {
+        let key = Self.listKey(item)
+        return pins.contains { Self.listKey($0) == key }
+    }
+
+    /// Room for another pin.
+    public var canPin: Bool { pins.count < Self.pinLimit }
+
+    /// Pins an album, playlist or artist at the top of Library, or unpins it. Songs are not
+    /// pinned, nor a seventh item.
+    public mutating func togglePinned(_ item: MediaItem) {
+        let key = Self.listKey(item)
+        if let index = pins.firstIndex(where: { Self.listKey($0) == key }) {
+            pins.remove(at: index)
+        } else if !item.isTrack, canPin {
+            pins.append(item)
+        }
+    }
+
+    // MARK: Search
+
+    /// Everything on the phone matching `query` (title, artist, album or name). Hidden songs
+    /// are left out; `downloads` are the saved songs, searched after the phone's lists.
+    public func search(_ query: String, downloads: [MediaItem] = [], songLimit: Int = 50) -> LibrarySearchResults {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return LibrarySearchResults() }
+        func matches(_ value: String) -> Bool { value.localizedCaseInsensitiveContains(text) }
+        var results = LibrarySearchResults()
+
+        var seenSongs = Set<String>()
+        let songs = liked + playlists.flatMap(\.items) + downloads + history.map(\.item)
+        for item in playable(songs) {
+            guard results.songs.count < songLimit else { break }
+            guard let id = item.videoId, !seenSongs.contains(id),
+                  matches(item.title) || matches(item.artist) || matches(item.album) else { continue }
+            seenSongs.insert(id)
+            results.songs.append(item)
+        }
+
+        results.playlists = orderedPlaylists.filter { matches($0.name) || ($0.folder.map(matches) ?? false) }
+
+        var seenLists = Set<String>()
+        for item in pins + saved + followed {
+            let key = Self.listKey(item)
+            guard !seenLists.contains(key), matches(item.title) || matches(item.subtitle) || matches(item.artist) else { continue }
+            seenLists.insert(key)
+            results.lists.append(item)
+        }
+        return results
+    }
+}

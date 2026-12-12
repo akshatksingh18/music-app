@@ -65,7 +65,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   screen follow saved songs too. A limit for kept songs (500 MB to 10 GB, 2 GB by default)
   removes those not liked first, least recently played first; Remove download in a song's menu
   and Remove all in Settings.
-- **Queue:** the song playing, the app's queued songs (reorder, remove, clear), then the rest of
+- **Queue:** the song playing, the app's queued songs (reorder, remove, clear; Edit picks several
+  to play next or remove), then the rest of
   the phone list or YouTube Music's own queue (tap to jump); Save as playlist. The queued songs
   and the phone list playing survive the app closing: Resume carries on with them (Previous and
   Repeat all included) instead of the song's radio.
@@ -155,6 +156,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   first), taken in turn, without songs already in it or hidden; + adds one, Refresh fetches more.
   More → Share song list (the name, then numbered "Title – Artist" lines) and Remove duplicates
   (later copies: the same song, or the same title by the same main artist; with Undo).
+- **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
+  lately), playlists and folders, saved albums and followed artists; a playlist's long press
+  files it in a folder (rename or remove it; its playlists stay); up to six albums, playlists
+  or artists pin as cards at the top (Pin to Library); saved albums sort by title or artist.
 - **Plays** are kept 90 days on the phone for Recently played, stats, mixes and Resume; there is
   no History page (hidden, as Home's Recently played shows the same), and Settings → Your
   library → Clear listening history clears them and the months (asks first).

@@ -247,6 +247,29 @@ final class LibraryStore {
         save()
     }
 
+    /// Files a playlist in a folder (a new name makes one), or takes it out (nil).
+    func move(playlist id: UUID, toFolder folder: String?) {
+        library.move(playlist: id, toFolder: folder)
+        save()
+    }
+
+    func renameFolder(_ old: String, to new: String) {
+        library.renameFolder(old, to: new)
+        save()
+    }
+
+    /// Removes a folder; its playlists stay in Library.
+    func removeFolder(_ name: String) {
+        library.removeFolder(name)
+        save()
+    }
+
+    /// Pins an album, playlist or artist to the top of Library, or unpins it.
+    func togglePinned(_ item: MediaItem) {
+        library.togglePinned(item)
+        save()
+    }
+
     @discardableResult
     func duplicatePlaylist(_ id: UUID) -> UUID? {
         let copy = library.duplicatePlaylist(id, at: Date())
