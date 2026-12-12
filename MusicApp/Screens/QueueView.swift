@@ -115,6 +115,9 @@ struct QueueView: View {
                 HStack {
                     Text("Next from your queue")
                     Spacer()
+                    if items.count > 2 {
+                        Button("Shuffle") { music.shuffleQueued() }.font(.footnote).padding(.trailing, 8)
+                    }
                     Button("Clear") { music.clearQueued() }.font(.footnote)
                 }
             }

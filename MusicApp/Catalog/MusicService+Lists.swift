@@ -10,6 +10,12 @@ extension MusicService {
         syncUpNext()
     }
 
+    func shuffleQueued() {
+        var generator = SystemRandomNumberGenerator()
+        upNext.shuffleQueued(using: &generator)
+        syncUpNext()
+    }
+
     /// The songs of an album or playlist; nil when its page did not load.
     func tracks(of item: MediaItem) async -> [MediaItem]? {
         guard let browseId = item.browseId else { return nil }

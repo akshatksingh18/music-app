@@ -43,3 +43,27 @@ public struct PlayCount: Equatable, Sendable {
         return "on " + formatter.string(from: date)
     }
 }
+
+extension LocalLibrary {
+    /// Each song's plays across every month kept (history, older months, a Spotify import), by
+    /// video ID; a month keeps its top 50 songs.
+    public func playCounts(calendar: Calendar = .current) -> [String: Int] {
+        var counts: [String: Int] = [:]
+        for month in listeningMonths(calendar: calendar) {
+            for song in month.songs {
+                if let videoId = song.item.videoId { counts[videoId, default: 0] += song.plays }
+            }
+        }
+        return counts
+    }
+
+    /// A list sorted by plays, most first; songs with as many plays keep their order.
+    public func mostPlayedFirst(_ items: [MediaItem], calendar: Calendar = .current) -> [MediaItem] {
+        let counts = playCounts(calendar: calendar)
+        return items.enumerated().sorted { lhs, rhs in
+            let left = lhs.element.videoId.flatMap { counts[$0] } ?? 0
+            let right = rhs.element.videoId.flatMap { counts[$0] } ?? 0
+            return left != right ? left > right : lhs.offset < rhs.offset
+        }.map(\.element)
+    }
+}

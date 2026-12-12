@@ -286,6 +286,12 @@ final class LibraryStore {
     }
 
     @discardableResult
+    func combinePlaylists(_ first: UUID, with second: UUID) -> UUID? {
+        let combined = library.combinePlaylists(first, with: second, at: Date())
+        save()
+        return combined
+    }
+
     func duplicatePlaylist(_ id: UUID) -> UUID? {
         let copy = library.duplicatePlaylist(id, at: Date())
         save()

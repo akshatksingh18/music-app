@@ -66,7 +66,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   screen follow saved songs too. A limit for kept songs (500 MB to 10 GB, 2 GB by default)
   removes those not liked first, least recently played first; Remove download in a song's menu
   and Remove all in Settings.
-- **Queue:** the last five played (tap: play next), the song playing, the app's queued songs (reorder, remove, clear; Edit picks several
+- **Queue:** the last five played (tap: play next), the song playing, the app's queued songs (reorder, remove, clear, shuffle; Edit picks several
   to play next or remove), then the rest of
   the phone list or YouTube Music's own queue (tap to jump); Save as playlist. The queued songs
   and the phone list playing survive the app closing (Resume carries on with them, not the
@@ -143,8 +143,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Library (on the phone)
 
-- **Liked songs:** artist chips (three or more liked songs), search and sort; its
-  sort menu also has Share song list, Remove duplicates (as for phone playlists) and Not played
+- **Liked songs:** artist chips (three or more liked songs), search and sort (most played too); its
+  sort menu also has Share song list, Remove duplicates and Not played
   yet (songs with no play in history or any month, such as Spotify imports).
 - **Continue:** liked songs or a phone playlist played in order part way shows Continue: <song>
   under Play, until it plays to its end.
@@ -154,23 +154,22 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   sorted in Library by your order, recently played, recently changed or name (kept),
   duplicate, four-artwork covers or your own cover photo (More → Choose cover photo; kept in
   the library file), Edit to pick several songs (play next, queue, add to another playlist,
-  remove with Undo), total length, find and sort inside (title, artist or your
-  order), and Suggested songs: YouTube Music's radios for three of its songs (newest additions
-  first), taken in turn, without songs already in it or hidden; + adds one, Refresh fetches more.
-  More → Share song list (the name, then numbered "Title – Artist" lines) and Remove duplicates
+  remove with Undo), total length, find and sort inside (title, artist, most played or your
+  order), Combine with another (a new playlist), and Suggested songs: YouTube Music's radios for three of its newest songs, taken in turn, without songs already in it or hidden; + adds one, Refresh fetches more.
+  More → Share song list and Remove duplicates
   (later copies: the same song, or the same title by the same main artist; with Undo).
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
   lately), playlists and folders, saved albums and followed artists; a playlist's long press
   files it in a folder (rename or remove it; its playlists stay); up to six albums, playlists
   or artists pin as cards at the top (Pin to Library); saved albums sort by title or artist.
-- **Plays** are kept 90 days on the phone for Recently played, stats, mixes and Resume; there is
-  no History page (hidden, as Home's Recently played shows the same), and Settings → Your
-  library → Clear listening history clears them and the months (asks first).
+- **Plays** are kept 90 days on the phone for Recently played, stats, mixes and Resume; the
+  History page is hidden (Home's Recently played shows the same); Settings → Your library →
+  Clear listening history clears them and the months (asks first).
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;
   the artists played most and the ones followed.
-- **Your stats:** minutes, plays, streak, artists, a bar per day, busiest hour, the listening
-  clock (plays per hour), top songs, artists and albums for 7, 30 or 90 days (play, shuffle or
-  save the top 50 songs as a playlist), and Your week (minutes
+- **Your stats:** minutes, plays, streak, artists, a bar per day, the listening clock (plays
+  per hour; busiest weekday over 30 or 90 days), top songs (Show all), artists and albums for 7,
+  30 or 90 days (play, shuffle or save the top 50 songs), and Your week (minutes
   against last week, top song and artist, artists new this week, streak). **Months** keep
   listening past the 90 days: plays leaving the history fold into their month (plays, minutes,
   top 50 songs, top 20 artists; in backups); each month plays or saves its top songs. **Your

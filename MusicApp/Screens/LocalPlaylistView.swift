@@ -6,7 +6,7 @@ import SwiftUI
 /// A playlist on the phone: play, shuffle, find, sort, reorder, remove, rename, pin, duplicate,
 /// delete.
 struct LocalPlaylistView: View {
-    enum Order: String, CaseIterable { case custom = "Your order", title = "Title", artist = "Artist" }
+    enum Order: String, CaseIterable { case custom = "Your order", title = "Title", artist = "Artist", plays = "Most played" }
 
     let id: UUID
     @Environment(MusicService.self) private var music
@@ -134,6 +134,16 @@ struct LocalPlaylistView: View {
                         Button("Duplicate", systemImage: "plus.square.on.square") {
                             if let copy = library.duplicatePlaylist(id) { screens.open(.localPlaylist(copy)) }
                         }
+                        let others = library.library.orderedPlaylists.filter { $0.id != id }
+                        if !others.isEmpty {
+                            Menu("Combine with", systemImage: "arrow.triangle.merge") {
+                                ForEach(others) { other in
+                                    Button(other.name) {
+                                        if let combined = library.combinePlaylists(id, with: other.id) { screens.open(.localPlaylist(combined)) }
+                                    }
+                                }
+                            }
+                        }
                         Button("Choose cover photo", systemImage: "photo") { pickingCover = true }
                         if playlist.cover != nil {
                             Button("Remove cover photo", systemImage: "photo.badge.minus") { library.setCover(nil, ofPlaylist: id) }
@@ -230,6 +240,7 @@ struct LocalPlaylistView: View {
         if downloadedOnly { found = found.filter { player.downloads.contains($0.videoId) } }
         switch order {
         case .custom: return found
+        case .plays: return library.library.mostPlayedFirst(found)
         case .title: return found.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
         case .artist:
             return found.sorted {

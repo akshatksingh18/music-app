@@ -118,7 +118,11 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 4 (building, build 37):** You play most and plays since on artist pages, your
   plays on album pages (Apple Music, Spotify artist stats), Undo after Never play and Snooze,
   Played before in the queue (Spotify), and one liked-by-artist helper for chips and pages.
-- **Iteration 5:** next feature batch; iteration 6 is clean-up only.
+- **Iteration 5 (building, build 38):** Most played sort for playlists and liked songs (Apple
+  Music's play counts), Combine with another playlist (Spotify's Mix playlists), busiest weekday
+  in Stats, Shuffle for the queued songs, Show all top songs (the top 50, as Play and Save had
+  promised but the list kept 25).
+- **Iteration 6:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

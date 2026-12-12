@@ -21,6 +21,7 @@ struct StatsView: View {
     @Environment(LibraryStore.self) private var library
     @Environment(AppScreens.self) private var screens
     @State private var period: Period = .week
+    @State private var showAllSongs = false
 
     var body: some View {
         let stats = ListeningStats(history: library.library.history, days: period.rawValue, now: Date())
@@ -124,7 +125,8 @@ struct StatsView: View {
                 }
                 .chartYAxis(.hidden)
                 .frame(height: 110)
-                Text("You listen most around \(hourText(hour)).").font(.footnote).foregroundStyle(.secondary)
+                Text("You listen most around \(hourText(hour))" + (stats.busiestWeekday.map { ", most on \(Calendar.current.weekdaySymbols[$0 - 1])s" } ?? "") + ".")
+                    .font(.footnote).foregroundStyle(.secondary)
             }
         }
     }
@@ -140,8 +142,8 @@ struct StatsView: View {
 
     @ViewBuilder
     private func topSongs(_ stats: ListeningStats) -> some View {
-        let songs = Array(stats.topSongs.prefix(10))
-        // Play and Save take the top 50 of the period; the list shows ten.
+        let songs = Array(stats.topSongs.prefix(showAllSongs ? 50 : 10))
+        // Play and Save take the top 50 of the period; the list shows ten until Show all.
         let top = library.library.playable(stats.topSongs.prefix(50).map(\.item))
         let name = "Top songs, \(period.title)"
         SectionHeader(title: "Top songs") {
@@ -158,6 +160,11 @@ struct StatsView: View {
                 ItemRow(item: song.item) { music.play(list: songs.map(\.item), startingAt: index, name: "Top songs, \(period.title)") }
                 Text("\(song.plays)×").font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
             }
+        }
+        if stats.topSongs.count > 10, !showAllSongs {
+            Button("Show all \(stats.topSongs.count)") { showAllSongs = true }
+                .font(.subheadline)
+                .padding(.vertical, 8)
         }
     }
 

@@ -404,6 +404,11 @@ public struct UpNext: Codable, Equatable, Sendable {
         queued = picked + queued.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
     }
 
+    /// Puts the queued songs in a random order (the phone list after them stays as it is).
+    public mutating func shuffleQueued<G: RandomNumberGenerator>(using generator: inout G) {
+        queued.shuffle(using: &generator)
+    }
+
     /// Starts a phone list: the songs after the one starting now play next.
     public mutating func startContext(_ items: [MediaItem], name: String, first: MediaItem? = nil) {
         suggestedIds = nil

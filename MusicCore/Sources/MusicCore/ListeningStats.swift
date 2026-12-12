@@ -24,6 +24,7 @@ public struct ListeningStats: Hashable, Sendable {
 
     public var plays = 0
     public var minutes = 0
+    /// The 50 songs played most in the period, most first.
     public var topSongs: [SongPlays] = []
     public var topArtists: [ArtistPlays] = []
     /// Albums played most (songs with an album name), most first.
@@ -36,6 +37,10 @@ public struct ListeningStats: Hashable, Sendable {
     public var busiestHour: Int?
     /// Plays in each hour of the day (0–23) over the period.
     public var hours = [Int](repeating: 0, count: 24)
+    /// Plays on each day of the week, Sunday first (the calendar's weekday 1–7, less one).
+    public var weekdays = [Int](repeating: 0, count: 7)
+    /// The weekday (1 Sunday … 7 Saturday) with the most plays, over 14 days or more.
+    public var busiestWeekday: Int?
     /// Different artists played in the period.
     public var artistCount = 0
 
@@ -61,13 +66,14 @@ public struct ListeningStats: Hashable, Sendable {
                 songOrder.append(key)
             }
             hours[calendar.component(.hour, from: play.at)] += 1
+            weekdays[calendar.component(.weekday, from: play.at) - 1] += 1
         }
         topSongs = songOrder.enumerated()
             .sorted { lhs, rhs in
                 let left = songCounts[lhs.element]!.0, right = songCounts[rhs.element]!.0
                 return left != right ? left > right : lhs.offset < rhs.offset
             }
-            .prefix(25)
+            .prefix(50)
             .map { SongPlays(item: songCounts[$0.element]!.1, plays: songCounts[$0.element]!.0) }
 
         topAlbums = AlbumPlays.top(of: period)
@@ -77,6 +83,7 @@ public struct ListeningStats: Hashable, Sendable {
         topArtists = periodLibrary.topArtists(limit: 10)
         artistCount = Set(period.map { $0.item.artist.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }).count
         if let most = hours.max(), most > 0 { busiestHour = hours.firstIndex(of: most) }
+        if count >= 14, let most = weekdays.max(), most > 0 { busiestWeekday = weekdays.firstIndex(of: most).map { $0 + 1 } }
 
         days = (0..<max(count, 1)).compactMap { offset -> DayPlays? in
             guard let day = calendar.date(byAdding: .day, value: offset, to: start),

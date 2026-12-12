@@ -67,3 +67,20 @@ extension LocalLibrary {
         playlists[index].updated = date
     }
 }
+
+extension LocalLibrary {
+    /// A new playlist of one playlist's songs, then the other's not already in it (Spotify's
+    /// Mix playlists): "First + Second", placed after the first, in its folder. Both stay.
+    @discardableResult
+    public mutating func combinePlaylists(_ first: UUID, with second: UUID, at date: Date) -> UUID? {
+        guard first != second, let index = playlists.firstIndex(where: { $0.id == first }),
+              let other = playlists.first(where: { $0.id == second }) else { return nil }
+        let base = playlists[index]
+        var seen = Set(base.items.compactMap(\.videoId))
+        let added = other.items.filter { $0.videoId.map { seen.insert($0).inserted } ?? false }
+        var combined = LocalPlaylist(name: "\(base.name) + \(other.name)", items: base.items + added, updated: date)
+        combined.folder = base.folder
+        playlists.insert(combined, at: index + 1)
+        return combined.id
+    }
+}
