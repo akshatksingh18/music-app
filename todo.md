@@ -141,7 +141,7 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 15 (clean-up, built, build 48):** Home's Made for you shelf and its cards in
   their own file (`MadeForYou`), mix cards default to their first song's artwork, and the
   shared list actions (picked songs, queue, save, an artist's top songs) in `ListActions`.
-- **Iteration 16 (building, build 49):** from Spotify Wrapped 2026's Intro Track: each
+- **Iteration 16 (built, build 49):** from Spotify Wrapped 2026's Intro Track: each
   month's and year's first song (played from Stats); the top artist's share of a month and a
   year; from Metrolist 13.7: a phone playlist adds new songs at the top if asked. Rejected:
   Your Year as a Book, Listening Place (AI, location).
