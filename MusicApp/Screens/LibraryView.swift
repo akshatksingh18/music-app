@@ -230,7 +230,7 @@ struct LibraryView: View {
             ? library.library.followed.sortedByTitle()
             : library.library.followed
         if !followed.isEmpty {
-            SectionHeader("Following") {
+            SectionHeader(title: "Following") {
                 if followed.count > 1 {
                     Menu {
                         Picker("Sort artists", selection: $followedByName) {

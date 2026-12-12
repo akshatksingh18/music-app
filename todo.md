@@ -125,7 +125,7 @@ each benchmarked against leading music apps. This section is the roadmap.
   from the queue (YouTube Music's Ask Music queue edits); top 25 artists in Stats; the length
   of the queued songs, the phone list and Liked songs (Apple Music). Rejected: a landscape
   player (iOS 27 Apple Music; the app is portrait-only and has no visual check here).
-- **Iteration 11 (building, build 44):** a mix card's long press (shuffle, queue, save, as
+- **Iteration 11 (building, build 45):** a mix card's long press (shuffle, queue, save, as
   Spotify's and Apple Music's cards), Undo after clearing the queue or removing an artist from
   it, followed artists by name, an artist's top songs from Library, and Liked songs' length.
 - **Iteration 12 (clean-up, building, build 45):** shared Play next and Add to queue buttons
