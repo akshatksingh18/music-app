@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Liked songs: find, sort, play and shuffle. In Library's Songs and on its own page.
 struct LikedSongsList: View {
-    enum Order: String, CaseIterable { case recent = "Recently liked", title = "Title", artist = "Artist", plays = "Most played" }
+    enum Order: String, CaseIterable { case recent = "Recently liked", title = "Title", artist = "Artist", plays = "Most played", played = "Recently played" }
 
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
@@ -96,6 +96,7 @@ struct LikedSongsList: View {
         switch order {
         case .recent: return found
         case .plays: return library.library.mostPlayedFirst(found)
+        case .played: return library.library.recentlyPlayedFirst(found)
         case .title: return found.sortedByTitle()
         case .artist: return found.sortedByArtist()
         }

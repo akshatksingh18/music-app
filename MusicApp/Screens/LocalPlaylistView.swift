@@ -6,7 +6,7 @@ import SwiftUI
 /// A playlist on the phone: play, shuffle, find, sort, reorder, remove, rename, pin, duplicate,
 /// delete.
 struct LocalPlaylistView: View {
-    enum Order: String, CaseIterable { case custom = "Your order", title = "Title", artist = "Artist", plays = "Most played" }
+    enum Order: String, CaseIterable { case custom = "Your order", title = "Title", artist = "Artist", plays = "Most played", played = "Recently played" }
 
     let id: UUID
     @Environment(MusicService.self) private var music
@@ -237,6 +237,7 @@ struct LocalPlaylistView: View {
         switch order {
         case .custom: return found
         case .plays: return library.library.mostPlayedFirst(found)
+        case .played: return library.library.recentlyPlayedFirst(found)
         case .title: return found.sortedByTitle()
         case .artist: return found.sortedByArtist()
         }

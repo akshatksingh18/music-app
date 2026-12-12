@@ -67,3 +67,19 @@ extension LocalLibrary {
         }.map(\.element)
     }
 }
+
+extension LocalLibrary {
+    /// A list with the songs played last first (from the 90 days kept); songs not played since
+    /// keep their order after them.
+    public func recentlyPlayedFirst(_ items: [MediaItem]) -> [MediaItem] {
+        var rank: [String: Int] = [:]
+        for (index, play) in history.enumerated() {
+            if let videoId = play.item.videoId, rank[videoId] == nil { rank[videoId] = index }
+        }
+        return items.enumerated().sorted { lhs, rhs in
+            let left = lhs.element.videoId.flatMap { rank[$0] } ?? Int.max
+            let right = rhs.element.videoId.flatMap { rank[$0] } ?? Int.max
+            return left != right ? left < right : lhs.offset < rhs.offset
+        }.map(\.element)
+    }
+}

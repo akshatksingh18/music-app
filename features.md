@@ -6,19 +6,18 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - YouTube Music's mobile site runs in the app, signed in with a spare Google account, behind
   dark native screens with a teal accent: Home, Search and Library tabs and a mini player above
-  the tab bar (shows the progress line; swipe left or right to skip; long-press for the song's
-  menu; with nothing playing it
-  resumes the last song at the position it stopped, from the start if within 8 s of the end).
+  the tab bar (progress line; swipe to skip; long-press for the song's menu; with nothing
+  playing it resumes the last song where it stopped, from the start if within 8 s of the end).
 - **Ads removed** in four layers (`architecture.md`), switchable for comparison.
 - **Data saver:** the page's player is asked for its lowest video quality while the video is
   not shown (audio is unaffected).
 - **Speed** (player menu): 0.75× to 2×, kept.
 - **Video view:** the player's Video button shows the song's video playing in place of the
-  artwork (at about 480p; remembered between openings; not over lyrics or for a download).
-- **Plays on locked, in other apps or through a quick app switch:** undoes pauses and mutes the page did not ask for,
-  keeps the app running with a silent loop, presses play when music stops on its own, and
+  artwork (about 480p; remembered between openings; not over lyrics or for a download).
+- **Plays on locked, in other apps or through a quick app switch:** undoes pauses and
+  mutes the page did not ask for, keeps the app running with a silent loop, presses play when music stops on its own, and
   reopens the last song where it was if iOS ends the page. Pauses for headphones out, calls
-  that do not resume, and Akshat's own pauses (in-app presses count as his). **Resume on
+  that do not resume, and Akshat's own pauses. **Resume on
   reconnect** (Settings, on by default): music paused by headphones, Bluetooth or the car going
   away plays again when they come back within 10 minutes, unless he pressed play or pause
   between; the phone speaker or AirPlay never resumes it. **Long mixes carry on** (Settings, on
@@ -44,11 +43,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   marks them, + adds one to the list, and Repeat all plays the list without them.
 - **Downloads**, Spotify-style: Download in a song's menu, on an album or playlist page (and
   its menu), and beside Play and Shuffle in Liked songs and phone playlists. The button cancels
-  while the list downloads and offers to remove it once all of it is on the phone; rows mark
-  downloaded and waiting songs. Library → Downloads shows the song downloading (progress,
+  while the list downloads and offers to remove it once done; rows mark downloaded and waiting
+  songs. Library → Downloads shows the song downloading (progress,
   speed), how many wait, why it is paused, Cancel all and Try again for failed songs, and keeps
   the screen on while downloading. A hidden second page plays each song muted at up to 16×, so
-  downloading needs the app open and online, uses data, and counts a play on the account; it
+  downloading needs the app open and online and counts a play on the account; it
   waits for Wi-Fi unless Settings → Offline allows mobile data, and for 1 GB free. Downloaded
   Liked songs and phone playlists stay in step: songs added later download too (a download
   removed by hand stays removed). **Smart downloads** (Settings → Offline, Keep On repeat
@@ -60,10 +59,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   switching reloads the page) keeps those too, from what the page already received. Library →
   Downloads finds, sorts (recent, title, artist, album), plays and shuffles them from the
   phone, and its Storage page shows the space per downloaded list and the free space, and
-  removes downloads not played in 90 days (the song playing stays); Liked songs and phone playlists can show downloaded songs only. With no
+  removes downloads not played in 90 days; Liked songs and phone playlists can show downloaded songs only. With no
   connection a downloaded song tapped anywhere plays from the phone with the other downloads
   after it, a list plays only its downloaded songs, and songs that cannot play are dimmed. History, stats, Resume and the lock
-  screen follow saved songs too. A limit for kept songs (500 MB to 10 GB, 2 GB by default)
+  screen follow them too. A limit for kept songs (500 MB to 10 GB, 2 GB by default)
   removes those not liked first, least recently played first; Remove download in a song's menu
   and Remove all in Settings.
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs (reorder, remove, clear, shuffle; Edit picks several
@@ -143,7 +142,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Library (on the phone)
 
-- **Liked songs:** artist chips (three or more liked songs), search and sort (most played too); its
+- **Liked songs:** artist chips (three or more liked songs), search and sort (most or recently played too); its
   sort menu also has Share song list, Remove duplicates and Not played
   yet (songs with no play in history or any month, such as Spotify imports).
 - **Continue:** liked songs or a phone playlist played in order part way shows Continue: <song>
@@ -154,8 +153,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   sorted in Library by your order, recently played, recently changed or name (kept),
   duplicate, four-artwork covers or your own cover photo (More → Choose cover photo; kept in
   the library file), Edit to pick several songs (play next, queue, add to another playlist,
-  remove with Undo), total length, find and sort inside (title, artist, most played or your
-  order), Combine with another (a new playlist), and Suggested songs: YouTube Music's radios for three of its newest songs, taken in turn, without songs already in it or hidden; + adds one, Refresh fetches more.
+  remove with Undo), total length, find and sort inside (title, artist, most or recently played, or
+  your order), Combine with another (a new playlist), and Suggested songs: YouTube Music's radios for three of its newest songs, taken in turn, without songs already in it or hidden; + adds one, Refresh fetches more.
   More → Share song list and Remove duplicates
   (later copies: the same song, or the same title by the same main artist; with Undo).
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
@@ -164,15 +163,17 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   or artists pin as cards at the top (Pin to Library); saved albums sort by title or artist.
 - **Plays** are kept 90 days on the phone for Recently played, stats, mixes and Resume; the
   History page is hidden (Home's Recently played shows the same); Settings → Your library →
-  Clear listening history clears them and the months (asks first).
+  Export listening history shares them as CSV; Clear listening history clears them and the
+  months (asks first).
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;
   the artists played most and the ones followed.
 - **Your stats:** minutes, plays, streak, artists, a bar per day, the listening clock (plays
   per hour; busiest weekday over 30 or 90 days), top songs (Show all), artists and albums for 7,
   30 or 90 days (play, shuffle or save the top 50 songs), and Your week (minutes
-  against last week, top song and artist, artists new this week, streak). **Months** keep
+  against last week, top song and artist, artists new this week, streak; also a Home row that
+  opens Stats). **Months** keep
   listening past the 90 days: plays leaving the history fold into their month (plays, minutes,
-  top 50 songs, top 20 artists; in backups); each month plays or saves its top songs. **Your
+  top 50 songs, top 20 artists; in backups); each month shows its change on the month before and plays or saves its top songs. **Your
   year** adds a year's months up (minutes, plays, top five songs and artists, biggest month;
   earlier years from a menu), plays or saves its top songs and shares a card image.
 - **Import from Spotify** (Library → +): pick `YourLibrary.json` and the `Playlist…json` files

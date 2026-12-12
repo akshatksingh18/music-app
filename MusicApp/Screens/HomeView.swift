@@ -29,6 +29,7 @@ struct HomeView: View {
                 signInCard
                 jumpBackIn
                 recentlyPlayed
+                yourWeek
                 madeForYou
                 if !music.releases.isEmpty {
                     ShelfView(shelf: Shelf(title: "New from artists you follow", items: music.releases, style: .cards))
@@ -181,6 +182,30 @@ struct HomeView: View {
                     }
                 }
             }
+        }
+    }
+
+    /// The last seven days in one line (minutes against the week before, top artist); opens Stats.
+    @ViewBuilder
+    private var yourWeek: some View {
+        let recap = WeeklyRecap(history: library.library.history, now: Date())
+        if recap.plays > 0 {
+            NavigationLink(value: Route.stats) {
+                HStack(spacing: 12) {
+                    IconTile(systemName: "chart.bar.fill", filled: true, tint: .appAccent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Your week").font(.headline)
+                        Text("\(recap.minutes) min"
+                             + (recap.change.map { $0 >= 0 ? " (▲ \($0)%)" : " (▼ \(-$0)%)" } ?? "")
+                             + (recap.topArtist.map { " · most \($0.name)" } ?? ""))
+                            .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                }
+                .padding(.top, 20)
+            }
+            .buttonStyle(.plain)
         }
     }
 

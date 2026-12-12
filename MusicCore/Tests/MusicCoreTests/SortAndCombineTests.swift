@@ -68,3 +68,41 @@ final class SortAndCombineTests: XCTestCase {
         XCTAssertEqual(Set(upNext.queued.compactMap(\.videoId)), Set((1...6).map { "q\($0)" }))
     }
 }
+
+/// Recently played sorting, a month against the one before and the history CSV.
+final class HistoryToolsTests: XCTestCase {
+    private func song(_ id: String, title: String? = nil) -> MediaItem {
+        MediaItem(kind: .song, title: title ?? "Song \(id)", artist: "Test Artist", videoId: id, duration: 200)
+    }
+
+    func testRecentlyPlayedFirst() {
+        var library = LocalLibrary()
+        library.history = [Play(item: song("c"), at: Date(timeIntervalSince1970: 300)),
+                           Play(item: song("a"), at: Date(timeIntervalSince1970: 200)),
+                           Play(item: song("c"), at: Date(timeIntervalSince1970: 100))]
+        XCTAssertEqual(library.recentlyPlayedFirst([song("a"), song("b"), song("c"), song("d")]).compactMap(\.videoId),
+                       ["c", "a", "b", "d"])
+    }
+
+    func testMonthChangeAcrossTheYear() {
+        var january = MonthSummary(month: "2026-01")
+        january.seconds = 1_500
+        var december = MonthSummary(month: "2025-12")
+        december.seconds = 1_000
+        var march = MonthSummary(month: "2026-03")
+        march.seconds = 600
+        let months = [march, january, december]
+        XCTAssertEqual(january.change(in: months), 50)
+        XCTAssertNil(march.change(in: months), "February is missing")
+        XCTAssertNil(december.change(in: months))
+    }
+
+    func testHistoryCSVQuotesAndOrder() {
+        let history = [Play(item: song("2", title: "Say \"hi\", now"), at: Date(timeIntervalSince1970: 60)),
+                       Play(item: song("1"), at: Date(timeIntervalSince1970: 0))]
+        let lines = HistoryExport.csv(history).split(separator: "\n").map(String.init)
+        XCTAssertEqual(lines.first, HistoryExport.header)
+        XCTAssertEqual(lines[1], "1970-01-01T00:00:00Z,Song 1,Test Artist,,200,1")
+        XCTAssertEqual(lines[2], "1970-01-01T00:01:00Z,\"Say \"\"hi\"\", now\",Test Artist,,200,2")
+    }
+}

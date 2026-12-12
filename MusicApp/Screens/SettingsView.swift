@@ -127,6 +127,12 @@ struct LibraryBackupSection: View {
             }
             Button("Restore from a backup") { picking = .restore }
             LabeledContent("Last backup", value: Self.when(lastBackup))
+            if !library.library.history.isEmpty {
+                ShareLink(item: HistoryCSV(history: library.library.history),
+                          preview: SharePreview("Listening history (\(library.library.history.count) plays)")) {
+                    Text("Export listening history")
+                }
+            }
             // The History page is hidden (Home's Recently played shows the same); clearing stays here.
             Button("Clear listening history", role: .destructive) { confirmingClear = true }
                 .disabled(library.library.history.isEmpty)
@@ -217,6 +223,19 @@ struct LibraryBackupSection: View {
             return "Added \(summary.liked) liked songs, \(summary.playlists) playlists and \(summary.plays) plays."
         } catch {
             return error.localizedDescription
+        }
+    }
+}
+
+/// The plays kept on the phone as a CSV file for Share (written only when shared).
+struct HistoryCSV: Transferable {
+    let history: [Play]
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .commaSeparatedText) { export in
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("listening-history.csv")
+            try Data(HistoryExport.csv(export.history).utf8).write(to: url, options: .atomic)
+            return SentTransferredFile(url)
         }
     }
 }

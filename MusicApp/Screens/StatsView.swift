@@ -272,7 +272,9 @@ private struct MonthsSection: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).font(.headline)
-                        Text("\(month.plays) plays · \(month.minutes.formatted()) min" + (month.artists.first.map { " · \($0.name)" } ?? ""))
+                        Text("\(month.plays) plays · \(month.minutes.formatted()) min"
+                             + (month.change(in: months).map { $0 >= 0 ? " (▲ \($0)%)" : " (▼ \(-$0)%)" } ?? "")
+                             + (month.artists.first.map { " · \($0.name)" } ?? ""))
                             .font(.subheadline).foregroundStyle(.secondary)
                         if let top = month.songs.first {
                             Text("Top song: \(top.item.title) (\(top.plays)×)").font(.caption).foregroundStyle(.secondary).lineLimit(1)

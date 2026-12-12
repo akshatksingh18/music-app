@@ -88,3 +88,15 @@ extension LocalLibrary {
         return combined.values.sorted { $0.month > $1.month }
     }
 }
+
+extension MonthSummary {
+    /// Change in minutes against the calendar month before, in percent, from a list of months;
+    /// nil when that month is missing or had none.
+    public func change(in months: [MonthSummary]) -> Int? {
+        let parts = month.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 2 else { return nil }
+        let earlierKey = parts[1] == 1 ? String(format: "%04d-12", parts[0] - 1) : String(format: "%04d-%02d", parts[0], parts[1] - 1)
+        guard let earlier = months.first(where: { $0.month == earlierKey }), earlier.seconds > 0 else { return nil }
+        return Int(((seconds - earlier.seconds) / earlier.seconds * 100).rounded())
+    }
+}
