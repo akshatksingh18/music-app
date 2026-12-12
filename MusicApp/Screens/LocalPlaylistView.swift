@@ -47,13 +47,7 @@ struct LocalPlaylistView: View {
                     .listRowSeparator(.hidden)
                 if playlist.items.count > 8 {
                     HStack(spacing: 8) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-                            TextField("Find in playlist", text: $filter).autocorrectionDisabled()
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 8)
-                        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 8))
+                        FindField(prompt: "Find in playlist", text: $filter)
                         Menu {
                             Picker("Sort", selection: $order) {
                                 ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }

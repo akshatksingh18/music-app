@@ -196,7 +196,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Your week").font(.headline)
                         Text("\(recap.minutes) min"
-                             + (recap.change.map { $0 >= 0 ? " (▲ \($0)%)" : " (▼ \(-$0)%)" } ?? "")
+                             + (recap.change.map { " (\($0.changeLabel))" } ?? "")
                              + (recap.topArtist.map { " · most \($0.name)" } ?? ""))
                             .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                     }

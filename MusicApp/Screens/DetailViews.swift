@@ -22,22 +22,8 @@ struct CollectionView: View {
                 if let page {
                     header(page)
                     if page.tracks.count >= Self.findFrom {
-                        HStack(spacing: 6) {
-                            Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-                            TextField("Find in \(page.kind == .album ? "album" : "playlist")", text: $find)
-                                .autocorrectionDisabled()
-                                .submitLabel(.search)
-                            if !find.isEmpty {
-                                Button("Clear", systemImage: "xmark.circle.fill") { find = "" }
-                                    .labelStyle(.iconOnly)
-                                    .foregroundStyle(.secondary)
-                                    .buttonStyle(.plain)
-                            }
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 8)
-                        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 8))
-                        .padding(.bottom, 8)
+                        FindField(prompt: "Find in \(page.kind == .album ? "album" : "playlist")", text: $find)
+                            .padding(.bottom, 8)
                     }
                     // Tapping a found song plays the whole list from it (its place in the list kept).
                     let shown = Array(page.tracks.enumerated()).filter { $0.element.matches(find) }
@@ -262,9 +248,7 @@ struct ArtistView: View {
                 ItemRow(item: song, isCurrent: false) { music.play(list: songs, startingAt: index, name: name) }
             }
             if songs.count > 5, !showAllLiked {
-                Button("Show all \(songs.count)") { showAllLiked = true }
-                    .font(.subheadline)
-                    .padding(.vertical, 8)
+                ShowAllButton(count: songs.count) { showAllLiked = true }
             }
         }
     }

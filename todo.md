@@ -132,7 +132,10 @@ each benchmarked against leading music apps. This section is the roadmap.
   one `SongPickBar` with playlists' Edit), Downloaded only for Library's playlists (Spotify's
   filter), most and recently played sorts in Downloads, a Recently liked mix (Apple Music's
   Recently Added).
-- **Iteration 9:** clean-up only.
+- **Iteration 9 (building, build 42):** clean-up only. One find field (`FindField`, with
+  Clear everywhere) for Liked songs, playlists, Downloads and album pages; one Show all button;
+  one ▲/▼ change label for Your week, months and Home.
+- **Iteration 10:** next feature batch.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

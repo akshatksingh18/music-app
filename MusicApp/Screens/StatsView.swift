@@ -64,7 +64,7 @@ struct StatsView: View {
                     Text("\(recap.minutes)").font(.largeTitle.bold().monospacedDigit())
                     Text("minutes").foregroundStyle(.secondary)
                     if let change = recap.change {
-                        Text(change >= 0 ? "▲ \(change)%" : "▼ \(-change)%")
+                        Text(change.changeLabel)
                             .font(.footnote.bold())
                             .foregroundStyle(change >= 0 ? Color.appAccent : .secondary)
                         Text("vs last week").font(.footnote).foregroundStyle(.secondary)
@@ -162,9 +162,7 @@ struct StatsView: View {
             }
         }
         if stats.topSongs.count > 10, !showAllSongs {
-            Button("Show all \(stats.topSongs.count)") { showAllSongs = true }
-                .font(.subheadline)
-                .padding(.vertical, 8)
+            ShowAllButton(count: stats.topSongs.count) { showAllSongs = true }
         }
     }
 
@@ -273,7 +271,7 @@ private struct MonthsSection: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).font(.headline)
                         Text("\(month.plays) plays · \(month.minutes.formatted()) min"
-                             + (month.change(in: months).map { $0 >= 0 ? " (▲ \($0)%)" : " (▼ \(-$0)%)" } ?? "")
+                             + (month.change(in: months).map { " (\($0.changeLabel))" } ?? "")
                              + (month.artists.first.map { " · \($0.name)" } ?? ""))
                             .font(.subheadline).foregroundStyle(.secondary)
                         if let top = month.songs.first {
