@@ -114,6 +114,7 @@ struct QueueView: View {
             } header: {
                 HStack {
                     Text("Next from your queue")
+                    Text("· \(items.lengthSummary)").foregroundStyle(.secondary).fixedSize()
                     Spacer()
                     if items.count > 2 {
                         Button("Shuffle") { music.shuffleQueued() }.font(.footnote).padding(.trailing, 8)
@@ -128,7 +129,7 @@ struct QueueView: View {
     private var after: some View {
         let context = music.upNext.context
         if !context.isEmpty {
-            Section("Next from \(music.upNext.contextName ?? music.playingFrom ?? "your list")") {
+            Section {
                 ForEach(Array(context.enumerated()), id: \.offset) { index, item in
                     HStack(spacing: 8) {
                         ItemRow(item: item) { music.playContext(at: index) }
@@ -148,6 +149,11 @@ struct QueueView: View {
                         }
                     }
                     .queueSwipes(item, music)
+                }
+            } header: {
+                HStack(spacing: 4) {
+                    Text("Next from \(music.upNext.contextName ?? music.playingFrom ?? "your list")").lineLimit(1)
+                    Text("· \(context.lengthSummary)").foregroundStyle(.secondary).fixedSize()
                 }
             }
         } else if let page = music.queuePage, !page.upcoming.isEmpty {

@@ -31,6 +31,19 @@ extension MusicService {
         return PlaylistSuggestions.pick(from: radios.map(library.library.playable), excluding: exclude, limit: limit)
     }
 
+    /// Makes this week's Discover mix once (three radio requests): new songs only, none heard
+    /// or liked on the phone before. Kept for the week while the app runs.
+    func loadDiscover() async {
+        let now = Date()
+        let week = Mixes.discoverWeek(now: now)
+        guard discover?.week != week, player.canStream else { return }
+        let seeds = Mixes.discoverSeeds(history: library.library.history, now: now)
+        guard !seeds.isEmpty,
+              let found = try? await radioSuggestions(seeds: seeds, excluding: library.library.knownSongIds, limit: Mixes.discoverSize)
+        else { return }
+        discover = (week, found)
+    }
+
     // MARK: Smart shuffle
 
     /// After a shuffle of liked songs or a phone playlist starts: suggestions from the radios of

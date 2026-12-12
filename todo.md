@@ -113,14 +113,19 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 7 (built, build 40):** Export listening history as CSV (Last.fm and Spotify
   data exports), Recently played sort for playlists and liked songs (Apple Music), each month's
   change on the month before in Stats, a Your week row on Home (Spotify's weekly recap).
-- **Iteration 8 (building, build 41):** Select songs in Liked songs (Spotify's bulk editing;
+- **Iteration 8 (built, build 41):** Select songs in Liked songs (Spotify's bulk editing;
   one `SongPickBar` with playlists' Edit), Downloaded only for Library's playlists (Spotify's
   filter), most and recently played sorts in Downloads, a Recently liked mix (Apple Music's
   Recently Added).
-- **Iteration 9 (building, build 42):** clean-up only. One find field (`FindField`, with
+- **Iteration 9 (built, build 42):** clean-up only. One find field (`FindField`, with
   Clear everywhere) for Liked songs, playlists, Downloads and album pages; one Show all button;
   one ▲/▼ change label for Your week, months and Home.
-- **Iteration 10:** next feature batch.
+- **Iteration 10 (building, build 43):** Discover, a weekly mix of songs new to Akshat
+  (Spotify's Discover Weekly, from the radio requests already used); remove an artist's songs
+  from the queue (YouTube Music's Ask Music queue edits); top 25 artists in Stats; the length
+  of the queued songs, the phone list and Liked songs (Apple Music). Rejected: a landscape
+  player (iOS 27 Apple Music; the app is portrait-only and has no visual check here).
+- **Iteration 11:** next feature batch; iteration 12 is clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

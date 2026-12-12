@@ -39,7 +39,7 @@ struct LocalPlaylistView: View {
                     PlaylistCover(items: playlist.items, cover: playlist.cover, size: 96)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(playlist.name).font(.title3.bold()).lineLimit(2)
-                        Text(summary(playlist.items)).font(.footnote).foregroundStyle(.secondary)
+                        Text(playlist.items.lengthSummary).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 .listRowSeparator(.hidden)
@@ -262,12 +262,6 @@ struct LocalPlaylistView: View {
         return square.jpegData(compressionQuality: 0.8)
     }
 
-    private func summary(_ items: [MediaItem]) -> String {
-        let seconds = items.reduce(0) { $0 + ($1.duration ?? 0) }
-        let minutes = Int((seconds / 60).rounded())
-        let length = minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
-        return "\(items.count) songs · \(length)"
-    }
 }
 
 /// A playlist's cover: four different artworks in a square, or the first one.

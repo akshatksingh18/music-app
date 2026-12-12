@@ -140,7 +140,8 @@
   bookmark and, at most once in 20 hours, writes `Music App library.json` there through
   `NSFileCoordinator` when the app goes to the background.
 - **Discovery:** playlist suggestions are `next` requests with the seed song's radio
-  (`RDAMVM<videoId>`), one per seed, merged by `PlaylistSuggestions`; new releases come from the
+  (`RDAMVM<videoId>`), one per seed, merged by `PlaylistSuggestions` (and Discover, weekly, without
+  `knownSongIds`); new releases come from the
   followed artists' pages (`browse`, at most 15, one at a time, cached six hours) filtered by
   the year in each album card's subtitle (`Releases`).
 - **Playback flow:** a list from the phone is a "phone list" in `UpNext` (it keeps
@@ -208,14 +209,13 @@
   into both targets, so iOS runs them in the app's process; the extension's copy is built with
   `MUSIC_CONTROLS` and does nothing. CI ad-hoc signs both, then packages the app with the
   extension (`-controls.ipa`) and a copy without `PlugIns/`.
-- **Look:** dark, one teal accent (#14A38B), shelves on Home and a big-artwork player (mockup
-  picks A, A, teal, dark from `mockups/phase1.html`).
+- **Look:** dark, one teal accent (#14A38B), shelves on Home and a big-artwork player
+  (`mockups/phase1.html`).
 
 ## Decisions
 
 - **YouTube Music's own web player, not stream extraction.** Google's page handles the stream
-  signatures, PO tokens and SABR, the part that breaks extraction clients such as Spotless every
-  few weeks. What can break here is smaller: the ad scripts and page selectors.
+  signatures, PO tokens and SABR, the part that breaks extraction clients every few weeks. What can break here is smaller: the ad scripts and page selectors.
 - **Brave's method, extended.** Brave on iOS (a WKWebView browser) blocks ads with content rules
   and scripts, and its `MediaBackgroundingScript.js` makes the page look visible and resumes pauses. This app
   serves one site, so it can go further: it hides every visibility signal, swallows the events,
@@ -273,7 +273,7 @@
 | `Shared/RemoteIntents.swift` | Play/pause, next, previous and like actions for Siri, Shortcuts and the controls |
 | `MusicControls/MusicControls.swift` | The Control Center and lock-screen controls |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
-| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`, `AwayResume`; `Catalog` and `CatalogParser` (every YouTube Music response the app reads, `ShelfLink`, continuations; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext` (phone-list Previous/Shuffle/Repeat); `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` and `SpotifyHistory` (export files, matching, history months); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions`; `ListenRule`, saved and recent lists; `OfflineTake` and `MediaContainer`; `OfflineLibrary` (downloads, deletions over the limit), `DownloadedLists`, `DownloadQueue`, `LibraryChange`, `LyricsShare`, `ReconnectResume`, `SleepCountdown`, `PlayCount`, `LikedMixes`, `SpreadShuffle`, `SmartShuffle`, `SponsorBlock`, `ListenBrainz`, `LibraryOrganize`, `Snooze`, `Throwback`, `ArtistListening`, `ListTools`, `LongPlaces`, `ListProgress`, `HistoryExport`, `MonthSummary`, `YearSummary`, `IndicRomanizer`; `OpusRepackager` (WebM/Opus to CAF; synthetic fixture `opus-silence.webm`) |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`, `AwayResume`; `Catalog` and `CatalogParser` (every YouTube Music response the app reads, `ShelfLink`, continuations; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext` (phone-list Previous/Shuffle/Repeat); `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` and `SpotifyHistory` (export, matching, months); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions`; `ListenRule`, saved and recent lists; `OfflineTake` and `MediaContainer`; `OfflineLibrary` (downloads, deletions over the limit), `DownloadedLists`, `DownloadQueue`, `LibraryChange`, `LyricsShare`, `ReconnectResume`, `SleepCountdown`, `PlayCount`, `LikedMixes`, `SpreadShuffle`, `SmartShuffle`, `SponsorBlock`, `ListenBrainz`, `LibraryOrganize`, `Snooze`, `Throwback`, `ArtistListening`, `ListTools`, `LongPlaces`, `ListProgress`, `HistoryExport`, `Discover`, `MonthSummary`, `YearSummary`, `IndicRomanizer`; `OpusRepackager` (WebM/Opus to CAF; synthetic fixture `opus-silence.webm`) |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
 | `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |

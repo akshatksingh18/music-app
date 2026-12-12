@@ -22,6 +22,7 @@ struct StatsView: View {
     @Environment(AppScreens.self) private var screens
     @State private var period: Period = .week
     @State private var showAllSongs = false
+    @State private var showAllArtists = false
 
     var body: some View {
         let stats = ListeningStats(history: library.library.history, days: period.rawValue, now: Date())
@@ -169,7 +170,7 @@ struct StatsView: View {
     @ViewBuilder
     private func topArtists(_ stats: ListeningStats) -> some View {
         SectionHeader("Top artists")
-        ForEach(Array(stats.topArtists.prefix(5).enumerated()), id: \.element.id) { index, artist in
+        ForEach(Array(stats.topArtists.prefix(showAllArtists ? 25 : 5).enumerated()), id: \.element.id) { index, artist in
             Button {
                 if let id = artist.sample.artistId {
                     screens.open(.artist(MediaItem(kind: .artist, title: artist.name, browseId: id)))
@@ -188,6 +189,9 @@ struct StatsView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+        }
+        if stats.topArtists.count > 5, !showAllArtists {
+            ShowAllButton(count: stats.topArtists.count) { showAllArtists = true }
         }
     }
 

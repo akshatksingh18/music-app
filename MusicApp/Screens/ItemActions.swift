@@ -34,6 +34,15 @@ struct ItemActions: View {
         if item.isTrack {
             Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") { music.playNext(item) }
             Button("Add to queue", systemImage: "text.append") { music.addToQueue(item) }
+            let artist = LocalLibrary.mainArtist(of: item)
+            let queuedByArtist = artist.isEmpty ? 0 : music.upNext.queued.filter {
+                LocalLibrary.mainArtist(of: $0).caseInsensitiveCompare(artist) == .orderedSame
+            }.count
+            if queuedByArtist > 0 {
+                Button("Remove \(queuedByArtist) by \(artist) from queue", systemImage: "text.badge.minus") {
+                    music.removeQueued(byArtist: artist)
+                }
+            }
             Button("Start radio", systemImage: "dot.radiowaves.left.and.right") { music.startRadio(item) }
             let liked = library.isLiked(item.videoId)
             Button(liked ? "Remove from liked songs" : "Like", systemImage: liked ? "heart.slash" : "heart") {

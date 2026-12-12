@@ -53,6 +53,7 @@ struct HomeView: View {
             await music.loadReleases(force: true)
         }
         .task(id: library.library.followed.map(\.id)) { await music.loadReleases() }
+        .task(id: player.canStream) { await music.loadDiscover() }
         // Again after signing in (the shelves become the account's own) or after half an hour;
         // not each time Home comes back into view.
         .task(id: player.state.loggedIn) {
@@ -221,9 +222,10 @@ struct HomeView: View {
         let forgotten = library.library.playable(Mixes.forgotten(liked: library.library.liked, history: history, now: now))
         let yearAgo = library.library.yearAgo(now: now)
         let recentlyLiked = library.library.playable(Mixes.recentlyLiked(library.library.liked))
+        let discover = library.library.playable(music.discover?.items ?? [])
         let yearAgoSongs = library.library.playable((yearAgo?.songs ?? []).map(\.item).filter { $0.videoId != nil })
         if !radios.isEmpty || onRepeat.count >= 3 || rediscover.count >= 3 || timeMix != nil || forgotten.count >= 5
-            || yearAgoSongs.count >= 5 || recentlyLiked.count >= 5 {
+            || yearAgoSongs.count >= 5 || recentlyLiked.count >= 5 || discover.count >= 5 {
             SectionHeader("Made for you")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
@@ -235,6 +237,11 @@ struct HomeView: View {
                     if onRepeat.count >= 3 {
                         MixCard(title: "On repeat", subtitle: "\(onRepeat.count) songs you play most", artwork: onRepeat.first?.artwork(size: 400)) {
                             music.play(list: onRepeat, startingAt: 0, name: "On repeat")
+                        }
+                    }
+                    if discover.count >= 5 {
+                        MixCard(title: "Discover", subtitle: "\(discover.count) songs new to you, this week", artwork: discover.first?.artwork(size: 400)) {
+                            music.play(list: discover, startingAt: 0, name: "Discover")
                         }
                     }
                     if recentlyLiked.count >= 5 {

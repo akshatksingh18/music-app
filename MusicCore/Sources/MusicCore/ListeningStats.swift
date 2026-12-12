@@ -26,6 +26,7 @@ public struct ListeningStats: Hashable, Sendable {
     public var minutes = 0
     /// The 50 songs played most in the period, most first.
     public var topSongs: [SongPlays] = []
+    /// The 25 artists played most in the period, most first.
     public var topArtists: [ArtistPlays] = []
     /// Albums played most (songs with an album name), most first.
     public var topAlbums: [AlbumPlays] = []
@@ -80,7 +81,7 @@ public struct ListeningStats: Hashable, Sendable {
 
         var periodLibrary = LocalLibrary()
         periodLibrary.history = period
-        topArtists = periodLibrary.topArtists(limit: 10)
+        topArtists = periodLibrary.topArtists(limit: 25)
         artistCount = Set(period.map { $0.item.artist.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }).count
         if let most = hours.max(), most > 0 { busiestHour = hours.firstIndex(of: most) }
         if count >= 14, let most = weekdays.max(), most > 0 { busiestWeekday = weekdays.firstIndex(of: most).map { $0 + 1 } }

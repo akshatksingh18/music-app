@@ -70,6 +70,14 @@ public struct UpNext: Codable, Equatable, Sendable {
         queued = picked + queued.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
     }
 
+    /// Takes every queued song whose main artist is this one out of the queue; returns how many.
+    @discardableResult
+    public mutating func removeQueued(byArtist artist: String) -> Int {
+        let before = queued.count
+        queued.removeAll { LocalLibrary.mainArtist(of: $0).caseInsensitiveCompare(artist) == .orderedSame }
+        return before - queued.count
+    }
+
     /// Puts the queued songs in a random order (the phone list after them stays as it is).
     public mutating func shuffleQueued<G: RandomNumberGenerator>(using generator: inout G) {
         queued.shuffle(using: &generator)

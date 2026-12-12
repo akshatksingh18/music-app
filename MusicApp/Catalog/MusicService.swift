@@ -47,6 +47,8 @@ final class MusicService {
 
     /// New albums and singles from followed artists, for Home.
     var releases: [MediaItem] = []
+    /// This week's Discover mix and its week (`Mixes.discoverWeek`), for Home.
+    var discover: (week: String, items: [MediaItem])?
     /// While set and in the future, plays are not added to history (six hours after the last song).
     var privateUntil: Date? = UserDefaults.standard.object(forKey: "privateUntil") as? Date
 

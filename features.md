@@ -66,8 +66,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   removes those not liked first, least recently played first; Remove download in a song's menu
   and Remove all in Settings.
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs (reorder, remove, clear, shuffle; Edit picks several
-  to play next or remove), then the rest of
-  the phone list or YouTube Music's own queue (tap to jump); Save as playlist. The queued songs
+  to play next or remove; a song's menu removes its artist's), then the rest of the phone list or YouTube Music's own queue (tap to jump), each with its length; Save as playlist. The queued songs
   and the phone list playing survive the app closing (Resume carries on with them, not the
   song's radio).
 - **Every song's menu:** how often it played here and when last (the 90 days kept), play, play next, add to queue, start radio, like, add to playlist (with
@@ -116,7 +115,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   a time-of-day mix (Morning, Afternoon, Evening or Late night: songs played around this hour
   in the last 30 days), and Forgotten favourites (liked songs not played in 30 days, leaving out
   the 20 liked last, in a new order each day; also a Siri mix); A year ago: this month's top
-  songs last year; Recently liked (the newest 25, once there are more).
+  songs last year; Recently liked (the newest 25, once there are more); Discover (weekly: radios
+  of three top songs, without songs played or liked before).
 - **Search:** suggestions while typing (searches, then songs, artists and lists), recent
   searches, moods and genres pages, "In your library" first (matching phone playlists and liked
   or played songs), then grouped results (top result with Play and Radio, songs, albums,
@@ -168,7 +168,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;
   the artists played most and the ones followed.
 - **Your stats:** minutes, plays, streak, artists, a bar per day, the listening clock (plays
-  per hour; busiest weekday over 30 or 90 days), top songs (Show all), artists and albums for 7,
+  per hour; busiest weekday over 30 or 90 days), top songs and artists (Show all), albums for 7,
   30 or 90 days (play, shuffle or save the top 50 songs), and Your week (minutes
   against last week, top song and artist, artists new this week, streak; also a Home row). **Months** keep
   listening past the 90 days: plays leaving the history fold into their month (plays, minutes,
@@ -200,13 +200,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (Siri knows the
   phone playlists by name), Play a mix, Play my <artist> songs (the liked songs by one artist;
-  Siri knows the 50 most liked artists), Play my downloads (from the phone, also with no
+  the 50 most liked artists), Play my downloads (from the phone, also with no
   connection), Resume, Search and play, Like this song, Play or pause, Next song, Previous song
-  and Set sleep timer. Those that start music open the app and wait for the page (downloads do
-  not); the others work while it plays in the background ("Play my liked songs in Music
+  and Set sleep timer. Those that start music open the app and wait for the page; the others work while it plays in the background ("Play my liked songs in Music
   App"). **Recognize and play:** a Shortcut recipe (`setup.md`) passes Shazam's match to
   Search and play.
-- **Icon quick actions:** Search, Resume (with the last song), Shuffle liked songs, Mix for now.
+- **Icon quick actions:** Search, Resume, Shuffle liked songs, Mix for now.
 - **Control Center and lock-screen controls:** play/pause, next, previous and like, in a small
   extension shipped as a second IPA (`…-controls.ipa`), since it needs a free app slot
   (`setup.md`); the plain IPA has everything else.
@@ -215,21 +214,19 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **VoiceOver:** every control has a spoken name (menus, sort, timers, repeat and lyrics state,
   the scrubber's position), covers and decorative icons are skipped, the mini player opens the
-  player with previous and next as actions, the artwork offers Like, and unplayable songs say
-  why.
+  player with previous and next as actions, the artwork offers Like, and unplayable songs say why.
 
-- Notices for no internet connection (the page reloads itself when it returns) and for
-  "YouTube Music did not load" with Try again.
+- Notices for no connection (the page reloads when it returns) and for "YouTube Music did
+  not load" with Try again.
 - **Settings:** account state, the page (for signing in), ad removal, keep-alive and
-  lock-screen switches with today's ad counts, skipping non-music parts, Scrobbling, Offline (offline mode, mobile data for downloads, keeping played songs, their limit, Remove all),
+  lock-screen switches, skipping non-music parts, Scrobbling, Offline (offline mode, mobile data for downloads, keeping played songs, their limit, Remove all),
   LRCLIB lyrics, library backup, and Tests and log.
 - **Tests panel:** songs started, ad data removed, ads detected and how they ended, the longest
   unbroken background play, keep-alive state, resumes, unmute fixes, watchdog presses, page
   reloads and reopenings, lock-screen presses (app and WebKit), switches for ad removal, own
   lock-screen controls and keep-alive, and a log kept on the phone.
-- **Offline test** (Tests → Offline test): each try at saving a song (newest six), how the page
-  plays, whether the file is the whole song and plays in iOS, and Play saved file for tries
-  not kept in Downloads.
+- **Offline test** (Tests → Offline test): each try at saving a song (newest six), whether the
+  file is the whole song and plays in iOS, and Play saved file.
 
 ## Accepted scope
 

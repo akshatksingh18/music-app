@@ -56,6 +56,7 @@ struct LikedSongsList: View {
             .padding(.bottom, 10)
             artistChips
             PlayShuffleButtons(list: liked, name: artist.map { "Liked songs: \($0)" } ?? "Liked songs", source: .likedList(all.count))
+            Text(liked.lengthSummary).font(.footnote).foregroundStyle(.secondary).padding(.top, 6)
             if liked.isEmpty {
                 Text("No liked songs match.").foregroundStyle(.secondary).padding(.vertical, 20)
             }

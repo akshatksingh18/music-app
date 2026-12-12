@@ -111,3 +111,13 @@ extension Array where Element == MediaItem {
         }
     }
 }
+
+extension Array where Element == MediaItem {
+    /// "12 songs · 48 min" (or "1 h 5 min"), from the songs' known lengths.
+    public var lengthSummary: String {
+        let seconds = reduce(0) { $0 + ($1.duration ?? 0) }
+        let minutes = Int((seconds / 60).rounded())
+        let length = minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
+        return "\(count == 1 ? "1 song" : "\(count) songs") · \(length)"
+    }
+}
