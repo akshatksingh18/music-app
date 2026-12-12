@@ -14,6 +14,9 @@ struct LikedSongsList: View {
     @State private var notPlayedOnly = false
     /// An artist chip picked: only their liked songs show.
     @State private var artist: String?
+    /// Select songs: rows pick instead of playing, for the actions bar.
+    @State private var picking = false
+    @State private var picked = Set<String>()
 
     var body: some View {
         let all = library.library.liked
@@ -37,6 +40,10 @@ struct LikedSongsList: View {
                     Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
                     Toggle("Not played yet", systemImage: "sparkle", isOn: $notPlayedOnly)
                     Section {
+                        Button(picking ? "Done selecting" : "Select songs", systemImage: "checkmark.circle") {
+                            picking.toggle()
+                            picked = []
+                        }
                         ShareLink(item: LocalLibrary.shareText(name: "Liked songs", items: all)) {
                             Label("Share song list", systemImage: "square.and.arrow.up")
                         }
@@ -58,10 +65,32 @@ struct LikedSongsList: View {
             if liked.isEmpty {
                 Text("No liked songs match.").foregroundStyle(.secondary).padding(.vertical, 20)
             }
-            ForEach(Array(liked.enumerated()), id: \.element.id) { index, item in
-                ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
-                    music.play(list: liked, startingAt: index, name: "Liked songs", source: .likedList(all.count))
+            if picking {
+                SongPickBar(picked: liked.filter { picked.contains($0.id) }, name: "Liked songs",
+                            removeLabel: "Remove from liked songs") {
+                    library.unlike(liked.filter { picked.contains($0.id) })
+                    picked = []
                 }
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .padding(.top, 8)
+            }
+            ForEach(Array(liked.enumerated()), id: \.element.id) { index, item in
+                HStack(spacing: 10) {
+                    if picking {
+                        Image(systemName: picked.contains(item.id) ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(picked.contains(item.id) ? Color.appAccent : .secondary)
+                            .font(.title3)
+                            .accessibilityHidden(true)
+                    }
+                    ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
+                        if picking {
+                            if picked.remove(item.id) == nil { picked.insert(item.id) }
+                        } else {
+                            music.play(list: liked, startingAt: index, name: "Liked songs", source: .likedList(all.count))
+                        }
+                    }
+                }
+                .accessibilityAddTraits(picking && picked.contains(item.id) ? .isSelected : [])
             }
         }
     }

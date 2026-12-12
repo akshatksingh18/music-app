@@ -14,6 +14,8 @@ struct LibraryView: View {
     @State private var section: Part = .playlists
     @AppStorage("playlistOrder") private var playlistOrder: PlaylistOrder = .custom
     @AppStorage("albumOrder") private var albumOrder: AlbumOrder = .saved
+    /// Only phone playlists kept downloaded (Spotify's Downloaded filter); folders stay.
+    @AppStorage("downloadedPlaylistsOnly") private var downloadedOnly = false
     @State private var savedPlaylists: [MediaItem] = []
     @State private var savedAlbums: [MediaItem] = []
     @State private var albumsProblem: String?
@@ -123,10 +125,11 @@ struct LibraryView: View {
                     Picker("Sort playlists", selection: $playlistOrder) {
                         ForEach(PlaylistOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
+                    Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
                 } label: {
-                    Label(playlistOrder.rawValue, systemImage: "arrow.up.arrow.down").font(.footnote)
+                    Label(playlistOrder.rawValue + (downloadedOnly ? ", downloaded" : ""), systemImage: "arrow.up.arrow.down").font(.footnote)
                 }
-                .accessibilityLabel("Sort playlists: \(playlistOrder.rawValue)")
+                .accessibilityLabel("Sort playlists: \(playlistOrder.rawValue)" + (downloadedOnly ? ", downloaded only" : ""))
             }
             .padding(.top, 12)
         }
@@ -134,7 +137,9 @@ struct LibraryView: View {
         ForEach(library.library.folders, id: \.self) { name in
             FolderRow(name: name, count: library.library.playlists.filter { $0.folder == name }.count)
         }
-        ForEach(library.library.orderedPlaylists(by: playlistOrder).filter { $0.folder == nil }) { playlist in
+        ForEach(library.library.orderedPlaylists(by: playlistOrder).filter {
+            $0.folder == nil && (!downloadedOnly || library.library.playlists.count < 2 || player.downloads.isKept(LocalLibrary.phoneListId($0.id)))
+        }) { playlist in
             PhonePlaylistRow(playlist: playlist)
         }
         ForEach(library.library.saved.filter { $0.kind != .album }) { item in

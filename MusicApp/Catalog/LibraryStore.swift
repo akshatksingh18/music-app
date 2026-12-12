@@ -58,6 +58,13 @@ final class LibraryStore {
         save()
     }
 
+    /// Unlikes several songs at once, with Undo.
+    func unlike(_ items: [MediaItem]) {
+        let change = library.unlike(Set(items.compactMap(\.videoId)))
+        offerUndo(change, "Removed \(MusicService.songs(items.count)) from liked songs")
+        save()
+    }
+
     /// Puts back what the last removal took out.
     func undoLast() {
         guard let note = undoNote, let change = note.change else { return }

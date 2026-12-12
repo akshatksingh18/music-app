@@ -125,10 +125,14 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 6 (built, build 39):** clean-up only. `UpNext` in its own file (LocalLibrary
   was near 500 lines); one is-by-artist check for liked songs and artist plays; one find and
   sort for Liked songs, phone playlists and Downloads (`matching`, `sortedBy`).
-- **Iteration 7 (building, build 40):** Export listening history as CSV (Last.fm and Spotify
+- **Iteration 7 (built, build 40):** Export listening history as CSV (Last.fm and Spotify
   data exports), Recently played sort for playlists and liked songs (Apple Music), each month's
   change on the month before in Stats, a Your week row on Home (Spotify's weekly recap).
-- **Iteration 8:** next feature batch; iteration 9 is clean-up only.
+- **Iteration 8 (building, build 41):** Select songs in Liked songs (Spotify's bulk editing;
+  one `SongPickBar` with playlists' Edit), Downloaded only for Library's playlists (Spotify's
+  filter), most and recently played sorts in Downloads, a Recently liked mix (Apple Music's
+  Recently Added).
+- **Iteration 9:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

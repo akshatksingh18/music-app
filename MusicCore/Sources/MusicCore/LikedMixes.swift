@@ -8,6 +8,12 @@ extension Mixes {
     /// Days without a play before a liked song counts as forgotten.
     public static let forgottenDays = 30
 
+    /// The newest liked songs (Apple Music's Recently Added); empty until there are more than
+    /// that many, when the mix would only repeat Liked songs.
+    public static func recentlyLiked(_ liked: [MediaItem], limit: Int = 25) -> [MediaItem] {
+        liked.count > limit ? Array(liked.prefix(limit)) : []
+    }
+
     /// Liked songs not played in the last 30 days, apart from the 20 liked last, in an order
     /// that changes once a day.
     public static func forgotten(liked: [MediaItem], history: [Play], now: Date, calendar: Calendar = .current,

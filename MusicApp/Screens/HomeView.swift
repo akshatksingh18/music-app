@@ -220,9 +220,10 @@ struct HomeView: View {
         let timeMix = Mixes.forThisTime(history: history, now: now)
         let forgotten = library.library.playable(Mixes.forgotten(liked: library.library.liked, history: history, now: now))
         let yearAgo = library.library.yearAgo(now: now)
+        let recentlyLiked = library.library.playable(Mixes.recentlyLiked(library.library.liked))
         let yearAgoSongs = library.library.playable((yearAgo?.songs ?? []).map(\.item).filter { $0.videoId != nil })
         if !radios.isEmpty || onRepeat.count >= 3 || rediscover.count >= 3 || timeMix != nil || forgotten.count >= 5
-            || yearAgoSongs.count >= 5 {
+            || yearAgoSongs.count >= 5 || recentlyLiked.count >= 5 {
             SectionHeader("Made for you")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
@@ -234,6 +235,11 @@ struct HomeView: View {
                     if onRepeat.count >= 3 {
                         MixCard(title: "On repeat", subtitle: "\(onRepeat.count) songs you play most", artwork: onRepeat.first?.artwork(size: 400)) {
                             music.play(list: onRepeat, startingAt: 0, name: "On repeat")
+                        }
+                    }
+                    if recentlyLiked.count >= 5 {
+                        MixCard(title: "Recently liked", subtitle: "Your \(recentlyLiked.count) newest likes", artwork: recentlyLiked.first?.artwork(size: 400)) {
+                            music.play(list: recentlyLiked, startingAt: 0, name: "Recently liked")
                         }
                     }
                     ForEach(radios) { radio in

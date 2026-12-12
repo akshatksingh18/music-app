@@ -57,7 +57,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (Settings → Offline, with a banner to turn it off) plays only downloads even with a
   connection and pauses downloading. Also keep songs played to the end (off by default;
   switching reloads the page) keeps those too, from what the page already received. Library →
-  Downloads finds, sorts (recent, title, artist, album), plays and shuffles them from the
+  Downloads finds, sorts (recent, title, artist, album, most or recently played), plays and shuffles them from the
   phone, and its Storage page shows the space per downloaded list and the free space, and
   removes downloads not played in 90 days; Liked songs and phone playlists can show downloaded songs only. With no
   connection a downloaded song tapped anywhere plays from the phone with the other downloads
@@ -74,14 +74,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   New playlist; a checkmark marks playlists that have it, and tapping one takes it out), go to
   album, go to artist (or More by the artist), share (a YouTube Music link), Never play this song
   and Don't play (its first artist). Swipe right on a song in a playlist or the queue: Play next
-  (full swipe) or Add to queue.
+  or Add to queue.
 - **Never play this song / Don't play an artist** (song or artist menu): skipped whenever it
   starts (radio, YouTube Music's queue, mixes), left out of lists from the phone, history and
   playlist suggestions; tapping a song directly still plays it once. An artist matches by page or
   by name among a song's credited artists. Library → Hidden lists both; swipe to unhide.
   **Snooze for 30 days** skips a song the same way until then (Hidden lists it).
 - **Plays count after 30 s** (or half of a song shorter than a minute), as Spotify counts
-  streams, so skipped songs stay out of history, stats and mixes.
+  streams, so skips stay out of history, stats and mixes.
 - **Private session** (player menu): songs played stay out of history, stats and
   mixes; it ends six hours after the last song or when turned off.
 
@@ -100,24 +100,23 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   song.
 - **Pronunciation and Translation** (speech-bubble button on the lyrics, kept): a second line
   under each line. Pronunciation spells lines in other scripts in Latin letters: Hindi and
-  Punjabi the way people type them ("pyaar", "zindagi"), Japanese by its readings, the rest
-  (Korean, Chinese, Cyrillic, Greek, Arabic…) with iOS's transliteration. Translation is into
-  the phone's language with Apple's on-device translation (iOS asks before downloading a
-  language); both work full screen too.
+  Punjabi the way people type them ("pyaar"), Japanese by its readings, the rest with iOS's
+  transliteration. Translation is into
+  the phone's language with Apple's on-device translation; both work full screen too.
 
 ## Finding music
 
 - **Home:** with no connection or in offline mode, Your downloads comes first (Play, Shuffle,
   the latest twelve, See all) in place of the shelves that cannot load; then Jump back in (a grid of up to six lists played recently, with Liked songs), the
-  account's YouTube Music shelves (song lists as rows with Play all, the rest as cards), Recently
-  played, Made for you, New from artists you follow (albums and singles from about the last
+  account's YouTube Music shelves (song lists as rows, the rest as cards), Recently
+  played, Your week, Made for you, New from artists you follow (albums and singles from about the last
   year), and Your playlists (pins first, with covers). It reloads after 30 minutes or a sign-in
-  change, not on every visit. A sign-in card shows when the page is signed out.
+  change. A sign-in card shows when the page is signed out.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist, Rediscover,
   a time-of-day mix (Morning, Afternoon, Evening or Late night: songs played around this hour
   in the last 30 days), and Forgotten favourites (liked songs not played in 30 days, leaving out
   the 20 liked last, in a new order each day; also a Siri mix); A year ago: this month's top
-  songs last year.
+  songs last year; Recently liked (the newest 25, once there are more).
 - **Search:** suggestions while typing (searches, then songs, artists and lists), recent
   searches, moods and genres pages, "In your library" first (matching phone playlists and liked
   or played songs), then grouped results (top result with Play and Radio, songs, albums,
@@ -143,14 +142,15 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Library (on the phone)
 
 - **Liked songs:** artist chips (three or more liked songs), search and sort (most or recently played too); its
-  sort menu also has Share song list, Remove duplicates and Not played
+  sort menu also has Select songs (as a playlist's Edit; remove unlikes with Undo), Share song list, Remove duplicates and Not played
   yet (songs with no play in history or any month, such as Spotify imports).
 - **Continue:** liked songs or a phone playlist played in order part way shows Continue: <song>
   under Play, until it plays to its end.
 - **Undo:** unliking, hiding, snoozing, taking songs out of a playlist and deleting one show Undo above the
   mini player for six seconds.
 - **Phone playlists:** create, rename, reorder, remove, delete (asks first), pin to the top,
-  sorted in Library by your order, recently played, recently changed or name (kept),
+  sorted in Library by your order, recently played, recently changed or name (kept; or
+  downloaded only),
   duplicate, four-artwork covers or your own cover photo (More → Choose cover photo; kept in
   the library file), Edit to pick several songs (play next, queue, add to another playlist,
   remove with Undo), total length, find and sort inside (title, artist, most or recently played, or
@@ -170,8 +170,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Your stats:** minutes, plays, streak, artists, a bar per day, the listening clock (plays
   per hour; busiest weekday over 30 or 90 days), top songs (Show all), artists and albums for 7,
   30 or 90 days (play, shuffle or save the top 50 songs), and Your week (minutes
-  against last week, top song and artist, artists new this week, streak; also a Home row that
-  opens Stats). **Months** keep
+  against last week, top song and artist, artists new this week, streak; also a Home row). **Months** keep
   listening past the 90 days: plays leaving the history fold into their month (plays, minutes,
   top 50 songs, top 20 artists; in backups); each month shows its change on the month before and plays or saves its top songs. **Your
   year** adds a year's months up (minutes, plays, top five songs and artists, biggest month;

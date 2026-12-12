@@ -246,38 +246,12 @@ struct LocalPlaylistView: View {
     /// While editing: pick songs (tap or the circles), then queue them, add them to another
     /// playlist or remove them (with Undo).
     private func selectionBar(_ playlist: LocalPlaylist) -> some View {
-        let picked = playlist.items.filter { selection.contains($0.id) }
-        return HStack(spacing: 18) {
-            Text(picked.isEmpty ? "Pick songs" : "\(picked.count) picked")
-                .font(.subheadline.bold())
-            Spacer()
-            Group {
-                Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") {
-                    music.queue(songs: picked, name: playlist.name, next: true)
-                }
-                Button("Add to queue", systemImage: "text.append") {
-                    music.queue(songs: picked, name: playlist.name, next: false)
-                }
-                Menu("Add to playlist", systemImage: "text.badge.plus") {
-                    ForEach(library.library.orderedPlaylists.filter { $0.id != id }) { other in
-                        Button(other.name) {
-                            let added = library.add(picked, toPlaylist: other.id)
-                            library.notify("Added \(MusicService.songs(added)) to \(other.name)")
-                        }
-                    }
-                }
-                Button("Remove", systemImage: "trash", role: .destructive) {
-                    let offsets = IndexSet(playlist.items.indices.filter { selection.contains(playlist.items[$0].id) })
-                    library.removeItems(at: offsets, fromPlaylist: id)
-                    selection = []
-                }
-            }
-            .labelStyle(.iconOnly)
-            .disabled(picked.isEmpty)
+        SongPickBar(picked: playlist.items.filter { selection.contains($0.id) }, name: playlist.name,
+                    playlistId: id, removeLabel: "Remove") {
+            let offsets = IndexSet(playlist.items.indices.filter { selection.contains(playlist.items[$0].id) })
+            library.removeItems(at: offsets, fromPlaylist: id)
+            selection = []
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(.bar)
     }
 
     /// A photo cropped to a 600-pixel square JPEG.

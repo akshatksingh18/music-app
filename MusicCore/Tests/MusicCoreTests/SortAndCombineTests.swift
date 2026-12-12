@@ -97,6 +97,12 @@ final class HistoryToolsTests: XCTestCase {
         XCTAssertNil(december.change(in: months))
     }
 
+    func testRecentlyLikedWaitsForMoreThanTheMix() {
+        let liked = (0..<30).map { song("l\($0)") }
+        XCTAssertEqual(Mixes.recentlyLiked(liked).compactMap(\.videoId), (0..<25).map { "l\($0)" })
+        XCTAssertTrue(Mixes.recentlyLiked(Array(liked.prefix(25))).isEmpty)
+    }
+
     func testHistoryCSVQuotesAndOrder() {
         let history = [Play(item: song("2", title: "Say \"hi\", now"), at: Date(timeIntervalSince1970: 60)),
                        Play(item: song("1"), at: Date(timeIntervalSince1970: 0))]

@@ -5,10 +5,11 @@ import SwiftUI
 /// that setting is on, songs played to the end. They play with no connection; Play and Shuffle
 /// always play from the phone. The Downloading section shows the queue.
 struct DownloadsView: View {
-    enum Order: String, CaseIterable { case recent = "Recently downloaded", title = "Title", artist = "Artist", album = "Album" }
+    enum Order: String, CaseIterable { case recent = "Recently downloaded", title = "Title", artist = "Artist", album = "Album", plays = "Most played", played = "Recently played" }
 
     @Environment(MusicService.self) private var music
     @Environment(PlayerController.self) private var player
+    @Environment(LibraryStore.self) private var library
     @State private var filter = ""
     @State private var order: Order = .recent
 
@@ -79,6 +80,8 @@ struct DownloadsView: View {
         case .title: return found.sortedByTitle()
         case .artist: return found.sortedBy(\.artist)
         case .album: return found.sortedBy(\.album)
+        case .plays: return library.library.mostPlayedFirst(found)
+        case .played: return library.library.recentlyPlayedFirst(found)
         }
     }
 
