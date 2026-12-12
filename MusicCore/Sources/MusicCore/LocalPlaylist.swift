@@ -14,6 +14,8 @@ public struct LocalPlaylist: Codable, Hashable, Sendable, Identifiable {
     public var folder: String?
     /// Akshat's description, shown under the name (Spotify's and Apple Music's playlist notes).
     public var about: String?
+    /// New songs go in at the top rather than the end (Metrolist's insertion order).
+    public var addsToTop = false
 
     public init(id: UUID = UUID(), name: String, items: [MediaItem] = [], updated: Date, pinned: Bool = false) {
         self.id = id
@@ -34,5 +36,6 @@ public struct LocalPlaylist: Codable, Hashable, Sendable, Identifiable {
         cover = try container.decodeIfPresent(Data.self, forKey: .cover)
         folder = try container.decodeIfPresent(String.self, forKey: .folder)
         about = try container.decodeIfPresent(String.self, forKey: .about)
+        addsToTop = try container.decodeIfPresent(Bool.self, forKey: .addsToTop) ?? false
     }
 }

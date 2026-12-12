@@ -297,15 +297,22 @@ private struct MonthsSection: View {
                         music.play(list: songs, startingAt: 0, name: "Top songs, \(name)")
                     }
                     SaveAsPlaylistButton(name: "Top songs, \(name)", items: songs)
+                    if let first = month.first, first.item.videoId != nil {
+                        Button("Play its first song", systemImage: "1.circle") { music.play(first.item, from: "First song, \(name)") }
+                    }
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).font(.headline)
                         Text("\(month.plays) plays · \(month.minutes.formatted()) min"
                              + (month.change(in: months).map { " (\($0.changeLabel))" } ?? "")
-                             + (month.artists.first.map { " · \($0.name)" } ?? ""))
+                             + (month.artists.first.map { " · \($0.name)" } ?? "")
+                             + (month.topArtistShare.map { " (\($0)%)" } ?? ""))
                             .font(.subheadline).foregroundStyle(.secondary)
                         if let top = month.songs.first {
                             Text("Top song: \(top.item.title) (\(top.plays)×)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        if let first = month.first {
+                            Text("First song: \(first.item.title)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

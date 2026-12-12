@@ -132,6 +132,7 @@ extension MonthSummary {
 
     /// Adds another summary of the same month (the app's plays and Spotify's).
     mutating func merge(_ other: MonthSummary) {
+        if plays == 0 { first = other.first } else if other.plays > 0 { first = Self.earlier(first, other.first) }
         plays += other.plays
         seconds += other.seconds
         var songTotals = Dictionary(songs.map { ($0.item.videoId ?? $0.item.id, $0) }, uniquingKeysWith: { a, _ in a })

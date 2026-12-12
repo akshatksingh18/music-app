@@ -20,6 +20,9 @@ public struct MonthSummary: Codable, Equatable, Sendable, Identifiable {
     /// Most played first.
     public var songs: [Song] = []
     public var artists: [Artist] = []
+    /// The month's first play (Spotify Wrapped's Intro Track); nil when any part of the month
+    /// has none (Spotify's imported months, months kept before it was recorded).
+    public var first: Play?
 
     public static let songLimit = 50
     public static let artistLimit = 20
@@ -34,6 +37,8 @@ public struct MonthSummary: Codable, Equatable, Sendable, Identifiable {
     /// Adds plays (all of this month) to the totals and tops.
     public mutating func add(_ newPlays: [Play]) {
         guard !newPlays.isEmpty else { return }
+        let earliest = newPlays.min { $0.at < $1.at }
+        first = plays == 0 ? earliest : Self.earlier(first, earliest)
         plays += newPlays.count
         seconds += newPlays.reduce(0) { $0 + ($1.item.duration ?? ListeningStats.assumedSeconds) }
         var songCounts = Dictionary(songs.map { ($0.item.videoId ?? $0.item.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -90,6 +95,20 @@ extension LocalLibrary {
 }
 
 extension MonthSummary {
+    /// The top artist's share of the plays, in percent, from 10 plays up.
+    public var topArtistShare: Int? { Self.share(of: artists.first?.plays, in: plays) }
+
+    /// The earlier of two first plays; nil when either is unknown.
+    static func earlier(_ a: Play?, _ b: Play?) -> Play? {
+        guard let a, let b else { return nil }
+        return b.at < a.at ? b : a
+    }
+
+    static func share(of top: Int?, in plays: Int) -> Int? {
+        guard plays >= 10, let top, top > 0 else { return nil }
+        return Int((Double(top) / Double(plays) * 100).rounded())
+    }
+
     /// Change in minutes against the calendar month before, in percent, from a list of months;
     /// nil when that month is missing or had none.
     public func change(in months: [MonthSummary]) -> Int? {

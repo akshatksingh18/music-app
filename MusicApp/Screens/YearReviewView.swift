@@ -41,8 +41,21 @@ struct YearSection: View {
                 }
                 Label("Music in \(summary.monthsListened) month\(summary.monthsListened == 1 ? "" : "s")", systemImage: "calendar")
                     .font(.subheadline)
+                if let first = summary.first, first.item.videoId != nil {
+                    // Spotify Wrapped's Intro Track.
+                    Button { music.play(first.item, from: "Your first song of \(String(year))") } label: {
+                        Label("First song: \(first.item.title) · \(first.item.artist), \(first.at.formatted(.dateTime.month(.abbreviated).day()))",
+                              systemImage: "play.circle")
+                            .font(.subheadline).lineLimit(1)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Plays it")
+                }
                 ranked("Top songs", summary.songs.prefix(5).map { "\($0.item.title) · \($0.item.artist)" })
                 ranked("Top artists", summary.artists.prefix(5).map(\.name))
+                if let share = summary.topArtistShare, let top = summary.artists.first {
+                    Text("\(top.name) is \(share)% of your plays this year.").font(.footnote).foregroundStyle(.secondary)
+                }
                 HStack(spacing: 10) {
                     Button("Play top songs", systemImage: "play.fill") {
                         music.play(list: songs, startingAt: 0, name: "Top songs \(String(year))")

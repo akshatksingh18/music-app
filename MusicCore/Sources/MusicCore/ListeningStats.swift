@@ -84,9 +84,7 @@ public struct ListeningStats: Hashable, Sendable {
         var periodLibrary = LocalLibrary()
         periodLibrary.history = period
         topArtists = periodLibrary.topArtists(limit: 25)
-        if plays >= 10, let top = topArtists.first {
-            topArtistShare = Int((Double(top.plays) / Double(plays) * 100).rounded())
-        }
+        topArtistShare = MonthSummary.share(of: topArtists.first?.plays, in: plays)
         artistCount = Set(period.map { $0.item.artist.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }).count
         if let most = hours.max(), most > 0 { busiestHour = hours.firstIndex(of: most) }
         if count >= 14, let most = weekdays.max(), most > 0 { busiestWeekday = weekdays.firstIndex(of: most).map { $0 + 1 } }

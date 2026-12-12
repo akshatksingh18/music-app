@@ -147,10 +147,9 @@ final class LibraryStore {
     /// Adds songs to a playlist, leaving out ones already in it; returns how many went in.
     @discardableResult
     func add(_ items: [MediaItem], toPlaylist id: UUID) -> Int {
-        let before = playlist(id)?.items.count ?? 0
-        for item in items { library.add(item, toPlaylist: id, at: Date()) }
+        let added = library.add(items, toPlaylist: id, at: Date())
         save()
-        return (playlist(id)?.items.count ?? 0) - before
+        return added
     }
 
     func removeItems(at offsets: IndexSet, fromPlaylist id: UUID) {
@@ -275,6 +274,11 @@ final class LibraryStore {
     /// Sets or removes (nil) a playlist's own cover photo.
     func setAbout(_ text: String, ofPlaylist id: UUID) {
         library.setAbout(text, ofPlaylist: id, at: Date())
+        save()
+    }
+
+    func setAddsToTop(_ on: Bool, ofPlaylist id: UUID) {
+        library.setAddsToTop(on, ofPlaylist: id)
         save()
     }
 

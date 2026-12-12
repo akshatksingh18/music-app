@@ -13,9 +13,14 @@ public struct YearSummary: Equatable, Sendable {
     /// The month with the most minutes ("2026-09").
     public private(set) var topMonth: String?
     public private(set) var monthsListened = 0
+    /// The year's first play (Spotify Wrapped's Intro Track): the earliest month's own first,
+    /// nil when that month has none (a month from a Spotify import).
+    public private(set) var first: Play?
 
     public var minutes: Int { Int(seconds / 60) }
     public var isEmpty: Bool { plays == 0 }
+    /// The top artist's share of the plays, in percent, from 10 plays up.
+    public var topArtistShare: Int? { MonthSummary.share(of: artists.first?.plays, in: plays) }
 
     /// Sums the year's months. Each month keeps only its top songs and artists, so a song's
     /// count here is what its months' tops recorded.
@@ -26,6 +31,7 @@ public struct YearSummary: Equatable, Sendable {
         monthsListened = Set(mine.map(\.month)).count
         plays = mine.reduce(0) { $0 + $1.plays }
         seconds = mine.reduce(0) { $0 + $1.seconds }
+        first = mine.min { $0.month < $1.month }?.first
         topMonth = mine.max { $0.seconds != $1.seconds ? $0.seconds < $1.seconds : $0.month > $1.month }?.month
 
         var songTotals: [String: MonthSummary.Song] = [:]

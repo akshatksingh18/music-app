@@ -299,10 +299,24 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
 
     /// Adds a song to a playlist unless it is already there.
     public mutating func add(_ item: MediaItem, toPlaylist id: UUID, at date: Date) {
-        guard let index = playlists.firstIndex(where: { $0.id == id }), item.videoId != nil,
-              !playlists[index].items.contains(where: { $0.videoId == item.videoId }) else { return }
-        playlists[index].items.append(item)
+        add([item], toPlaylist: id, at: date)
+    }
+
+    /// Adds songs to a playlist, leaving out ones already in it, at its end or (when it adds to
+    /// the top) its start, in the order given; returns how many went in.
+    @discardableResult
+    public mutating func add(_ items: [MediaItem], toPlaylist id: UUID, at date: Date) -> Int {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return 0 }
+        var seen = Set(playlists[index].items.compactMap(\.videoId))
+        let new = items.filter { item in item.videoId.map { seen.insert($0).inserted } ?? false }
+        guard !new.isEmpty else { return 0 }
+        if playlists[index].addsToTop {
+            playlists[index].items.insert(contentsOf: new, at: 0)
+        } else {
+            playlists[index].items.append(contentsOf: new)
+        }
         playlists[index].updated = date
+        return new.count
     }
 
     public func playlist(_ id: UUID, contains videoId: String?) -> Bool {

@@ -73,6 +73,11 @@ extension LocalLibrary {
         playlists[index].updated = date
     }
 
+    public mutating func setAddsToTop(_ on: Bool, ofPlaylist id: UUID) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        playlists[index].addsToTop = on
+    }
+
     public mutating func setCover(_ data: Data?, ofPlaylist id: UUID, at date: Date) {
         guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
         playlists[index].cover = data

@@ -151,6 +151,9 @@ struct LocalPlaylistView: View {
                                 }
                             }
                         }
+                        Toggle(isOn: Binding(get: { playlist.addsToTop }, set: { library.setAddsToTop($0, ofPlaylist: id) })) {
+                            Label("Add new songs at the top", systemImage: "arrow.up.to.line")
+                        }
                         Button("Choose cover photo", systemImage: "photo") { pickingCover = true }
                         if playlist.cover != nil {
                             Button("Remove cover photo", systemImage: "photo.badge.minus") { library.setCover(nil, ofPlaylist: id) }

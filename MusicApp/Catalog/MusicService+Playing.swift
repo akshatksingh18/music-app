@@ -133,7 +133,7 @@ extension MusicService {
         songs += upNext.queued
         songs += upNext.context.isEmpty ? (queuePage?.upcoming.map(\.item) ?? []) : upNext.context
         let id = library.createPlaylist(named: name)
-        for song in songs { library.add(song, toPlaylist: id) }
+        library.add(songs, toPlaylist: id)
         return id
     }
 

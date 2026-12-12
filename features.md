@@ -56,7 +56,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (Settings → Offline, with a banner to turn it off) plays only downloads even with a
   connection and pauses downloading. Also keep songs played to the end (off by default;
   switching reloads the page) keeps those too, from what the page already received. Library →
-  Downloads finds, sorts (recent, title, artist, album, most or recently played), plays and shuffles them, and its Storage page shows the space per downloaded list and the free space, and
+  Downloads finds, sorts (recent, title, artist, album, most or recently played), plays and shuffles them, and its Storage page shows each downloaded list's space and the free space, and
   removes downloads not played in 90 days; Liked songs and phone playlists can show downloaded songs only. With no
   connection a downloaded song plays from the phone with the other downloads after it, a list
   plays only its downloaded songs, and songs that cannot play are dimmed. History, stats, Resume and the lock
@@ -147,12 +147,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   under Play, until it plays to its end.
 - **Undo:** unliking, hiding, snoozing, taking songs out of a playlist and deleting one show Undo above the
   mini player for six seconds.
-- **Phone playlists:** create, rename, reorder, remove, delete (asks first), pin to top,
+- **Phone playlists:** create, rename, reorder, remove, delete (asks), pin to top,
   sorted in Library by your order, recently played, recently changed or name (kept; or
   downloaded only), duplicate, a description (searched, shared), four-artwork covers or your
-  own cover photo (More → Choose cover photo; in the library file), Edit to pick several songs (play next, queue, add to another playlist,
+  own cover photo (More → Choose cover photo; in the library file), new songs at the end or top, Edit to pick several songs (play next, queue, add to another playlist,
   remove with Undo), length, find and sort inside (title, artist, most or recently played, or
-  your order), Combine with another (a new playlist), and Suggested songs: YouTube Music's radios for three of its newest songs, in turn, without songs in it or hidden; + adds one, Refresh fetches more.
+  your order), Combine with another (new playlist), Suggested songs (radios of three of its newest songs, none in it or hidden; + adds one, Refresh).
   More → Share song list, Remove duplicates
   (later copies: the same song, or the same title by the same main artist; with Undo).
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
@@ -160,20 +160,20 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   files it in a folder (rename or remove it; its playlists stay); up to six albums, playlists
   or artists pin as cards at the top (Pin to Library); saved albums sort by title or artist,
   followed artists by name or follow; a played-most artist's long press plays your top songs.
-- **Plays** are kept 90 days on the phone for Recently played, stats, mixes and Resume; the
-  History page is hidden; Settings → Your library →
-  Export listening history shares them as CSV; Clear listening history clears them and the
-  months (asks first).
+- **Plays** are kept 90 days for Recently played, stats, mixes and Resume (History page
+  hidden); Settings → Your library → Export listening history shares them as CSV; Clear
+  listening history clears them and the months (asks first).
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;
-  the artists played most (long press: your top songs) and the ones followed.
+  the artists played most and the ones followed.
 - **Your stats:** minutes, plays, streak, artists, a bar per day, the listening clock (plays
   per hour; busiest weekday over 30 or 90 days), top songs and artists (Show all; top artist's share; long press: top songs), new artists, albums for 7,
   30 or 90 days (play, shuffle or save the top 50 songs), and Your week (minutes
   against last week, top song and artist, new artists, streak; also a Home row). **Months** keep
   listening past the 90 days: plays leaving the history fold into their month (plays, minutes,
-  top 50 songs, top 20 artists; in backups); each month shows its change and plays or saves its top songs. **Your
-  year** adds a year's months up (minutes, plays, top five songs and artists, biggest month;
-  earlier years from a menu), plays or saves its top songs and shares a card image.
+  top 50 songs, top 20 artists, first song; in backups); each shows its change, top artist's
+  share and first song, and plays it or its top songs. **Your
+  year** adds a year's months up (minutes, plays, first song, top five songs and artists and the top one's share, biggest
+  month; earlier years from a menu), plays or saves its top songs and shares a card image.
 - **Import from Spotify** (Library → +): pick `YourLibrary.json` and the `Playlist…json` files
   of a Spotify account-data export; each song is found on YouTube Music by title and artist,
   liked songs join Liked songs and each playlist becomes a phone playlist. It runs on when the
