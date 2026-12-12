@@ -1,9 +1,9 @@
 # Setup
 
-Current: build 49 (0.37.0) from `5b52bc8`, release `build-49`, in
-`../final-ipas/music-app/testing/`: `MusicApp-0.37.0-49-5b52bc86b59f.ipa` (SHA-256
-`152eab46…13fa751`, staged in Downloads) and `…-controls.ipa` (`629ab4ea…1d33827`), dSYM UUID
-`ED1AA067-64AC-33C3-8230-15C1098C69DA`; CI checks (including Apple's decoder playing the
+Current: build 50 (0.38.0) from `09b26b8`, release `build-50`, in
+`../final-ipas/music-app/testing/`: `MusicApp-0.38.0-50-09b26b819538.ipa` (SHA-256
+`6f98720a…ac72ea6`, staged in Downloads) and `…-controls.ipa` (`89e07b6f…392fa6c`), dSYM UUID
+`44DF72A8-F8FD-3702-9644-83E3DDCC62C2`; CI checks (including Apple's decoder playing the
 repackaged Opus fixture) and the downloaded checksums pass. On the phone (iOS 27), with earlier
 builds: the page loads, the spare account signs in, songs keep playing with *Silent keep-alive
 audio* on, the core checks (ads, locked playback, lock-screen buttons, staying signed in) pass,

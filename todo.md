@@ -145,7 +145,7 @@ each benchmarked against leading music apps. This section is the roadmap.
   month's and year's first song (played from Stats); the top artist's share of a month and a
   year; from Metrolist 13.7: a phone playlist adds new songs at the top if asked. Rejected:
   Your Year as a Book, Listening Place (AI, location).
-- **Iteration 17 (building, build 50):** Siri and Shortcuts catch up with Home and Stats
+- **Iteration 17 (built, build 50):** Siri and Shortcuts catch up with Home and Stats
   (Apple Music's Siri requests in iOS 27): Play a mix adds Discover, Recently liked and A year
   ago; Play my top songs for the last 30 days, this month or this year; Your year's card adds
   the first song. Rejected: Friends playlist, landscape, widgets (social, no visual check,
