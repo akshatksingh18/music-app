@@ -112,7 +112,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist, Rediscover,
   a time-of-day mix (Morning, Afternoon, Evening or Late night: songs played around this hour
   in the last 30 days), and Forgotten favourites (liked songs not played in 30 days, leaving out
-  the 20 liked last, in a new order each day; also a Siri mix); A year ago (and 2 to 5 years ago):
+  the 20 liked last, in a new order each day); A year ago (and 2 to 5 years ago):
   this month's top songs then; Recently liked (the newest 25, once there are more); Discover (weekly: radios
   of three top songs, without songs played or liked before). A card's long press: shuffle,
   queue or save it.
@@ -173,7 +173,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   top 50 songs, top 20 artists, first song; in backups); each shows its change, top artist's
   share and first song, and plays it or its top songs. **Your
   year** adds a year's months up (minutes, plays, first song, top five songs and artists and the top one's share, biggest
-  month; earlier years from a menu), plays or saves its top songs and shares a card image.
+  month; earlier years from a menu), plays or saves its top songs and shares a card image (with the first song).
 - **Import from Spotify** (Library → +): pick `YourLibrary.json` and the `Playlist…json` files
   of a Spotify account-data export; each song is found on YouTube Music by title and artist,
   liked songs join Liked songs and each playlist becomes a phone playlist. It runs on when the
@@ -197,12 +197,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Siri, Shortcuts and controls
 
-- **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (Siri knows the
-  phone playlists by name), Play a mix, Play my <artist> songs (the liked songs by one artist;
-  the 50 most liked artists), Play my downloads (from the phone, also with no
-  connection), Resume, Search and play, Like this song, Play or pause, Next song, Previous song
-  and Set sleep timer. Those that start music open the app and wait for the page; the others work while it plays in the background ("Play my liked songs in Music
-  App"). **Recognize and play:** a Shortcut recipe (`setup.md`) passes Shazam's match to
+- **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (by name), Play a
+  mix (Home's), Play my top songs (30 days, this month or year), Play my <artist> songs (liked;
+  the 50 most liked artists), Play my downloads (also offline), Resume, Search and play, Like
+  this song, Play or pause, Next song, Previous song and Set sleep timer. Those that start music
+  open the app and wait for the page; the others work in the background ("Play my liked songs
+  in Music App"). **Recognize and play:** a Shortcut recipe (`setup.md`) passes Shazam's match to
   Search and play.
 - **Icon quick actions:** Search, Resume, Shuffle liked songs, Mix for now.
 - **Control Center and lock-screen controls:** play/pause, next, previous and like, in a small

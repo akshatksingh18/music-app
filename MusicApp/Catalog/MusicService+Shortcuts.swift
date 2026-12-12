@@ -89,9 +89,43 @@ extension MusicService {
             picked = ("Forgotten favourites", Mixes.forgotten(liked: library.library.liked, history: history, now: now))
         case .recent:
             picked = ("Recently played", Mixes.recentlyPlayed(history: history, limit: 50))
+        case .discover:
+            picked = ("Discover", discover?.items ?? [])
+        case .recentlyLiked:
+            picked = ("Recently liked", Mixes.recentlyLiked(library.library.liked))
+        case .yearAgo:
+            guard let back = library.library.yearsAgo(now: now, maxYears: 1).first else { return nil }
+            picked = (back.title, back.month.songs.map(\.item).filter { $0.videoId != nil })
         }
         let name = picked.name
         let items = library.library.playable(picked.items)
+        guard !items.isEmpty else { return nil }
+        play(list: items, startingAt: 0, name: name)
+        return name
+    }
+
+    /// Plays the songs played most over a stretch, most played first; the list's name, or nil
+    /// when nothing was played then.
+    @discardableResult
+    func playTopSongs(_ period: TopSongsPeriod) -> String? {
+        let now = Date()
+        let name: String
+        let songs: [MediaItem]
+        switch period {
+        case .lastMonth:
+            name = "Your top songs, last 30 days"
+            songs = ListeningStats(history: library.library.history, days: 30, now: now).topSongs.prefix(50).map(\.item)
+        case .thisMonth:
+            let key = MonthSummary.key(of: now, calendar: .current)
+            let month = library.library.listeningMonths().first { $0.month == key }
+            name = "Top songs, \(month?.title ?? "this month")"
+            songs = month?.songs.map(\.item) ?? []
+        case .thisYear:
+            let year = Calendar.current.component(.year, from: now)
+            name = "Top songs \(String(year))"
+            songs = YearSummary(year: year, months: library.library.listeningMonths()).songs.map(\.item)
+        }
+        let items = library.library.playable(songs.filter { $0.videoId != nil })
         guard !items.isEmpty else { return nil }
         play(list: items, startingAt: 0, name: name)
         return name

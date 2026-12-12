@@ -176,7 +176,42 @@ extension MusicMix: AppEnum {
         .rediscover: "Rediscover",
         .forgotten: "Forgotten favourites",
         .recent: "Recently played",
+        .discover: "Discover",
+        .recentlyLiked: "Recently liked",
+        .yearAgo: "A year ago",
     ]
+}
+
+extension TopSongsPeriod: AppEnum {
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Period"
+    static let caseDisplayRepresentations: [TopSongsPeriod: DisplayRepresentation] = [
+        .lastMonth: "the last 30 days",
+        .thisMonth: "this month",
+        .thisYear: "this year",
+    ]
+}
+
+/// Plays the songs played most over the last 30 days, this month or this year.
+struct PlayTopSongsIntent: AppIntent {
+    static let title: LocalizedStringResource = "Play My Top Songs"
+    static let description = IntentDescription("Plays the songs you played most over the last 30 days, this month or this year.")
+    static let openAppWhenRun = true
+
+    @Parameter(title: "Period", default: .lastMonth)
+    var period: TopSongsPeriod
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Play my top songs of \(\.$period)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let model = try await readyModel()
+        guard model.music.playTopSongs(period) != nil else {
+            throw MusicIntentError.empty("Nothing was played then yet.")
+        }
+        return .result()
+    }
 }
 
 struct PlayMixIntent: AppIntent {
@@ -194,6 +229,8 @@ struct PlayMixIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         let model = try await readyModel()
+        // Discover is made once a week when Home loads; Siri may come first.
+        if mix == .discover { await model.music.loadDiscover() }
         guard model.music.play(mix: mix) != nil else {
             throw MusicIntentError.empty("Listen a little more first: that mix needs more history.")
         }
@@ -325,6 +362,15 @@ struct MusicAppShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Play a Mix",
             systemImageName: "sparkles"
+        )
+        AppShortcut(
+            intent: PlayTopSongsIntent(),
+            phrases: [
+                "Play my top songs in \(.applicationName)",
+                "Play my top songs of \(\.$period) in \(.applicationName)",
+            ],
+            shortTitle: "Top Songs",
+            systemImageName: "chart.bar"
         )
         AppShortcut(
             intent: PlayDownloadsIntent(),

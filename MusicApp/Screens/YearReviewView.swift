@@ -108,11 +108,12 @@ struct YearSection: View {
     }
 }
 
-/// The shared card: the year, minutes, top five artists and songs, on black with the accent.
+/// The shared card: the year, minutes, top five artists and songs and the first song, on black
+/// with the accent.
 struct YearCard: View {
     let summary: YearSummary
 
-    static let size = CGSize(width: 360, height: 480)
+    static let size = CGSize(width: 360, height: 530)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -123,6 +124,12 @@ struct YearCard: View {
             }
             column("Top artists", summary.artists.prefix(5).map(\.name))
             column("Top songs", summary.songs.prefix(5).map(\.item.title))
+            if let first = summary.first {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("FIRST SONG").font(.caption.bold()).opacity(0.6)
+                    Text(first.item.title).font(.system(size: 17, weight: .semibold)).lineLimit(1)
+                }
+            }
             Spacer(minLength: 0)
         }
         .foregroundStyle(.white)
