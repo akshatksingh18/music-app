@@ -30,7 +30,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   scrubbing (WebKit's controls for the page; the app's own stay as a Tests comparison).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
   haptic), like, scrubber, shuffle, previous, play/pause, next, repeat (off, all, one), output
-  picker, queue, the next song (queued or the phone list's; opens the queue), today's
+  picker, queue, the next song (opens the queue), today's
   removed-ad count, sleep timer (15–90 minutes, end of the song, after 3 or 5 songs, or the end of the phone
   list playing; while it runs, Add 10 minutes or One more song), car
   mode (large type, three big buttons, swipe to skip, screen kept awake) and private session.
@@ -39,34 +39,32 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   starts the list again. Their shuffles spread each artist's songs apart (none back to back
   unless one artist has most of the list). **Smart shuffle** (sparkles beside Shuffle on liked
   songs and phone playlists, kept): a shuffle mixes in a suggested song after every three
-  (from the radios of its first three songs, up to 30, none already in the list); the queue
-  marks them, + adds one to the list, and Repeat all plays the list without them.
+  (from the radios of its first three songs, up to 30, none in the list); the queue marks them, + adds one to the list, and Repeat all plays the list without them.
 - **Downloads**, Spotify-style: Download in a song's menu, on an album or playlist page (and
   its menu), and beside Play and Shuffle in Liked songs and phone playlists. The button cancels
   while the list downloads and offers to remove it once done; rows mark downloaded and waiting
   songs. Library → Downloads shows the song downloading (progress,
   speed), how many wait, why it is paused, Cancel all and Try again for failed songs, and keeps
-  the screen on while downloading. A hidden second page plays each song muted at up to 16×, so
+  the screen on. A hidden second page plays each song muted at up to 16×, so
   downloading needs the app open and online and counts a play on the account; it
   waits for Wi-Fi unless Settings → Offline allows mobile data, and for 1 GB free. Downloaded
   Liked songs and phone playlists stay in step: songs added later download too (a download
   removed by hand stays removed). **Smart downloads** (Settings → Offline, Keep On repeat
   downloaded): the songs played most in the last 30 days stay on the phone, and songs that join
-  On repeat download too; turning it off keeps what is there. Songs are WebM/Opus repackaged as CAF without re-encoding,
+  On repeat download too. Songs are WebM/Opus repackaged as CAF without re-encoding,
   with their artwork and lyrics (shown offline); downloads stay until removed. **Offline mode**
   (Settings → Offline, with a banner to turn it off) plays only downloads even with a
   connection and pauses downloading. Also keep songs played to the end (off by default;
   switching reloads the page) keeps those too, from what the page already received. Library →
-  Downloads finds, sorts (recent, title, artist, album, most or recently played), plays and shuffles them from the
-  phone, and its Storage page shows the space per downloaded list and the free space, and
+  Downloads finds, sorts (recent, title, artist, album, most or recently played), plays and shuffles them, and its Storage page shows the space per downloaded list and the free space, and
   removes downloads not played in 90 days; Liked songs and phone playlists can show downloaded songs only. With no
-  connection a downloaded song tapped anywhere plays from the phone with the other downloads
-  after it, a list plays only its downloaded songs, and songs that cannot play are dimmed. History, stats, Resume and the lock
+  connection a downloaded song plays from the phone with the other downloads after it, a list
+  plays only its downloaded songs, and songs that cannot play are dimmed. History, stats, Resume and the lock
   screen follow them too. A limit for kept songs (500 MB to 10 GB, 2 GB by default)
   removes those not liked first, least recently played first; Remove download in a song's menu
   and Remove all in Settings.
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs (reorder, remove, clear, shuffle; Edit picks several
-  to play next or remove; a song's menu removes its artist's), then the rest of the phone list or YouTube Music's own queue (tap to jump), each with its length; Save as playlist. The queued songs
+  to play next or remove; a song's menu removes its artist's; Undo after Clear), then the rest of the phone list or YouTube Music's own queue (tap to jump), each with its length; Save as playlist. The queued songs
   and the phone list playing survive the app closing (Resume carries on with them, not the
   song's radio).
 - **Every song's menu:** how often it played here and when last (the 90 days kept), play, play next, add to queue, start radio, like, add to playlist (with
@@ -116,7 +114,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   in the last 30 days), and Forgotten favourites (liked songs not played in 30 days, leaving out
   the 20 liked last, in a new order each day; also a Siri mix); A year ago: this month's top
   songs last year; Recently liked (the newest 25, once there are more); Discover (weekly: radios
-  of three top songs, without songs played or liked before).
+  of three top songs, without songs played or liked before). A card's long press: shuffle,
+  queue or save it.
 - **Search:** suggestions while typing (searches, then songs, artists and lists), recent
   searches, moods and genres pages, "In your library" first (matching phone playlists and liked
   or played songs), then grouped results (top result with Play and Radio, songs, albums,
@@ -141,10 +140,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Library (on the phone)
 
-- **Liked songs:** artist chips (three or more liked songs), search and sort (most or recently played too); its
+- **Liked songs:** length, artist chips (three or more liked songs), search and sort (most or recently played too); its
   sort menu also has Select songs (as a playlist's Edit; remove unlikes with Undo), Share song list, Remove duplicates and Not played
   yet (songs with no play in history or any month, such as Spotify imports).
-- **Continue:** liked songs or a phone playlist played in order part way shows Continue: <song>
+- **Continue:** liked songs or a phone playlist played part way shows Continue: <song>
   under Play, until it plays to its end.
 - **Undo:** unliking, hiding, snoozing, taking songs out of a playlist and deleting one show Undo above the
   mini player for six seconds.
@@ -160,9 +159,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
   lately), playlists and folders, saved albums and followed artists; a playlist's long press
   files it in a folder (rename or remove it; its playlists stay); up to six albums, playlists
-  or artists pin as cards at the top (Pin to Library); saved albums sort by title or artist.
+  or artists pin as cards at the top (Pin to Library); saved albums sort by title or artist,
+  followed artists by name or follow; a played-most artist's long press plays your top songs.
 - **Plays** are kept 90 days on the phone for Recently played, stats, mixes and Resume; the
-  History page is hidden (Home's Recently played shows the same); Settings → Your library →
+  History page is hidden; Settings → Your library →
   Export listening history shares them as CSV; Clear listening history clears them and the
   months (asks first).
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;

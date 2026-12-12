@@ -16,6 +16,8 @@ struct LibraryView: View {
     @AppStorage("albumOrder") private var albumOrder: AlbumOrder = .saved
     /// Only phone playlists kept downloaded (Spotify's Downloaded filter); folders stay.
     @AppStorage("downloadedPlaylistsOnly") private var downloadedOnly = false
+    /// Followed artists by name instead of newest follow first.
+    @AppStorage("followedByName") private var followedByName = false
     @State private var savedPlaylists: [MediaItem] = []
     @State private var savedAlbums: [MediaItem] = []
     @State private var albumsProblem: String?
@@ -224,9 +226,23 @@ struct LibraryView: View {
     @ViewBuilder
     private var artists: some View {
         let top = library.library.topArtists(limit: 50)
-        let followed = library.library.followed
+        let followed = followedByName
+            ? library.library.followed.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+            : library.library.followed
         if !followed.isEmpty {
-            SectionHeader("Following")
+            SectionHeader("Following") {
+                if followed.count > 1 {
+                    Menu {
+                        Picker("Sort artists", selection: $followedByName) {
+                            Text("Recently followed").tag(false)
+                            Text("Name").tag(true)
+                        }
+                    } label: {
+                        Label(followedByName ? "Name" : "Recently followed", systemImage: "arrow.up.arrow.down")
+                    }
+                    .accessibilityLabel("Sort artists: \(followedByName ? "name" : "recently followed")")
+                }
+            }
             ForEach(followed) { artist in
                 NavigationLink(value: Route.artist(artist)) {
                     LibraryRow(title: artist.title, subtitle: "Artist you follow") {
@@ -252,6 +268,16 @@ struct LibraryView: View {
                 }
             }
             .buttonStyle(.plain)
+            .contextMenu {
+                // Their songs played most here (history and past months), as a list.
+                let songs = library.library.playable(library.library.listening(toArtist: artist.name, id: artist.sample.artistId).songs.map(\.item))
+                if !songs.isEmpty {
+                    Button("Play your top \(songs.count)", systemImage: "play.fill") {
+                        music.play(list: songs, startingAt: 0, name: "Your top songs: \(artist.name)")
+                    }
+                    Button("Shuffle them", systemImage: "shuffle") { music.shuffle(list: songs, name: "Your top songs: \(artist.name)") }
+                }
+            }
         }
     }
 

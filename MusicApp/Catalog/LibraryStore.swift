@@ -19,11 +19,20 @@ final class LibraryStore {
         let id = UUID()
         let message: String
         let change: LibraryChange?
+        /// Undo for something outside the library file (the cleared queue).
+        var restore: (@MainActor () -> Void)?
+
+        var canUndo: Bool { change != nil || restore != nil }
     }
 
     /// Shows a short notice at the bottom of the screen.
     func notify(_ message: String) {
         undoNote = UndoNote(message: message, change: nil)
+    }
+
+    /// A notice with Undo that runs `restore` (for changes outside the library file).
+    func notify(_ message: String, undo restore: @escaping @MainActor () -> Void) {
+        undoNote = UndoNote(message: message, change: nil, restore: restore)
     }
 
     @ObservationIgnored private let fileURL: URL
@@ -67,8 +76,13 @@ final class LibraryStore {
 
     /// Puts back what the last removal took out.
     func undoLast() {
-        guard let note = undoNote, let change = note.change else { return }
+        guard let note = undoNote else { return }
         undoNote = nil
+        if let restore = note.restore {
+            restore()
+            return
+        }
+        guard let change = note.change else { return }
         library.undo(change, at: Date())
         save()
     }

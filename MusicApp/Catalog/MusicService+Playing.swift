@@ -228,7 +228,16 @@ extension MusicService {
     }
 
     func clearQueued() {
+        let earlier = upNext.queued
         upNext.clearQueued()
+        syncUpNext()
+        library.notify("Cleared \(MusicService.songs(earlier.count)) from the queue") { [weak self] in
+            self?.restoreQueued(earlier)
+        }
+    }
+
+    func restoreQueued(_ earlier: [MediaItem]) {
+        upNext.restoreQueued(earlier)
         syncUpNext()
     }
 

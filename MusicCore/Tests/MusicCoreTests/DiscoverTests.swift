@@ -62,3 +62,28 @@ final class LengthSummaryTests: XCTestCase {
         XCTAssertEqual(Array(songs.prefix(1)).lengthSummary, "1 song · 40 min")
     }
 }
+
+final class QueueUndoTests: XCTestCase {
+    private func song(_ id: String, artist: String = "Amy") -> MediaItem {
+        MediaItem(kind: .song, title: "Song \(id)", artist: artist, videoId: id)
+    }
+
+    func testRestoreAfterClearKeepsSongsQueuedSince() {
+        var upNext = UpNext()
+        _ = upNext.add([song("1"), song("2")])
+        let earlier = upNext.queued
+        upNext.clearQueued()
+        _ = upNext.add([song("3")])
+        upNext.restoreQueued(earlier)
+        XCTAssertEqual(upNext.queued.compactMap(\.videoId), ["1", "2", "3"])
+    }
+
+    func testRestoreAfterRemovingAnArtistPutsTheOrderBack() {
+        var upNext = UpNext()
+        _ = upNext.add([song("1"), song("2", artist: "Zed"), song("3")])
+        let earlier = upNext.queued
+        upNext.removeQueued(byArtist: "Amy")
+        upNext.restoreQueued(earlier)
+        XCTAssertEqual(upNext.queued.compactMap(\.videoId), ["1", "2", "3"])
+    }
+}

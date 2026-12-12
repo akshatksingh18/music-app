@@ -30,6 +30,8 @@ struct QueueView: View {
             }
             .onChange(of: editMode.isEditing) { _, editing in if !editing { selection = [] } }
             .onChange(of: music.upNext.queued.isEmpty) { _, empty in if empty { editMode = .inactive } }
+            // The app's toast sits under this sheet; Undo for the queue shows here too.
+            .overlay(alignment: .bottom) { UndoToast().padding(.bottom, 16) }
             .navigationTitle("Queue")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

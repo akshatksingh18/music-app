@@ -230,22 +230,22 @@ struct HomeView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
                     if let timeMix {
-                        MixCard(title: timeMix.title, subtitle: "What you play around this time", artwork: timeMix.items.first?.artwork(size: 400)) {
+                        MixCard(title: timeMix.title, subtitle: "What you play around this time", artwork: timeMix.items.first?.artwork(size: 400), items: timeMix.items) {
                             music.shuffle(list: timeMix.items, name: timeMix.title)
                         }
                     }
                     if onRepeat.count >= 3 {
-                        MixCard(title: "On repeat", subtitle: "\(onRepeat.count) songs you play most", artwork: onRepeat.first?.artwork(size: 400)) {
+                        MixCard(title: "On repeat", subtitle: "\(onRepeat.count) songs you play most", artwork: onRepeat.first?.artwork(size: 400), items: onRepeat) {
                             music.play(list: onRepeat, startingAt: 0, name: "On repeat")
                         }
                     }
                     if discover.count >= 5 {
-                        MixCard(title: "Discover", subtitle: "\(discover.count) songs new to you, this week", artwork: discover.first?.artwork(size: 400)) {
+                        MixCard(title: "Discover", subtitle: "\(discover.count) songs new to you, this week", artwork: discover.first?.artwork(size: 400), items: discover) {
                             music.play(list: discover, startingAt: 0, name: "Discover")
                         }
                     }
                     if recentlyLiked.count >= 5 {
-                        MixCard(title: "Recently liked", subtitle: "Your \(recentlyLiked.count) newest likes", artwork: recentlyLiked.first?.artwork(size: 400)) {
+                        MixCard(title: "Recently liked", subtitle: "Your \(recentlyLiked.count) newest likes", artwork: recentlyLiked.first?.artwork(size: 400), items: recentlyLiked) {
                             music.play(list: recentlyLiked, startingAt: 0, name: "Recently liked")
                         }
                     }
@@ -255,18 +255,18 @@ struct HomeView: View {
                         }
                     }
                     if rediscover.count >= 3 {
-                        MixCard(title: "Rediscover", subtitle: "Played before, not lately", artwork: rediscover.first?.artwork(size: 400)) {
+                        MixCard(title: "Rediscover", subtitle: "Played before, not lately", artwork: rediscover.first?.artwork(size: 400), items: rediscover) {
                             music.shuffle(list: rediscover, name: "Rediscover")
                         }
                     }
                     if yearAgoSongs.count >= 5, let month = yearAgo {
                         let title = "A year ago"
-                        MixCard(title: title, subtitle: "Your top songs, \(month.title)", artwork: yearAgoSongs.first?.artwork(size: 400)) {
+                        MixCard(title: title, subtitle: "Your top songs, \(month.title)", artwork: yearAgoSongs.first?.artwork(size: 400), items: yearAgoSongs) {
                             music.play(list: yearAgoSongs, startingAt: 0, name: title)
                         }
                     }
                     if forgotten.count >= 5 {
-                        MixCard(title: "Forgotten favourites", subtitle: "Liked, not played lately", artwork: forgotten.first?.artwork(size: 400)) {
+                        MixCard(title: "Forgotten favourites", subtitle: "Liked, not played lately", artwork: forgotten.first?.artwork(size: 400), items: forgotten) {
                             music.play(list: forgotten, startingAt: 0, name: "Forgotten favourites")
                         }
                     }
@@ -364,7 +364,10 @@ struct MixCard: View {
     let title: String
     let subtitle: String
     let artwork: URL?
+    /// The mix's songs, when known: a long press offers shuffle, queue and save.
+    var items: [MediaItem] = []
     let action: () -> Void
+    @Environment(MusicService.self) private var music
 
     var body: some View {
         Button(action: action) {
@@ -386,5 +389,16 @@ struct MixCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            if !items.isEmpty {
+                Button("Play", systemImage: "play.fill", action: action)
+                Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: items, name: title) }
+                Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") {
+                    music.queue(songs: items, name: title, next: true)
+                }
+                Button("Add to queue", systemImage: "text.append") { music.queue(songs: items, name: title, next: false) }
+                SaveAsPlaylistButton(name: title, items: items)
+            }
+        }
     }
 }

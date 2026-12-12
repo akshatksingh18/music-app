@@ -12,7 +12,7 @@ struct UndoToast: View {
             HStack(spacing: 12) {
                 Text(note.message).font(.subheadline).lineLimit(2)
                 Spacer(minLength: 0)
-                if note.change != nil {
+                if note.canUndo {
                     Button("Undo") { library.undoLast() }
                         .font(.subheadline.bold())
                         .foregroundStyle(Color.appAccent)
@@ -29,7 +29,7 @@ struct UndoToast: View {
                 withAnimation { library.dismissUndo(note.id) }
             }
             .onAppear {
-                AccessibilityNotification.Announcement(note.change == nil ? note.message : "\(note.message). Undo available.").post()
+                AccessibilityNotification.Announcement(!note.canUndo ? note.message : "\(note.message). Undo available.").post()
             }
         }
     }

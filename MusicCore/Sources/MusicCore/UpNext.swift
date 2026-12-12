@@ -63,6 +63,13 @@ public struct UpNext: Codable, Equatable, Sendable {
 
     public mutating func clearQueued() { queued = [] }
 
+    /// Undo for clearing or thinning the queue: the earlier queued songs back in their order,
+    /// then any queued since that were not among them.
+    public mutating func restoreQueued(_ earlier: [MediaItem]) {
+        let earlierIds = Set(earlier.map(\.id))
+        queued = Array((earlier + queued.filter { !earlierIds.contains($0.id) }).prefix(Self.queueLimit))
+    }
+
     /// Moves the queued songs at these places to the front, keeping their order (Play next on
     /// songs picked in the queue).
     public mutating func moveQueuedToFront(_ offsets: IndexSet) {

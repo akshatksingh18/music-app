@@ -18,9 +18,12 @@ extension MusicService {
 
     /// Takes the artist's songs out of the queued songs, with a note of how many.
     func removeQueued(byArtist artist: String) {
+        let earlier = upNext.queued
         let removed = upNext.removeQueued(byArtist: artist)
         syncUpNext()
-        library.notify("Removed \(MusicService.songs(removed)) by \(artist) from the queue")
+        library.notify("Removed \(MusicService.songs(removed)) by \(artist) from the queue") { [weak self] in
+            self?.restoreQueued(earlier)
+        }
     }
 
     /// The songs of an album or playlist; nil when its page did not load.
