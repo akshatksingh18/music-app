@@ -12,6 +12,8 @@ public struct LocalPlaylist: Codable, Hashable, Sendable, Identifiable {
     public var cover: Data?
     /// The Library folder it sits in (nil: not in a folder).
     public var folder: String?
+    /// Akshat's description, shown under the name (Spotify's and Apple Music's playlist notes).
+    public var about: String?
 
     public init(id: UUID = UUID(), name: String, items: [MediaItem] = [], updated: Date, pinned: Bool = false) {
         self.id = id
@@ -31,5 +33,6 @@ public struct LocalPlaylist: Codable, Hashable, Sendable, Identifiable {
         pinned = try container.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
         cover = try container.decodeIfPresent(Data.self, forKey: .cover)
         folder = try container.decodeIfPresent(String.self, forKey: .folder)
+        about = try container.decodeIfPresent(String.self, forKey: .about)
     }
 }

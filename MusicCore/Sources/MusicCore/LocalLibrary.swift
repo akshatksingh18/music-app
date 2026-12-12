@@ -205,6 +205,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         guard let index = playlists.firstIndex(where: { $0.id == id }) else { return nil }
         var copy = LocalPlaylist(name: playlists[index].name + " copy", items: playlists[index].items, updated: date)
         copy.folder = playlists[index].folder
+        copy.about = playlists[index].about
         playlists.insert(copy, at: index + 1)
         return copy.id
     }

@@ -20,13 +20,14 @@ extension LocalLibrary {
     }
 
     /// A list as text to share: its name and song count, then "1. Title – Artist" lines.
-    public static func shareText(name: String, items: [MediaItem]) -> String {
+    public static func shareText(name: String, about: String? = nil, items: [MediaItem]) -> String {
         let songs = items.filter(\.isTrack)
         let lines = songs.enumerated().map { index, item in
             let artist = item.artist.isEmpty ? mainArtist(of: item) : item.artist
             return "\(index + 1). \(item.title)" + (artist.isEmpty ? "" : " – \(artist)")
         }
-        return ([name + " (\(songs.count) song\(songs.count == 1 ? "" : "s"))"] + lines).joined(separator: "\n")
+        let heading = [name + " (\(songs.count) song\(songs.count == 1 ? "" : "s"))"] + (about.map { [$0] } ?? [])
+        return (heading + lines).joined(separator: "\n")
     }
 }
 
@@ -61,6 +62,17 @@ extension LocalLibrary {
 
 extension LocalLibrary {
     /// Sets or removes (nil) a phone playlist's own cover photo.
+    /// The longest description kept.
+    public static let aboutLimit = 300
+
+    /// Sets a playlist's description, trimmed and cut to `aboutLimit`; empty removes it.
+    public mutating func setAbout(_ text: String, ofPlaylist id: UUID, at date: Date) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.aboutLimit))
+        playlists[index].about = trimmed.isEmpty ? nil : trimmed
+        playlists[index].updated = date
+    }
+
     public mutating func setCover(_ data: Data?, ofPlaylist id: UUID, at date: Date) {
         guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
         playlists[index].cover = data

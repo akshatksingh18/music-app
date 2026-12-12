@@ -147,14 +147,13 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   under Play, until it plays to its end.
 - **Undo:** unliking, hiding, snoozing, taking songs out of a playlist and deleting one show Undo above the
   mini player for six seconds.
-- **Phone playlists:** create, rename, reorder, remove, delete (asks first), pin to the top,
+- **Phone playlists:** create, rename, reorder, remove, delete (asks first), pin to top,
   sorted in Library by your order, recently played, recently changed or name (kept; or
-  downloaded only),
-  duplicate, four-artwork covers or your own cover photo (More → Choose cover photo; kept in
-  the library file), Edit to pick several songs (play next, queue, add to another playlist,
-  remove with Undo), total length, find and sort inside (title, artist, most or recently played, or
-  your order), Combine with another (a new playlist), and Suggested songs: YouTube Music's radios for three of its newest songs, taken in turn, without songs already in it or hidden; + adds one, Refresh fetches more.
-  More → Share song list and Remove duplicates
+  downloaded only), duplicate, a description (searched, shared), four-artwork covers or your
+  own cover photo (More → Choose cover photo; in the library file), Edit to pick several songs (play next, queue, add to another playlist,
+  remove with Undo), length, find and sort inside (title, artist, most or recently played, or
+  your order), Combine with another (a new playlist), and Suggested songs: YouTube Music's radios for three of its newest songs, in turn, without songs in it or hidden; + adds one, Refresh fetches more.
+  More → Share song list, Remove duplicates
   (later copies: the same song, or the same title by the same main artist; with Undo).
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
   lately), playlists and folders, saved albums and followed artists; a playlist's long press

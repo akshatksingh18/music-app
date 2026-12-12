@@ -31,7 +31,7 @@ public enum AlbumOrder: String, CaseIterable, Sendable {
 public struct LibrarySearchResults: Equatable, Sendable {
     /// Songs: liked, in phone playlists, downloaded, then played lately; each once.
     public var songs: [MediaItem] = []
-    /// Phone playlists whose name or folder matches.
+    /// Phone playlists whose name, folder or description matches.
     public var playlists: [LocalPlaylist] = []
     /// Albums and playlists saved or pinned, and artists followed.
     public var lists: [MediaItem] = []
@@ -110,7 +110,7 @@ extension LocalLibrary {
             results.songs.append(item)
         }
 
-        results.playlists = orderedPlaylists.filter { matches($0.name) || ($0.folder.map(matches) ?? false) }
+        results.playlists = orderedPlaylists.filter { matches($0.name) || ($0.folder.map(matches) ?? false) || ($0.about.map(matches) ?? false) }
 
         var seenLists = Set<String>()
         for item in pins + saved + followed {

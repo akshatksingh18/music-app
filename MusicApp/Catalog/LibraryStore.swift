@@ -273,6 +273,11 @@ final class LibraryStore {
     }
 
     /// Sets or removes (nil) a playlist's own cover photo.
+    func setAbout(_ text: String, ofPlaylist id: UUID) {
+        library.setAbout(text, ofPlaylist: id, at: Date())
+        save()
+    }
+
     func setCover(_ data: Data?, ofPlaylist id: UUID) {
         library.setCover(data, ofPlaylist: id, at: Date())
         save()

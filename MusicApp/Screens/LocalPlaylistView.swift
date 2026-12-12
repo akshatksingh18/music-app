@@ -17,6 +17,8 @@ struct LocalPlaylistView: View {
     @State private var renaming = false
     @State private var confirmingDelete = false
     @State private var newName = ""
+    @State private var editingAbout = false
+    @State private var newAbout = ""
     @State private var filter = ""
     @State private var order: Order = .custom
     @State private var downloadedOnly = false
@@ -43,6 +45,13 @@ struct LocalPlaylistView: View {
                     }
                 }
                 .listRowSeparator(.hidden)
+                if let about = playlist.about {
+                    Text(about).font(.subheadline).foregroundStyle(.secondary)
+                        .listRowSeparator(.hidden)
+                        .onTapGesture { newAbout = about; editingAbout = true }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityHint("Edits the description")
+                }
                 PlayShuffleButtons(list: shown, name: playlist.name, source: .phoneList(playlist))
                     .listRowSeparator(.hidden)
                 if playlist.items.count > 8 {
@@ -122,6 +131,10 @@ struct LocalPlaylistView: View {
                             newName = playlist.name
                             renaming = true
                         }
+                        Button(playlist.about == nil ? "Add description" : "Edit description", systemImage: "text.alignleft") {
+                            newAbout = playlist.about ?? ""
+                            editingAbout = true
+                        }
                         Button(playlist.pinned ? "Unpin" : "Pin to top of Library", systemImage: playlist.pinned ? "pin.slash" : "pin") {
                             library.togglePin(id)
                         }
@@ -142,7 +155,7 @@ struct LocalPlaylistView: View {
                         if playlist.cover != nil {
                             Button("Remove cover photo", systemImage: "photo.badge.minus") { library.setCover(nil, ofPlaylist: id) }
                         }
-                        ShareLink(item: LocalLibrary.shareText(name: playlist.name, items: playlist.items)) {
+                        ShareLink(item: LocalLibrary.shareText(name: playlist.name, about: playlist.about, items: playlist.items)) {
                             Label("Share song list", systemImage: "square.and.arrow.up")
                         }
                         let copies = library.duplicateCount(inPlaylist: id)
@@ -159,6 +172,13 @@ struct LocalPlaylistView: View {
                 TextField("Name", text: $newName)
                 Button("Cancel", role: .cancel) {}
                 Button("Save") { library.renamePlaylist(id, to: newName) }
+            }
+            .alert("Playlist description", isPresented: $editingAbout) {
+                TextField("Description", text: $newAbout, axis: .vertical)
+                Button("Cancel", role: .cancel) {}
+                Button("Save") { library.setAbout(newAbout, ofPlaylist: id) }
+            } message: {
+                Text("Shown under the name and in Share song list. Leave it empty to remove it.")
             }
             .confirmationDialog("Delete \(playlist.name)?", isPresented: $confirmingDelete, titleVisibility: .visible) {
                 Button("Delete playlist", role: .destructive) {
