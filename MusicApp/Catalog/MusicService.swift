@@ -4,7 +4,7 @@ import Observation
 
 /// The mixes Siri, Shortcuts and the icon can start, built on the phone from history.
 enum MusicMix: String, CaseIterable, Sendable {
-    case timeOfDay, onRepeat, rediscover, forgotten, recent, discover, recentlyLiked, yearAgo
+    case timeOfDay, onRepeat, rediscover, forgotten, recent, discover, recentlyLiked, yearAgo, newFinds
 }
 
 /// The stretch "Play my top songs" covers (Apple Music's Replay, Spotify's top songs).

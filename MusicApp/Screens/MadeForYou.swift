@@ -20,8 +20,10 @@ struct MadeForYouShelf: View {
             .filter { $0.1.count >= 5 }
         let recentlyLiked = library.library.playable(Mixes.recentlyLiked(library.library.liked))
         let discover = library.library.playable(music.discover?.items ?? [])
+        // Spotify Wrapped's discoveries: songs first played in the last 30 days.
+        let newFinds = library.library.playable(library.library.newSongs(days: 30, now: now).map(\.item))
         if !radios.isEmpty || onRepeat.count >= 3 || rediscover.count >= 3 || timeMix != nil || forgotten.count >= 5
-            || !yearsAgo.isEmpty || recentlyLiked.count >= 5 || discover.count >= 5 {
+            || !yearsAgo.isEmpty || recentlyLiked.count >= 5 || discover.count >= 5 || newFinds.count >= 5 {
             SectionHeader("Made for you")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
@@ -38,6 +40,11 @@ struct MadeForYouShelf: View {
                     if discover.count >= 5 {
                         MixCard(title: "Discover", subtitle: "\(discover.count) songs new to you, this week", items: discover) {
                             music.play(list: discover, startingAt: 0, name: "Discover")
+                        }
+                    }
+                    if newFinds.count >= 5 {
+                        MixCard(title: "New finds", subtitle: "\(MusicService.songs(newFinds.count)) first heard in 30 days", items: newFinds) {
+                            music.play(list: newFinds, startingAt: 0, name: "New finds")
                         }
                     }
                     if recentlyLiked.count >= 5 {

@@ -87,6 +87,7 @@ extension MusicMix: AppEnum {
         .discover: "Discover",
         .recentlyLiked: "Recently liked",
         .yearAgo: "A year ago",
+        .newFinds: "New finds",
     ]
 }
 

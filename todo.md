@@ -152,7 +152,10 @@ each benchmarked against leading music apps. This section is the roadmap.
   app slots).
 - **Iteration 18 (clean-up, built, build 51):** one month name helper for Stats and Your
   year; Siri's playlists, artists, mixes and periods in their own file (`MusicIntentEntities`).
-- **Iteration 19:** next feature batch.
+- **Iteration 19 (building, build 52):** new songs, as Spotify Wrapped counts discoveries:
+  New songs per Stats period (play, shuffle, save), Your week's count, a New finds card on
+  Home and in Siri's mixes.
+- **Iteration 20:** next feature batch. **Iteration 21:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

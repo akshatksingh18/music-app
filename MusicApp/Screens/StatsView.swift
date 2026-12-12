@@ -24,6 +24,7 @@ struct StatsView: View {
     @State private var showAllSongs = false
     @State private var showAllArtists = false
     @State private var showAllNew = false
+    @State private var showAllNewSongs = false
 
     var body: some View {
         let stats = ListeningStats(history: library.library.history, days: period.rawValue, now: Date())
@@ -45,6 +46,7 @@ struct StatsView: View {
                     topSongs(stats)
                     topArtists(stats)
                     newArtists
+                    newSongs
                     topAlbums(stats)
                 }
                 YearSection()
@@ -83,6 +85,9 @@ struct StatsView: View {
                     Label("New to you: " + recap.newArtists.prefix(3).joined(separator: ", ")
                         + (recap.newArtists.count > 3 ? " and \(recap.newArtists.count - 3) more" : ""), systemImage: "sparkles")
                         .font(.subheadline)
+                }
+                if recap.newSongs > 0 {
+                    Label("\(MusicService.songs(recap.newSongs)) new to you", systemImage: "sparkle").font(.subheadline)
                 }
                 if recap.streak > 1 {
                     Label("\(recap.streak)-day listening streak", systemImage: "flame").font(.subheadline)
@@ -195,6 +200,35 @@ struct StatsView: View {
             }
             if new.count > 5, !showAllNew {
                 ShowAllButton(count: new.count) { showAllNew = true }
+            }
+        }
+    }
+
+    /// Songs first heard in the period (none before it in history or any month's top songs).
+    @ViewBuilder
+    private var newSongs: some View {
+        let new = library.library.newSongs(days: period.rawValue, now: Date())
+        if !new.isEmpty {
+            let items = library.library.playable(new.map(\.item))
+            let name = "New songs, \(period.title)"
+            SectionHeader(title: "New songs") {
+                Menu("Play") {
+                    Button("Play all \(items.count)", systemImage: "play.fill") { music.play(list: items, startingAt: 0, name: name) }
+                    Button("Shuffle them", systemImage: "shuffle") { music.shuffle(list: items, name: name) }
+                    SaveAsPlaylistButton(name: "New songs, " + Date().formatted(.dateTime.month(.abbreviated).year()), items: items)
+                }
+                .disabled(items.isEmpty)
+            }
+            let shown = Array(new.prefix(showAllNewSongs ? 50 : 5))
+            ForEach(Array(shown.enumerated()), id: \.element.id) { index, song in
+                HStack(spacing: 10) {
+                    Text("\(index + 1)").font(.callout.monospacedDigit()).foregroundStyle(.secondary).frame(width: 22)
+                    ItemRow(item: song.item) { music.play(list: shown.map(\.item), startingAt: index, name: name) }
+                    Text("\(song.plays)×").font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                }
+            }
+            if new.count > 5, !showAllNewSongs {
+                ShowAllButton(count: new.count) { showAllNewSongs = true }
             }
         }
     }

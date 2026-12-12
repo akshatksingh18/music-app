@@ -91,6 +91,8 @@ extension MusicService {
             picked = ("Recently played", Mixes.recentlyPlayed(history: history, limit: 50))
         case .discover:
             picked = ("Discover", discover?.items ?? [])
+        case .newFinds:
+            picked = ("New finds", library.library.newSongs(days: 30, now: now).map(\.item))
         case .recentlyLiked:
             picked = ("Recently liked", Mixes.recentlyLiked(library.library.liked))
         case .yearAgo:

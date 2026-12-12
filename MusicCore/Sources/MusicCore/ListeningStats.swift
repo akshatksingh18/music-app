@@ -236,6 +236,8 @@ public struct WeeklyRecap: Hashable, Sendable {
     public var topArtist: ArtistPlays?
     /// Artists first played this week (never in the history before it).
     public var newArtists: [String]
+    /// Songs first played this week (none in the history before it).
+    public var newSongs: Int
     public var streak: Int
 
     /// Change in minutes against the week before, in percent; nil when that week had none.
@@ -256,6 +258,10 @@ public struct WeeklyRecap: Hashable, Sendable {
         topSong = week.topSongs.first
         topArtist = week.topArtists.first
         streak = week.streak
+        let knownSongs = Set(earlier.compactMap(\.item.videoId))
+        // With nothing before the week, every song would count.
+        newSongs = knownSongs.isEmpty ? 0 : Set(history.filter { $0.at >= start && $0.at <= now }.compactMap(\.item.videoId))
+            .subtracting(knownSongs).count
         let known = Set(earlier.map { $0.item.artist.trimmingCharacters(in: .whitespaces) })
         var seen = Set<String>()
         newArtists = history.filter { $0.at >= start && $0.at <= now }

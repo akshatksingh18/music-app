@@ -47,6 +47,34 @@ extension LocalLibrary {
             .compactMap { found[$0.element] }
     }
 
+    /// Songs first played in the last `days` days: no earlier play in the history and no place
+    /// in a kept month's top songs (older months, a Spotify import); one liked since still
+    /// counts. Most played first, then the newest find. Empty while there is nothing earlier
+    /// to compare with.
+    public func newSongs(days: Int, now: Date, calendar: Calendar = .current, limit: Int = 50) -> [SongPlays] {
+        let today = calendar.startOfDay(for: now)
+        guard let start = calendar.date(byAdding: .day, value: -(max(days, 1) - 1), to: today) else { return [] }
+        var earlier = Set(history.filter { $0.at < start }.compactMap(\.item.videoId))
+        for month in months + spotifyMonths {
+            earlier.formUnion(month.songs.compactMap(\.item.videoId))
+        }
+        guard !earlier.isEmpty else { return [] }
+        var order: [String] = []
+        var found: [String: SongPlays] = [:]
+        for play in history where play.at >= start && play.at <= now {
+            guard let id = play.item.videoId, !earlier.contains(id) else { continue }
+            if found[id] == nil {
+                found[id] = SongPlays(item: play.item, plays: 0)
+                order.append(id)
+            }
+            found[id]?.plays += 1
+        }
+        return order.enumerated()
+            .sorted { found[$0.element]!.plays != found[$1.element]!.plays ? found[$0.element]!.plays > found[$1.element]!.plays : $0.offset < $1.offset }
+            .prefix(limit)
+            .compactMap { found[$0.element] }
+    }
+
     /// This month one to `maxYears` years back, each with songs (the app's own months or a
     /// Spotify import), nearest first: Home's "A year ago" and "N years ago" cards.
     public func yearsAgo(now: Date, maxYears: Int = 5, calendar: Calendar = .current) -> [YearsAgo] {

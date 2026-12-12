@@ -114,7 +114,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   in the last 30 days), and Forgotten favourites (liked songs not played in 30 days, leaving out
   the 20 liked last, in a new order each day); A year ago (and 2 to 5 years ago):
   this month's top songs then; Recently liked (the newest 25, once there are more); Discover (weekly: radios
-  of three top songs, without songs played or liked before). A card's long press: shuffle,
+  of three top songs, none played or liked before); New finds (first heard in 30
+  days). A card's long press: shuffle,
   queue or save it.
 - **Search:** suggestions while typing (searches, then songs, artists and lists), recent
   searches, moods and genres pages, "In your library" first (matching phone playlists and liked
@@ -144,7 +145,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   sort menu also has Select songs (as a playlist's Edit; remove unlikes with Undo), Share song list, Remove duplicates and Not played
   yet (songs with no play in history or any month, such as Spotify imports).
 - **Continue:** liked songs or a phone playlist played part way shows Continue: <song>
-  under Play, until it plays to its end.
+  under Play until it ends.
 - **Undo:** unliking, hiding, snoozing, taking songs out of a playlist and deleting one show Undo above the
   mini player for six seconds.
 - **Phone playlists:** create, rename, reorder, remove, delete (asks), pin to top,
@@ -166,9 +167,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;
   the artists played most and the ones followed.
 - **Your stats:** minutes, plays, streak, artists, a bar per day, the listening clock (plays
-  per hour; busiest weekday over 30 or 90 days), top songs and artists (Show all; top artist's share; long press: top songs), new artists, albums for 7,
+  per hour; busiest weekday over 30 or 90 days), top songs and artists (Show all; top artist's share; long press: top songs), new artists and songs, albums for 7,
   30 or 90 days (play, shuffle or save the top 50 songs), and Your week (minutes
-  against last week, top song and artist, new artists, streak; also a Home row). **Months** keep
+  against last week, top song and artist, new artists and songs, streak; also a Home row). **Months** keep
   listening past the 90 days: plays leaving the history fold into their month (plays, minutes,
   top 50 songs, top 20 artists, first song; in backups); each shows its change, top artist's
   share and first song, and plays it or its top songs. **Your
@@ -176,7 +177,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   month; earlier years from a menu), plays or saves its top songs and shares a card image (with the first song).
 - **Import from Spotify** (Library → +): pick `YourLibrary.json` and the `Playlist…json` files
   of a Spotify account-data export; each song is found on YouTube Music by title and artist,
-  liked songs join Liked songs and each playlist becomes a phone playlist. It runs on when the
+  liked songs join Liked songs and each playlist becomes a phone playlist. It runs on after the
   screen closes, shows progress, can be stopped (keeping what was found) and lists songs not
   found. **Listening history:** the export's `StreamingHistory…json` files (or the extended
   history's `Streaming_History_Audio…json`) fill Stats → Months and Your year with the years
