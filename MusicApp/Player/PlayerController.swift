@@ -14,7 +14,7 @@ final class PlayerController {
     static let homeURL = URL(string: "https://music.youtube.com/")!
     /// Appended to WebKit's user agent so it reads exactly like Safari's.
     static let safariSuffix = "Version/26.0 Mobile/15E148 Safari/604.1"
-    static let scriptFiles = ["core", "adprune", "background", "api", "bridge", "adskip", "datasaver", "video", "skips"]
+    static let scriptFiles = ["core", "adprune", "background", "api", "bridge", "adskip", "datasaver", "video", "skips", "speed"]
     static let adScriptFiles: Set<String> = ["adprune", "adskip"]
     static let tickInterval: TimeInterval = 5
 
@@ -89,6 +89,8 @@ final class PlayerController {
     @ObservationIgnored var listenedVideoId: String?
     /// The song last scrobbled (`ScrobbleRule`), and the callback with when it started.
     @ObservationIgnored var scrobbledVideoId: String?
+    /// The speed songs play at (`PlayerController+Speed.swift`).
+    var speed = PlaybackSpeed.current
     @ObservationIgnored var onScrobble: ((MediaItem, Date) -> Void)?
     @ObservationIgnored var resumeSavedAt = Date.distantPast
     @ObservationIgnored var crashRecorder: CrashRecorder?
@@ -429,7 +431,7 @@ final class PlayerController {
     /// Where the song is now: the last reported position plus the time since, while playing.
     func position(at date: Date) -> Double {
         guard state.isPlaying, let lastStateAt else { return state.position }
-        let moved = state.position + date.timeIntervalSince(lastStateAt)
+        let moved = state.position + date.timeIntervalSince(lastStateAt) * speed
         return state.duration > 0 ? min(moved, state.duration) : moved
     }
 

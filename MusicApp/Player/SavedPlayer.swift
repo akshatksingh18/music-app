@@ -50,8 +50,16 @@ final class SavedPlayer {
         if let item = player.currentItem, item.duration.isNumeric, player.currentTime() >= item.duration {
             player.seek(to: .zero)
         }
+        player.defaultRate = Float(PlaybackSpeed.current)
         player.play()
         publish()
+    }
+
+    /// The speed changed: a song playing changes at once.
+    func applySpeed() {
+        guard let player else { return }
+        player.defaultRate = Float(PlaybackSpeed.current)
+        if isPlaying { player.rate = player.defaultRate }
     }
 
     func pause() {

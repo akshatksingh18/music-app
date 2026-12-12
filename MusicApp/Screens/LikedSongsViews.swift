@@ -12,6 +12,8 @@ struct LikedSongsList: View {
     @State private var order: Order = .recent
     @State private var downloadedOnly = false
     @State private var notPlayedOnly = false
+    /// An artist chip picked: only their liked songs show.
+    @State private var artist: String?
 
     var body: some View {
         let all = library.library.liked
@@ -51,7 +53,8 @@ struct LikedSongsList: View {
                 }
             }
             .padding(.bottom, 10)
-            PlayShuffleButtons(list: liked, name: "Liked songs", source: .likedList(all.count))
+            artistChips
+            PlayShuffleButtons(list: liked, name: artist.map { "Liked songs: \($0)" } ?? "Liked songs", source: .likedList(all.count))
             if liked.isEmpty {
                 Text("No liked songs match.").foregroundStyle(.secondary).padding(.vertical, 20)
             }
@@ -63,9 +66,33 @@ struct LikedSongsList: View {
         }
     }
 
+    /// The artists with three or more liked songs; tapping one shows only theirs (again: all).
+    @ViewBuilder
+    private var artistChips: some View {
+        let names = library.library.likedArtists()
+        if names.count > 1 {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(names, id: \.self) { name in
+                        Button(name) { artist = artist == name ? nil : name }
+                            .font(.subheadline)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(artist == name ? Color.appAccent : Color.surfaceRaised, in: Capsule())
+                            .foregroundStyle(artist == name ? Color.white : Color.primary)
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(artist == name ? .isSelected : [])
+                    }
+                }
+            }
+            .padding(.bottom, 10)
+        }
+    }
+
     private func sorted(_ all: [MediaItem]) -> [MediaItem] {
         let query = filter.trimmingCharacters(in: .whitespaces)
-        var found = query.isEmpty ? all : all.filter {
+        let base = artist.map { library.library.liked(byArtist: $0) } ?? all
+        var found = query.isEmpty ? base : base.filter {
             $0.title.localizedCaseInsensitiveContains(query) || $0.artist.localizedCaseInsensitiveContains(query)
                 || $0.album.localizedCaseInsensitiveContains(query)
         }

@@ -12,6 +12,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Ads removed** in four layers (`architecture.md`), switchable for comparison.
 - **Data saver:** the page's player is asked for its lowest video quality while the video is
   not shown (audio is unaffected).
+- **Speed** (player menu): 0.75× to 2×, kept.
 - **Video view:** the player's Video button shows the song's video playing in place of the
   artwork (at about 480p; remembered between openings; not over lyrics or for a download).
 - **Plays on locked, in other apps or through a quick app switch:** undoes pauses and mutes the page did not ask for,
@@ -79,6 +80,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   starts (radio, YouTube Music's queue, mixes), left out of lists from the phone, history and
   playlist suggestions; tapping a song directly still plays it once. An artist matches by page or
   by name among a song's credited artists. Library → Hidden lists both; swipe to unhide.
+  **Snooze for 30 days** skips a song the same way until then (Hidden lists it).
 - **Plays count after 30 s** (or half of a song shorter than a minute), as Spotify counts
   streams, so skipped songs stay out of history, stats and mixes.
 - **Private session** (player menu): songs played stay out of history, stats and
@@ -115,7 +117,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist, Rediscover,
   a time-of-day mix (Morning, Afternoon, Evening or Late night: songs played around this hour
   in the last 30 days), and Forgotten favourites (liked songs not played in 30 days, leaving out
-  the 20 liked last, in a new order each day; also a Siri mix).
+  the 20 liked last, in a new order each day; also a Siri mix); A year ago: this month's top
+  songs last year.
 - **Search:** suggestions while typing (searches, then songs, artists and lists), recent
   searches, moods and genres pages, "In your library" first (matching phone playlists and liked
   or played songs), then grouped results (top result with Play and Radio, songs, albums,
@@ -140,7 +143,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Library (on the phone)
 
-- **Liked songs:** search (title, artist, album) and sort (recently liked, title, artist); its
+- **Liked songs:** artist chips (three or more liked songs), search and sort; its
   sort menu also has Share song list, Remove duplicates (as for phone playlists) and Not played
   yet (songs with no play in history or any month, such as Spotify imports).
 - **Continue:** liked songs or a phone playlist played in order part way shows Continue: <song>
@@ -166,8 +169,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;
   the artists played most and the ones followed.
 - **Your stats:** minutes, plays, streak, artists, a bar per day, busiest hour, the listening
-  clock (plays per hour), top songs and artists for 7, 30 or 90 days (play, shuffle or save the top 50 as a
-  playlist), and Your week (minutes
+  clock (plays per hour), top songs, artists and albums for 7, 30 or 90 days (play, shuffle or
+  save the top 50 songs as a playlist), and Your week (minutes
   against last week, top song and artist, artists new this week, streak). **Months** keep
   listening past the 90 days: plays leaving the history fold into their month (plays, minutes,
   top 50 songs, top 20 artists; in backups); each month plays or saves its top songs. **Your

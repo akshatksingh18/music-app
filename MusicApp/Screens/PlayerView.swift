@@ -113,6 +113,11 @@ struct PlayerView: View {
             Menu {
                 if let item = nowPlaying { ItemActions(item: item) }
                 sleepMenu
+                Menu("Speed: \(PlaybackSpeed.label(player.speed))", systemImage: "gauge.with.dots.needle.67percent") {
+                    Picker("Speed", selection: Binding(get: { player.speed }, set: { player.setSpeed($0) })) {
+                        ForEach(PlaybackSpeed.choices, id: \.self) { Text(PlaybackSpeed.label($0)).tag($0) }
+                    }
+                }
                 Button("Car mode", systemImage: "car") { carMode = true }
                 Button(music.isPrivate ? "End private session" : "Private session", systemImage: music.isPrivate ? "eye" : "eye.slash") {
                     music.setPrivate(!music.isPrivate)

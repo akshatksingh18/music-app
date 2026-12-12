@@ -26,6 +26,8 @@ public struct ListeningStats: Hashable, Sendable {
     public var minutes = 0
     public var topSongs: [SongPlays] = []
     public var topArtists: [ArtistPlays] = []
+    /// Albums played most (songs with an album name), most first.
+    public var topAlbums: [AlbumPlays] = []
     /// One entry per day of the period, oldest first, days without plays included.
     public var days: [DayPlays] = []
     /// Days in a row with at least one play, ending today (or yesterday, before today's first play).
@@ -67,6 +69,8 @@ public struct ListeningStats: Hashable, Sendable {
             }
             .prefix(25)
             .map { SongPlays(item: songCounts[$0.element]!.1, plays: songCounts[$0.element]!.0) }
+
+        topAlbums = AlbumPlays.top(of: period)
 
         var periodLibrary = LocalLibrary()
         periodLibrary.history = period

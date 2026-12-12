@@ -75,7 +75,7 @@ final class NowPlayingCenter {
             MPMediaItemPropertyAlbumTitle: state.album,
             MPMediaItemPropertyPlaybackDuration: state.duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: state.position,
-            MPNowPlayingInfoPropertyPlaybackRate: state.isPlaying ? 1.0 : 0.0,
+            MPNowPlayingInfoPropertyPlaybackRate: state.isPlaying ? PlaybackSpeed.current : 0.0,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
         ]
         if let artwork { info[MPMediaItemPropertyArtwork] = artwork }

@@ -25,6 +25,7 @@
 │ │ datasaver.js    lowest video quality unless shown         │ │
 │ │ video.js        player Video view: only the video shows   │ │
 │ │ skips.js        seeks past SponsorBlock's non-music parts │ │
+│ │ speed.js        playback speed, set again per song        │ │
 │ │ offline.js      copies the audio pieces (Downloads)       │ │
 │ └───────────────────────────────────────────────────────────┘ │
 │ Hidden second WKWebView (same sign-in): downloads, with       │
@@ -99,8 +100,7 @@
   (`ListeningStats`, `Mixes`); each tab keeps a navigation path in `AppScreens`, so any menu
   can open a page.
 - **SponsorBlock** (approved): `+Skips` asks `sponsor.ajay.app` by the video ID's SHA-256
-  4-character prefix (no cookies); `SponsorBlock` keeps the video's `music_offtopic` parts and
-  `skips.js` seeks past one when play runs into it.
+  4-character prefix (no cookies); `skips.js` skips its `music_offtopic` parts.
 - **ListenBrainz** (approved): `Scrobbler` queues listens passing `ScrobbleRule`
   (`ScrobbleQueue`, UserDefaults) and posts them to `submit-listens` with the token from the
   keychain (`TokenStore`); `ListenBrainz` (MusicCore) builds the bodies and reads the answers.
@@ -185,7 +185,7 @@
 - **Offline mode:** `canStream` is false: `MusicService.start` plays downloads from their
   files and `PlayerController.play` refuses the page.
 - **Data saver:** `datasaver.js` asks YouTube's player for `tiny` quality on each song, if it
-  offers the calls; the first try logs whether it does. The Video view moves the web view into
+  offers the calls; the first try logs if it does. The Video view moves the web view into
   the player's artwork square (given back before the square leaves the window); `video.js`
   shows only the video at `large` quality while it is on and the app is in front.
 - **Downloads:** a whole song whose CAF plays and is about as long as the song goes from

@@ -142,7 +142,7 @@ struct LibraryView: View {
         ForEach(library.library.orderedPlaylists(by: playlistOrder).filter { $0.folder == nil }) { playlist in
             PhonePlaylistRow(playlist: playlist)
         }
-        if !library.library.hidden.isEmpty || !library.library.hiddenArtists.isEmpty {
+        if !library.library.hidden.isEmpty || !library.library.hiddenArtists.isEmpty || !library.library.snoozed.isEmpty {
             NavigationLink(value: Route.hidden) {
                 LibraryRow(title: "Hidden", subtitle: library.hiddenSummary) {
                     Image(systemName: "eye.slash").frame(width: 56, height: 56)
@@ -301,10 +301,12 @@ struct LibraryView: View {
 extension LibraryStore {
     /// "3 songs, 1 artist" for Library's Hidden row.
     var hiddenSummary: String {
-        let songs = library.hidden.count, artists = library.hiddenArtists.count
+        let songs = library.hidden.count, artists = library.hiddenArtists.count, snoozed = library.snoozed.count
         let parts = [songs > 0 ? "\(songs) song\(songs == 1 ? "" : "s")" : nil,
                      artists > 0 ? "\(artists) artist\(artists == 1 ? "" : "s")" : nil]
-        return parts.compactMap { $0 }.joined(separator: ", ") + " never played"
+        let never = parts.compactMap { $0 }.joined(separator: ", ")
+        let resting = snoozed > 0 ? "\(snoozed) snoozed" : ""
+        return [never.isEmpty ? "" : never + " never played", resting].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 

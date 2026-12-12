@@ -41,6 +41,7 @@ struct StatsView: View {
                     chart(stats)
                     topSongs(stats)
                     topArtists(stats)
+                    topAlbums(stats)
                 }
                 YearSection()
                 MonthsSection()
@@ -189,6 +190,41 @@ struct StatsView: View {
         }
     }
 
+    /// The albums played most: cards that open the album, or play its songs played here.
+    @ViewBuilder
+    private func topAlbums(_ stats: ListeningStats) -> some View {
+        if !stats.topAlbums.isEmpty {
+            SectionHeader("Top albums")
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(stats.topAlbums) { album in
+                        Button { open(album) } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Artwork(url: album.sample.thumbnail, size: 120, corner: 8)
+                                Text(album.title).font(.caption.bold()).lineLimit(1)
+                                Text("\(album.artist) · \(album.plays) plays").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                            }
+                            .frame(width: 120)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+
+    private func open(_ album: AlbumPlays) {
+        if let id = album.sample.albumId {
+            screens.open(.collection(MediaItem(kind: .album, title: album.title, artist: album.artist, browseId: id)))
+        } else {
+            var seen = Set<String>()
+            let songs = library.library.playable(library.library.history.map(\.item).filter {
+                $0.album == album.title && ($0.videoId.map { seen.insert($0).inserted } ?? false)
+            })
+            music.play(list: songs, startingAt: 0, name: album.title)
+        }
+    }
+
     private func hourText(_ hour: Int) -> String {
         var parts = DateComponents()
         parts.hour = hour
@@ -224,7 +260,7 @@ private struct MonthsSection: View {
             SectionHeader("Months")
             ForEach(months) { month in
                 let songs = library.library.playable(month.songs.map(\.item).filter { $0.videoId != nil })
-                let name = Self.title(month.month)
+                let name = month.title
                 Menu {
                     Button("Play its top \(songs.count)", systemImage: "play.fill") {
                         music.play(list: songs, startingAt: 0, name: "Top songs, \(name)")
@@ -250,9 +286,11 @@ private struct MonthsSection: View {
             }
         }
     }
+}
 
+extension MonthSummary {
     /// "2026-09" as "September 2026".
-    static func title(_ month: String) -> String {
+    var title: String {
         let parts = month.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 2, let date = Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: 1)) else {
             return month

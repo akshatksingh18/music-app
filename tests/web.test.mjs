@@ -609,3 +609,48 @@ test('skips: the page seeks past a part of the song playing only, and logs it', 
   api.setSkips(null, []);
   assert.equal(tick(0.4), 0.4, 'cleared');
 });
+
+test('speed: only the speeds offered, else normal', () => {
+  const { result: speed } = load(['speed.js'], 'MusicAppSpeed');
+  assert.equal(speed.clean(1.5), 1.5);
+  assert.equal(speed.clean('2'), 2);
+  assert.equal(speed.clean(3), 1);
+  assert.equal(speed.clean(undefined), 1);
+});
+
+test('speed: songs play at the speed picked, again after the player resets it, never ads', () => {
+  const { result: speed } = load(['speed.js'], 'MusicAppSpeed');
+  const listeners = {};
+  let adClass = false;
+  const media = { playbackRate: 1 };
+  const doc = {
+    querySelector: () => ({ classList: { contains: (name) => adClass && name === 'ad-showing' } }),
+    querySelectorAll: () => [media],
+    addEventListener: (type, fn) => { listeners[type] = fn; },
+  };
+  const logs = [];
+  const api = { log: (text) => logs.push(text) };
+  speed.install({ document: doc }, api);
+
+  api.setSpeed(1.5);
+  assert.equal(media.playbackRate, 1.5, 'the song playing changes at once');
+  media.playbackRate = 1;
+  listeners.loadedmetadata({ target: media });
+  assert.equal(media.playbackRate, 1.5, 'a new song gets it again');
+
+  adClass = true;
+  media.playbackRate = 1;
+  listeners.playing({ target: media });
+  assert.equal(media.playbackRate, 1, 'ads keep their speed');
+  adClass = false;
+
+  for (let index = 0; index < speed.MAX_TRIES + 3; index += 1) {
+    media.playbackRate = 1;
+    listeners.ratechange({ target: media });
+  }
+  assert.equal(media.playbackRate, 1, 'a player that keeps refusing is left alone');
+  assert.equal(logs.length, 1);
+
+  api.setSpeed(1);
+  assert.equal(media.playbackRate, 1);
+});

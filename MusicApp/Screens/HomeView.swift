@@ -194,7 +194,10 @@ struct HomeView: View {
         let rediscover = Mixes.rediscover(history: history, now: now)
         let timeMix = Mixes.forThisTime(history: history, now: now)
         let forgotten = library.library.playable(Mixes.forgotten(liked: library.library.liked, history: history, now: now))
-        if !radios.isEmpty || onRepeat.count >= 3 || rediscover.count >= 3 || timeMix != nil || forgotten.count >= 5 {
+        let yearAgo = library.library.yearAgo(now: now)
+        let yearAgoSongs = library.library.playable((yearAgo?.songs ?? []).map(\.item).filter { $0.videoId != nil })
+        if !radios.isEmpty || onRepeat.count >= 3 || rediscover.count >= 3 || timeMix != nil || forgotten.count >= 5
+            || yearAgoSongs.count >= 5 {
             SectionHeader("Made for you")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
@@ -216,6 +219,12 @@ struct HomeView: View {
                     if rediscover.count >= 3 {
                         MixCard(title: "Rediscover", subtitle: "Played before, not lately", artwork: rediscover.first?.artwork(size: 400)) {
                             music.shuffle(list: rediscover, name: "Rediscover")
+                        }
+                    }
+                    if yearAgoSongs.count >= 5, let month = yearAgo {
+                        let title = "A year ago"
+                        MixCard(title: title, subtitle: "Your top songs, \(month.title)", artwork: yearAgoSongs.first?.artwork(size: 400)) {
+                            music.play(list: yearAgoSongs, startingAt: 0, name: title)
                         }
                     }
                     if forgotten.count >= 5 {

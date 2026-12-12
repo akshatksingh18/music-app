@@ -108,7 +108,9 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 1 (built, build 34):** Library search, playlist folders, pins (six albums,
   playlists or artists), picking several queued songs, saved-album sort; after Spotify's 2026
   folders and queue picking and Apple Music's pins.
-- **Iteration 2 (next):** features from the candidates below and fresh research.
+- **Iteration 2 (building, build 35):** Snooze a song for 30 days (Spotify), top albums in
+  Stats and an "A year ago" Home card (Replay, Wrapped), artist chips on Liked songs
+  (Spotify), playback speed 0.75–2× (Metrolist).
 - **Iteration 3:** clean-up only: Library and Settings clutter, long files, repeated menus.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".

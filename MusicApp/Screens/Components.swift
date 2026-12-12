@@ -289,6 +289,13 @@ struct ItemActions: View {
                 // Hiding the song playing skips it at once.
                 if !hidden, item.videoId == music.player.state.videoId { music.player.control(.next) }
             }
+            if !hidden {
+                let snoozed = library.library.isSnoozed(item.videoId)
+                Button(snoozed ? "Unsnooze" : "Snooze for 30 days", systemImage: snoozed ? "moon.zzz.fill" : "moon.zzz") {
+                    if snoozed { library.unsnooze(item.videoId) } else { library.snooze(item) }
+                    if !snoozed, item.videoId == music.player.state.videoId { music.player.control(.next) }
+                }
+            }
             hideArtistButton
             if let videoId = item.videoId {
                 if music.player.downloads.contains(videoId) {

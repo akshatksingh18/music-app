@@ -20,9 +20,9 @@ extension LocalLibrary {
         return true
     }
 
-    /// Never to play: the song is hidden, or one of its artists is.
+    /// Never to play: the song is hidden or snoozed, or one of its artists is hidden.
     public func isBlocked(_ item: MediaItem) -> Bool {
-        isHidden(item.videoId) || hiddenArtist(of: item) != nil
+        isHidden(item.videoId) || isSnoozed(item.videoId) || hiddenArtist(of: item) != nil
     }
 
     /// The hidden artist a song is by, if any: the same artist page, or the same name as one of
@@ -88,7 +88,7 @@ extension LocalLibrary {
 
     /// The songs of a list that are not hidden (by song or artist).
     public func playable(_ items: [MediaItem]) -> [MediaItem] {
-        guard !hidden.isEmpty || !hiddenArtists.isEmpty else { return items }
+        guard !hidden.isEmpty || !hiddenArtists.isEmpty || !snoozed.isEmpty else { return items }
         return items.filter { !isBlocked($0) }
     }
 }

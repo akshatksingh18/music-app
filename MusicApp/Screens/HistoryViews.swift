@@ -73,7 +73,27 @@ struct HiddenSongsView: View {
     var body: some View {
         let hidden = library.library.hidden
         let artists = library.library.hiddenArtists
+        let snoozed = library.library.snoozed.filter { $0.until > Date() }
         List {
+            if !snoozed.isEmpty {
+                Section("Snoozed") {
+                    ForEach(snoozed) { entry in
+                        HStack(spacing: 12) {
+                            Artwork(url: entry.item.thumbnail, size: 44, corner: 5)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(entry.item.title).lineLimit(1)
+                                Text("Back \(entry.until.formatted(.dateTime.day().month()))").font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
+                        .swipeActions {
+                            Button("Unsnooze", systemImage: "moon.zzz") { library.unsnooze(entry.item.videoId) }.tint(Color.appAccent)
+                        }
+                        .contextMenu {
+                            Button("Unsnooze", systemImage: "moon.zzz") { library.unsnooze(entry.item.videoId) }
+                        }
+                    }
+                }
+            }
             if !artists.isEmpty {
                 Section("Artists") {
                     ForEach(artists) { artist in
@@ -108,13 +128,13 @@ struct HiddenSongsView: View {
                     }
                 }
             } header: {
-                if !artists.isEmpty { Text("Songs") }
+                if !hidden.isEmpty, !artists.isEmpty || !snoozed.isEmpty { Text("Songs") }
             }
         }
         .listStyle(.plain)
         .overlay {
-            if hidden.isEmpty, artists.isEmpty {
-                Text("Songs and artists you choose not to play appear here.").foregroundStyle(.secondary).padding()
+            if hidden.isEmpty, artists.isEmpty, snoozed.isEmpty {
+                Text("Songs and artists you choose not to play, and songs snoozed, appear here.").foregroundStyle(.secondary).padding()
             }
         }
         .navigationTitle("Hidden")

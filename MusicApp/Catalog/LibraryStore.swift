@@ -31,6 +31,7 @@ final class LibraryStore {
     init() {
         fileURL = Self.fileURL
         library = Self.saved() ?? LocalLibrary()
+        library.dropEndedSnoozes(now: Date())
     }
 
     nonisolated static var fileURL: URL {
@@ -190,6 +191,18 @@ final class LibraryStore {
 
     func toggleHidden(_ item: MediaItem) {
         library.toggleHidden(item)
+        save()
+    }
+
+    /// Skips a song for 30 days; notes when it plays again.
+    func snooze(_ item: MediaItem) {
+        guard let until = library.snooze(item, now: Date()) else { return }
+        save()
+        notify("Snoozed until \(until.formatted(.dateTime.day().month()))")
+    }
+
+    func unsnooze(_ videoId: String?) {
+        library.unsnooze(videoId)
         save()
     }
 
