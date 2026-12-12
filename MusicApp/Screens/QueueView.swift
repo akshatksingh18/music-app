@@ -6,6 +6,7 @@ import SwiftUI
 struct QueueView: View {
     @Environment(PlayerController.self) private var player
     @Environment(MusicService.self) private var music
+    @Environment(LibraryStore.self) private var library
     @Environment(\.dismiss) private var dismiss
     @State private var naming = false
     @State private var name = ""
@@ -17,6 +18,7 @@ struct QueueView: View {
     var body: some View {
         NavigationStack {
             List(selection: $selection) {
+                if !editMode.isEditing { playedBefore }
                 nowPlaying
                 queued
                 after
@@ -71,6 +73,29 @@ struct QueueView: View {
                 ItemRow(item: item, isCurrent: true) {}
             } else {
                 Text(player.state.adShowing ? "Skipping an ad…" : "Nothing playing").foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// The last songs played before this one (Spotify's Recently played in the queue): tap one to
+    /// play it next.
+    @ViewBuilder
+    private var playedBefore: some View {
+        let current = player.state.videoId
+        var seen = Set([current].compactMap { $0 })
+        // History is newest first; the list reads oldest to newest, down to the song playing.
+        let recent = Array(library.library.history.map(\.item)
+            .filter { $0.videoId.map { seen.insert($0).inserted } ?? false }
+            .prefix(5).reversed())
+        if !recent.isEmpty {
+            Section("Played before") {
+                ForEach(recent) { item in
+                    ItemRow(item: item) {
+                        music.playNext(item)
+                        library.notify("\(item.title) plays next")
+                    }
+                    .opacity(0.7)
+                }
             }
         }
     }

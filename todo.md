@@ -111,11 +111,14 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 2 (built, build 35):** Snooze a song for 30 days (Spotify), top albums in
   Stats and an "A year ago" Home card (Replay, Wrapped), artist chips on Liked songs
   (Spotify), playback speed 0.75–2× (Metrolist).
-- **Iteration 3 (building, build 36):** clean-up only. Library: one icon tile for its rows,
+- **Iteration 3 (built, build 36):** clean-up only. Library: one icon tile for its rows,
   Hidden moved last, the Playlists tab's copy of the most-played artists left to the Artists
   tab; Settings: ad counts moved from Playback to the tests section; one Save as playlist
   button for Stats; the item menu and the Siri playback split into their own files.
-- **Iteration 4:** next feature batch, researched while build 36 runs.
+- **Iteration 4 (building, build 37):** You play most and plays since on artist pages, your
+  plays on album pages (Apple Music, Spotify artist stats), Undo after Never play and Snooze,
+  Played before in the queue (Spotify), and one liked-by-artist helper for chips and pages.
+- **Iteration 5:** next feature batch; iteration 6 is clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

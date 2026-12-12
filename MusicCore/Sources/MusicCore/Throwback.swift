@@ -59,10 +59,4 @@ extension LocalLibrary {
             .prefix(limit)
             .map(\.name)
     }
-
-    /// Liked songs whose main artist is `name`.
-    public func liked(byArtist name: String) -> [MediaItem] {
-        let key = Self.normalized(name)
-        return liked.filter { Self.normalized(Self.mainArtist(of: $0)) == key }
-    }
 }

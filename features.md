@@ -66,11 +66,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   screen follow saved songs too. A limit for kept songs (500 MB to 10 GB, 2 GB by default)
   removes those not liked first, least recently played first; Remove download in a song's menu
   and Remove all in Settings.
-- **Queue:** the song playing, the app's queued songs (reorder, remove, clear; Edit picks several
+- **Queue:** the last five played (tap: play next), the song playing, the app's queued songs (reorder, remove, clear; Edit picks several
   to play next or remove), then the rest of
   the phone list or YouTube Music's own queue (tap to jump); Save as playlist. The queued songs
-  and the phone list playing survive the app closing: Resume carries on with them (Previous and
-  Repeat all included) instead of the song's radio.
+  and the phone list playing survive the app closing (Resume carries on with them, not the
+  song's radio).
 - **Every song's menu:** how often it played here and when last (the 90 days kept), play, play next, add to queue, start radio, like, add to playlist (with
   New playlist; a checkmark marks playlists that have it, and tapping one takes it out), go to
   album, go to artist (or More by the artist), share (a YouTube Music link), Never play this song
@@ -123,7 +123,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   searches, moods and genres pages, "In your library" first (matching phone playlists and liked
   or played songs), then grouped results (top result with Play and Radio, songs, albums,
   playlists, artists, videos) and filters for songs, albums, artists and playlists.
-- **Album and playlist pages:** artwork, artist link, year and length, Play, Shuffle and
+- **Album and playlist pages:** artwork, artist link, year, length and your plays, Play, Shuffle and
   Download, the whole track list (a long playlist's later tracks fill in after the first ones,
   up to 5,000; tap a track to play the list from it; lists of 15 or more have Find, matching
   every word in title, artist or album), the shelves under it, and Save to Library (kept on the
@@ -132,7 +132,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   playing it plays the list), Add songs to playlist (or a new playlist named after it) and Like
   all songs; a short notice at the bottom confirms each.
 - **Artist pages:** photo, Shuffle and Mix, top five songs (All opens the full list), albums,
-  singles, videos, similar artists, your liked songs by them (Download, Shuffle, Show all), plays here,
+  singles, videos, similar artists, your liked songs by them (Download, Shuffle, Show all), You play most, plays since,
   and Follow (followed artists come first in
   Library → Artists and feed Home's new releases).
 - **See all** on shelves (Home, moods, artist and album pages): YouTube Music's own "More" page
@@ -148,8 +148,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   yet (songs with no play in history or any month, such as Spotify imports).
 - **Continue:** liked songs or a phone playlist played in order part way shows Continue: <song>
   under Play, until it plays to its end.
-- **Undo:** unliking, taking songs out of a playlist and deleting a playlist show Undo above the
-  mini player for six seconds; it puts them back in their places.
+- **Undo:** unliking, hiding, snoozing, taking songs out of a playlist and deleting one show Undo above the
+  mini player for six seconds.
 - **Phone playlists:** create, rename, reorder, remove, delete (asks first), pin to the top,
   sorted in Library by your order, recently played, recently changed or name (kept),
   duplicate, four-artwork covers or your own cover photo (More → Choose cover photo; kept in

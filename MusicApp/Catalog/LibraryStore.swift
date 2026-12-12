@@ -190,15 +190,17 @@ final class LibraryStore {
     func isHidden(_ videoId: String?) -> Bool { library.isHidden(videoId) }
 
     func toggleHidden(_ item: MediaItem) {
-        library.toggleHidden(item)
+        if library.toggleHidden(item), let videoId = item.videoId {
+            offerUndo(.hid(videoId), "Won't play \(item.title)")
+        }
         save()
     }
 
     /// Skips a song for 30 days; notes when it plays again.
     func snooze(_ item: MediaItem) {
-        guard let until = library.snooze(item, now: Date()) else { return }
+        guard let until = library.snooze(item, now: Date()), let videoId = item.videoId else { return }
         save()
-        notify("Snoozed until \(until.formatted(.dateTime.day().month()))")
+        offerUndo(.snoozed(videoId), "Snoozed until \(until.formatted(.dateTime.day().month()))")
     }
 
     func unsnooze(_ videoId: String?) {

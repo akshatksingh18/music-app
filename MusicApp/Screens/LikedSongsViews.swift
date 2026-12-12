@@ -91,7 +91,7 @@ struct LikedSongsList: View {
 
     private func sorted(_ all: [MediaItem]) -> [MediaItem] {
         let query = filter.trimmingCharacters(in: .whitespaces)
-        let base = artist.map { library.library.liked(byArtist: $0) } ?? all
+        let base = artist.map { library.library.likedSongs(byArtist: $0, id: nil) } ?? all
         var found = query.isEmpty ? base : base.filter {
             $0.title.localizedCaseInsensitiveContains(query) || $0.artist.localizedCaseInsensitiveContains(query)
                 || $0.album.localizedCaseInsensitiveContains(query)

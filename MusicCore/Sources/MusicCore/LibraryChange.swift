@@ -1,7 +1,7 @@
 import Foundation
 
-/// A removal from the phone library that Undo can put back: unliking songs, taking songs out of
-/// a playlist, deleting a playlist. Each remembers where things were, and undoing puts back only
+/// A change to the phone library that Undo can take back: unliking songs, taking songs out of
+/// a playlist, deleting a playlist, hiding or snoozing a song. Each remembers where things were, and undoing puts back only
 /// what is still missing, so plays and other changes made since are kept.
 public enum LibraryChange: Equatable, Sendable {
     /// Songs unliked, with their places in liked songs (newest first).
@@ -10,6 +10,10 @@ public enum LibraryChange: Equatable, Sendable {
     case removedFromPlaylist(UUID, [Placed])
     /// A playlist deleted, with its place in the list of playlists.
     case deletedPlaylist(LocalPlaylist, at: Int)
+    /// A song hidden (Never play this song), by its video ID.
+    case hid(String)
+    /// A song snoozed, by its video ID.
+    case snoozed(String)
 
     public struct Placed: Equatable, Sendable {
         public var item: MediaItem
@@ -75,6 +79,10 @@ extension LocalLibrary {
         case .deletedPlaylist(let playlist, let index):
             guard !playlists.contains(where: { $0.id == playlist.id }) else { return }
             playlists.insert(playlist, at: min(index, playlists.count))
+        case .hid(let videoId):
+            hidden.removeAll { $0.videoId == videoId }
+        case .snoozed(let videoId):
+            unsnooze(videoId)
         }
     }
 }

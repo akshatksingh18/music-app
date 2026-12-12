@@ -108,7 +108,8 @@ struct CollectionView: View {
                     Text(page.artist).font(.headline).foregroundStyle(.secondary)
                 }
             }
-            Text([page.subtitle, page.detail].filter { !$0.isEmpty }.joined(separator: " · "))
+            let plays = page.kind == .album ? library.library.plays(ofAlbum: page.title, artist: page.artist, id: item.browseId) : 0
+            Text([page.subtitle, page.detail, plays > 0 ? "you played it \(plays)×" : ""].filter { !$0.isEmpty }.joined(separator: " · "))
                 .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
             HStack(spacing: 10) {
                 Button("Play", systemImage: "play.fill") { music.play(track: 0, of: page, browseId: item.browseId) }
@@ -228,11 +229,7 @@ struct ArtistView: View {
                         }
                     }
                     likedSongs(page)
-                    let played = library.library.history.filter { $0.item.artist == page.name }.count
-                    if played > 0 {
-                        Text("You played \(page.name) \(played) time\(played == 1 ? "" : "s") in the last \(LocalLibrary.historyDays) days.")
-                            .font(.footnote).foregroundStyle(.secondary).padding(.top, 20)
-                    }
+                    yourPlays(page)
                 } else if let problem {
                     LoadProblem(message: problem) { Task { await load() } }
                 } else {
@@ -269,6 +266,29 @@ struct ArtistView: View {
                     .font(.subheadline)
                     .padding(.vertical, 8)
             }
+        }
+    }
+
+    /// The artist's songs Akshat plays most (every month kept), and how often and since when.
+    @ViewBuilder
+    private func yourPlays(_ page: ArtistPage) -> some View {
+        let listening = library.library.listening(toArtist: page.name, id: item.browseId)
+        if !listening.isEmpty {
+            let songs = library.library.playable(listening.songs.map(\.item).filter { $0.videoId != nil })
+            if songs.count >= 2 {
+                let name = "\(page.name): you play most"
+                SectionHeader(title: "You play most") {
+                    Button("Play", systemImage: "play.fill") { music.play(list: songs, startingAt: 0, name: name) }
+                        .labelStyle(.iconOnly)
+                        .accessibilityLabel("Play the songs by \(page.name) you play most")
+                }
+                ForEach(Array(songs.prefix(5).enumerated()), id: \.offset) { index, song in
+                    ItemRow(item: song, isCurrent: false) { music.play(list: songs, startingAt: index, name: name) }
+                }
+            }
+            let since = listening.firstMonth.map { " since \(MonthSummary(month: $0).title)" } ?? ""
+            Text("You played \(page.name) \(listening.plays) time\(listening.plays == 1 ? "" : "s")\(since).")
+                .font(.footnote).foregroundStyle(.secondary).padding(.top, 20)
         }
     }
 

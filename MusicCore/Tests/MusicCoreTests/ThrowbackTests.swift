@@ -64,6 +64,6 @@ final class ThrowbackTests: XCTestCase {
                          song("4", artist: "Band B"), song("5", artist: "Band A"), song("6", artist: "Band B"),
                          song("7", artist: "Band B"), song("8", artist: "Solo")]
         XCTAssertEqual(library.likedArtists(), ["Band B", "Band A"], "most first, at least three each")
-        XCTAssertEqual(library.liked(byArtist: "Band A").compactMap(\.videoId), ["1", "3", "5"], "names matched loosely")
+        XCTAssertEqual(library.likedSongs(byArtist: "Band A", id: nil).compactMap(\.videoId), ["1", "3", "5"], "names matched loosely")
     }
 }
