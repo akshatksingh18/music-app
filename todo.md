@@ -120,7 +120,7 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 9 (built, build 42):** clean-up only. One find field (`FindField`, with
   Clear everywhere) for Liked songs, playlists, Downloads and album pages; one Show all button;
   one ▲/▼ change label for Your week, months and Home.
-- **Iteration 10 (building, build 43):** Discover, a weekly mix of songs new to Akshat
+- **Iteration 10 (built, build 43):** Discover, a weekly mix of songs new to Akshat
   (Spotify's Discover Weekly, from the radio requests already used); remove an artist's songs
   from the queue (YouTube Music's Ask Music queue edits); top 25 artists in Stats; the length
   of the queued songs, the phone list and Liked songs (Apple Music). Rejected: a landscape
