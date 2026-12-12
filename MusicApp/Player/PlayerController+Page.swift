@@ -126,7 +126,10 @@ extension PlayerController {
         if let item = new.item, item.videoId != lastRecordedVideoId, new.trackKey != lastRecordedTrackKey {
             lastRecordedVideoId = item.videoId
             lastRecordedTrackKey = new.trackKey
-            if let videoId = item.videoId { downloads.played(videoId) }
+            if let videoId = item.videoId {
+                downloads.played(videoId)
+                loadSkips(for: videoId)
+            }
             onTrackStarted?(item)
             // A long mix left part way carries on there (Resume's own place comes first).
             if settings.rememberLongPlaces, pendingSeek == nil, let videoId = item.videoId, let place = longPlaces.place(of: videoId) {

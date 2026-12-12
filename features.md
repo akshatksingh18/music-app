@@ -23,7 +23,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   between; the phone speaker or AirPlay never resumes it. **Long mixes carry on** (Settings, on
   by default): a track of 20 minutes or more starts again where it was left (the last 30 kept;
   played to its last minute, it starts over); in such tracks the player shows back 15 s and
-  forward 30 s.
+  forward 30 s. **Skip non-music parts** (Settings, on by default): music videos skip intros,
+  talking and other parts SponsorBlock users marked as non-music (`music_offtopic`), as play
+  runs into them; seeking into one plays it. Downloads are not skipped.
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing (WebKit's controls for the page; the app's own stay as a Tests comparison).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
@@ -204,7 +206,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - Notices for no internet connection (the page reloads itself when it returns) and for
   "YouTube Music did not load" with Try again.
 - **Settings:** account state, the page (for signing in), ad removal, keep-alive and
-  lock-screen switches with today's ad counts, Offline (offline mode, mobile data for downloads, keeping played songs, their limit, Remove all),
+  lock-screen switches with today's ad counts, skipping non-music parts, Offline (offline mode, mobile data for downloads, keeping played songs, their limit, Remove all),
   LRCLIB lyrics, library backup, and Tests and log.
 - **Tests panel:** songs started, ad data removed, ads detected and how they ended, the longest
   unbroken background play, keep-alive state, resumes, unmute fixes, watchdog presses, page
@@ -219,7 +221,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Phase 1, core** (built): own screens in a plain style, library on the phone. Mockups come
   first for screen changes, except where Akshat gives a free hand.
 - **Phase 2, extras Akshat picked:** mixes, Spotify import, LRCLIB lyrics (approved request:
-  title, artist, album and length only), stats with a weekly recap and streaks, App Intents and
+  title, artist, album and length only), SponsorBlock skips (approved request: a 4-character
+  hash prefix of the video ID only), stats with a weekly recap and streaks, App Intents and
   quick actions, Control Center controls (all built), and an Apple Watch remote (not built: a
   Watch target needs its own app slot; the Watch's Now Playing already shows the lock-screen
   controls).

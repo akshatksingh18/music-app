@@ -14,7 +14,7 @@ final class PlayerController {
     static let homeURL = URL(string: "https://music.youtube.com/")!
     /// Appended to WebKit's user agent so it reads exactly like Safari's.
     static let safariSuffix = "Version/26.0 Mobile/15E148 Safari/604.1"
-    static let scriptFiles = ["core", "adprune", "background", "api", "bridge", "adskip", "datasaver", "video"]
+    static let scriptFiles = ["core", "adprune", "background", "api", "bridge", "adskip", "datasaver", "video", "skips"]
     static let adScriptFiles: Set<String> = ["adprune", "adskip"]
     static let tickInterval: TimeInterval = 5
 
@@ -78,6 +78,9 @@ final class PlayerController {
     @ObservationIgnored var pageStoppedAt: Date?
     @ObservationIgnored var lastRecordedVideoId: String?
     @ObservationIgnored var lastRecordedTrackKey: String?
+    /// SponsorBlock's parts to skip, by video, for this session (`PlayerController+Skips`).
+    @ObservationIgnored var skipCache: [String: [SkipSegment]] = [:]
+    @ObservationIgnored var skipTask: Task<Void, Never>?
     @ObservationIgnored var restorePoint: RestorePoint?
     @ObservationIgnored var pendingRestore: RestorePoint?
     @ObservationIgnored var pendingSeek: (videoId: String, position: Double)?
@@ -233,6 +236,7 @@ final class PlayerController {
         settings.save()
         if old.ownLockScreen != newValue.ownLockScreen { applyLockScreenSetting() }
         if old.keepAlive != newValue.keepAlive { tick() }
+        if old.skipNonMusic != newValue.skipNonMusic { skipSettingChanged() }
         if old.downloadOnMobileData != newValue.downloadOnMobileData || old.offlineMode != newValue.offlineMode {
             downloader.conditionsChanged()
         }

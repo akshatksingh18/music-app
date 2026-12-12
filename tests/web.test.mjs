@@ -563,3 +563,49 @@ test('the data saver leaves the quality alone while the video shows', () => {
   `);
   assert.deepEqual(Array.from(result), [0, 1]);
 });
+
+test('skips: a part is skipped when play runs into it or the parts arrive early in it', () => {
+  const { result: skips } = load(['skips.js'], 'MusicAppSkips');
+  const parts = [{ start: 0, end: 15 }, { start: 100, end: 120 }];
+  assert.equal(skips.pick(parts, 0.2, null, new Set()), 0, 'intro, parts there from the start');
+  assert.equal(skips.pick(parts, 6, null, new Set()), 0, 'parts arrived 6 s in');
+  assert.equal(skips.pick(parts, 12, null, new Set()), -1, 'too late into the part');
+  assert.equal(skips.pick(parts, 100.2, 99.9, new Set()), 1, 'ran into it');
+  assert.equal(skips.pick(parts, 105, 40, new Set()), -1, 'seeked into it: plays');
+  assert.equal(skips.pick(parts, 106, 105.75, new Set()), -1, 'still playing the seeked part');
+  assert.equal(skips.pick(parts, 100.2, 99.9, new Set([1])), -1, 'skipped once already');
+  assert.equal(skips.pick(parts, 119.7, 119.4, new Set()), -1, 'nearly over');
+  assert.equal(skips.videoIdOf('https://music.youtube.com/watch?v=synthetic1&list=RD1'), 'synthetic1');
+  assert.equal(skips.videoIdOf('not a url'), null);
+  assert.deepEqual(JSON.parse(JSON.stringify(skips.clean([{ start: 1, end: 3 }, { start: 5, end: 4 }, null, { start: 'x', end: 2 }]))),
+    [{ start: 1, end: 3 }]);
+});
+
+test('skips: the page seeks past a part of the song playing only, and logs it', () => {
+  const { result: skips } = load(['skips.js'], 'MusicAppSkips');
+  const listeners = {};
+  const doc = {
+    querySelector: () => null,
+    addEventListener: (type, fn) => { listeners[type] = fn; },
+  };
+  const win = { document: doc, location: { href: 'https://music.youtube.com/watch?v=synthetic1' } };
+  const logs = [];
+  const api = { log: (text) => logs.push(text) };
+  skips.install(win, api);
+  const media = { currentTime: 0.5, duration: 200 };
+  const tick = (time) => { media.currentTime = time; listeners.timeupdate({ target: media }); return media.currentTime; };
+
+  assert.equal(tick(0.5), 0.5, 'no parts yet');
+  api.setSkips('synthetic1', [{ start: 0, end: 12 }, { start: 190, end: 260 }]);
+  assert.equal(tick(1), 12, 'intro skipped');
+  assert.equal(tick(12.25), 12.25);
+  assert.equal(tick(189.9), 189.9);
+  assert.equal(tick(190.1), 200, 'an outro past the end ends the song');
+  assert.equal(logs.length, 2);
+
+  win.location.href = 'https://music.youtube.com/watch?v=other00001';
+  assert.equal(tick(0.3), 0.3, 'another song: nothing skipped');
+  win.location.href = 'https://music.youtube.com/watch?v=synthetic1';
+  api.setSkips(null, []);
+  assert.equal(tick(0.4), 0.4, 'cleared');
+});

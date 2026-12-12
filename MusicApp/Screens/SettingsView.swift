@@ -73,13 +73,17 @@ struct SettingsView: View {
                 Text("Carry on long mixes where you left off")
                 Text("Tracks of 20 minutes or more")
             }
+            Toggle(isOn: binding(\.skipNonMusic)) {
+                Text("Skip non-music parts of videos")
+                Text("Intros and talking in music videos, as marked on SponsorBlock")
+            }
             Toggle("App's own lock-screen controls", isOn: binding(\.ownLockScreen))
             LabeledContent("Ads removed today", value: "\(today.removed)")
             LabeledContent("Ads that still started today", value: "\(today.played)")
         } header: {
             Text("Playback")
         } footer: {
-            Text("Changing ad removal reloads the page. Keep playing when locked runs silent audio so iOS keeps the app awake.")
+            Text("Changing ad removal reloads the page. Keep playing when locked runs silent audio so iOS keeps the app awake. Skipping asks SponsorBlock with only the first 4 characters of a scrambled form of each song's ID, no account or cookies.")
         }
     }
 

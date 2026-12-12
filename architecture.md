@@ -24,6 +24,7 @@
 │ │                 skipped or run to its end                 │ │
 │ │ datasaver.js    lowest video quality unless shown         │ │
 │ │ video.js        player Video view: only the video shows   │ │
+│ │ skips.js        seeks past SponsorBlock's non-music parts │ │
 │ │ offline.js      copies the audio pieces (Downloads)       │ │
 │ └───────────────────────────────────────────────────────────┘ │
 │ Hidden second WKWebView (same sign-in): downloads, with       │
@@ -100,7 +101,10 @@
   the phone library. Stats and Made for you are computed on the phone from history
   (`ListeningStats`, `Mixes`); each tab keeps a navigation path in `AppScreens`, so any menu
   can open a page.
-- **LRCLIB, the one request outside YouTube Music** (approved by Akshat for synced lyrics):
+- **SponsorBlock** (approved): `+Skips` asks `sponsor.ajay.app` by the video ID's SHA-256
+  4-character prefix (no cookies); `SponsorBlock` keeps the video's `music_offtopic` parts and
+  `skips.js` seeks past one when play runs into it.
+- **LRCLIB, approved for synced lyrics:**
   `LRCLIBClient` asks `lrclib.net/api/get` (title, artist, album, length), then `/api/search`,
   over an ephemeral session with no cookies; `MusicCore`'s `LRCLIB` builds the requests, cleans
   video titles and picks the best match (timed first, length within 4 s), and `SyncedLyrics`
@@ -138,15 +142,14 @@
 - **Discovery:** playlist suggestions are `next` requests with the seed song's radio
   (`RDAMVM<videoId>`), one per seed, merged by `PlaylistSuggestions`; new releases come from the
   followed artists' pages (`browse`, at most 15, one at a time, cached six hours) filtered by
-  the year in each album card's subtitle (`Releases`). Both use endpoints `api.js` already
-  allows.
+  the year in each album card's subtitle (`Releases`).
 - **Playback flow:** a list from the phone is a "phone list" in `UpNext` (it keeps
   the full list and the songs already played), so Previous steps back inside it, Shuffle
   shuffles what is left and Repeat all refills it at its end; other lists leave Previous,
   Shuffle and Repeat to the page. A play is recorded once per start after `ListenRule`
   (30 s, or half a short song), and every 10 s and on pause the position is saved as a
   `ResumePoint` (UserDefaults) for Resume. Lists that are played are noted as recent lists
-  for Jump back in; saved albums and playlists are `LocalLibrary.saved`.
+  for Jump back in.
 - **Artwork and connection:** `ArtworkLoader`: an `NSCache` of downsampled images (60 MB)
   over a 200 MB disk URL cache, no cookies, one request per URL at a time. `PlayerController` watches the
   connection (`NWPathMonitor`) and reloads the page when it returns after a load error.
@@ -170,18 +173,17 @@
   second `WKWebView` with the same sign-in, 320×240 behind the main page (WebKit may pause muted
   video it thinks invisible), with the main page's scripts, `offline.js` and `download.js`
   (`downloader: true`); the first song opens `watch?v=`, later ones use the page's `play`.
-  `download.js` mutes, asks for 16× (stepping down to 8, 4, 2, 1 when reset), re-presses play
-  and reports the end. Its own `OfflineTest` (`DownloadTakes/`) joins the pieces; a kept song
+  `download.js` mutes, asks for 16× (stepping down when reset) and reports the end. Its own `OfflineTest` (`DownloadTakes/`) joins the pieces; a kept song
   goes to Downloads, a failed take is tried once more, then listed as failed. The queue moves
   only in front, online, started, not in offline mode, not on an expensive path unless allowed,
   and with 1 GB free; otherwise the song goes back to the front. It retries after 45 s without
   progress and empties the page to `about:blank` when done.
-  Each download is a play on the spare account. A downloaded phone list records its songs
+  A downloaded phone list records its songs
   (`DownloadedLists`); each library save downloads songs added since. Smart downloads keep On
   repeat the same way (`Mixes.onRepeatListId`, recomputed from history). A
   download's lyrics (`songLyrics`) are saved beside it as JSON and read first, for offline.
-- **Offline mode:** `canStream` is false, so `MusicService.start` plays downloads from their
-  files, and `PlayerController.play` refuses the page (a downloaded song plays from its file).
+- **Offline mode:** `canStream` is false: `MusicService.start` plays downloads from their
+  files and `PlayerController.play` refuses the page.
 - **Data saver:** `datasaver.js` asks YouTube's player for `tiny` quality on each song, if it
   offers the calls; the first try logs whether it does. The Video view moves the web view into
   the player's artwork square (given back before the square leaves the window); `video.js`
@@ -261,10 +263,9 @@
 | `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page and parsing; `+Playing` (what to play and from where, Siri, sleep timer, the app's up-next), `+Discovery` (suggestions, releases, Spotify import), `+Downloads` (a list's songs to download, its download state) |
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
-| `MusicApp/Catalog/ArtworkLoader.swift` | Cached, downsampled artwork loading for every cover |
 | `MusicApp/Catalog/LRCLIBClient.swift` | The LRCLIB lyrics request (no cookies), behind the Settings switch |
 | `MusicApp/Screens/` | Components (screen state and routes, artwork, rows, cards, item menu), Home (recently played, made for you), Search (suggestions, moods, artist songs), Library (local playlists; the History page is hidden), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer, double-tap like) and mini player, CarMode, Lyrics (timed fill, full screen, per-song timing), Spotify import, Queue, Settings (library backup, automatic backup, Offline), SeeAll (a shelf in full), Downloads, DownloadControls (Download button, row marks, Downloading section), hidden songs, playlist covers |
-| `MusicApp/Player/PlayerController.swift` | Owns the web view, connection, keep-alive, watchdog and commands; `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads), `+Video` (the Video view, `PageHost`) |
+| `MusicApp/Player/PlayerController.swift` | Owns the web view, connection, keep-alive, watchdog and commands; `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads), `+Video` (the Video view, `PageHost`), `+Skips` (SponsorBlock) |
 | `MusicApp/Player/OfflineTest.swift` | Saving songs: joins the page's audio pieces into files, repackages and checks them, hands whole songs to Downloads (Tests shows each try) |
 | `MusicApp/Player/Downloads.swift` | The downloaded songs: files, artwork copies, storage limit, removal |
 | `MusicApp/Player/Downloader.swift` | The download queue and its hidden page: starts, watches, retries and hands over each song |
@@ -272,7 +273,7 @@
 | `Shared/RemoteIntents.swift` | Play/pause, next, previous and like actions for Siri, Shortcuts and the controls |
 | `MusicControls/MusicControls.swift` | The Control Center and lock-screen controls |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
-| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`, `AwayResume`; `Catalog` and `CatalogParser` (every YouTube Music response the app reads, `ShelfLink`, continuations; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` and `SpotifyHistory` (export files, song matching, history months); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions`; `ListenRule`, phone-list Previous/Shuffle/Repeat in `UpNext`, saved and recent lists, library search; `OfflineTake` and `MediaContainer`; `OfflineLibrary` (downloads, deletions over the limit), `DownloadedLists` (downloaded phone lists), `DownloadQueue`, `LibraryChange`, `LyricsShare`, `ReconnectResume`, `SleepCountdown`, `PlayCount`, `LikedMixes`, `SpreadShuffle`, `SmartShuffle`, `ListTools`, `LongPlaces`, `ListProgress`, `MonthSummary`, `YearSummary`, `IndicRomanizer`; `OpusRepackager` (WebM/Opus to CAF; synthetic fixture `opus-silence.webm`) |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: `PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `BackgroundRun`, `RestorePoint`, `SilentAudio`, `AwayResume`; `Catalog` and `CatalogParser` (every YouTube Music response the app reads, `ShelfLink`, continuations; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext`; `ListeningStats` and `Mixes`; `SyncedLyrics` (LRC, word stamps, line fill) and `LRCLIB` (requests and matching); `WeeklyRecap`; `SpotifyExport` and `SpotifyHistory` (export files, song matching, history months); `LibraryBackup` and `LocalLibrary.merge`; `Releases` and `PlaylistSuggestions`; `ListenRule`, phone-list Previous/Shuffle/Repeat in `UpNext`, saved and recent lists, library search; `OfflineTake` and `MediaContainer`; `OfflineLibrary` (downloads, deletions over the limit), `DownloadedLists` (downloaded phone lists), `DownloadQueue`, `LibraryChange`, `LyricsShare`, `ReconnectResume`, `SleepCountdown`, `PlayCount`, `LikedMixes`, `SpreadShuffle`, `SmartShuffle`, `SponsorBlock`, `ListTools`, `LongPlaces`, `ListProgress`, `MonthSummary`, `YearSummary`, `IndicRomanizer`; `OpusRepackager` (WebM/Opus to CAF; synthetic fixture `opus-silence.webm`) |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
 | `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |

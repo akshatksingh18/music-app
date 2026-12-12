@@ -139,6 +139,8 @@ struct TestSettings: Codable, Equatable {
     var resumeOnReconnect = true
     /// Tracks of 20 minutes or more (mixes, talks) carry on where they were left.
     var rememberLongPlaces = true
+    /// Music videos skip their intros and other non-music parts (SponsorBlock).
+    var skipNonMusic = true
 
     private static let key = "testSettings"
 
@@ -155,6 +157,7 @@ struct TestSettings: Codable, Equatable {
         offlineMode = try values.decodeIfPresent(Bool.self, forKey: .offlineMode) ?? false
         resumeOnReconnect = try values.decodeIfPresent(Bool.self, forKey: .resumeOnReconnect) ?? true
         rememberLongPlaces = try values.decodeIfPresent(Bool.self, forKey: .rememberLongPlaces) ?? true
+        skipNonMusic = try values.decodeIfPresent(Bool.self, forKey: .skipNonMusic) ?? true
     }
 
     static func load(from defaults: UserDefaults = .standard) -> TestSettings {

@@ -73,7 +73,8 @@ check gets a fix build before anything new.
   download a language once, then shows each line in English; import Spotify's StreamingHistory
   files: Stats → Months and Your 2025 fill in, and a month's Play top songs plays; Smart
   shuffle on Liked songs puts a marked suggestion after every three songs, + likes it; the
-  Recognize and play Shortcut (`setup.md`) plays a song heard nearby.
+  Recognize and play Shortcut (`setup.md`) plays a song heard nearby; a music video with a
+  marked intro (Video view) starts after it, and the log says SponsorBlock skipped it.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the
@@ -103,9 +104,8 @@ Music clients against `features.md`.
 - **No approval needed** (on the phone, or YouTube Music requests the app already makes):
   1. Experimental: Picture in Picture from the Video view; a wake-up alarm (AlarmKit) whose
      Open button plays a chosen playlist (the alarm sound itself cannot be a song).
-- **Needs Akshat's approval** (a new network request or dependency): skip the non-music parts
-  of music videos with SponsorBlock's `music_offtopic` segments (sends only a 4-character hash
-  prefix of the video ID); scrobbling to ListenBrainz or Last.fm; the phase 3 items in section 6.
+- **Needs Akshat's approval** (a new network request or dependency): scrobbling to
+  ListenBrainz or Last.fm; the phase 3 items in section 6.
 - **Checked and not possible here:** crossfade or AutoMix (one page player), loudness
   normalisation and EQ (fixed page volume), widgets, Live Activities and Watch (app slots),
   ShazamKit (its entitlement is not available to a free team, as far as reports show).
