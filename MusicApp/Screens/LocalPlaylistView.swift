@@ -232,21 +232,13 @@ struct LocalPlaylistView: View {
     }
 
     private func arranged(_ items: [MediaItem]) -> [MediaItem] {
-        let query = filter.trimmingCharacters(in: .whitespaces)
-        var found = query.isEmpty ? items : items.filter {
-            $0.title.localizedCaseInsensitiveContains(query) || $0.artist.localizedCaseInsensitiveContains(query)
-                || $0.album.localizedCaseInsensitiveContains(query)
-        }
+        var found = items.matching(filter)
         if downloadedOnly { found = found.filter { player.downloads.contains($0.videoId) } }
         switch order {
         case .custom: return found
         case .plays: return library.library.mostPlayedFirst(found)
-        case .title: return found.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-        case .artist:
-            return found.sorted {
-                let byArtist = $0.artist.localizedCaseInsensitiveCompare($1.artist)
-                return byArtist == .orderedSame ? $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending : byArtist == .orderedAscending
-            }
+        case .title: return found.sortedByTitle()
+        case .artist: return found.sortedByArtist()
         }
     }
 

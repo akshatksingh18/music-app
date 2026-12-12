@@ -84,3 +84,30 @@ extension LocalLibrary {
         return combined.id
     }
 }
+
+extension Array where Element == MediaItem {
+    /// The songs whose title, artist or album contains the query (all of them for an empty one).
+    public func matching(_ query: String) -> [MediaItem] {
+        let query = query.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return self }
+        return filter {
+            $0.title.localizedCaseInsensitiveContains(query) || $0.artist.localizedCaseInsensitiveContains(query)
+                || $0.album.localizedCaseInsensitiveContains(query)
+        }
+    }
+
+    public func sortedByTitle() -> [MediaItem] {
+        sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+    }
+
+    /// By artist, then title.
+    public func sortedByArtist() -> [MediaItem] { sortedBy(\.artist) }
+
+    /// By a text field (artist, album), then title.
+    public func sortedBy(_ key: KeyPath<MediaItem, String>) -> [MediaItem] {
+        sorted {
+            let compared = $0[keyPath: key].localizedCaseInsensitiveCompare($1[keyPath: key])
+            return compared == .orderedSame ? $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending : compared == .orderedAscending
+        }
+    }
+}

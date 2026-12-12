@@ -64,6 +64,13 @@ extension LocalLibrary {
         return ([whole] + parts).map(normalized).filter { !$0.isEmpty }
     }
 
+    /// Whether a song is by an artist (a normalized name, or the artist page `id`): among its
+    /// credited artists, so features count too.
+    static func isBy(_ item: MediaItem, artist wanted: String, id: String?) -> Bool {
+        if let id, item.artistId == id { return true }
+        return !wanted.isEmpty && artistNames(item.artist.isEmpty ? item.subtitle : item.artist).contains(wanted)
+    }
+
     /// The first credited artist of a song (or an artist's own name), as shown: what Don't play
     /// this artist hides.
     public static func mainArtist(of item: MediaItem) -> String {

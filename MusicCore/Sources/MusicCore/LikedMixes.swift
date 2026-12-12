@@ -58,10 +58,7 @@ extension LocalLibrary {
     public func likedSongs(byArtist name: String, id: String?) -> [MediaItem] {
         let wanted = Self.normalized(name)
         guard !wanted.isEmpty || id != nil else { return [] }
-        return liked.filter { song in
-            if let id, song.artistId == id { return true }
-            return !wanted.isEmpty && Self.artistNames(song.artist.isEmpty ? song.subtitle : song.artist).contains(wanted)
-        }
+        return liked.filter { Self.isBy($0, artist: wanted, id: id) }
     }
 }
 

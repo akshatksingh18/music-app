@@ -90,23 +90,14 @@ struct LikedSongsList: View {
     }
 
     private func sorted(_ all: [MediaItem]) -> [MediaItem] {
-        let query = filter.trimmingCharacters(in: .whitespaces)
-        let base = artist.map { library.library.likedSongs(byArtist: $0, id: nil) } ?? all
-        var found = query.isEmpty ? base : base.filter {
-            $0.title.localizedCaseInsensitiveContains(query) || $0.artist.localizedCaseInsensitiveContains(query)
-                || $0.album.localizedCaseInsensitiveContains(query)
-        }
+        var found = (artist.map { library.library.likedSongs(byArtist: $0, id: nil) } ?? all).matching(filter)
         if downloadedOnly { found = found.filter { player.downloads.contains($0.videoId) } }
         if notPlayedOnly { found = library.library.notPlayedYet(found) }
         switch order {
         case .recent: return found
         case .plays: return library.library.mostPlayedFirst(found)
-        case .title: return found.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-        case .artist:
-            return found.sorted {
-                let byArtist = $0.artist.localizedCaseInsensitiveCompare($1.artist)
-                return byArtist == .orderedSame ? $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending : byArtist == .orderedAscending
-            }
+        case .title: return found.sortedByTitle()
+        case .artist: return found.sortedByArtist()
         }
     }
 }

@@ -1,0 +1,149 @@
+import Foundation
+
+/// What plays after the current song, ahead of the page's own queue: songs Akshat queued,
+/// then the rest of a list from the phone (liked songs, a local playlist) that is playing.
+public struct UpNext: Codable, Equatable, Sendable {
+    /// "Play next" and "Add to queue", in order.
+    public private(set) var queued: [MediaItem] = []
+    /// The rest of the phone list playing, and its name.
+    public private(set) var context: [MediaItem] = []
+    public private(set) var contextName: String?
+    /// The whole phone list as it started (for Repeat all), in play order.
+    public private(set) var fullContext: [MediaItem] = []
+    /// Songs played before the current one while a phone list plays, oldest first (for Previous).
+    public private(set) var previous: [MediaItem] = []
+    /// The song playing, as last reported.
+    public private(set) var playing: MediaItem?
+    /// Songs smart shuffle mixed into the phone list (optional, so queues saved before it read).
+    var suggestedIds: Set<String>?
+
+    public static let previousLimit = 50
+
+    public init() {}
+
+    /// Whether a list from the phone is playing (the app, not the page, steps through it).
+    public var isPhoneList: Bool { contextName != nil }
+
+    /// The song to play instead of the page's next one, if any.
+    public var next: MediaItem? { queued.first ?? context.first }
+
+    public mutating func playNext(_ item: MediaItem) { queued.insert(item, at: 0) }
+    public mutating func add(_ item: MediaItem) { queued.append(item) }
+
+    /// The most songs queued at once (a long playlist added to the queue stops there).
+    public static let queueLimit = 500
+
+    /// A whole album or playlist after the song playing, in its order. Returns how many went in.
+    @discardableResult
+    public mutating func playNext(_ items: [MediaItem]) -> Int {
+        let songs = Array(items.filter { $0.videoId != nil }.prefix(max(Self.queueLimit - queued.count, 0)))
+        queued.insert(contentsOf: songs, at: 0)
+        return songs.count
+    }
+
+    /// A whole album or playlist at the end of the queue. Returns how many went in.
+    @discardableResult
+    public mutating func add(_ items: [MediaItem]) -> Int {
+        let songs = Array(items.filter { $0.videoId != nil }.prefix(max(Self.queueLimit - queued.count, 0)))
+        queued += songs
+        return songs.count
+    }
+
+    public mutating func removeQueued(at offsets: IndexSet) {
+        queued = queued.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
+    }
+
+    public mutating func moveQueued(from source: IndexSet, to destination: Int) {
+        let moving = source.sorted().map { queued[$0] }
+        var rest = queued.enumerated().filter { !source.contains($0.offset) }.map(\.element)
+        let before = source.filter { $0 < destination }.count
+        rest.insert(contentsOf: moving, at: min(max(destination - before, 0), rest.count))
+        queued = rest
+    }
+
+    public mutating func clearQueued() { queued = [] }
+
+    /// Moves the queued songs at these places to the front, keeping their order (Play next on
+    /// songs picked in the queue).
+    public mutating func moveQueuedToFront(_ offsets: IndexSet) {
+        let picked = offsets.sorted().filter { $0 < queued.count }.map { queued[$0] }
+        queued = picked + queued.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
+    }
+
+    /// Puts the queued songs in a random order (the phone list after them stays as it is).
+    public mutating func shuffleQueued<G: RandomNumberGenerator>(using generator: inout G) {
+        queued.shuffle(using: &generator)
+    }
+
+    /// Starts a phone list: the songs after the one starting now play next.
+    public mutating func startContext(_ items: [MediaItem], name: String, first: MediaItem? = nil) {
+        suggestedIds = nil
+        context = items
+        contextName = name
+        fullContext = (first.map { [$0] } ?? []) + items
+        previous = []
+        playing = nil
+    }
+
+    /// A page list (album, playlist, radio) took over: the phone list stops.
+    public mutating func endContext() {
+        context = []
+        contextName = nil
+        fullContext = []
+        previous = []
+    }
+
+    /// A song started: the one before it goes on the Previous stack.
+    public mutating func nowPlaying(_ item: MediaItem) {
+        guard item.videoId != playing?.videoId else { return }
+        if let playing, isPhoneList {
+            previous.append(playing)
+            if previous.count > Self.previousLimit { previous.removeFirst(previous.count - Self.previousLimit) }
+        }
+        playing = item
+    }
+
+    /// Previous in a phone list: the song before, with the current one put back at the front of
+    /// the list so Next returns to it. Nil when there is nothing before.
+    public mutating func stepBack() -> MediaItem? {
+        guard isPhoneList, let before = previous.popLast() else { return nil }
+        if let playing { context.insert(playing, at: 0) }
+        playing = nil
+        return before
+    }
+
+    /// Shuffles the rest of the phone list (Shuffle while one plays), artists spread apart.
+    public mutating func shuffleContext() {
+        context = SpreadShuffle.shuffled(context)
+    }
+
+    /// The rest of the phone list, rearranged (smart shuffle's suggestions mixed in).
+    mutating func replaceContext(_ items: [MediaItem]) { context = items }
+
+    /// Repeat all: when the phone list has run out, it starts again from its first song.
+    /// Returns whether it refilled.
+    @discardableResult
+    public mutating func loopIfFinished() -> Bool {
+        guard isPhoneList, context.isEmpty, !fullContext.isEmpty else { return false }
+        context = fullContext
+        return true
+    }
+
+    /// After a relaunch, Resume brings back the saved phone list and queue when the song it
+    /// resumes is the one that was playing. Returns whether it did.
+    @discardableResult
+    public mutating func restore(_ saved: UpNext, resuming videoId: String) -> Bool {
+        guard saved.playing?.videoId == videoId else { return false }
+        self = saved
+        return true
+    }
+
+    /// The page started `videoId` in place of its own next song: drops it from the front.
+    public mutating func started(_ videoId: String) {
+        if queued.first?.videoId == videoId {
+            queued.removeFirst()
+        } else if context.first?.videoId == videoId {
+            context.removeFirst()
+        }
+    }
+}

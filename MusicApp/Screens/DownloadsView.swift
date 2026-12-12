@@ -73,24 +73,12 @@ struct DownloadsView: View {
     }
 
     private var shown: [MediaItem] {
-        let query = filter.trimmingCharacters(in: .whitespaces)
-        let items = downloads.items
-        let found = query.isEmpty ? items : items.filter {
-            $0.title.localizedCaseInsensitiveContains(query) || $0.artist.localizedCaseInsensitiveContains(query)
-                || $0.album.localizedCaseInsensitiveContains(query)
-        }
-        let byTitle = { (a: MediaItem, b: MediaItem) in a.title.localizedCaseInsensitiveCompare(b.title) == .orderedAscending }
-        func by(_ key: KeyPath<MediaItem, String>) -> [MediaItem] {
-            found.sorted {
-                let compared = $0[keyPath: key].localizedCaseInsensitiveCompare($1[keyPath: key])
-                return compared == .orderedSame ? byTitle($0, $1) : compared == .orderedAscending
-            }
-        }
+        let found = downloads.items.matching(filter)
         switch order {
         case .recent: return found
-        case .title: return found.sorted(by: byTitle)
-        case .artist: return by(\.artist)
-        case .album: return by(\.album)
+        case .title: return found.sortedByTitle()
+        case .artist: return found.sortedBy(\.artist)
+        case .album: return found.sortedBy(\.album)
         }
     }
 

@@ -24,7 +24,7 @@ extension LocalLibrary {
         for month in listeningMonths(calendar: calendar) {
             let artistPlays = month.artists.first { Self.normalized($0.name) == wanted }?.plays ?? 0
             var songPlays = 0
-            for song in month.songs where Self.isBy(song.item, wanted: wanted, id: id) {
+            for song in month.songs where Self.isBy(song.item, artist: wanted, id: id) {
                 songs[song.item.videoId ?? song.item.id, default: MonthSummary.Song(item: song.item, plays: 0)].plays += song.plays
                 songPlays += song.plays
             }
@@ -37,11 +37,6 @@ extension LocalLibrary {
             .sorted { $0.plays != $1.plays ? $0.plays > $1.plays : $0.item.title < $1.item.title }
             .prefix(limit))
         return result
-    }
-
-    private static func isBy(_ item: MediaItem, wanted: String, id: String?) -> Bool {
-        if let id, item.artistId == id { return true }
-        return !wanted.isEmpty && artistNames(item.artist.isEmpty ? item.subtitle : item.artist).contains(wanted)
     }
 }
 

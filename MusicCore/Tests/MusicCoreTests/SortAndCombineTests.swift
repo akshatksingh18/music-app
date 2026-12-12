@@ -49,7 +49,18 @@ final class SortAndCombineTests: XCTestCase {
         XCTAssertEqual(ListeningStats(history: plays, days: 7, now: now).topSongs.count, 50)
     }
 
-    func testShufflingTheQueueKeepsItsSongs() {
+    func testFindAndSortSongs() {
+        let songs = [MediaItem(kind: .song, title: "beta", artist: "Zed", album: "One", videoId: "1"),
+                     MediaItem(kind: .song, title: "Alpha", artist: "zed", album: "Two", videoId: "2"),
+                     MediaItem(kind: .song, title: "Gamma", artist: "Amy", album: "One", videoId: "3")]
+        XCTAssertEqual(songs.matching(" one ").compactMap(\.videoId), ["1", "3"], "album matched, spaces ignored")
+        XCTAssertEqual(songs.matching("").count, 3)
+        XCTAssertEqual(songs.sortedByTitle().compactMap(\.videoId), ["2", "1", "3"])
+        XCTAssertEqual(songs.sortedByArtist().compactMap(\.videoId), ["3", "2", "1"], "same artist: by title")
+        XCTAssertEqual(songs.sortedBy(\.album).compactMap(\.videoId), ["1", "3", "2"])
+    }
+
+        func testShufflingTheQueueKeepsItsSongs() {
         var upNext = UpNext()
         _ = upNext.add((1...6).map { song("q\($0)") })
         var generator = SystemRandomNumberGenerator()

@@ -122,7 +122,10 @@ each benchmarked against leading music apps. This section is the roadmap.
   Music's play counts), Combine with another playlist (Spotify's Mix playlists), busiest weekday
   in Stats, Shuffle for the queued songs, Show all top songs (the top 50, as Play and Save had
   promised but the list kept 25).
-- **Iteration 6:** clean-up only.
+- **Iteration 6 (building, build 39):** clean-up only. `UpNext` in its own file (LocalLibrary
+  was near 500 lines); one is-by-artist check for liked songs and artist plays; one find and
+  sort for Liked songs, phone playlists and Downloads (`matching`, `sortedBy`).
+- **Iteration 7:** next feature batch.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
