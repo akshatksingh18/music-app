@@ -138,7 +138,10 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 14 (building, build 47):** phone playlist descriptions (Spotify and Apple Music),
   shown under the name, copied by Duplicate, found by Library search and added to Share song
   list. YouTube Music's newest additions (custom covers, Speed dial pins) are already here.
-- **Iteration 15:** clean-up only (no new features).
+- **Iteration 15 (clean-up, building, build 48):** Home's Made for you shelf and its cards in
+  their own file (`MadeForYou`), mix cards default to their first song's artwork, and the
+  shared list actions (picked songs, queue, save, an artist's top songs) in `ListActions`.
+- **Iteration 16:** next feature batch.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

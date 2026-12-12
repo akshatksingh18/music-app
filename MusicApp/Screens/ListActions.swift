@@ -55,3 +55,36 @@ struct QueueSongsButtons: View {
         }
     }
 }
+
+/// Play or shuffle the songs by an artist played most here (an artist row's long press).
+struct ArtistTopSongsButtons: View {
+    let name: String
+    let id: String?
+    @Environment(MusicService.self) private var music
+    @Environment(LibraryStore.self) private var library
+
+    var body: some View {
+        let songs = library.library.playable(library.library.listening(toArtist: name, id: id).songs.map(\.item)
+            .filter { $0.videoId != nil })
+        if !songs.isEmpty {
+            Button("Play your top \(songs.count)", systemImage: "play.fill") {
+                music.play(list: songs, startingAt: 0, name: "Your top songs: \(name)")
+            }
+            Button("Shuffle them", systemImage: "shuffle") { music.shuffle(list: songs, name: "Your top songs: \(name)") }
+        }
+    }
+}
+
+/// Saves a list of songs as a new phone playlist and says so.
+struct SaveAsPlaylistButton: View {
+    @Environment(LibraryStore.self) private var library
+    let name: String
+    let items: [MediaItem]
+
+    var body: some View {
+        Button("Save as playlist", systemImage: "text.badge.plus") {
+            library.createPlaylist(named: name, items: items)
+            library.notify("Saved \(MusicService.songs(items.count)) as \(name)")
+        }
+    }
+}

@@ -30,7 +30,7 @@ struct HomeView: View {
                 jumpBackIn
                 recentlyPlayed
                 yourWeek
-                madeForYou
+                MadeForYouShelf()
                 if !music.releases.isEmpty {
                     ShelfView(shelf: Shelf(title: "New from artists you follow", items: music.releases, style: .cards))
                 }
@@ -210,72 +210,6 @@ struct HomeView: View {
         }
     }
 
-    /// Lists made on the phone from what was played: a mix per top artist, On repeat, Rediscover.
-    @ViewBuilder
-    private var madeForYou: some View {
-        let history = library.library.history
-        let now = Date()
-        let radios = Mixes.artistRadios(history: history, now: now)
-        let onRepeat = Mixes.onRepeat(history: history, now: now)
-        let rediscover = Mixes.rediscover(history: history, now: now)
-        let timeMix = Mixes.forThisTime(history: history, now: now)
-        let forgotten = library.library.playable(Mixes.forgotten(liked: library.library.liked, history: history, now: now))
-        // Spotify Wrapped's Time Machine: this month one to five years back.
-        let yearsAgo = library.library.yearsAgo(now: now).map { ($0, library.library.playable($0.month.songs.map(\.item).filter { $0.videoId != nil })) }
-            .filter { $0.1.count >= 5 }
-        let recentlyLiked = library.library.playable(Mixes.recentlyLiked(library.library.liked))
-        let discover = library.library.playable(music.discover?.items ?? [])
-        if !radios.isEmpty || onRepeat.count >= 3 || rediscover.count >= 3 || timeMix != nil || forgotten.count >= 5
-            || !yearsAgo.isEmpty || recentlyLiked.count >= 5 || discover.count >= 5 {
-            SectionHeader("Made for you")
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
-                    if let timeMix {
-                        MixCard(title: timeMix.title, subtitle: "What you play around this time", artwork: timeMix.items.first?.artwork(size: 400), items: timeMix.items) {
-                            music.shuffle(list: timeMix.items, name: timeMix.title)
-                        }
-                    }
-                    if onRepeat.count >= 3 {
-                        MixCard(title: "On repeat", subtitle: "\(onRepeat.count) songs you play most", artwork: onRepeat.first?.artwork(size: 400), items: onRepeat) {
-                            music.play(list: onRepeat, startingAt: 0, name: "On repeat")
-                        }
-                    }
-                    if discover.count >= 5 {
-                        MixCard(title: "Discover", subtitle: "\(discover.count) songs new to you, this week", artwork: discover.first?.artwork(size: 400), items: discover) {
-                            music.play(list: discover, startingAt: 0, name: "Discover")
-                        }
-                    }
-                    if recentlyLiked.count >= 5 {
-                        MixCard(title: "Recently liked", subtitle: "Your \(recentlyLiked.count) newest likes", artwork: recentlyLiked.first?.artwork(size: 400), items: recentlyLiked) {
-                            music.play(list: recentlyLiked, startingAt: 0, name: "Recently liked")
-                        }
-                    }
-                    ForEach(radios) { radio in
-                        MixCard(title: radio.title, subtitle: radio.subtitle, artwork: radio.artwork(size: 400)) {
-                            music.play(radio, from: radio.title)
-                        }
-                    }
-                    if rediscover.count >= 3 {
-                        MixCard(title: "Rediscover", subtitle: "Played before, not lately", artwork: rediscover.first?.artwork(size: 400), items: rediscover) {
-                            music.shuffle(list: rediscover, name: "Rediscover")
-                        }
-                    }
-                    ForEach(yearsAgo, id: \.0.years) { entry in
-                        let (back, songs) = entry
-                        MixCard(title: back.title, subtitle: "Your top songs, \(back.month.title)", artwork: songs.first?.artwork(size: 400), items: songs) {
-                            music.play(list: songs, startingAt: 0, name: back.title)
-                        }
-                    }
-                    if forgotten.count >= 5 {
-                        MixCard(title: "Forgotten favourites", subtitle: "Liked, not played lately", artwork: forgotten.first?.artwork(size: 400), items: forgotten) {
-                            music.play(list: forgotten, startingAt: 0, name: "Forgotten favourites")
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     @ViewBuilder
     private var yourPlaylists: some View {
         let local = library.library.orderedPlaylists
@@ -356,47 +290,6 @@ struct ShelfView: View {
             music.play(list: shelf.items, startingAt: index, name: shelf.title)
         } else {
             screens.openOrPlay(item, music)
-        }
-    }
-}
-
-/// A list made on the phone: artwork with a play badge, title and what it is.
-struct MixCard: View {
-    let title: String
-    let subtitle: String
-    let artwork: URL?
-    /// The mix's songs, when known: a long press offers shuffle, queue and save.
-    var items: [MediaItem] = []
-    let action: () -> Void
-    @Environment(MusicService.self) private var music
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 4) {
-                Artwork(url: artwork, size: 140)
-                    .overlay(alignment: .bottomTrailing) {
-                        Image(systemName: "play.fill")
-                            .font(.footnote)
-                            .foregroundStyle(.white)
-                            .frame(width: 30, height: 30)
-                            .background(Color.appAccent, in: Circle())
-                            .padding(8)
-                            .accessibilityHidden(true)
-                    }
-                Text(title).font(.subheadline).lineLimit(1)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-            }
-            .frame(width: 140, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .contextMenu {
-            if !items.isEmpty {
-                Button("Play", systemImage: "play.fill", action: action)
-                Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: items, name: title) }
-                QueueSongsButtons(songs: items, name: title)
-                SaveAsPlaylistButton(name: title, items: items)
-            }
         }
     }
 }
