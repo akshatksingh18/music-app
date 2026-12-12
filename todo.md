@@ -105,26 +105,11 @@ check gets a fix build before anything new.
 Akshat's standing loop: batches of 5–8, every third iteration clean-up only (no new features),
 each benchmarked against leading music apps. This section is the roadmap.
 
-- **Iteration 1 (built, build 34):** Library search, playlist folders, pins (six albums,
-  playlists or artists), picking several queued songs, saved-album sort; after Spotify's 2026
-  folders and queue picking and Apple Music's pins.
-- **Iteration 2 (built, build 35):** Snooze a song for 30 days (Spotify), top albums in
-  Stats and an "A year ago" Home card (Replay, Wrapped), artist chips on Liked songs
-  (Spotify), playback speed 0.75–2× (Metrolist).
-- **Iteration 3 (built, build 36):** clean-up only. Library: one icon tile for its rows,
-  Hidden moved last, the Playlists tab's copy of the most-played artists left to the Artists
-  tab; Settings: ad counts moved from Playback to the tests section; one Save as playlist
-  button for Stats; the item menu and the Siri playback split into their own files.
-- **Iteration 4 (building, build 37):** You play most and plays since on artist pages, your
-  plays on album pages (Apple Music, Spotify artist stats), Undo after Never play and Snooze,
-  Played before in the queue (Spotify), and one liked-by-artist helper for chips and pages.
-- **Iteration 5 (built, build 38):** Most played sort for playlists and liked songs (Apple
-  Music's play counts), Combine with another playlist (Spotify's Mix playlists), busiest weekday
-  in Stats, Shuffle for the queued songs, Show all top songs (the top 50, as Play and Save had
-  promised but the list kept 25).
-- **Iteration 6 (built, build 39):** clean-up only. `UpNext` in its own file (LocalLibrary
-  was near 500 lines); one is-by-artist check for liked songs and artist plays; one find and
-  sort for Liked songs, phone playlists and Downloads (`matching`, `sortedBy`).
+- **Iterations 1–6 (built, builds 34–39):** benchmarked against Spotify's 2026 folders, queue
+  picking, bulk editing and Mix playlists, Apple Music's pins and play counts, Replay and
+  Wrapped, and Metrolist's speed; all of it is in `features.md`. Clean-ups (3, 6) shared the
+  icon tile, Save as playlist, song find and sort and the is-by-artist check, and split
+  `ItemActions`, `+Shortcuts` and `UpNext` into their own files.
 - **Iteration 7 (built, build 40):** Export listening history as CSV (Last.fm and Spotify
   data exports), Recently played sort for playlists and liked songs (Apple Music), each month's
   change on the month before in Stats, a Your week row on Home (Spotify's weekly recap).
