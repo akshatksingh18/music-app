@@ -44,6 +44,8 @@ public struct ListeningStats: Hashable, Sendable {
     public var busiestWeekday: Int?
     /// Different artists played in the period.
     public var artistCount = 0
+    /// The top artist's share of the plays, in percent, from 10 plays up.
+    public var topArtistShare: Int?
 
     public init() {}
 
@@ -82,6 +84,9 @@ public struct ListeningStats: Hashable, Sendable {
         var periodLibrary = LocalLibrary()
         periodLibrary.history = period
         topArtists = periodLibrary.topArtists(limit: 25)
+        if plays >= 10, let top = topArtists.first {
+            topArtistShare = Int((Double(top.plays) / Double(plays) * 100).rounded())
+        }
         artistCount = Set(period.map { $0.item.artist.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }).count
         if let most = hours.max(), most > 0 { busiestHour = hours.firstIndex(of: most) }
         if count >= 14, let most = weekdays.max(), most > 0 { busiestWeekday = weekdays.firstIndex(of: most).map { $0 + 1 } }
@@ -211,6 +216,16 @@ public enum Mixes {
             if result.count == limit { break }
         }
         return result
+    }
+}
+
+extension ListeningStats {
+    /// The artist's place among the top artists (1 is first), by main artist, so a song
+    /// credited "Amy & Zed" counts toward Amy's place; nil when not among them.
+    public func rank(ofArtist name: String) -> Int? {
+        let wanted = LocalLibrary.normalized(name)
+        guard !wanted.isEmpty else { return nil }
+        return topArtists.firstIndex { LocalLibrary.normalized(LocalLibrary.mainArtist(of: $0.sample)) == wanted }.map { $0 + 1 }
     }
 }
 

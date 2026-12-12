@@ -271,8 +271,14 @@ struct ArtistView: View {
                 }
             }
             let since = listening.firstMonth.map { " since \(MonthSummary(month: $0).title)" } ?? ""
-            Text("You played \(page.name) \(listening.plays) time\(listening.plays == 1 ? "" : "s")\(since).")
-                .font(.footnote).foregroundStyle(.secondary).padding(.top, 20)
+            let place = ListeningStats(history: library.library.history, days: 30, now: Date()).rank(ofArtist: page.name)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("You played \(page.name) \(listening.plays) time\(listening.plays == 1 ? "" : "s")\(since).")
+                if let place {
+                    Text(place == 1 ? "Your top artist over the last 30 days." : "Your number \(place) artist over the last 30 days.")
+                }
+            }
+            .font(.footnote).foregroundStyle(.secondary).padding(.top, 20)
         }
     }
 

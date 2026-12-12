@@ -23,6 +23,7 @@ struct StatsView: View {
     @State private var period: Period = .week
     @State private var showAllSongs = false
     @State private var showAllArtists = false
+    @State private var showAllNew = false
 
     var body: some View {
         let stats = ListeningStats(history: library.library.history, days: period.rawValue, now: Date())
@@ -43,6 +44,7 @@ struct StatsView: View {
                     chart(stats)
                     topSongs(stats)
                     topArtists(stats)
+                    newArtists
                     topAlbums(stats)
                 }
                 YearSection()
@@ -170,29 +172,53 @@ struct StatsView: View {
     @ViewBuilder
     private func topArtists(_ stats: ListeningStats) -> some View {
         SectionHeader("Top artists")
+        if let share = stats.topArtistShare, let top = stats.topArtists.first {
+            // Spotify Wrapped's Sound Status, as a plain number.
+            Text("\(top.name) is \(share)% of your plays.").font(.footnote).foregroundStyle(.secondary).padding(.bottom, 6)
+        }
         ForEach(Array(stats.topArtists.prefix(showAllArtists ? 25 : 5).enumerated()), id: \.element.id) { index, artist in
-            Button {
-                if let id = artist.sample.artistId {
-                    screens.open(.artist(MediaItem(kind: .artist, title: artist.name, browseId: id)))
-                } else {
-                    screens.open(.artistSongs(artist.name))
-                }
-            } label: {
-                HStack(spacing: 12) {
-                    Text("\(index + 1)").font(.callout.monospacedDigit()).foregroundStyle(.secondary).frame(width: 22)
-                    Artwork(url: artist.sample.thumbnail, size: 44, circle: true)
-                    Text(artist.name).lineLimit(1)
-                    Spacer()
-                    Text("\(artist.plays) plays").font(.footnote).foregroundStyle(.secondary)
-                }
-                .padding(.vertical, 4)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            artistRow(artist, place: index + 1)
         }
         if stats.topArtists.count > 5, !showAllArtists {
             ShowAllButton(count: stats.topArtists.count) { showAllArtists = true }
         }
+    }
+
+    /// Artists first heard in the period (none before it in history or any month kept).
+    @ViewBuilder
+    private var newArtists: some View {
+        let new = library.library.newArtists(days: period.rawValue, now: Date())
+        if !new.isEmpty {
+            SectionHeader("New to you")
+            ForEach(Array(new.prefix(showAllNew ? 25 : 5).enumerated()), id: \.element.id) { index, artist in
+                artistRow(artist, place: index + 1)
+            }
+            if new.count > 5, !showAllNew {
+                ShowAllButton(count: new.count) { showAllNew = true }
+            }
+        }
+    }
+
+    private func artistRow(_ artist: ArtistPlays, place: Int) -> some View {
+        Button {
+            if let id = artist.sample.artistId {
+                screens.open(.artist(MediaItem(kind: .artist, title: artist.name, browseId: id)))
+            } else {
+                screens.open(.artistSongs(artist.name))
+            }
+        } label: {
+            HStack(spacing: 12) {
+                Text("\(place)").font(.callout.monospacedDigit()).foregroundStyle(.secondary).frame(width: 22)
+                Artwork(url: artist.sample.thumbnail, size: 44, circle: true)
+                Text(artist.name).lineLimit(1)
+                Spacer()
+                Text(artist.plays == 1 ? "1 play" : "\(artist.plays) plays").font(.footnote).foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu { ArtistTopSongsButtons(name: artist.name, id: artist.sample.artistId) }
     }
 
     /// The albums played most: cards that open the album, or play its songs played here.
@@ -304,6 +330,25 @@ extension MonthSummary {
 }
 
 /// Saves a list of songs as a new phone playlist and says so.
+/// Play or shuffle the songs by an artist played most here (an artist row's long press).
+struct ArtistTopSongsButtons: View {
+    let name: String
+    let id: String?
+    @Environment(MusicService.self) private var music
+    @Environment(LibraryStore.self) private var library
+
+    var body: some View {
+        let songs = library.library.playable(library.library.listening(toArtist: name, id: id).songs.map(\.item)
+            .filter { $0.videoId != nil })
+        if !songs.isEmpty {
+            Button("Play your top \(songs.count)", systemImage: "play.fill") {
+                music.play(list: songs, startingAt: 0, name: "Your top songs: \(name)")
+            }
+            Button("Shuffle them", systemImage: "shuffle") { music.shuffle(list: songs, name: "Your top songs: \(name)") }
+        }
+    }
+}
+
 struct SaveAsPlaylistButton: View {
     @Environment(LibraryStore.self) private var library
     let name: String

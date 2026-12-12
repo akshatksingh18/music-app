@@ -268,16 +268,7 @@ struct LibraryView: View {
                 }
             }
             .buttonStyle(.plain)
-            .contextMenu {
-                // Their songs played most here (history and past months), as a list.
-                let songs = library.library.playable(library.library.listening(toArtist: artist.name, id: artist.sample.artistId).songs.map(\.item))
-                if !songs.isEmpty {
-                    Button("Play your top \(songs.count)", systemImage: "play.fill") {
-                        music.play(list: songs, startingAt: 0, name: "Your top songs: \(artist.name)")
-                    }
-                    Button("Shuffle them", systemImage: "shuffle") { music.shuffle(list: songs, name: "Your top songs: \(artist.name)") }
-                }
-            }
+            .contextMenu { ArtistTopSongsButtons(name: artist.name, id: artist.sample.artistId) }
         }
     }
 

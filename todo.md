@@ -125,13 +125,17 @@ each benchmarked against leading music apps. This section is the roadmap.
   from the queue (YouTube Music's Ask Music queue edits); top 25 artists in Stats; the length
   of the queued songs, the phone list and Liked songs (Apple Music). Rejected: a landscape
   player (iOS 27 Apple Music; the app is portrait-only and has no visual check here).
-- **Iteration 11 (building, build 45):** a mix card's long press (shuffle, queue, save, as
+- **Iteration 11 (built, build 45):** a mix card's long press (shuffle, queue, save, as
   Spotify's and Apple Music's cards), Undo after clearing the queue or removing an artist from
   it, followed artists by name, an artist's top songs from Library, and Liked songs' length.
-- **Iteration 12 (clean-up, building, build 45):** shared Play next and Add to queue buttons
+- **Iteration 12 (clean-up, built, build 45):** shared Play next and Add to queue buttons
   for several songs, "1 song" instead of "1 songs" in counts, queue and length tests filed with
   their subjects.
-- **Iteration 13:** next feature batch.
+- **Iteration 13 (building, build 46):** from Spotify Wrapped 2026: the top artist's share of
+  plays (Sound Status) and 2 to 5 years ago cards (Time Machine); artists new to you per Stats
+  period; the artist's 30-day rank on their page (Apple Music's artist pages); top songs from a
+  Stats artist's long press. Rejected: Audio Twin, Prompted Playlist (social or AI).
+- **Iteration 14:** next feature batch; iteration 15 is clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

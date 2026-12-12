@@ -220,12 +220,13 @@ struct HomeView: View {
         let rediscover = Mixes.rediscover(history: history, now: now)
         let timeMix = Mixes.forThisTime(history: history, now: now)
         let forgotten = library.library.playable(Mixes.forgotten(liked: library.library.liked, history: history, now: now))
-        let yearAgo = library.library.yearAgo(now: now)
+        // Spotify Wrapped's Time Machine: this month one to five years back.
+        let yearsAgo = library.library.yearsAgo(now: now).map { ($0, library.library.playable($0.month.songs.map(\.item).filter { $0.videoId != nil })) }
+            .filter { $0.1.count >= 5 }
         let recentlyLiked = library.library.playable(Mixes.recentlyLiked(library.library.liked))
         let discover = library.library.playable(music.discover?.items ?? [])
-        let yearAgoSongs = library.library.playable((yearAgo?.songs ?? []).map(\.item).filter { $0.videoId != nil })
         if !radios.isEmpty || onRepeat.count >= 3 || rediscover.count >= 3 || timeMix != nil || forgotten.count >= 5
-            || yearAgoSongs.count >= 5 || recentlyLiked.count >= 5 || discover.count >= 5 {
+            || !yearsAgo.isEmpty || recentlyLiked.count >= 5 || discover.count >= 5 {
             SectionHeader("Made for you")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
@@ -259,10 +260,10 @@ struct HomeView: View {
                             music.shuffle(list: rediscover, name: "Rediscover")
                         }
                     }
-                    if yearAgoSongs.count >= 5, let month = yearAgo {
-                        let title = "A year ago"
-                        MixCard(title: title, subtitle: "Your top songs, \(month.title)", artwork: yearAgoSongs.first?.artwork(size: 400), items: yearAgoSongs) {
-                            music.play(list: yearAgoSongs, startingAt: 0, name: title)
+                    ForEach(yearsAgo, id: \.0.years) { entry in
+                        let (back, songs) = entry
+                        MixCard(title: back.title, subtitle: "Your top songs, \(back.month.title)", artwork: songs.first?.artwork(size: 400), items: songs) {
+                            music.play(list: songs, startingAt: 0, name: back.title)
                         }
                     }
                     if forgotten.count >= 5 {

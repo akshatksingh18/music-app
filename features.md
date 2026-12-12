@@ -10,14 +10,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   playing it resumes the last song where it stopped, from the start if within 8 s of the end).
 - **Ads removed** in four layers (`architecture.md`), switchable for comparison.
 - **Data saver:** the page's player is asked for its lowest video quality while the video is
-  not shown (audio is unaffected).
-- **Speed** (player menu): 0.75× to 2×, kept.
-- **Video view:** the player's Video button shows the song's video playing in place of the
-  artwork (about 480p; remembered between openings; not over lyrics or for a download).
-- **Plays on locked, in other apps or through a quick app switch:** undoes pauses and
-  mutes the page did not ask for, keeps the app running with a silent loop, presses play when music stops on its own, and
-  reopens the last song where it was if iOS ends the page. Pauses for headphones out, calls
-  that do not resume, and Akshat's own pauses. **Resume on
+  not shown.
+- **Speed** (player menu): 0.75–2×, kept.
+- **Video view:** the player's Video button shows the song's video in place of the artwork
+  (about 480p; remembered; not over lyrics or for a download).
+- **Plays locked, in other apps or through a quick app switch:** undoes pauses and
+  mutes the page did not ask for, keeps the app running with a silent loop, presses play when
+  music stops on its own, and reopens the last song if iOS ends the page. Pauses for headphones out, calls
+  that do not resume, and his own pauses. **Resume on
   reconnect** (Settings, on by default): music paused by headphones, Bluetooth or the car going
   away plays again when they come back within 10 minutes, unless he pressed play or pause
   between; the phone speaker or AirPlay never resumes it. **Long mixes carry on** (Settings, on
@@ -112,8 +112,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist, Rediscover,
   a time-of-day mix (Morning, Afternoon, Evening or Late night: songs played around this hour
   in the last 30 days), and Forgotten favourites (liked songs not played in 30 days, leaving out
-  the 20 liked last, in a new order each day; also a Siri mix); A year ago: this month's top
-  songs last year; Recently liked (the newest 25, once there are more); Discover (weekly: radios
+  the 20 liked last, in a new order each day; also a Siri mix); A year ago (and 2 to 5 years ago):
+  this month's top songs then; Recently liked (the newest 25, once there are more); Discover (weekly: radios
   of three top songs, without songs played or liked before). A card's long press: shuffle,
   queue or save it.
 - **Search:** suggestions while typing (searches, then songs, artists and lists), recent
@@ -129,7 +129,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   playing it plays the list), Add songs to playlist (or a new playlist named after it) and Like
   all songs; a short notice at the bottom confirms each.
 - **Artist pages:** photo, Shuffle and Mix, top five songs (All opens the full list), albums,
-  singles, videos, similar artists, your liked songs by them (Download, Shuffle, Show all), You play most, plays since,
+  singles, videos, similar artists, your liked songs by them (Download, Shuffle, Show all), You play most, plays since, rank over 30 days,
   and Follow (followed artists come first in
   Library → Artists and feed Home's new releases).
 - **See all** on shelves (Home, moods, artist and album pages): YouTube Music's own "More" page
@@ -140,7 +140,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Library (on the phone)
 
-- **Liked songs:** length, artist chips (three or more liked songs), search and sort (most or recently played too); its
+- **Liked songs:** length, artist chips (3+ liked songs), search and sort (most or recently played too); its
   sort menu also has Select songs (as a playlist's Edit; remove unlikes with Undo), Share song list, Remove duplicates and Not played
   yet (songs with no play in history or any month, such as Spotify imports).
 - **Continue:** liked songs or a phone playlist played part way shows Continue: <song>
@@ -166,13 +166,13 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Export listening history shares them as CSV; Clear listening history clears them and the
   months (asks first).
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;
-  the artists played most and the ones followed.
+  the artists played most (long press: your top songs) and the ones followed.
 - **Your stats:** minutes, plays, streak, artists, a bar per day, the listening clock (plays
-  per hour; busiest weekday over 30 or 90 days), top songs and artists (Show all), albums for 7,
+  per hour; busiest weekday over 30 or 90 days), top songs and artists (Show all; top artist's share; long press: top songs), new artists, albums for 7,
   30 or 90 days (play, shuffle or save the top 50 songs), and Your week (minutes
-  against last week, top song and artist, artists new this week, streak; also a Home row). **Months** keep
+  against last week, top song and artist, new artists, streak; also a Home row). **Months** keep
   listening past the 90 days: plays leaving the history fold into their month (plays, minutes,
-  top 50 songs, top 20 artists; in backups); each month shows its change on the month before and plays or saves its top songs. **Your
+  top 50 songs, top 20 artists; in backups); each month shows its change and plays or saves its top songs. **Your
   year** adds a year's months up (minutes, plays, top five songs and artists, biggest month;
   earlier years from a menu), plays or saves its top songs and shares a card image.
 - **Import from Spotify** (Library → +): pick `YourLibrary.json` and the `Playlist…json` files

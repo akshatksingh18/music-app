@@ -36,14 +36,6 @@ public struct AlbumPlays: Hashable, Sendable, Identifiable {
 }
 
 extension LocalLibrary {
-    /// This month a year ago, when it has songs (the app's own months or a Spotify import):
-    /// Home's "A year ago" card.
-    public func yearAgo(now: Date, calendar: Calendar = .current) -> MonthSummary? {
-        guard let then = calendar.date(byAdding: .year, value: -1, to: now) else { return nil }
-        let key = MonthSummary.key(of: then, calendar: calendar)
-        return listeningMonths(calendar: calendar).first { $0.month == key && !$0.songs.isEmpty }
-    }
-
     /// The artists with the most liked songs (at least `minimum` each), most first: Liked
     /// songs' artist chips.
     public func likedArtists(limit: Int = 8, minimum: Int = 3) -> [String] {

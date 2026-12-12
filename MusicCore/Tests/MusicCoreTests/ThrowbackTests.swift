@@ -47,7 +47,7 @@ final class ThrowbackTests: XCTestCase {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
         var library = LocalLibrary()
-        XCTAssertNil(library.yearAgo(now: now, calendar: calendar))
+        XCTAssertTrue(library.yearsAgo(now: now, maxYears: 1, calendar: calendar).isEmpty)
         let then = calendar.date(byAdding: .year, value: -1, to: now)!
         var month = MonthSummary(month: MonthSummary.key(of: then, calendar: calendar))
         month.add([Play(item: song("old"), at: then)])
@@ -55,7 +55,7 @@ final class ThrowbackTests: XCTestCase {
         var other = MonthSummary(month: MonthSummary.key(of: calendar.date(byAdding: .month, value: -13, to: now)!, calendar: calendar))
         other.add([Play(item: song("older"), at: then)])
         library.months = [other]
-        XCTAssertEqual(library.yearAgo(now: now, calendar: calendar)?.songs.map(\.item.videoId), ["old"])
+        XCTAssertEqual(library.yearsAgo(now: now, maxYears: 1, calendar: calendar).first?.month.songs.map(\.item.videoId), ["old"])
     }
 
     func testLikedArtistChipsNeedThreeSongs() {
