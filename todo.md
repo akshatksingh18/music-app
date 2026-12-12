@@ -131,7 +131,7 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 12 (clean-up, built, build 45):** shared Play next and Add to queue buttons
   for several songs, "1 song" instead of "1 songs" in counts, queue and length tests filed with
   their subjects.
-- **Iteration 13 (building, build 46):** from Spotify Wrapped 2026: the top artist's share of
+- **Iteration 13 (built, build 46):** from Spotify Wrapped 2026: the top artist's share of
   plays (Sound Status) and 2 to 5 years ago cards (Time Machine); artists new to you per Stats
   period; the artist's 30-day rank on their page (Apple Music's artist pages); top songs from a
   Stats artist's long press. Rejected: Audio Twin, Prompted Playlist (social or AI).
