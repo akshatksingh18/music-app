@@ -20,7 +20,7 @@ enum QuickActions {
         }
         if !library.library.liked.isEmpty {
             items.append(UIApplicationShortcutItem(type: Kind.liked.rawValue, localizedTitle: "Shuffle liked songs",
-                                                   localizedSubtitle: "\(library.library.liked.count) songs",
+                                                   localizedSubtitle: MusicService.songs(library.library.liked.count),
                                                    icon: UIApplicationShortcutIcon(systemImageName: "heart.fill")))
         }
         if library.library.history.count >= 10 {

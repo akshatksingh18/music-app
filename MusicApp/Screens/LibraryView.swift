@@ -102,14 +102,14 @@ struct LibraryView: View {
             .buttonStyle(.plain)
         }
         Button { section = .songs } label: {
-            LibraryRow(title: "Liked songs", subtitle: "\(library.library.liked.count) songs · on this phone") {
+            LibraryRow(title: "Liked songs", subtitle: "\(MusicService.songs(library.library.liked.count)) · on this phone") {
                 IconTile(systemName: "heart.fill", filled: true)
             }
         }
         .buttonStyle(.plain)
         NavigationLink(value: Route.downloads) {
             let waiting = player.downloader.queue.count + (player.downloader.current == nil ? 0 : 1)
-            LibraryRow(title: "Downloads", subtitle: "\(player.downloads.songs.count) songs · "
+            LibraryRow(title: "Downloads", subtitle: "\(MusicService.songs(player.downloads.songs.count)) · "
                 + (waiting > 0 ? "\(waiting) downloading" : "plays with no connection")) {
                 IconTile(systemName: "arrow.down.circle")
             }
@@ -227,7 +227,7 @@ struct LibraryView: View {
     private var artists: some View {
         let top = library.library.topArtists(limit: 50)
         let followed = followedByName
-            ? library.library.followed.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+            ? library.library.followed.sortedByTitle()
             : library.library.followed
         if !followed.isEmpty {
             SectionHeader("Following") {

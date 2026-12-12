@@ -56,7 +56,7 @@ struct PhonePlaylistRow: View {
 
     var body: some View {
         NavigationLink(value: Route.localPlaylist(playlist.id)) {
-            LibraryRow(title: playlist.name, subtitle: (playlist.pinned ? "Pinned · " : "") + "\(playlist.items.count) songs · your playlist") {
+            LibraryRow(title: playlist.name, subtitle: (playlist.pinned ? "Pinned · " : "") + "\(MusicService.songs(playlist.items.count)) · your playlist") {
                 PlaylistCover(items: playlist.items, cover: playlist.cover, size: 56)
             }
         }
@@ -177,7 +177,7 @@ struct LibrarySearchView: View {
                 Section("Your playlists") {
                     ForEach(results.playlists) { playlist in
                         NavigationLink(value: Route.localPlaylist(playlist.id)) {
-                            LibraryRow(title: playlist.name, subtitle: (playlist.folder.map { "In \($0) · " } ?? "") + "\(playlist.items.count) songs") {
+                            LibraryRow(title: playlist.name, subtitle: (playlist.folder.map { "In \($0) · " } ?? "") + "\(MusicService.songs(playlist.items.count))") {
                                 PlaylistCover(items: playlist.items, cover: playlist.cover, size: 48)
                             }
                         }

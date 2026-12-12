@@ -189,7 +189,7 @@ struct SearchView: View {
                         PlaylistCover(items: playlist.items, cover: playlist.cover, size: 48)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(playlist.name).lineLimit(1)
-                            Text("Your playlist · \(playlist.items.count) songs").font(.footnote).foregroundStyle(.secondary)
+                            Text("Your playlist · \(MusicService.songs(playlist.items.count))").font(.footnote).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 0)
                     }

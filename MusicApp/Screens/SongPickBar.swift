@@ -11,7 +11,6 @@ struct SongPickBar: View {
     var playlistId: UUID?
     let removeLabel: String
     let remove: () -> Void
-    @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
 
     var body: some View {
@@ -20,12 +19,7 @@ struct SongPickBar: View {
                 .font(.subheadline.bold())
             Spacer()
             Group {
-                Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") {
-                    music.queue(songs: picked, name: name, next: true)
-                }
-                Button("Add to queue", systemImage: "text.append") {
-                    music.queue(songs: picked, name: name, next: false)
-                }
+                QueueSongsButtons(songs: picked, name: name)
                 Menu("Add to playlist", systemImage: "text.badge.plus") {
                     ForEach(library.library.orderedPlaylists.filter { $0.id != playlistId }) { other in
                         Button(other.name) {
@@ -42,5 +36,22 @@ struct SongPickBar: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(.bar)
+    }
+}
+
+/// Play next and Add to queue for several songs (picked songs, a mix card's long press).
+struct QueueSongsButtons: View {
+    let songs: [MediaItem]
+    /// The list's name, for the queue.
+    let name: String
+    @Environment(MusicService.self) private var music
+
+    var body: some View {
+        Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") {
+            music.queue(songs: songs, name: name, next: true)
+        }
+        Button("Add to queue", systemImage: "text.append") {
+            music.queue(songs: songs, name: name, next: false)
+        }
     }
 }

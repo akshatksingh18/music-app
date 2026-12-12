@@ -24,7 +24,7 @@ struct DownloadsStorageView: View {
         let stale = unplayed
         List {
             Section {
-                LabeledContent("Downloads", value: "\(downloads.songs.count) songs · \(DownloadsView.size(downloads.totalBytes))")
+                LabeledContent("Downloads", value: "\(MusicService.songs(downloads.songs.count)) · \(DownloadsView.size(downloads.totalBytes))")
                 if let free = Downloads.freeBytes {
                     LabeledContent("Free on this phone", value: DownloadsView.size(Int(free)))
                 }

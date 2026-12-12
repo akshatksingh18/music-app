@@ -287,7 +287,7 @@ struct HomeView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 PlaylistCover(items: playlist.items, cover: playlist.cover, size: 120)
                                 Text(playlist.name).font(.subheadline).lineLimit(1)
-                                Text("\(playlist.items.count) songs").font(.caption).foregroundStyle(.secondary)
+                                Text(MusicService.songs(playlist.items.count)).font(.caption).foregroundStyle(.secondary)
                             }
                             .frame(width: 120, alignment: .leading)
                         }
@@ -393,10 +393,7 @@ struct MixCard: View {
             if !items.isEmpty {
                 Button("Play", systemImage: "play.fill", action: action)
                 Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: items, name: title) }
-                Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") {
-                    music.queue(songs: items, name: title, next: true)
-                }
-                Button("Add to queue", systemImage: "text.append") { music.queue(songs: items, name: title, next: false) }
+                QueueSongsButtons(songs: items, name: title)
                 SaveAsPlaylistButton(name: title, items: items)
             }
         }

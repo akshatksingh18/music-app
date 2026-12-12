@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import MusicCore
 
-/// Discover's seeds and exclusions, and taking an artist out of the queue.
+/// Discover's seeds, week key and the songs it leaves out.
 final class DiscoverTests: XCTestCase {
     private func song(_ id: String, artist: String = "Test Artist") -> MediaItem {
         MediaItem(kind: .song, title: "Song \(id)", artist: artist, videoId: id, duration: 180)
@@ -43,47 +43,5 @@ final class DiscoverTests: XCTestCase {
         month.add([Play(item: song("m"), at: Date(timeIntervalSince1970: 0))])
         library.months = [month]
         XCTAssertEqual(library.knownSongIds, ["h", "l", "m"])
-    }
-
-    func testRemoveQueuedByArtist() {
-        var upNext = UpNext()
-        _ = upNext.add([song("1", artist: "Amy"), song("2", artist: "Zed"), song("3", artist: "amy & Zed")])
-        XCTAssertEqual(upNext.removeQueued(byArtist: "Amy"), 2, "a credit list counts its main artist")
-        XCTAssertEqual(upNext.queued.compactMap(\.videoId), ["2"])
-    }
-}
-
-final class LengthSummaryTests: XCTestCase {
-    func testLengthSummary() {
-        let songs = [MediaItem(kind: .song, title: "A", videoId: "a", duration: 2_400),
-                     MediaItem(kind: .song, title: "B", videoId: "b", duration: 1_500),
-                     MediaItem(kind: .song, title: "C", videoId: "c")]
-        XCTAssertEqual(songs.lengthSummary, "3 songs · 1 h 5 min")
-        XCTAssertEqual(Array(songs.prefix(1)).lengthSummary, "1 song · 40 min")
-    }
-}
-
-final class QueueUndoTests: XCTestCase {
-    private func song(_ id: String, artist: String = "Amy") -> MediaItem {
-        MediaItem(kind: .song, title: "Song \(id)", artist: artist, videoId: id)
-    }
-
-    func testRestoreAfterClearKeepsSongsQueuedSince() {
-        var upNext = UpNext()
-        _ = upNext.add([song("1"), song("2")])
-        let earlier = upNext.queued
-        upNext.clearQueued()
-        _ = upNext.add([song("3")])
-        upNext.restoreQueued(earlier)
-        XCTAssertEqual(upNext.queued.compactMap(\.videoId), ["1", "2", "3"])
-    }
-
-    func testRestoreAfterRemovingAnArtistPutsTheOrderBack() {
-        var upNext = UpNext()
-        _ = upNext.add([song("1"), song("2", artist: "Zed"), song("3")])
-        let earlier = upNext.queued
-        upNext.removeQueued(byArtist: "Amy")
-        upNext.restoreQueued(earlier)
-        XCTAssertEqual(upNext.queued.compactMap(\.videoId), ["1", "2", "3"])
     }
 }

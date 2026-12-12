@@ -128,7 +128,10 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 11 (building, build 44):** a mix card's long press (shuffle, queue, save, as
   Spotify's and Apple Music's cards), Undo after clearing the queue or removing an artist from
   it, followed artists by name, an artist's top songs from Library, and Liked songs' length.
-- **Iteration 12:** clean-up only (no new features).
+- **Iteration 12 (clean-up, building, build 45):** shared Play next and Add to queue buttons
+  for several songs, "1 song" instead of "1 songs" in counts, queue and length tests filed with
+  their subjects.
+- **Iteration 13:** next feature batch.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

@@ -99,7 +99,7 @@ final class LibraryStore {
     private func removalMessage(_ change: LibraryChange?, from id: UUID) -> String {
         let name = playlist(id)?.name ?? "the playlist"
         guard case .removedFromPlaylist(_, let placed) = change, placed.count > 1 else { return "Removed from \(name)" }
-        return "Removed \(placed.count) songs from \(name)"
+        return "Removed \(MusicService.songs(placed.count)) from \(name)"
     }
 
     func recordPlay(_ item: MediaItem) {

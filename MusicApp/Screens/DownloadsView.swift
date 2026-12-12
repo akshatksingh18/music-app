@@ -119,7 +119,7 @@ struct OfflineSection: View {
                     Text(DownloadsView.size(megabytes * 1_000_000)).tag(megabytes)
                 }
             }
-            LabeledContent("Downloaded", value: "\(downloads.songs.count) songs · \(DownloadsView.size(downloads.totalBytes))")
+            LabeledContent("Downloaded", value: "\(MusicService.songs(downloads.songs.count)) · \(DownloadsView.size(downloads.totalBytes))")
             if !downloads.songs.isEmpty {
                 Button("Remove all downloads", role: .destructive) { confirmRemove = true }
                     .confirmationDialog("Remove all \(downloads.songs.count) downloads from this phone?", isPresented: $confirmRemove, titleVisibility: .visible) {
