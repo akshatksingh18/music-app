@@ -135,7 +135,7 @@ each benchmarked against leading music apps. This section is the roadmap.
   plays (Sound Status) and 2 to 5 years ago cards (Time Machine); artists new to you per Stats
   period; the artist's 30-day rank on their page (Apple Music's artist pages); top songs from a
   Stats artist's long press. Rejected: Audio Twin, Prompted Playlist (social or AI).
-- **Iteration 14 (building, build 47):** phone playlist descriptions (Spotify and Apple Music),
+- **Iteration 14 (built, build 47):** phone playlist descriptions (Spotify and Apple Music),
   shown under the name, copied by Duplicate, found by Library search and added to Share song
   list. YouTube Music's newest additions (custom covers, Speed dial pins) are already here.
 - **Iteration 15 (clean-up, building, build 48):** Home's Made for you shelf and its cards in
