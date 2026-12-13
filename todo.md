@@ -111,39 +111,14 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Wrapped, and Metrolist's speed; all of it is in `features.md`. Clean-ups (3, 6) shared the
   icon tile, Save as playlist, song find and sort and the is-by-artist check, and split
   `ItemActions`, `+Shortcuts` and `UpNext` into their own files.
-- **Iteration 7 (built, build 40):** Export listening history as CSV (Last.fm and Spotify
-  data exports), Recently played sort for playlists and liked songs (Apple Music), each month's
-  change on the month before in Stats, a Your week row on Home (Spotify's weekly recap).
-- **Iterations 8–13 (built, builds 41–46):** bulk song picking, Downloaded only and Downloads
-  sorts, Discover and Recently liked mixes, queue edits with Undo, top 25 artists, list
-  lengths, mix card long presses, Wrapped's Sound Status and Time Machine, new artists per
-  period, artist ranks; clean-ups 9 and 12 (one find field, shared queue buttons, counts).
-  Rejected: a landscape player, Audio Twin, Prompted Playlist (no visual check, social or AI).
-- **Iteration 14 (built, build 47):** phone playlist descriptions (Spotify and Apple Music),
-  shown under the name, copied by Duplicate, found by Library search and added to Share song
-  list. YouTube Music's newest additions (custom covers, Speed dial pins) are already here.
-- **Iteration 15 (clean-up, built, build 48):** Home's Made for you shelf and its cards in
-  their own file (`MadeForYou`), mix cards default to their first song's artwork, and the
-  shared list actions (picked songs, queue, save, an artist's top songs) in `ListActions`.
-- **Iteration 16 (built, build 49):** from Spotify Wrapped 2026's Intro Track: each
-  month's and year's first song (played from Stats); the top artist's share of a month and a
-  year; from Metrolist 13.7: a phone playlist adds new songs at the top if asked. Rejected:
-  Your Year as a Book, Listening Place (AI, location).
-- **Iteration 17 (built, build 50):** Siri and Shortcuts catch up with Home and Stats
-  (Apple Music's Siri requests in iOS 27): Play a mix adds Discover, Recently liked and A year
-  ago; Play my top songs for the last 30 days, this month or this year; Your year's card adds
-  the first song. Rejected: Friends playlist, landscape, widgets (social, no visual check,
-  app slots).
-- **Iteration 18 (clean-up, built, build 51):** one month name helper for Stats and Your
-  year; Siri's playlists, artists, mixes and periods in their own file (`MusicIntentEntities`).
-- **Iteration 19 (built, build 52):** new songs, as Spotify Wrapped counts discoveries:
-  New songs per Stats period (play, shuffle, save), Your week's count, a New finds card on
-  Home and in Siri's mixes.
-- **Iteration 20 (built, build 53):** section 5's first candidate: Picture in Picture from
-  the Video view (experimental; the quality stays up while it floats). Spotify's 2026 additions
-  (Messages, Jams, Mixing, Studio) are social, AI or need audio access the page does not give.
-- **Iteration 21 (clean-up, built, build 54):** MiniPlayer gets its own file; one heart-flash view
-  for artwork and video; VoiceOver reaches Picture in Picture (the video square's action).
+- **Iterations 7–21 (built, builds 40–54):** history CSV export, Recently played sorts, month
+  changes and first songs, Your week on Home, bulk picking, Downloads sorts, Discover, Recently
+  liked and New finds mixes, queue Undo, artist ranks, Sound Status and Time Machine, playlist
+  descriptions, adding at the top, Siri's mixes and top songs, new songs per period, Picture in
+  Picture; clean-ups 9, 12, 15, 18 and 21 gave MadeForYou, ListActions, MusicIntentEntities
+  and MiniPlayer their own files. Rejected: landscape player, Audio Twin, Prompted Playlist,
+  Your Year as a Book, Listening Place, Friends playlist, widgets, Spotify's Messages, Jams,
+  Mixing and Studio (no visual check, social, AI, location, app slots or no audio access).
 - **Iteration 22 (built, build 56):** benchmarked against Spotify (taste-profile exclusion),
   Metrolist (hiding Home's most-played lists) and Apple Music. A phone playlist's Keep plays
   private (no history, stats, mixes or scrobbles for its own songs played from it; copied with
@@ -154,7 +129,10 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Receipts) and YouTube Music's Ask Music (AI, not possible here). Share receipt (text) for the
   stats period, each month and each year; private plays marked on Library rows; Settings → Home
   Show all. Checks: share each receipt; a private playlist's row says so.
-- **Iteration 24:** clean-up only. **Iteration 25:** next feature batch (refresh section 5 first).
+- **Iteration 24 (clean-up, built, build 58):** one Share receipt link for Stats, months and
+  Your year; Home reads its hidden sections once; docs trimmed back under their limits with
+  room to grow (iterations 7–21 condensed here; the MusicCore code-map row points to its files).
+- **Iteration 25:** next feature batch (refresh section 5 first). **Iteration 27:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

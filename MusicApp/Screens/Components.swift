@@ -300,3 +300,18 @@ func loadWithRetry<Value>(_ attempts: Int = 4, _ work: () async throws -> Value)
     }
     throw lastError ?? PlayerController.PageError.noAnswer
 }
+
+/// Share receipt (Stats, a month, Your year): a listening receipt as text, shown only when
+/// something was played.
+struct ReceiptShareLink: View {
+    let period: String
+    let lines: [ListeningReceipt.Line]
+    let plays: Int
+    let minutes: Int
+
+    var body: some View {
+        if let receipt = ListeningReceipt.text(period: period, lines: lines, plays: plays, minutes: minutes) {
+            ShareLink(item: receipt) { Label("Share receipt", systemImage: "list.bullet.rectangle") }
+        }
+    }
+}

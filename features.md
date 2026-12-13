@@ -89,16 +89,15 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - Spotify-style: the line being sung fills in word by word (word stamps when present, else paced
   across the line) in the upper third, sung lines fade above it, tapping a line jumps there, and
   an expand button opens them full screen with play, previous and next.
-- **Share lyrics** (share button on the lyrics, also full screen): pick up to five lines in a
-  row (the line being sung first) and share them as an image card with the artwork, title and
-  artist on a dark shade of the artwork's colour, made on the phone.
+- **Share lyrics** (also full screen): up to five lines in a row (the sung one first) as an
+  image card with artwork, title and artist on a dark shade of the artwork's colour.
 - **Timing nudge** (timer button on timed lyrics): earlier or later in quarter seconds, kept per
   song.
 - **Pronunciation and Translation** (speech-bubble button on the lyrics, kept): a second line
   under each line. Pronunciation spells lines in other scripts in Latin letters: Hindi and
   Punjabi the way people type them ("pyaar"), Japanese by its readings, the rest with iOS's
-  transliteration. Translation is into
-  the phone's language with Apple's on-device translation; both work full screen too.
+  transliteration. Translation uses Apple's on-device translation into the phone's
+  language; both work full screen.
 
 ## Finding music
 
@@ -109,13 +108,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (pins first). Settings → Home hides any of these (hidden releases are not loaded; Show all). It
   reloads after 30 minutes or a sign-in change; a sign-in card shows when signed out.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist, Rediscover,
-  a time-of-day mix (Morning, Afternoon, Evening or Late night: songs played around this hour
-  in the last 30 days), and Forgotten favourites (liked songs not played in 30 days, leaving out
-  the 20 liked last, in a new order each day); A year ago (and 2 to 5 years ago):
-  this month's top songs then; Recently liked (the newest 25, once there are more); Discover (weekly: radios
-  of three top songs, none played or liked before); New finds (first heard in 30
-  days). A card's long press: shuffle,
-  queue or save it.
+  a time-of-day mix (songs played around this hour in 30 days), Forgotten favourites (liked,
+  unplayed in 30 days, not the 20 liked last, reordered daily), A year ago (to 5 years: this
+  month's top songs then), Recently liked (newest 25), Discover (weekly: radios of three top
+  songs, none played or liked), New finds (first heard in 30 days). Long press: shuffle, queue
+  or save.
 - **Search:** suggestions while typing (searches, then songs, artists and lists), recent
   searches, moods and genres pages, "In your library" first (matching phone playlists and liked
   or played songs), then grouped results (top result with Play and Radio, songs, albums,
@@ -125,17 +122,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   up to 5,000; tap a track to play the list from it; lists of 15 or more have Find, matching
   every word in title, artist or album), the shelves under it, and Save to Library (kept on the
   phone; the account is not changed). The menu of an album or playlist (on its page or in any
-  list) also has Play next and Add to queue for all its songs (up to 500 queued; with nothing
-  playing it plays the list), Add songs to playlist (or a new playlist named after it) and Like
-  all songs; a short notice at the bottom confirms each.
+  list) also has Play next and Add to queue for all its songs (up to 500), Add songs to playlist (or
+  a new one named after it) and Like all songs; a notice confirms each.
 - **Artist pages:** photo, Shuffle and Mix, top five songs (All opens the full list), albums,
   singles, videos, similar artists, your liked songs by them (Download, Shuffle, Show all), You play most, plays since, rank over 30 days,
   and Follow (followed artists come first in
   Library → Artists and feed Home's new releases).
 - **See all** on shelves (Home, moods, artist and album pages): YouTube Music's own "More" page
-  (an artist's albums or singles, a mood's playlists, a Home shelf's list) as a grid of cards or
-  songs with Play all; a list or artist link opens that page; a song shelf without one shows all
-  its songs.
+  as a grid of cards or songs with Play all; a song shelf without one shows all its songs.
 - Tapping an album, playlist or artist anywhere opens its page; radios and mixes play.
 
 ## Library (on the phone)

@@ -57,10 +57,8 @@ struct StatsView: View {
         }
         .navigationTitle("Your stats")
         .toolbar {
-            if let receipt = ListeningReceipt.text(period: "Last \(period.title)", lines: ListeningReceipt.lines(stats.topSongs), plays: stats.plays, minutes: stats.minutes) {
-                ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(item: receipt) { Label("Share receipt", systemImage: "list.bullet.rectangle") }
-                }
+            ToolbarItem(placement: .topBarTrailing) {
+                ReceiptShareLink(period: "Last \(period.title)", lines: ListeningReceipt.lines(stats.topSongs), plays: stats.plays, minutes: stats.minutes)
             }
         }
     }
@@ -341,9 +339,7 @@ private struct MonthsSection: View {
                     if let first = month.first, first.item.videoId != nil {
                         Button("Play its first song", systemImage: "1.circle") { music.play(first.item, from: "First song, \(name)") }
                     }
-                    if let receipt = ListeningReceipt.text(period: name, lines: ListeningReceipt.lines(month.songs), plays: month.plays, minutes: month.minutes) {
-                        ShareLink(item: receipt) { Label("Share receipt", systemImage: "list.bullet.rectangle") }
-                    }
+                    ReceiptShareLink(period: name, lines: ListeningReceipt.lines(month.songs), plays: month.plays, minutes: month.minutes)
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).font(.headline)

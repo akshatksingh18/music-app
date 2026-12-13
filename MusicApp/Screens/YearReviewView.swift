@@ -73,9 +73,7 @@ struct YearSection: View {
                                 Label("Share card", systemImage: "square.and.arrow.up")
                             }
                         }
-                        if let receipt = ListeningReceipt.text(period: String(year), lines: ListeningReceipt.lines(summary.songs), plays: summary.plays, minutes: summary.minutes) {
-                            ShareLink(item: receipt) { Label("Share receipt", systemImage: "list.bullet.rectangle") }
-                        }
+                        ReceiptShareLink(period: String(year), lines: ListeningReceipt.lines(summary.songs), plays: summary.plays, minutes: summary.minutes)
                     } label: {
                         Label("More", systemImage: "ellipsis.circle").labelStyle(.iconOnly).frame(width: 36, height: 36)
                     }

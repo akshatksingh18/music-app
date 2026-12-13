@@ -11,6 +11,8 @@ struct HomeView: View {
 
     @State private var shelves: [Shelf] = []
     @AppStorage(HomeSectionsSection.key) private var hiddenSections = ""
+    /// Home's sections Akshat hid in Settings → Home.
+    private var hidden: Set<HomeSection> { HomeSection.hidden(in: hiddenSections) }
     @State private var savedPlaylists: [MediaItem] = []
     @State private var problem: String?
     /// When the shelves last loaded and for which sign-in state: coming back to Home reuses them.
@@ -28,7 +30,6 @@ struct HomeView: View {
                     ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
                 }
                 signInCard
-                let hidden = HomeSection.hidden(in: hiddenSections)
                 if !hidden.contains(.jumpBackIn) { jumpBackIn }
                 if !hidden.contains(.recentlyPlayed) { recentlyPlayed }
                 if !hidden.contains(.yourWeek) { yourWeek }
@@ -54,11 +55,11 @@ struct HomeView: View {
         }
         .refreshable {
             await load()
-            if !HomeSection.hidden(in: hiddenSections).contains(.newReleases) { await music.loadReleases(force: true) }
+            if !hidden.contains(.newReleases) { await music.loadReleases(force: true) }
         }
         .task(id: library.library.followed.map(\.id)) {
             // Hidden, the followed artists' releases are not asked for.
-            if !HomeSection.hidden(in: hiddenSections).contains(.newReleases) { await music.loadReleases() }
+            if !hidden.contains(.newReleases) { await music.loadReleases() }
         }
         .task(id: player.canStream) { await music.loadDiscover() }
         // Again after signing in (the shelves become the account's own) or after half an hour;
