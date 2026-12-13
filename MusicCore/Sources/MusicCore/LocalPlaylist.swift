@@ -37,7 +37,7 @@ public struct LocalPlaylist: Codable, Hashable, Sendable, Identifiable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
         name = try container.decode(String.self, forKey: .name)
-        items = try container.decodeIfPresent([MediaItem].self, forKey: .items) ?? []
+        items = container.lossyArray(of: MediaItem.self, forKey: .items)
         updated = try container.decodeIfPresent(Date.self, forKey: .updated) ?? Date(timeIntervalSince1970: 0)
         pinned = try container.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
         cover = try container.decodeIfPresent(Data.self, forKey: .cover)

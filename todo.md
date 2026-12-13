@@ -153,9 +153,9 @@ Staging) at each clean-up.
   queue aside, queue others, switch back; skip midway, Undo, it carries on there and is not in
   Songs you skip; a private song played 30 s+ misses Recently played; queue two albums, Albums
   together, remove one. Clean-ups every third from 66 to 99 (builds 103–136), the last staged.
-- **Hardening from 100:** 100 (build 137) keeps an unreadable library file aside instead of
-  saving an empty library over it. Check: none on the phone (a damaged file is not
-  reproducible there). **101:** hardening; 102 clean-up.
+- **Hardening from 100 (builds 137–138):** an unreadable library file is kept aside instead of
+  saved over; library lists read entry by entry, so a damaged entry drops alone. No phone
+  checks (a damaged file is not reproducible there). **102:** clean-up; 103 hardening.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
@@ -190,7 +190,6 @@ In order; the first two need Akshat's approval (a new network request or CI serv
 
 - Remote page-script updates from Akshat's GitHub with a pinned hash (approve the request).
 - Scheduled CI check that ads stay removed and playback starts.
-- Library entries decoded one by one, so one damaged play or song drops alone, not the file.
 - Limits on every list the library keeps (bookmarks, notes, months, smart and deleted
   playlists) and the cost of saving the whole file on each change with a full history.
 - Files near 500 lines split before they pass it (`PlayerController`, `CatalogParser`,

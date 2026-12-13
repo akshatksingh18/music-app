@@ -196,8 +196,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   the file; a `video_id` column or YouTube link picks that exact song.
 - **Backup** (Settings → Your library): the library as a JSON file in Files or iCloud Drive;
   restoring adds what is missing, removing nothing (reads older files). **Automatic backup:**
-  a daily copy in a folder picked once, made when the app goes to the background. A library
-  file that cannot be read is kept aside, never saved over (Settings says so).
+  a daily copy in a folder picked once, made when the app goes to the background. A damaged
+  entry drops alone; a library file that cannot be read is kept aside, never saved over.
 
 ## Scrobbling
 

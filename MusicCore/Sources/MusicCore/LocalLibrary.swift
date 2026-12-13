@@ -99,30 +99,31 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     public init() {}
 
     /// Reads files saved before a field existed (a missing field takes its default), so a new
-    /// field never costs the saved library.
+    /// field never costs the saved library; lists are read entry by entry, so a damaged entry
+    /// drops alone (`LossyDecoding.swift`).
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        liked = try container.decodeIfPresent([MediaItem].self, forKey: .liked) ?? []
-        playlists = try container.decodeIfPresent([LocalPlaylist].self, forKey: .playlists) ?? []
-        history = try container.decodeIfPresent([Play].self, forKey: .history) ?? []
-        recentSearches = try container.decodeIfPresent([String].self, forKey: .recentSearches) ?? []
-        hidden = try container.decodeIfPresent([MediaItem].self, forKey: .hidden) ?? []
-        hiddenArtists = try container.decodeIfPresent([MediaItem].self, forKey: .hiddenArtists) ?? []
-        followed = try container.decodeIfPresent([MediaItem].self, forKey: .followed) ?? []
-        saved = try container.decodeIfPresent([MediaItem].self, forKey: .saved) ?? []
-        recentLists = try container.decodeIfPresent([MediaItem].self, forKey: .recentLists) ?? []
-        months = try container.decodeIfPresent([MonthSummary].self, forKey: .months) ?? []
-        spotifyMonths = try container.decodeIfPresent([MonthSummary].self, forKey: .spotifyMonths) ?? []
-        pins = try container.decodeIfPresent([MediaItem].self, forKey: .pins) ?? []
-        snoozed = try container.decodeIfPresent([Snooze].self, forKey: .snoozed) ?? []
-        unsuggested = try container.decodeIfPresent([MediaItem].self, forKey: .unsuggested) ?? []
-        unsuggestedArtists = try container.decodeIfPresent([MediaItem].self, forKey: .unsuggestedArtists) ?? []
-        privateSongs = try container.decodeIfPresent([MediaItem].self, forKey: .privateSongs) ?? []
-        later = try container.decodeIfPresent([MediaItem].self, forKey: .later) ?? []
-        skips = try container.decodeIfPresent([Play].self, forKey: .skips) ?? []
-        smartPlaylists = try container.decodeIfPresent([SmartPlaylist].self, forKey: .smartPlaylists) ?? []
-        bookmarks = try container.decodeIfPresent([Bookmark].self, forKey: .bookmarks) ?? []
-        deletedPlaylists = try container.decodeIfPresent([DeletedPlaylist].self, forKey: .deletedPlaylists) ?? []
+        liked = container.lossyArray(of: MediaItem.self, forKey: .liked)
+        playlists = container.lossyArray(of: LocalPlaylist.self, forKey: .playlists)
+        history = container.lossyArray(of: Play.self, forKey: .history)
+        recentSearches = container.lossyArray(of: String.self, forKey: .recentSearches)
+        hidden = container.lossyArray(of: MediaItem.self, forKey: .hidden)
+        hiddenArtists = container.lossyArray(of: MediaItem.self, forKey: .hiddenArtists)
+        followed = container.lossyArray(of: MediaItem.self, forKey: .followed)
+        saved = container.lossyArray(of: MediaItem.self, forKey: .saved)
+        recentLists = container.lossyArray(of: MediaItem.self, forKey: .recentLists)
+        months = container.lossyArray(of: MonthSummary.self, forKey: .months)
+        spotifyMonths = container.lossyArray(of: MonthSummary.self, forKey: .spotifyMonths)
+        pins = container.lossyArray(of: MediaItem.self, forKey: .pins)
+        snoozed = container.lossyArray(of: Snooze.self, forKey: .snoozed)
+        unsuggested = container.lossyArray(of: MediaItem.self, forKey: .unsuggested)
+        unsuggestedArtists = container.lossyArray(of: MediaItem.self, forKey: .unsuggestedArtists)
+        privateSongs = container.lossyArray(of: MediaItem.self, forKey: .privateSongs)
+        later = container.lossyArray(of: MediaItem.self, forKey: .later)
+        skips = container.lossyArray(of: Play.self, forKey: .skips)
+        smartPlaylists = container.lossyArray(of: SmartPlaylist.self, forKey: .smartPlaylists)
+        bookmarks = container.lossyArray(of: Bookmark.self, forKey: .bookmarks)
+        deletedPlaylists = container.lossyArray(of: DeletedPlaylist.self, forKey: .deletedPlaylists)
     }
 
     static func listKey(_ item: MediaItem) -> String {
