@@ -152,7 +152,11 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   tracks, Flow Tuner, Quick Access pins), Metrolist (maintenance only) and the OuterTune forks.
   Built Pitch follows speed (player → Speed; saved songs too). Check: 1.25× with it on sounds
   higher, 0.75× lower; off keeps the pitch.
-- **Iteration 47:** next feature batch. **Iteration 48:** clean-up only.
+- **Iteration 47 (built, build 84):** benchmarked against Spotify Wrapped 2026 (Time Machine,
+  Audio Twin: social), Apple Music in iOS 27 (widgets need an App Group; landscape player
+  unseen) and Deezer's Flow Tuner. Discover's long press names its three songs and offers New
+  picks (the next three; songs it had left out). Check: New picks gives other songs, twice.
+- **Iteration 48:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

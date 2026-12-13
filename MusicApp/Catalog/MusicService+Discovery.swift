@@ -40,16 +40,25 @@ extension MusicService {
     }
 
     /// Makes this week's Discover mix once (three radio requests): new songs only, none heard
-    /// or liked on the phone before. Kept for the week while the app runs.
-    func loadDiscover() async {
+    /// or liked on the phone before. Kept for the week while the app runs. `fresh` (New picks)
+    /// makes it again from the next three top songs, leaving out the songs it had.
+    func loadDiscover(fresh: Bool = false) async {
         let now = Date()
         let week = Mixes.discoverWeek(now: now)
-        guard discover?.week != week, player.canStream else { return }
-        let seeds = Mixes.discoverSeeds(history: library.library.history, now: now)
+        guard fresh || discover?.week != week, player.canStream else { return }
+        let round = fresh && discover?.week == week ? (discover?.round ?? 0) + 1 : 0
+        let seeds = Mixes.discoverSeeds(history: library.library.history, now: now, round: round)
+        var excluded = library.library.knownSongIds
+        if fresh { excluded.formUnion((discover?.items ?? []).compactMap { $0.videoId }) }
         guard !seeds.isEmpty,
-              let found = try? await radioSuggestions(seeds: seeds, excluding: library.library.knownSongIds, limit: Mixes.discoverSize)
-        else { return }
-        discover = (week, found)
+              let found = try? await radioSuggestions(seeds: seeds, excluding: excluded, limit: Mixes.discoverSize),
+              !found.isEmpty
+        else {
+            if fresh { library.notify("No new picks right now") }
+            return
+        }
+        discover = (week, found, seeds, round)
+        if fresh { library.notify("Discover has \(found.count) new picks") }
     }
 
     // MARK: Smart shuffle

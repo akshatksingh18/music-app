@@ -111,7 +111,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   a time-of-day mix (songs played around this hour in 30 days), Forgotten favourites (liked,
   unplayed in 30 days, not the 20 liked last, reordered daily), A year ago (to 5 years: this
   month's top songs then), Recently liked (newest 25), Discover (weekly: radios of three top
-  songs, none played or liked), New finds (first heard in 30 days). Long press: shuffle, queue
+  songs, none played or liked; long press names them and offers New picks), New finds (first
+  heard in 30 days). Long press: shuffle, queue
   or save.
 - **Search:** suggestions while typing (searches, then songs, artists and lists), recent
   searches, moods and genres pages, "In your library" first (matching phone playlists and liked

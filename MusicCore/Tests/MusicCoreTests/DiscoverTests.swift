@@ -27,6 +27,19 @@ final class DiscoverTests: XCTestCase {
         XCTAssertNotEqual(thisWeek.compactMap(\.videoId), nextWeek.compactMap(\.videoId))
         XCTAssertTrue(Mixes.discoverSeeds(history: Array(history.prefix(3)), now: now, calendar: calendar).isEmpty,
                       "fewer than three songs: no Discover")
+
+        let newPicks = Mixes.discoverSeeds(history: history, now: now, round: 1, calendar: calendar)
+        XCTAssertEqual(newPicks.count, 3)
+        XCTAssertTrue(Set(newPicks.compactMap { $0.videoId }).isDisjoint(with: thisWeek.compactMap { $0.videoId }),
+                      "New picks grow from three other top songs")
+        XCTAssertEqual(newPicks.compactMap { $0.videoId }, nextWeek.compactMap { $0.videoId },
+                       "one round on is next week's seeds")
+    }
+
+    func testBasisNamesTheSeeds() {
+        XCTAssertEqual(Mixes.discoverBasis([song("a"), song("b"), song("c")]), "Based on Song a, Song b and Song c")
+        XCTAssertEqual(Mixes.discoverBasis([song("a")]), "Based on Song a")
+        XCTAssertNil(Mixes.discoverBasis([]))
     }
 
     func testWeekKey() {

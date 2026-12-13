@@ -12,13 +12,22 @@ extension Mixes {
         return String(format: "%04d-W%02d", parts.yearForWeekOfYear ?? 0, parts.weekOfYear ?? 0)
     }
 
-    /// Three seeds from the top ten songs of 30 days, moving on by three each week.
-    public static func discoverSeeds(history: [Play], now: Date, calendar: Calendar = .current) -> [MediaItem] {
+    /// Three seeds from the top ten songs of 30 days, moving on by three each week; each round of
+    /// New picks (Deezer's Flow Tuner) moves on by three more.
+    public static func discoverSeeds(history: [Play], now: Date, round: Int = 0, calendar: Calendar = .current) -> [MediaItem] {
         let top = ListeningStats(history: history, days: 30, now: now, calendar: calendar).topSongs.prefix(10).map(\.item)
         guard top.count >= 3 else { return [] }
         let week = calendar.component(.weekOfYear, from: now)
-        let start = (week * 3) % top.count
+        let start = ((week + max(0, round)) * 3) % top.count
         return (0..<3).map { top[(start + $0) % top.count] }
+    }
+
+    /// "Based on A, B and C": the songs a Discover mix grew from.
+    public static func discoverBasis(_ seeds: [MediaItem]) -> String? {
+        let titles = seeds.map { $0.title }.filter { !$0.isEmpty }
+        guard let last = titles.last else { return nil }
+        let rest = titles.dropLast()
+        return "Based on " + (rest.isEmpty ? last : rest.joined(separator: ", ") + " and " + last)
     }
 }
 

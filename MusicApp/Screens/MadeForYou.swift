@@ -38,7 +38,9 @@ struct MadeForYouShelf: View {
                         }
                     }
                     if discover.count >= 5 {
-                        MixCard(title: "Discover", subtitle: "\(discover.count) songs new to you, this week", items: discover) {
+                        MixCard(title: "Discover", subtitle: "\(discover.count) songs new to you, this week", items: discover,
+                                note: Mixes.discoverBasis(music.discover?.seeds ?? []),
+                                renew: { Task { await music.loadDiscover(fresh: true) } }) {
                             music.play(list: discover, startingAt: 0, name: "Discover")
                         }
                     }
@@ -85,14 +87,21 @@ struct MixCard: View {
     let subtitle: String
     /// The mix's songs, when known: a long press offers shuffle, queue and save.
     let items: [MediaItem]
+    /// Shown atop the long-press menu (what the mix grew from).
+    let note: String?
+    /// New picks: makes the mix again from other songs.
+    let renew: (() -> Void)?
     let action: () -> Void
     private let artwork: URL?
 
     /// `artwork` defaults to the first song's.
-    init(title: String, subtitle: String, artwork: URL? = nil, items: [MediaItem] = [], action: @escaping () -> Void) {
+    init(title: String, subtitle: String, artwork: URL? = nil, items: [MediaItem] = [], note: String? = nil,
+         renew: (() -> Void)? = nil, action: @escaping () -> Void) {
         self.title = title
         self.subtitle = subtitle
         self.items = items
+        self.note = note
+        self.renew = renew
         self.action = action
         self.artwork = artwork ?? items.first?.artwork(size: 400)
     }
@@ -119,6 +128,12 @@ struct MixCard: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
+            if let note {
+                Text(note)
+            }
+            if let renew {
+                Button("New picks", systemImage: "arrow.clockwise", action: renew)
+            }
             if !items.isEmpty {
                 Button("Play", systemImage: "play.fill", action: action)
                 Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: items, name: title) }
