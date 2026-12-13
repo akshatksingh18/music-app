@@ -113,28 +113,11 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 7 (built, build 40):** Export listening history as CSV (Last.fm and Spotify
   data exports), Recently played sort for playlists and liked songs (Apple Music), each month's
   change on the month before in Stats, a Your week row on Home (Spotify's weekly recap).
-- **Iteration 8 (built, build 41):** Select songs in Liked songs (Spotify's bulk editing;
-  one `SongPickBar` with playlists' Edit), Downloaded only for Library's playlists (Spotify's
-  filter), most and recently played sorts in Downloads, a Recently liked mix (Apple Music's
-  Recently Added).
-- **Iteration 9 (built, build 42):** clean-up only. One find field (`FindField`, with
-  Clear everywhere) for Liked songs, playlists, Downloads and album pages; one Show all button;
-  one ▲/▼ change label for Your week, months and Home.
-- **Iteration 10 (built, build 43):** Discover, a weekly mix of songs new to Akshat
-  (Spotify's Discover Weekly, from the radio requests already used); remove an artist's songs
-  from the queue (YouTube Music's Ask Music queue edits); top 25 artists in Stats; the length
-  of the queued songs, the phone list and Liked songs (Apple Music). Rejected: a landscape
-  player (iOS 27 Apple Music; the app is portrait-only and has no visual check here).
-- **Iteration 11 (built, build 45):** a mix card's long press (shuffle, queue, save, as
-  Spotify's and Apple Music's cards), Undo after clearing the queue or removing an artist from
-  it, followed artists by name, an artist's top songs from Library, and Liked songs' length.
-- **Iteration 12 (clean-up, built, build 45):** shared Play next and Add to queue buttons
-  for several songs, "1 song" instead of "1 songs" in counts, queue and length tests filed with
-  their subjects.
-- **Iteration 13 (built, build 46):** from Spotify Wrapped 2026: the top artist's share of
-  plays (Sound Status) and 2 to 5 years ago cards (Time Machine); artists new to you per Stats
-  period; the artist's 30-day rank on their page (Apple Music's artist pages); top songs from a
-  Stats artist's long press. Rejected: Audio Twin, Prompted Playlist (social or AI).
+- **Iterations 8–13 (built, builds 41–46):** bulk song picking, Downloaded only and Downloads
+  sorts, Discover and Recently liked mixes, queue edits with Undo, top 25 artists, list
+  lengths, mix card long presses, Wrapped's Sound Status and Time Machine, new artists per
+  period, artist ranks; clean-ups 9 and 12 (one find field, shared queue buttons, counts).
+  Rejected: a landscape player, Audio Twin, Prompted Playlist (no visual check, social or AI).
 - **Iteration 14 (built, build 47):** phone playlist descriptions (Spotify and Apple Music),
   shown under the name, copied by Duplicate, found by Library search and added to Share song
   list. YouTube Music's newest additions (custom covers, Speed dial pins) are already here.
@@ -158,7 +141,9 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 20 (building, build 53):** section 5's first candidate: Picture in Picture from
   the Video view (experimental; the quality stays up while it floats). Spotify's 2026 additions
   (Messages, Jams, Mixing, Studio) are social, AI or need audio access the page does not give.
-- **Iteration 21:** clean-up only.
+- **Iteration 21 (clean-up, build 54):** MiniPlayer gets its own file; one heart-flash view
+  for artwork and video; VoiceOver reaches Picture in Picture (the video square's action).
+- **Iteration 22:** next feature batch (refresh section 5 first). **Iteration 24:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

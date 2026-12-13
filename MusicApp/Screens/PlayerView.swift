@@ -78,18 +78,13 @@ struct PlayerView: View {
                 .background(.black.opacity(0.45), in: Circle())
                 .padding(8)
             }
-            .overlay {
-                Image(systemName: "heart.fill")
-                    .font(.system(size: 90))
-                    .foregroundStyle(Color.appAccent)
-                    .opacity(heartFlash ? 0.9 : 0)
-                    .scaleEffect(heartFlash ? 1 : 0.6)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
+            .overlay { HeartFlash(on: heartFlash) }
             .accessibilityElement()
             .accessibilityLabel("Music video")
             .accessibilityAction(named: "Like") { likeFromArtwork() }
+            .accessibilityAction(named: player.pictureInPicture ? "Back from Picture in Picture" : "Picture in Picture") {
+                player.togglePictureInPicture()
+            }
     }
 
     /// The app's next song (queued or the phone list's), when it knows it; opens the queue.
@@ -152,15 +147,7 @@ struct PlayerView: View {
             let side = min(geometry.size.width, geometry.size.height)
             Artwork(url: state.artworkURL, size: side, corner: 10)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .overlay {
-                    Image(systemName: "heart.fill")
-                        .font(.system(size: 90))
-                        .foregroundStyle(Color.appAccent)
-                        .opacity(heartFlash ? 0.9 : 0)
-                        .scaleEffect(heartFlash ? 1 : 0.6)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
+                .overlay { HeartFlash(on: heartFlash) }
         }
         .aspectRatio(1, contentMode: .fit)
         .contentShape(Rectangle())
@@ -361,86 +348,17 @@ struct PlayerView: View {
     }
 }
 
-/// The mini player above the tab bar; tap it for the full player.
-struct MiniPlayer: View {
-    @Environment(PlayerController.self) private var player
-    @Environment(MusicService.self) private var music
-    @Environment(LibraryStore.self) private var library
-    @Environment(AppScreens.self) private var screens
-
-    @State private var swipes = 0
-
-    /// The last song played, offered when nothing is playing yet.
-    private var resume: MediaItem? {
-        guard player.state.title.isEmpty else { return nil }
-        return music.resumePoint?.item ?? library.library.history.first?.item
-    }
+/// The heart that flashes over the artwork or video when a double tap likes the song.
+private struct HeartFlash: View {
+    let on: Bool
 
     var body: some View {
-        let state = player.state
-        HStack(spacing: 10) {
-            Artwork(url: resume?.thumbnail ?? state.artworkURL, size: 32, corner: 5)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(state.adShowing ? "Skipping an ad…" : (resume.map { "Resume: \($0.title)" } ?? (state.title.isEmpty ? "Not playing" : state.title)))
-                    .font(.footnote.bold()).lineLimit(1)
-                if let resume, !resume.artist.isEmpty {
-                    Text(resume.artist).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                } else if !state.artist.isEmpty, !state.adShowing {
-                    Text(state.artist).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                }
-            }
-            // VoiceOver: the song is one button that opens the player; the swipes are actions.
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityHint("Opens the player")
-            .accessibilityAction { screens.showPlayer = true }
-            .accessibilityAction(named: "Previous song") { player.control(.previous) }
-            .accessibilityAction(named: "Next song") { player.control(.next) }
-            Spacer(minLength: 0)
-            Button(state.isPlaying ? "Pause" : "Play", systemImage: state.isPlaying ? "pause.fill" : "play.fill") {
-                if resume != nil {
-                    music.resume()
-                } else {
-                    player.control(.toggle)
-                }
-            }
-            .font(.title3)
-            Button("Next", systemImage: "forward.fill") { player.control(.next) }
-                .font(.body)
-        }
-        .labelStyle(.iconOnly)
-        .buttonStyle(.plain)
-        .padding(.horizontal, 12)
-        .overlay(alignment: .bottom) { progress(state) }
-        .contentShape(Rectangle())
-        .onTapGesture { screens.showPlayer = true }
-        // Long-press for the song's menu (like, add to playlist, go to album…) without opening the player.
-        .contextMenu {
-            if !state.adShowing, let item = music.nowPlayingItem { ItemActions(item: item) }
-        }
-        // Swipe left for the next song, right for the previous one; a short swipe does nothing.
-        .gesture(
-            DragGesture(minimumDistance: 30).onEnded { drag in
-                guard resume == nil, abs(drag.translation.width) > 60,
-                      abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
-                player.control(drag.translation.width < 0 ? .next : .previous)
-                swipes += 1
-            }
-        )
-        .sensoryFeedback(.selection, trigger: swipes)
-    }
-
-    /// A thin line showing how far into the song it is.
-    private func progress(_ state: PlaybackState) -> some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            GeometryReader { geometry in
-                let fraction = state.duration > 0 ? min(player.position(at: context.date) / state.duration, 1) : 0
-                Rectangle().fill(Color.appAccent).frame(width: geometry.size.width * fraction, height: 2)
-            }
-            .frame(height: 2)
+        Image(systemName: "heart.fill")
+            .font(.system(size: 90))
+            .foregroundStyle(Color.appAccent)
+            .opacity(on ? 0.9 : 0)
+            .scaleEffect(on ? 1 : 0.6)
+            .allowsHitTesting(false)
             .accessibilityHidden(true)
-        }
-        .padding(.horizontal, 16)
-        .opacity(state.duration > 0 && !state.adShowing ? 1 : 0)
     }
 }
