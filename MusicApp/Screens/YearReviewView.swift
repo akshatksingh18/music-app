@@ -61,6 +61,9 @@ struct YearSection: View {
                     .accessibilityHint("Plays it")
                 }
                 ranked("Top songs", summary.songs.prefix(5).map { "\($0.item.title) · \($0.item.artist)" })
+                if let year, let top = summary.songs.first {
+                    TopSongJourney(song: top.item, months: YearSummary.journey(of: top.item, year: year, in: months))
+                }
                 ranked("Top artists", summary.artists.prefix(5).map(\.name))
                 if let share = summary.topArtistShare, let top = summary.artists.first {
                     Text("\(top.name) is \(share)% of your plays \(year == nil ? "of all time" : "this year").").font(.footnote).foregroundStyle(.secondary)

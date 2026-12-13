@@ -86,3 +86,25 @@ public struct YearSummary: Equatable, Sendable {
         return Int(((seconds - earlier.seconds) / earlier.seconds * 100).rounded())
     }
 }
+
+/// A song's plays in one month: Your year's top-song journey.
+public struct MonthPlays: Equatable, Sendable, Identifiable {
+    /// "2026-09".
+    public var month: String
+    public var plays: Int
+
+    public var id: String { month }
+}
+
+extension YearSummary {
+    /// A song's plays in each month of a year that had music, oldest first (Wrapped's Top Song
+    /// Journey). A month counts the song only while it was in that month's top songs.
+    public static func journey(of item: MediaItem, year: Int, in months: [MonthSummary]) -> [MonthPlays] {
+        let key = item.videoId ?? item.id
+        var plays: [String: Int] = [:]
+        for month in months where month.month.hasPrefix("\(year)-") && month.plays > 0 {
+            plays[month.month, default: 0] += month.songs.first { ($0.item.videoId ?? $0.item.id) == key }?.plays ?? 0
+        }
+        return plays.map { MonthPlays(month: $0.key, plays: $0.value) }.sorted { $0.month < $1.month }
+    }
+}

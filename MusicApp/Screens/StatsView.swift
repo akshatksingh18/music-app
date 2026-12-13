@@ -378,6 +378,8 @@ extension MonthSummary {
     var title: String { firstDay?.formatted(.dateTime.month(.wide).year()) ?? month }
     /// "2026-09" as "September".
     var name: String { firstDay?.formatted(.dateTime.month(.wide)) ?? month }
+    /// "2026-09" as "Sep".
+    var shortName: String { firstDay?.formatted(.dateTime.month(.abbreviated)) ?? month }
 
     private var firstDay: Date? {
         let parts = month.split(separator: "-").compactMap { Int($0) }

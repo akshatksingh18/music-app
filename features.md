@@ -181,8 +181,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   artists and songs, streak; also on Home). **Months** keep listening past 90 days (plays,
   minutes, top 50 songs, top 20 artists, first song, busiest day; backed up), with each month's change and
   top artist's share, playing it or its top songs. **Your year** adds its months up (minutes,
-  plays, first song, top five songs and artists, biggest month, busiest day or, with older
-  months, busiest recorded day), or earlier years or **All
+  plays, first song, top five songs and artists, biggest month, busiest day, top song month by
+  month), or earlier years or **All
   time** (Replay's: every month kept, since when; Year by year: each year's minutes, change,
   top artist and song); it plays or saves its top songs and shares a card. **Milestones:**
   round numbers passed (minutes, an artist's or song's plays) and the month (a song's plays
@@ -190,8 +190,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   as text (Wrapped's Listening Receipts).
 - **Import from Spotify** (Library → +): a data export's `YourLibrary.json` and
   `Playlist…json`; songs are matched on YouTube Music by title and artist into Liked songs and
-  a phone playlist each. It runs on after the screen closes, shows progress, can stop (keeping
-  finds) and lists misses. **Listening history:** `StreamingHistory…json` (or extended
+  a phone playlist each. It runs in the background, shows progress, can stop (keeping finds)
+  and lists misses. **Listening history:** `StreamingHistory…json` (or extended
   `Streaming_History_Audio…json`) files fill
   Stats → Months and Your year before the app (plays of 30 s+, no podcasts; a second import
   replaces its months); each month's top ten songs are found on YouTube Music to play.

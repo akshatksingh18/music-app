@@ -57,6 +57,18 @@ final class ListeningMonthsTests: XCTestCase {
         XCTAssertNil(MonthSummary.combined(nil, [30]))
     }
 
+    func testTheTopSongsJourneyGoesMonthByMonth() {
+        var library = LocalLibrary()
+        library.archive([play("a", "Adele", date(2026, 1, 3)), play("a", "Adele", date(2026, 3, 9)),
+                         play("a", "Adele", date(2026, 3, 10)), play("b", "Blur", date(2026, 2, 1)),
+                         play("a", "Adele", date(2025, 12, 31))], calendar: calendar)
+        let song = MediaItem(kind: .song, title: "a", artist: "Adele", videoId: "a")
+        XCTAssertEqual(YearSummary.journey(of: song, year: 2026, in: library.months),
+                       [MonthPlays(month: "2026-01", plays: 1), MonthPlays(month: "2026-02", plays: 0),
+                        MonthPlays(month: "2026-03", plays: 2)], "every month with music, oldest first; not 2025")
+        XCTAssertTrue(YearSummary.journey(of: song, year: 2024, in: library.months).isEmpty)
+    }
+
     func testListeningMonthsJoinTheArchiveAndTheHistory() {
         var library = LocalLibrary()
         library.archive([play("a", "Adele", date(2026, 9, 2))], calendar: calendar)
