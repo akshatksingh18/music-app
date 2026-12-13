@@ -60,6 +60,17 @@ struct SmartPlaylistView: View {
     }
 }
 
+/// A smart playlist's row in Library and its search: name and rules, opening the playlist.
+struct SmartPlaylistRow: View {
+    let smart: SmartPlaylist
+
+    var body: some View {
+        NavigationLink(value: Route.smartPlaylist(smart.id)) {
+            LibraryRow(title: smart.name, subtitle: "Smart playlist · " + smart.summary) { IconTile(systemName: "wand.and.stars") }
+        }
+    }
+}
+
 /// The rules of a new or existing smart playlist, with how many songs they pick as they change.
 struct SmartPlaylistForm: View {
     @Environment(LibraryStore.self) private var library

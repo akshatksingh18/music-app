@@ -148,14 +148,12 @@ struct LibraryView: View {
             PhonePlaylistRow(playlist: playlist)
         }
         ForEach(library.library.smartPlaylists) { smart in
-            NavigationLink(value: Route.smartPlaylist(smart.id)) {
-                LibraryRow(title: smart.name, subtitle: "Smart playlist · " + smart.summary) { IconTile(systemName: "wand.and.stars") }
-            }
-            .buttonStyle(.plain)
-            .contextMenu {
-                Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(smart.id, shuffled: false) }
-                Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(smart.id, shuffled: true) }
-            }
+            SmartPlaylistRow(smart: smart)
+                .buttonStyle(.plain)
+                .contextMenu {
+                    Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(smart.id, shuffled: false) }
+                    Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(smart.id, shuffled: true) }
+                }
         }
         ForEach(library.library.saved.filter { $0.kind != .album }) { item in
             Button { screens.openOrPlay(item, music) } label: {

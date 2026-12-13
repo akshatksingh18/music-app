@@ -126,30 +126,14 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   trimmed the docs. Checks: a private list's plays miss Recently played and ListenBrainz; hide
   and show Home sections; share each receipt; export a playlist as CSV and import it back (and
   an Exportify CSV); mark a Discover song Don't suggest and see it leave, then Suggest again.
-- **Iteration 28 (built, build 62):** benchmarked against Apple Music Replay '26 (all-time
-  view; the highlight reel is video), iOS 27's Music, YouTube Music's Ask Music and Podcast
-  Lineup (AI), Symfonium 15 and Plexamp (audio engines: no audio access here). Your year's menu
-  has All time (every month kept: minutes, plays, top songs and artists, biggest month, since
-  when; card, receipt, play and save); Siri's Play my top songs takes all time. Checks: pick All
-  time and share its card; "Play my top songs all time".
-- **Iteration 29 (built, build 64):** benchmarked against Spotify Wrapped 2026 (reads skips;
-  Audio Twin and Prompted Playlist are social or AI; SongDNA needs credits data), Amazon Music,
-  Tidal and SoundCloud (social or catalogue policy). Songs you skip in Stats: a song left for
-  another before it counted is a skip (90 days, not private); songs skipped 3+ times with the
-  skip rate, their menus snooze, hide or stop suggesting. Checks: skip one song three times,
-  then find it under Stats → Songs you skip.
-- **Iteration 30 (clean-up, built, build 65):** Skips share one period filter; iterations
-  22–27 condensed here; `features.md` trimmed for headroom.
-- **Iteration 31 (built, build 66):** benchmarked against Metrolist 13.x (maintenance mode;
-  its 2026 additions are here already), Marvis, Doppler and Apple Music's smart playlists. Smart
-  playlists (Library → +): rules over Liked songs, played songs or everything (artist, played
-  or not played lately, least plays, order, limit), kept current; Edit rules, Save as playlist,
-  Delete; merged from backups. Checks: make "Not played in 30 days" from Liked songs and play
-  it; edit its rules and see the count change.
-- **Iteration 32 (built, build 67):** smart playlists reach further: Library search lists
-  them, Siri's Play Playlist plays them (current songs), and a long press plays or shuffles.
-  Checks: say "Play <smart playlist> in Music App"; search one by name.
-- **Iteration 33:** clean-up only. **Iteration 34:** next feature batch (refresh section 5 first).
+- **Iterations 28–33 (built, builds 62–68):** benchmarked against Apple Music Replay '26,
+  Spotify Wrapped 2026, Metrolist 13.x, Marvis and Doppler (audio engines, AI and social
+  features don't apply here). Your year's All time view (Siri's top songs too); Songs you skip
+  in Stats (left before counting, 90 days); smart playlists (Library → +; rules over liked,
+  played or all songs; in search, Siri and long press); iterations 30 and 33 were clean-up.
+  Checks: All time card; skip one song three times and find it in Stats; make "Not played in
+  30 days" from Liked songs, edit its rules, and say "Play <it> in Music App".
+- **Iteration 34:** next feature batch (refresh section 5 first). **Iteration 36:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

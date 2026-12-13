@@ -37,29 +37,23 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   unless one artist has most of the list). **Smart shuffle** (sparkles beside Shuffle on liked
   songs and phone playlists, kept): a shuffle mixes in a suggested song after every three
   (from the radios of its first three songs, up to 30, none in the list); the queue marks them, + adds one to the list, and Repeat all plays the list without them.
-- **Downloads**, Spotify-style: Download in a song's menu, on an album or playlist page (and
-  its menu), and beside Play and Shuffle in Liked songs and phone playlists. The button cancels
-  while downloading and offers removal once done; rows mark downloaded and waiting songs.
-  Library → Downloads shows the song downloading (progress, speed), how many wait, why it is
-  paused, Cancel all and Try again, and keeps the screen on. A hidden second page plays each song muted at up to 16×, so
-  downloading needs the app open and online and counts a play on the account; it
-  waits for Wi-Fi unless Settings → Offline allows mobile data, and for 1 GB free. Downloaded
-  Liked songs and phone playlists stay in step: songs added later download too (a download
-  removed by hand stays removed). **Smart downloads** (Settings → Offline, Keep On repeat
-  downloaded): the songs played most in the last 30 days stay on the phone, and songs that join
-  On repeat download too. Songs are WebM/Opus repackaged as CAF without re-encoding,
-  with their artwork and lyrics (shown offline); downloads stay until removed. **Offline mode**
-  (Settings → Offline, with a banner to turn it off) plays only downloads even with a
-  connection and pauses downloading. Also keep songs played to the end (off by default;
-  switching reloads the page) keeps those too, from what the page already received. Library →
-  Downloads finds, sorts (recent, title, artist, album, most or recently played), plays and
-  shuffles them; its Storage page shows each list's space and the free space and removes
-  downloads unplayed in 90 days; Liked songs and phone playlists can show downloaded songs only. With no
-  connection a downloaded song plays from the phone with the other downloads after it, a list
-  plays only its downloaded songs, and songs that cannot play are dimmed; history, stats,
-  Resume and the lock screen follow. A limit for kept songs (500 MB to 10 GB, 2 GB by default)
-  removes those not liked first, least recently played first; Remove download in a song's menu
-  and Remove all (Settings).
+- **Downloads**, Spotify-style: Download in a song's menu, on album and playlist pages, and in
+  Liked songs and phone playlists (the button cancels or removes; rows mark downloaded and
+  waiting songs). Library → Downloads shows progress, speed, the queue, why it is paused,
+  Cancel all and Try again, and keeps the screen on. A hidden muted page plays each song at up
+  to 16×, so downloading needs the app open and online and counts a play; it waits for Wi-Fi
+  (unless Settings → Offline allows mobile data) and 1 GB free. Downloaded Liked songs and
+  phone playlists stay in step (songs added later download; one removed by hand stays
+  removed). **Smart downloads** (Settings → Offline) keep On repeat on the phone. Songs
+  are WebM/Opus repackaged as CAF, with artwork and lyrics, kept until removed. **Offline
+  mode** (Settings → Offline, banner to undo) plays only downloads and pauses downloading.
+  Keep songs played to the end (off by default; reloads the page) keeps those too. Downloads
+  finds, sorts (recent, title, artist, album, most or recently played), plays and shuffles;
+  Storage shows each list's and the free space, removes downloads unplayed in 90 days; lists show
+  downloaded songs only. With no connection downloads play from the phone, lists play only
+  their downloaded songs and others are dimmed; history, stats, Resume and the lock screen
+  follow. A limit (500 MB to 10 GB, 2 GB default) removes unliked, least recently played songs
+  first; Remove download (song menu) and Remove all (Settings).
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
   (reorder, remove, clear with Undo, shuffle; Edit picks several to play next or remove; a
   song's menu removes its artist's), then the rest of the phone list or YouTube Music's queue
