@@ -20,10 +20,14 @@ concurrency:
 
 env:
   XCODEGEN_VERSION: "2.46.0"
+  ACTIONLINT_VERSION: "1.7.12"
+  ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
   XCODE_PATH: /Applications/Xcode_27.2.app/Contents/Developer
   PROJECT_PATH: MusicApp.xcodeproj
   SCHEME: MusicApp
 
+# The Linux checks and the macOS build run at the same time; the release the build makes stays a
+# draft until the publish job has seen both pass, so a failed check never leaves a usable IPA.
 jobs:
   checks:
     name: Lint workflows, test page scripts and MusicCore
@@ -33,10 +37,16 @@ jobs:
       - uses: actions/checkout@v6.0.2
         with:
           persist-credentials: false
+      # The pinned release binary, checked against its published SHA-256 (no Go build each run).
       - name: actionlint
         run: |
-          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
-          "$(go env GOPATH)/bin/actionlint" -shellcheck=""
+          set -euo pipefail
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl --fail --location --retry 3 --output "$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck=""
       - name: Page scripts
         run: |
           set -euo pipefail
@@ -51,13 +61,14 @@ jobs:
 
   build:
     name: Build and package
-    needs: checks
     # The phone runs iOS 27: build against its SDK (an iOS 26 build crashed in UIKit on touch).
     runs-on: xcode-27
     timeout-minutes: 30
     # Write access only to publish the IPA as a release of this private repository.
     permissions:
       contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
     steps:
       - name: Check out source
         uses: actions/checkout@v6.0.2
@@ -153,8 +164,10 @@ jobs:
 
       # A release of this private repository, not an Actions artifact: the account's artifact
       # storage quota is shared with other private repositories and can be full. Pushes to main
-      # only; the tag is build-<CFBundleVersion>, so a rerun replaces that build's files.
-      - name: Publish the IPA as a private release
+      # only; the tag is build-<CFBundleVersion>, so a rerun replaces that build's files. It is a
+      # draft (an earlier one goes back to draft) until the publish job sees the checks pass.
+      - name: Upload the IPA as a draft private release
+        id: release
         if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -164,9 +177,29 @@ jobs:
           version=$(plutil -extract CFBundleShortVersionString raw "$APP_PATH/Info.plist")
           tag="build-$build"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release edit "$tag" --draft=true --repo "$GITHUB_REPOSITORY"
             gh release upload "$tag" dist/* --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              --prerelease --title "Music App $version (build $build)" \
+              --draft --prerelease --title "Music App $version (build $build)" \
               --notes "Unsigned test build from ${GITHUB_SHA:0:7}. Sideload with Sideloadly; see setup.md."
           fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish the release
+    needs: [checks, build]
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          set -euo pipefail
+          test -n "$TAG"
+          gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"

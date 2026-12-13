@@ -24,18 +24,27 @@ songs, cover photos and the Next line await the checks in `todo.md`.
 
 - No local Mac. Windows for editing; GitHub Actions for builds. `.github/workflows/ios.yml` runs
   on every push except docs-only ones, on pull requests and on demand:
-  - Linux: actionlint, `node --check` on every page script, `node --test tests/web.test.mjs`
-    (the runner's Node), `swift test --package-path MusicCore` (the runner's Swift).
+  - Linux, at the same time as the macOS build: actionlint (the pinned release binary, checked
+    against its SHA-256), `node --check` on every page script, `node --test tests/web.test.mjs`
+    (the runner's Node), `swift test --package-path MusicCore` (the runner's Swift; a build
+    cache would not help, as checkout gives every file a new timestamp).
   - The `xcode-27` image, Xcode 27.2 (the phone runs iOS 27; see `architecture.md` → Decisions)
     and XcodeGen 2.46.0, pinned in the workflow (its
     label is declared in `.github/actionlint.yaml`): generate the project,
     build the Release device app unsigned, ad-hoc sign it and its controls extension without
     entitlements, check both IPAs (with and without the extension) with `scripts/check-app.py`,
-    and on pushes to `main` publish both IPAs, dSYM zip (to read
+    and on pushes to `main` upload both IPAs, dSYM zip (to read
     MusicApp's frames in a crash report), `SHA256SUMS` and `build-info.txt` (with the dSYM UUID) as the private prerelease `build-<build number>` (a rerun replaces its
-    files). Not an Actions artifact: the account's artifact storage quota is shared with the
-    other private repositories and was full. Download with
-    `gh release download build-<n> --repo akshatksingh18/music-app`.
+    files). It stays a draft until a last Linux job sees the checks and the build both pass,
+    then publishes it; a failed check leaves only a draft. Not an Actions artifact: the account's artifact storage quota is shared with the
+    other private repositories and was full.
+- **Staging, only when Akshat will install** (he asks, or a batch ends): every build is tested
+  in CI, but only the one he installs is downloaded.
+  `../final-ipas/stage-music-app.ps1 [-Build <n>]` takes the newest published build (or that
+  one; it refuses a draft), checks `SHA256SUMS`, puts the plain IPA in Downloads, recycles the
+  older testing folder, updates the Current line below, `final-ipas/README.md` and
+  `.handoff.md`, commits this file, pushes it after the privacy gate (left local while code
+  commits wait) and refreshes the vault. Run it with the PowerShell tool.
 - `origin` is the private `akshatksingh18/music-app`. Private macOS minutes count ten times
   against the free monthly allowance; a build takes a few minutes, so avoid pushes that only
   trigger rebuilds. GitHub sometimes gives no macOS runner ("not acquired by Runner"); rerun the

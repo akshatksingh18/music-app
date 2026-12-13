@@ -45,8 +45,8 @@ in `todo.md`. What is built: `features.md`.
 - `scripts/check-opus.swift` — on the macOS runner, proves Apple's decoder plays the repackaged
   Opus fixture; `scripts/make-opus-fixture.py` writes that synthetic fixture.
 - `tests/web.test.mjs` — Node tests for the page scripts; runs in CI on Linux.
-- `.github/workflows/ios.yml` — workflow lint and web tests on Linux, then the macOS build that
-  publishes the IPA and dSYM as a private release; `.github/actionlint.yaml` declares its runner label.
+- `.github/workflows/ios.yml` — workflow lint and tests on Linux beside the macOS build; its IPA
+  and dSYM release is published only once both pass; `.github/actionlint.yaml` declares its runner label.
 
 ## Working agreement
 

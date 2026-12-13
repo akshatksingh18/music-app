@@ -103,7 +103,8 @@ check gets a fix build before anything new.
 ## 4. Build loop
 
 Akshat's standing loop: batches of 5–8, every third iteration clean-up only (no new features),
-each benchmarked against leading music apps. This section is the roadmap.
+each benchmarked against leading music apps. This section is the roadmap. Each build is tested
+in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch ends.
 
 - **Iterations 1–6 (built, builds 34–39):** benchmarked against Spotify's 2026 folders, queue
   picking, bulk editing and Mix playlists, Apple Music's pins and play counts, Replay and
