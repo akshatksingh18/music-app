@@ -47,6 +47,7 @@ struct PlayerView: View {
         .padding(.bottom, 12)
         .background(Color.black.ignoresSafeArea())
         .sheet(isPresented: $screens.showQueue) { QueueView() }
+        .sheet(isPresented: $screens.showRelated) { RelatedView(item: nowPlaying) }
         .fullScreenCover(isPresented: $carMode) { CarModeView() }
         .sensoryFeedback(.impact(weight: .light), trigger: likeTaps)
         .onAppear { player.setVideoShown(videoOn) }
@@ -299,6 +300,9 @@ struct PlayerView: View {
             .foregroundStyle(videoOn ? Color.appAccent : Color.primary)
             .accessibilityAddTraits(videoOn ? .isSelected : [])
             .disabled(!canShowVideo)
+            Spacer()
+            Button("Related", systemImage: "square.stack") { screens.showRelated = true }
+                .disabled(state.videoId == nil)
             Spacer()
             Menu { sleepOptions } label: {
                 Image(systemName: music.sleepTimer == nil ? "moon.zzz" : "moon.zzz.fill")

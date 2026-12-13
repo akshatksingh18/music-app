@@ -30,7 +30,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   picker, queue, next song and the two after (opens the queue), today's removed-ad count,
   sleep timer (15–90 minutes, end of the song, after 3 or 5 songs or the phone list playing;
   while it runs, Add 10 minutes or One more song), car mode (large type, three big buttons,
-  swipe to skip, screen kept awake) and private session.
+  swipe to skip, screen kept awake), private session and **Related** (Qobuz's Explore:
+  YouTube Music's Related tab, songs like it, its artist's, playlists, similar artists).
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s), Shuffle reshuffles the rest, Repeat all
   restarts it. Shuffles spread each artist's songs apart (none back to back unless
@@ -232,9 +233,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Status and tests
 
-- **VoiceOver:** every control has a spoken name (menus, sort, timers, repeat and lyrics state,
-  scrubber position); covers and decorative icons are skipped; the mini player opens the player
-  (previous and next as actions); the artwork offers Like; unplayable songs say why.
+- **VoiceOver:** every control has a spoken name and state; covers and decorative icons are
+  skipped; the mini player opens the player (previous and next as actions); the artwork
+  offers Like; unplayable songs say why.
 - Notices for no connection (the page reloads once back) and "YouTube Music did not load"
   (Try again).
 - **Settings:** account and sign-in page, ad removal, keep-alive, lock screen, non-music

@@ -80,7 +80,8 @@ public enum CatalogParser {
             guard let video, let entry = CatalogParser.queueItem(video) else { continue }
             entries.append(QueueEntry(item: entry, isCurrent: bool(video["selected"]) ?? false, index: index))
         }
-        return QueuePage(playlistId: string(panel["playlistId"]), entries: entries, lyricsBrowseId: lyricsBrowseId(in: root))
+        return QueuePage(playlistId: string(panel["playlistId"]), entries: entries,
+                         lyricsBrowseId: lyricsBrowseId(in: root), relatedBrowseId: relatedBrowseId(in: root))
     }
 
     /// Moods and genres, grouped as on YouTube Music's page.
@@ -176,10 +177,20 @@ public enum CatalogParser {
 
     /// The lyrics page's ID from a `next` response (the Lyrics tab), if the song has lyrics.
     public static func lyricsBrowseId(in root: Any) -> String? {
+        tabBrowseId(prefix: "MPLYt", in: root)
+    }
+
+    /// The Related tab's page in a `next` response (more like the song, its artist's other
+    /// songs and similar artists), browsed like any page.
+    public static func relatedBrowseId(in root: Any) -> String? {
+        tabBrowseId(prefix: "MPTRt", in: root)
+    }
+
+    private static func tabBrowseId(prefix: String, in root: Any) -> String? {
         var found: String?
         walk(root) { key, value in
             guard key == "browseEndpoint" else { return false }
-            if found == nil, let id = string(value["browseId"]), id.hasPrefix("MPLYt") { found = id }
+            if found == nil, let id = string(value["browseId"]), id.hasPrefix(prefix) { found = id }
             return true
         }
         return found

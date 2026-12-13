@@ -91,4 +91,19 @@ final class CatalogParserTests: XCTestCase {
         let item = MediaItem(kind: .song, title: "T", thumbnail: URL(string: "https://lh3.googleusercontent.com/abc=w120-h120-l90-rj"))
         XCTAssertEqual(item.artwork(size: 544)?.absoluteString, "https://lh3.googleusercontent.com/abc=w544-h544-l90-rj")
     }
+
+    func testNextResponseGivesTheLyricsAndRelatedTabs() {
+        func tab(_ id: String) -> [String: Any] {
+            ["tabRenderer": ["endpoint": ["browseEndpoint": ["browseId": id]]]]
+        }
+        let root: [String: Any] = [
+            "contents": ["tabs": [tab("MPLYt_lyrics1"), tab("MPTRt_related1")]],
+            "playlistPanelRenderer": ["playlistId": "RDAMVMx", "contents": []],
+        ]
+        XCTAssertEqual(CatalogParser.lyricsBrowseId(in: root), "MPLYt_lyrics1")
+        XCTAssertEqual(CatalogParser.relatedBrowseId(in: root), "MPTRt_related1")
+        XCTAssertEqual(CatalogParser.queue(in: root)?.relatedBrowseId, "MPTRt_related1")
+        XCTAssertNil(CatalogParser.relatedBrowseId(in: ["contents": ["tabs": [tab("MPLYt_only")]]]))
+    }
 }
+

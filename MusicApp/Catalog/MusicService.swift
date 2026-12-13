@@ -84,6 +84,7 @@ final class MusicService {
     @ObservationIgnored var importMatches: [SpotifyTrack: MediaItem] = [:]
     @ObservationIgnored private var lyricsCache: [String: Lyrics?] = [:]
     @ObservationIgnored private var songLyricsCache: [String: SongLyrics] = [:]
+    @ObservationIgnored private var relatedCache: [String: [Shelf]] = [:]
 
     /// What the player shows: LRCLIB's timed lines, or plain text, with where it came from.
     struct SongLyrics: Sendable, Codable {
@@ -251,6 +252,22 @@ final class MusicService {
         let lyrics = try await fetch("browse", ["browseId": browseId]) { CatalogParser.lyrics(in: $0) }
         lyricsCache[videoId] = .some(lyrics)
         return lyrics
+    }
+
+    /// The player's Related tab for a song (Qobuz's Explore): YouTube Music's shelves of songs
+    /// like it, its artist's other songs, playlists and similar artists; empty when it has none.
+    func related(for videoId: String) async throws -> [Shelf] {
+        if let cached = relatedCache[videoId] { return cached }
+        let browseId: String?
+        if let page = queuePage, page.current?.videoId == videoId {
+            browseId = page.relatedBrowseId
+        } else {
+            browseId = try await fetch("next", ["videoId": videoId, "isAudioOnly": true]) { CatalogParser.relatedBrowseId(in: $0) }
+        }
+        guard let browseId else { return [] }
+        let shelves = try await fetch("browse", ["browseId": browseId]) { CatalogParser.shelves(in: $0) }
+        relatedCache[videoId] = shelves
+        return shelves
     }
 
     /// The song's lyrics: LRCLIB's timed lyrics when the setting allows and it has them, else

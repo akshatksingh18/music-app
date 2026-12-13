@@ -164,11 +164,14 @@ public struct QueuePage: Hashable, Sendable {
     public var entries: [QueueEntry]
     /// The song's lyrics page, when it has one.
     public var lyricsBrowseId: String?
+    /// The song's Related page (the player's Related tab), when it has one.
+    public var relatedBrowseId: String?
 
-    public init(playlistId: String?, entries: [QueueEntry], lyricsBrowseId: String? = nil) {
+    public init(playlistId: String?, entries: [QueueEntry], lyricsBrowseId: String? = nil, relatedBrowseId: String? = nil) {
         self.playlistId = playlistId
         self.entries = entries
         self.lyricsBrowseId = lyricsBrowseId
+        self.relatedBrowseId = relatedBrowseId
     }
 
     /// The entry playing, as a library item with its artist and album links.

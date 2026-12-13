@@ -21,6 +21,8 @@ final class AppScreens {
     var libraryPath: [Route] = []
     var showPlayer = false
     var showQueue = false
+    /// The player's Related sheet.
+    var showRelated = false
     var showSettings = false
     /// The YouTube Music page itself, in front of the app's screens.
     var showPage = false
@@ -28,6 +30,7 @@ final class AppScreens {
     /// Pushes a page on the tab in front, closing the player first when it is open.
     func open(_ route: Route) {
         showQueue = false
+        showRelated = false
         showPlayer = false
         switch tab {
         case .home: homePath.append(route)
