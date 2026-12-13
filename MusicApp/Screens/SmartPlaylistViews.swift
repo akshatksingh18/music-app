@@ -1,0 +1,119 @@
+import MusicCore
+import SwiftUI
+
+/// A smart playlist (Library → + → New smart playlist): its rules in a line, Play and Shuffle,
+/// and the songs its rules pick now, which change as you listen. Edit changes the rules; the
+/// menu saves the songs as a phone playlist or deletes it.
+struct SmartPlaylistView: View {
+    @Environment(MusicService.self) private var music
+    @Environment(LibraryStore.self) private var library
+    @Environment(\.dismiss) private var dismiss
+    let id: UUID
+    @State private var editing = false
+    @State private var confirmingDelete = false
+
+    var body: some View {
+        if let smart = library.library.smartPlaylists.first(where: { $0.id == id }) {
+            let songs = library.library.songs(of: smart, now: Date())
+            List {
+                Section {
+                    Text(smart.summary).font(.footnote).foregroundStyle(.secondary)
+                    HStack(spacing: 10) {
+                        Button("Play", systemImage: "play.fill") { music.play(list: songs, startingAt: 0, name: smart.name) }
+                            .buttonStyle(.borderedProminent)
+                        Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: songs, name: smart.name) }
+                            .buttonStyle(.bordered)
+                    }
+                    .disabled(songs.isEmpty)
+                }
+                Section {
+                    ForEach(Array(songs.enumerated()), id: \.element.id) { index, item in
+                        ItemRow(item: item) { music.play(list: songs, startingAt: index, name: smart.name) }
+                    }
+                } footer: {
+                    Text(songs.isEmpty ? "No songs match these rules yet." : MusicService.songs(songs.count))
+                }
+            }
+            .listStyle(.plain)
+            .navigationTitle(smart.name)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu("More", systemImage: "ellipsis.circle") {
+                        Button("Edit rules", systemImage: "slider.horizontal.3") { editing = true }
+                        SaveAsPlaylistButton(name: smart.name, items: songs)
+                        Button("Delete smart playlist", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                    }
+                }
+            }
+            .sheet(isPresented: $editing) { SmartPlaylistForm(smart: smart) }
+            .confirmationDialog("Delete \(smart.name)?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("Delete", role: .destructive) {
+                    library.deleteSmartPlaylist(id)
+                    dismiss()
+                }
+            } message: {
+                Text("Its songs stay where they are.")
+            }
+        } else {
+            Text("This smart playlist was deleted.").foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// The rules of a new or existing smart playlist, with how many songs they pick as they change.
+struct SmartPlaylistForm: View {
+    @Environment(LibraryStore.self) private var library
+    @Environment(\.dismiss) private var dismiss
+    @State var smart: SmartPlaylist
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Name", text: $smart.name)
+                    Picker("Songs from", selection: $smart.source) {
+                        ForEach(SmartPlaylist.Source.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    TextField("By artist (any if empty)", text: $smart.artist)
+                        .textInputAutocapitalization(.words)
+                }
+                Section {
+                    Picker("Played in the last", selection: $smart.playedWithinDays) {
+                        Text("Any time").tag(Int?.none)
+                        ForEach(SmartPlaylist.dayChoices, id: \.self) { Text("\($0) days").tag(Int?.some($0)) }
+                    }
+                    Picker("Not played in the last", selection: $smart.notPlayedForDays) {
+                        Text("Off").tag(Int?.none)
+                        ForEach(SmartPlaylist.dayChoices, id: \.self) { Text("\($0) days").tag(Int?.some($0)) }
+                    }
+                    Stepper("At least \(smart.minimumPlays) play\(smart.minimumPlays == 1 ? "" : "s")",
+                            value: $smart.minimumPlays, in: 0...50)
+                } footer: {
+                    Text("Plays count from the 90 days of history kept on the phone.")
+                }
+                Section {
+                    Picker("Order", selection: $smart.order) {
+                        ForEach(SmartPlaylist.Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    Picker("Limit", selection: $smart.limit) {
+                        ForEach(SmartPlaylist.limitChoices, id: \.self) { Text("\($0) songs").tag(Int?.some($0)) }
+                        Text("No limit").tag(Int?.none)
+                    }
+                } footer: {
+                    Text("Matches now: \(MusicService.songs(library.library.songs(of: smart, now: Date()).count))")
+                }
+            }
+            .navigationTitle(library.library.smartPlaylists.contains { $0.id == smart.id } ? "Edit rules" : "New smart playlist")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        library.saveSmartPlaylist(smart)
+                        dismiss()
+                    }
+                }
+            }
+        }
+    }
+}

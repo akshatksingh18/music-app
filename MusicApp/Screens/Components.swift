@@ -81,6 +81,7 @@ enum Route: Hashable {
     case collection(MediaItem)
     case history
     case localPlaylist(UUID)
+    case smartPlaylist(UUID)
     case stats
     case hidden
     case liked

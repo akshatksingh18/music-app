@@ -107,6 +107,19 @@ final class LibraryStore {
         save()
     }
 
+    /// Saves a new smart playlist or the edits to one; its id.
+    @discardableResult
+    func saveSmartPlaylist(_ smart: SmartPlaylist) -> UUID {
+        let id = library.addSmartPlaylist(smart)
+        save()
+        return id
+    }
+
+    func deleteSmartPlaylist(_ id: UUID) {
+        library.deleteSmartPlaylist(id)
+        save()
+    }
+
     func recordSkip(_ item: MediaItem) {
         library.recordSkip(item, at: Date())
         save()

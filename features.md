@@ -151,6 +151,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   your order), Combine with another (new playlist), Suggested songs (radios of three of its newest songs, none in it or hidden; + adds one, Refresh).
   More → Share song list, Remove duplicates
   (later copies: the same song, or the same title by the same main artist; with Undo).
+- **Smart playlists** (Library → +; Apple Music's and Marvis's): songs from Liked songs, songs
+  played lately, or both with playlists; rules for artist, played or not played in 7/30/90
+  days and least plays; an order and a limit. They update as you listen; Edit rules, Save as
+  playlist, Delete; in backups.
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
   lately), playlists and folders, saved albums and followed artists; a playlist's long press
   files it in a folder (rename or remove it; its playlists stay); up to six albums, playlists

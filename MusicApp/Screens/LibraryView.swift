@@ -24,6 +24,7 @@ struct LibraryView: View {
     @State private var naming = false
     @State private var newName = ""
     @State private var importing = false
+    @State private var makingSmart = false
 
     var body: some View {
         ScrollView {
@@ -51,6 +52,7 @@ struct LibraryView: View {
                         newName = ""
                         naming = true
                     }
+                    Button("New smart playlist", systemImage: "wand.and.stars") { makingSmart = true }
                     Button("Import from Spotify or CSV", systemImage: "square.and.arrow.down") { importing = true }
                 }
             }
@@ -59,6 +61,7 @@ struct LibraryView: View {
             }
         }
         .sheet(isPresented: $importing) { SpotifyImportView() }
+        .sheet(isPresented: $makingSmart) { SmartPlaylistForm(smart: SmartPlaylist(name: "")) }
         .alert("New playlist", isPresented: $naming) {
             TextField("Name", text: $newName)
             Button("Cancel", role: .cancel) {}
@@ -143,6 +146,12 @@ struct LibraryView: View {
             $0.folder == nil && (!downloadedOnly || library.library.playlists.count < 2 || player.downloads.isKept(LocalLibrary.phoneListId($0.id)))
         }) { playlist in
             PhonePlaylistRow(playlist: playlist)
+        }
+        ForEach(library.library.smartPlaylists) { smart in
+            NavigationLink(value: Route.smartPlaylist(smart.id)) {
+                LibraryRow(title: smart.name, subtitle: "Smart playlist · " + smart.summary) { IconTile(systemName: "wand.and.stars") }
+            }
+            .buttonStyle(.plain)
         }
         ForEach(library.library.saved.filter { $0.kind != .album }) { item in
             Button { screens.openOrPlay(item, music) } label: {

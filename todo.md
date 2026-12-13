@@ -140,7 +140,13 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   then find it under Stats → Songs you skip.
 - **Iteration 30 (clean-up, built, build 65):** Skips share one period filter; iterations
   22–27 condensed here; `features.md` trimmed for headroom.
-- **Iteration 31:** next feature batch (refresh section 5 first). **Iteration 33:** clean-up only.
+- **Iteration 31 (built, build 66):** benchmarked against Metrolist 13.x (maintenance mode;
+  its 2026 additions are here already), Marvis, Doppler and Apple Music's smart playlists. Smart
+  playlists (Library → +): rules over Liked songs, played songs or everything (artist, played
+  or not played lately, least plays, order, limit), kept current; Edit rules, Save as playlist,
+  Delete; merged from backups. Checks: make "Not played in 30 days" from Liked songs and play
+  it; edit its rules and see the count change.
+- **Iteration 32:** next feature batch (refresh section 5 first). **Iteration 33:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
