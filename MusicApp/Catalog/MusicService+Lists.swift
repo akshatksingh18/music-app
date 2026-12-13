@@ -49,6 +49,16 @@ extension MusicService {
         }
     }
 
+    /// Takes the queued songs from this song's album out of the queue, with Undo.
+    func removeQueued(fromAlbumOf item: MediaItem) {
+        let earlier = upNext.queued
+        let removed = upNext.removeQueued(fromAlbumOf: item)
+        syncUpNext()
+        library.notify("Removed \(MusicService.songs(removed)) from \(item.album.isEmpty ? "its album" : item.album) from the queue") { [weak self] in
+            self?.restoreQueued(earlier)
+        }
+    }
+
     /// The songs of an album or playlist; nil when its page did not load.
     func tracks(of item: MediaItem) async -> [MediaItem]? {
         guard let browseId = item.browseId else { return nil }

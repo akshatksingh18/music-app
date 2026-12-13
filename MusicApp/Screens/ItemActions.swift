@@ -48,6 +48,12 @@ struct ItemActions: View {
                     music.removeQueued(byArtist: artist)
                 }
             }
+            let queuedFromAlbum = music.upNext.queuedCount(fromAlbumOf: item)
+            if queuedFromAlbum > 1 {
+                Button("Remove \(queuedFromAlbum) from \(item.album.isEmpty ? "its album" : item.album) from queue", systemImage: "square.stack.3d.down.forward") {
+                    music.removeQueued(fromAlbumOf: item)
+                }
+            }
             Button("Start radio", systemImage: "dot.radiowaves.left.and.right") { music.startRadio(item) }
             let liked = library.isLiked(item.videoId)
             Button(liked ? "Remove from liked songs" : "Like", systemImage: liked ? "heart.slash" : "heart") {

@@ -74,4 +74,23 @@ final class QueueEditTests: XCTestCase {
         upNext.restoreQueued(earlier)
         XCTAssertEqual(upNext.queued.compactMap(\.videoId), ["1", "2", "3"])
     }
+
+    func testAlbumsTogetherAndOut() {
+        var upNext = UpNext()
+        let a1 = MediaItem(kind: .song, title: "a1", artist: "Amy", album: "First", videoId: "a1", albumId: "MPREa")
+        let b1 = MediaItem(kind: .song, title: "b1", artist: "Bo", album: "Second", videoId: "b1")
+        let loose = MediaItem(kind: .song, title: "x", videoId: "x")
+        let a2 = MediaItem(kind: .song, title: "a2", artist: "Amy", album: "First", videoId: "a2", albumId: "MPREa")
+        let b2 = MediaItem(kind: .song, title: "b2", artist: "Bo & Cy", album: "second", videoId: "b2")
+        let other = MediaItem(kind: .song, title: "o", artist: "Di", album: "Second", videoId: "o")
+        upNext.add([a1, b1, loose, a2, b2, other])
+        let ids = { upNext.queued.compactMap { $0.videoId } }
+        upNext.sortQueued(.albums)
+        XCTAssertEqual(ids(), ["a1", "a2", "b1", "b2", "x", "o"], "an album gathers at its first song; same name, other artist apart")
+        XCTAssertEqual(upNext.queuedCount(fromAlbumOf: b1), 2)
+        XCTAssertEqual(upNext.queuedCount(fromAlbumOf: loose), 0, "no album, no group")
+        XCTAssertEqual(upNext.removeQueued(fromAlbumOf: a2), 2)
+        XCTAssertEqual(ids(), ["b1", "b2", "x", "o"])
+        XCTAssertEqual(upNext.removeQueued(fromAlbumOf: loose), 0)
+    }
 }

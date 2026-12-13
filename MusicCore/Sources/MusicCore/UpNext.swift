@@ -4,7 +4,7 @@ import Foundation
 /// then the rest of a list from the phone (liked songs, a local playlist) that is playing.
 public struct UpNext: Codable, Equatable, Sendable {
     /// "Play next" and "Add to queue", in order.
-    public private(set) var queued: [MediaItem] = []
+    public internal(set) var queued: [MediaItem] = []
     /// The rest of the phone list playing, and its name.
     public private(set) var context: [MediaItem] = []
     public private(set) var contextName: String?
@@ -111,7 +111,8 @@ public struct UpNext: Codable, Equatable, Sendable {
 
     /// Orders for the whole queue at once (Pocket Casts' Up Next sort).
     public enum QueueOrder: String, CaseIterable, Sendable {
-        case title = "Title", artist = "Artist", shortest = "Shortest first", longest = "Longest first", reversed = "Reverse"
+        case title = "Title", artist = "Artist", albums = "Albums together", shortest = "Shortest first",
+             longest = "Longest first", reversed = "Reverse"
     }
 
     /// Puts the queued songs in an order; ties keep their places, songs of unknown length go last.
@@ -142,6 +143,7 @@ public struct UpNext: Codable, Equatable, Sendable {
         case .artist: queued = byText([{ $0.artist }, { $0.title }])
         case .shortest: queued = byLength(longest: false)
         case .longest: queued = byLength(longest: true)
+        case .albums: queued = albumsTogether(queued)
         case .reversed: queued.reverse()
         }
     }
