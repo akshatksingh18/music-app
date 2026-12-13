@@ -36,10 +36,24 @@ final class LibraryStore {
     }
 
     @ObservationIgnored private let fileURL: URL
+    /// The saved file could not be read or moved aside: nothing saves over it this session.
+    @ObservationIgnored private var keepsFileAsIs = false
 
     init() {
         fileURL = Self.fileURL
-        library = Self.saved() ?? LocalLibrary()
+        // A file that cannot be read is moved aside (`LibraryFile`), never saved over.
+        switch LibraryFile.load(from: fileURL, now: Date()) {
+        case .library(let saved):
+            library = saved
+        case .missing:
+            library = LocalLibrary()
+        case .unreadable(let kept):
+            library = LocalLibrary()
+            keepsFileAsIs = kept == nil
+            notify(kept == nil
+                ? "Your library could not be read, so changes are not saved this time. Restore a backup in Settings → Your library."
+                : "Your library could not be read; it was kept aside. Restore a backup in Settings → Your library.")
+        }
         library.dropEndedSnoozes(now: Date())
     }
 
@@ -455,7 +469,7 @@ final class LibraryStore {
 
     private func save() {
         defer { onChange?() }
-        guard let data = try? JSONEncoder().encode(library) else { return }
+        guard !keepsFileAsIs, let data = try? JSONEncoder().encode(library) else { return }
         try? data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 }

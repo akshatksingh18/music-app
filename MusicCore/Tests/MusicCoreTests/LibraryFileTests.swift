@@ -1,0 +1,49 @@
+import Foundation
+import MusicCore
+import XCTest
+
+final class LibraryFileTests: XCTestCase {
+    private var folder: URL!
+    private var file: URL { folder.appendingPathComponent("library.json") }
+
+    override func setUpWithError() throws {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    }
+
+    override func tearDownWithError() throws {
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    func testMissingAndReadable() throws {
+        guard case .missing = LibraryFile.load(from: file, now: Date()) else { return XCTFail("no file yet") }
+        var library = LocalLibrary()
+        _ = library.like([MediaItem(kind: .song, title: "A", videoId: "a")])
+        try JSONEncoder().encode(library).write(to: file)
+        guard case .library(let read) = LibraryFile.load(from: file, now: Date()) else { return XCTFail("readable") }
+        XCTAssertEqual(read.liked.compactMap(\.videoId), ["a"])
+    }
+
+    func testAnUnreadableFileIsKeptNotLost() throws {
+        let damaged = Data("{\"liked\": [{\"oops\"".utf8)
+        try damaged.write(to: file)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        guard case .unreadable(let kept?) = LibraryFile.load(from: file, now: now) else { return XCTFail("kept") }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "moved out of the way of the next save")
+        XCTAssertEqual(try Data(contentsOf: kept), damaged)
+        XCTAssertEqual(LibraryFile.kept(beside: file), [kept])
+        try damaged.write(to: file)
+        guard case .unreadable(let second?) = LibraryFile.load(from: file, now: now) else { return XCTFail("kept again") }
+        XCTAssertNotEqual(second, kept, "the same second gets its own name")
+    }
+
+    func testOnlyTheNewestCopiesStay() throws {
+        for index in 0..<(LibraryFile.keptLimit + 2) {
+            try Data("x".utf8).write(to: file)
+            _ = LibraryFile.load(from: file, now: Date(timeIntervalSince1970: 1_800_000_000 + Double(index) * 60))
+        }
+        let kept = LibraryFile.kept(beside: file)
+        XCTAssertEqual(kept.count, LibraryFile.keptLimit)
+        XCTAssertEqual(kept.first?.lastPathComponent, "library-unreadable-20270115-080200.json", "the two oldest went")
+    }
+}

@@ -105,9 +105,10 @@ check gets a fix build before anything new.
 
 ## 4. Build loop
 
-Akshat's standing loop: batches of 5–8, every third iteration clean-up only (no new features),
-each benchmarked against leading music apps. This section is the roadmap. Each build is tested
-in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch ends.
+Akshat's standing loop, every third iteration clean-up only, now hardening rather than
+features (Akshat's choice): section 7's items. New features wait for what Akshat finds using
+the app. This section is the roadmap; builds are tested in CI and staged (`setup.md` →
+Staging) at each clean-up.
 
 - **Iterations 1–21 (built, builds 34–54):** benchmarked against Spotify, Apple Music and
   Metrolist: folders, queue picking, bulk editing, pins, play counts, Replay, speed, history
@@ -143,18 +144,18 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   bio, Recently deleted, 20 pins with Edit pins, listening quiz, Related, radio tuning, Home
   order, Speed dial, Your month, Remember searches, Grow Discover, Pick of the day, M3U
   import, a second queue, Undo a skip, private songs, queue albums. Checks: a marked artist
-  leaves Discover; Listen later clears once played; Note shares; long press a folder →
-  Shuffle; an added song is liked; Move to top, then Undo; hide Bookmarks; Months shows
-  busiest days; Your year charts its top song; a playlist played from shows in Your stats;
-  share an artist card; an album page is tinted; an artist's bio opens; delete a playlist,
-  then Restore; reorder pins; take the quiz; open Related; tune a radio to Deep cuts; move
-  Made for you to Home's top; Speed dial leads with this week's songs; Your month shows on the
-  1st; Remember searches off keeps no recent; Grow Discover names its song first; Pick of the
-  day stays all day; an .m3u8 file imports; set a queue aside, queue others, switch back; skip
-  midway, Undo, it carries on there and is not in Songs you skip; a private song played 30 s+
-  misses Recently played; queue two albums, Albums together, remove one. Clean-ups every third
-  from 66 to 99 (builds 103–136), the last staged. **100:** feature; 101 feature; 102
-  clean-up.
+  leaves Discover; Listen later clears once played; an added song is liked; Months shows
+  busiest days; Your year charts its top song; a playlist played from shows in Your stats; an
+  album page is tinted; delete a playlist, then Restore; reorder pins; take the quiz; open
+  Related; tune a radio to Deep cuts; move Made for you to Home's top; Speed dial leads with
+  this week's songs; Your month shows on the 1st; Remember searches off keeps no recent; Grow
+  Discover names its song first; Pick of the day stays all day; an .m3u8 file imports; set a
+  queue aside, queue others, switch back; skip midway, Undo, it carries on there and is not in
+  Songs you skip; a private song played 30 s+ misses Recently played; queue two albums, Albums
+  together, remove one. Clean-ups every third from 66 to 99 (builds 103–136), the last staged.
+- **Hardening from 100:** 100 (build 137) keeps an unreadable library file aside instead of
+  saving an empty library over it. Check: none on the phone (a damaged file is not
+  reproducible there). **101:** hardening; 102 clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
@@ -185,5 +186,15 @@ Music clients against `features.md`.
 
 ## 7. Hardening
 
+In order; the first two need Akshat's approval (a new network request or CI service).
+
 - Remote page-script updates from Akshat's GitHub with a pinned hash (approve the request).
 - Scheduled CI check that ads stay removed and playback starts.
+- Library entries decoded one by one, so one damaged play or song drops alone, not the file.
+- Limits on every list the library keeps (bookmarks, notes, months, smart and deleted
+  playlists) and the cost of saving the whole file on each change with a full history.
+- Files near 500 lines split before they pass it (`PlayerController`, `CatalogParser`,
+  `LibraryStore`).
+- `CatalogParser` against missing or renamed fields: a shelf or row it cannot read is
+  skipped, never the page; fixtures for each.
+- Every song's menu shortened: rarely used actions moved into a submenu (none removed).
