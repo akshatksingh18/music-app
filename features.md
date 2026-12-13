@@ -10,7 +10,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   playing it resumes the last song where it stopped, from the start if within 8 s of the end).
 - **Ads removed** in four layers (`architecture.md`), switchable for comparison.
 - **Data saver:** the page's player is asked for its lowest video quality while no video shows.
-- **Speed** (player menu): 0.75–2×, kept.
+- **Speed** (player menu): 0.75–2×.
 - **Video view:** the player's Video button shows the song's video in place of the artwork
   (about 480p; remembered; not over lyrics or downloads); a corner button tries Picture in
   Picture (experimental).
@@ -74,8 +74,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   playlist suggestions; tapping a song directly still plays it once. An artist matches by page or
   by name among a song's credited artists. Library → Hidden lists both; swipe to unhide.
   **Snooze for 30 days** skips a song the same way until then (Hidden lists it). **Don't
-  suggest this song** (Spotify's "less of this"; up to 500) keeps it out of
-  Discover, Suggested songs and Smart shuffle but lets it play; Hidden lists them.
+  suggest this song** (Spotify's "less of this"; up to 500) keeps it from
+  Discover, Suggested songs and Smart shuffle but still plays; Hidden lists them.
 - **Plays count after 30 s** (or half of a song shorter than a minute), as Spotify counts
   streams, so skips stay out of history, stats and mixes.
 - **Private session** (player menu): songs played stay out of history, stats, mixes and
