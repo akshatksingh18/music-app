@@ -206,8 +206,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **ListenBrainz** (Settings → Scrobbling, off until a user token is set): a song counts once
   half of it, or 4 minutes, has played (over 30 s), downloads included; it sends title,
   artist, album, length, start time and the YouTube Music link, plus Playing now; not private
-  plays or hidden songs. Offline, up to 1,000 listens wait; Disconnect forgets the token and
-  them.
+  plays or hidden songs. Offline, up to 1,000 listens wait; a refused one is lost alone;
+  Disconnect forgets the token and them.
 
 ## Siri, Shortcuts and controls
 

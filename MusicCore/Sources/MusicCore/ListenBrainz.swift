@@ -37,14 +37,19 @@ public struct ScrobbleQueue: Codable, Equatable, Sendable {
     public static let batchSize = 100
 
     public private(set) var pending: [Scrobble] = []
+    /// The oldest listens to send one at a time: ListenBrainz refuses a whole request over one
+    /// bad listen, so a refused batch is tried again singly and only the bad one is lost.
+    public private(set) var singles = 0
 
     public init() {}
 
-    private enum CodingKeys: String, CodingKey { case pending }
+    private enum CodingKeys: String, CodingKey { case pending, singles }
 
     /// Read entry by entry: a damaged listen drops alone, the rest still send.
     public init(from decoder: Decoder) throws {
-        pending = try decoder.container(keyedBy: CodingKeys.self).lossyArray(of: Scrobble.self, forKey: .pending)
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        pending = try container.lossyArray(of: Scrobble.self, forKey: .pending)
+        singles = min(try container.decodeIfPresent(Int.self, forKey: .singles) ?? 0, pending.count)
     }
 
     /// Adds a listen (a song without a title or artist cannot be sent); the oldest go past the limit.
@@ -56,19 +61,36 @@ public struct ScrobbleQueue: Codable, Equatable, Sendable {
         if pending.count > Self.limit { pending.removeFirst(pending.count - Self.limit) }
     }
 
-    /// The oldest listens, as many as one request takes.
-    public var nextBatch: [Scrobble] { Array(pending.prefix(Self.batchSize)) }
+    /// The oldest listens, as many as one request takes (one while `singles` are left).
+    public var nextBatch: [Scrobble] { Array(pending.prefix(singles > 0 ? 1 : Self.batchSize)) }
 
-    /// A batch ListenBrainz took (or refused for good) leaves the queue.
+    /// A batch ListenBrainz took leaves the queue.
     public mutating func remove(_ batch: [Scrobble]) {
-        guard !batch.isEmpty, Array(pending.prefix(batch.count)) == batch else {
+        let before = pending.count
+        if !batch.isEmpty, Array(pending.prefix(batch.count)) == batch {
+            pending.removeFirst(batch.count)
+        } else {
             pending.removeAll { batch.contains($0) }
-            return
         }
-        pending.removeFirst(batch.count)
+        singles = max(0, min(singles - (before - pending.count), pending.count))
     }
 
-    public mutating func removeAll() { pending.removeAll() }
+    /// ListenBrainz refused a batch for good. Several listens are tried again one at a time;
+    /// a single one leaves the queue. Returns how many listens were lost.
+    @discardableResult
+    public mutating func refused(_ batch: [Scrobble]) -> Int {
+        guard batch.count > 1 else {
+            remove(batch)
+            return batch.count
+        }
+        singles = max(singles, min(batch.count, pending.count))
+        return 0
+    }
+
+    public mutating func removeAll() {
+        pending.removeAll()
+        singles = 0
+    }
 }
 
 /// ListenBrainz's API (api.listenbrainz.org): the requests and how to read the answers. The

@@ -59,6 +59,29 @@ final class ListenBrainzTests: XCTestCase {
         XCTAssertEqual(saved, queue)
     }
 
+    func testARefusedBatchIsTriedOneAtATimeAndOnlyTheBadListenIsLost() {
+        var queue = ScrobbleQueue()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        for index in 0..<5 { queue.add(Scrobble(item: song, listenedAt: start.addingTimeInterval(Double(index) * 400))) }
+        let batch = queue.nextBatch
+        XCTAssertEqual(batch.count, 5)
+        XCTAssertEqual(queue.refused(batch), 0, "nothing is lost while the batch is split")
+        XCTAssertEqual(queue.pending.count, 5)
+        XCTAssertEqual(queue.nextBatch, [batch[0]])
+        queue.remove(queue.nextBatch)
+        XCTAssertEqual(queue.refused(queue.nextBatch), 1, "a single refused listen leaves")
+        XCTAssertEqual(queue.pending, Array(batch[2...]))
+        let saved = try? JSONDecoder().decode(ScrobbleQueue.self, from: JSONEncoder().encode(queue))
+        XCTAssertEqual(saved, queue, "the split carries over a restart")
+        queue.remove(queue.nextBatch)
+        queue.remove(queue.nextBatch)
+        queue.remove(queue.nextBatch)
+        XCTAssertTrue(queue.pending.isEmpty)
+        XCTAssertEqual(queue.singles, 0)
+        for index in 0..<3 { queue.add(Scrobble(item: song, listenedAt: start.addingTimeInterval(Double(index + 10) * 400))) }
+        XCTAssertEqual(queue.nextBatch.count, 3, "new listens go in batches again")
+    }
+
     func testAnswersAreRead() {
         XCTAssertEqual(ListenBrainz.userName(validation: Data(#"{"code": 200, "valid": true, "user_name": "tester"}"#.utf8)), "tester")
         XCTAssertNil(ListenBrainz.userName(validation: Data(#"{"code": 200, "valid": false}"#.utf8)))

@@ -82,8 +82,10 @@ final class Scrobbler {
                     queue.remove(batch)
                     problem = nil
                 case .dropped:
-                    queue.remove(batch)
-                    problem = "ListenBrainz refused \(batch.count) listen(s) (status \(status))."
+                    // One bad listen fails the whole request: the batch is tried one at a time.
+                    if queue.refused(batch) > 0 {
+                        problem = "ListenBrainz refused a listen of \(batch[0].title) (status \(status))."
+                    }
                 case .tokenRejected:
                     problem = "ListenBrainz did not accept the token. Connect again in Settings."
                 case .retryLater:

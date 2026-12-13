@@ -109,6 +109,8 @@
 - **ListenBrainz** (approved): `Scrobbler` queues listens passing `ScrobbleRule`
   (`ScrobbleQueue`, UserDefaults) and posts them to `submit-listens` with the token from the
   keychain (`TokenStore`); `ListenBrainz` (MusicCore) builds the bodies and reads the answers.
+  A refused batch (400, 413) is resent one listen at a time (`ScrobbleQueue.refused`): one bad
+  listen fails a whole request.
 - **LRCLIB, approved for synced lyrics:** `LRCLIBClient` asks `lrclib.net/api/get` (title,
   artist, album, length), then `/api/search`, over an ephemeral session with no cookies;
   `MusicCore`'s `LRCLIB` builds the requests, cleans video titles and picks the best match
