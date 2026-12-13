@@ -28,12 +28,9 @@ final class Downloads {
     static let minimumFreeBytes: Int64 = 1_000_000_000
 
     init() {
-        if let data = UserDefaults.standard.data(forKey: Self.key),
-           let saved = try? JSONDecoder().decode(OfflineLibrary.self, from: data) {
-            library = saved
-        } else {
-            library = OfflineLibrary()
-        }
+        let stored = UserDefaults.standard.data(forKey: Self.key)
+        let saved = stored.flatMap { try? JSONDecoder().decode(OfflineLibrary.self, from: $0) }
+        library = saved ?? OfflineLibrary()
         let limit = UserDefaults.standard.integer(forKey: Self.limitKey)
         limitMB = limit > 0 ? limit : OfflineLibrary.defaultLimitMB
         if let data = UserDefaults.standard.data(forKey: Self.listsKey),
@@ -43,6 +40,8 @@ final class Downloads {
             keptLists = DownloadedLists()
         }
         dropMissingFiles()
+        // A list that could not be read at all leaves its files be, as before.
+        if stored == nil || saved != nil { removeStrayFiles() }
     }
 
     static var folder: URL {
@@ -212,6 +211,14 @@ final class Downloads {
         guard !missing.isEmpty else { return }
         for song in missing { library.remove(song.videoId) }
         save()
+    }
+
+    /// Files no download owns (see `OfflineLibrary.strayFiles`) are removed.
+    private func removeStrayFiles() {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: Self.folder.path)) ?? []
+        for name in library.strayFiles(names) {
+            try? FileManager.default.removeItem(at: Self.folder.appendingPathComponent(name))
+        }
     }
 
     private func prepareFolder() throws {

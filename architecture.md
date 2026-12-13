@@ -198,9 +198,11 @@
 - **Downloads:** a whole song whose CAF plays and is about as long as the song goes from
   `OfflineTest` to `Downloads` (file moved to Application Support `Downloads/`, not backed up,
   with a copy of the artwork the page named; WebM copy deleted). Songs already downloaded are
-  not copied again. `OfflineLibrary` (MusicCore) keeps the list; downloads asked for stay until
-  removed, and only songs kept from playing count toward the limit, which deletes those not
-  liked first, least recently played first, never the song playing.
+  not copied again. `OfflineLibrary` (MusicCore) keeps the list; downloads asked for stay
+  until removed, and only songs kept from playing count toward the limit, which deletes those
+  not liked first, least recently played first, never the song playing. The list reads entry
+  by entry; on launch an entry whose file is gone drops, and a file no entry owns is removed
+  (`strayFiles`) unless the list could not be read at all.
 - **Saved playback:** `SavedPlayer` plays one file with `AVPlayer` and reports a
   `PlaybackState` (the address names the song), so screens, history, stats, Resume and the
   lock screen work unchanged (`PlayerController+Saved.swift`). While it is active the page is

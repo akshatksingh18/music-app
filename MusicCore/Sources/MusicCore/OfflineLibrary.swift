@@ -50,8 +50,26 @@ public struct SavedSong: Codable, Equatable, Identifiable, Sendable {
 public struct OfflineLibrary: Codable, Equatable, Sendable {
     public private(set) var songs: [SavedSong] = []
 
+    private enum CodingKeys: String, CodingKey { case songs }
+
     public init(songs: [SavedSong] = []) {
         self.songs = songs
+    }
+
+    /// Read entry by entry: a damaged song drops alone instead of every download vanishing.
+    public init(from decoder: Decoder) throws {
+        songs = try decoder.container(keyedBy: CodingKeys.self).lossyArray(of: SavedSong.self, forKey: .songs)
+    }
+
+    /// Files in the downloads folder that no song owns (its audio, artwork copy or lyrics), as
+    /// a song moved in just before the app was closed leaves: removed on launch so their space
+    /// is not lost unseen. Hidden files are left alone.
+    public func strayFiles(_ names: [String]) -> [String] {
+        var owned = Set<String>()
+        for song in songs {
+            owned.formUnion([song.fileName, "\(song.videoId).jpg", "\(song.videoId).lyrics.json"])
+        }
+        return names.filter { !$0.hasPrefix(".") && !owned.contains($0) }
     }
 
     public var totalBytes: Int { songs.reduce(0) { $0 + $1.bytes } }
