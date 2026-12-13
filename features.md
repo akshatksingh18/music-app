@@ -14,12 +14,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Video view:** the player's Video button shows the song's video in place of the artwork
   (about 480p; remembered; not over lyrics or downloads); a corner button tries Picture in
   Picture (experimental).
-- **Plays locked, in other apps or through a quick app switch:** undoes pauses and
-  mutes the page did not ask for, keeps the app running with a silent loop, presses play when
-  music stops on its own, and reopens the last song if iOS ends the page (not his own pauses,
+- **Plays locked, in other apps or across app switches:** undoes pauses and mutes the page
+  did not ask for, keeps the app running with a silent loop, presses play when
+  music stops on its own, and reopens the last song if iOS ends the page (not his pauses,
   calls or headphones out). **Resume on reconnect** (Settings, on by default): music paused by headphones, Bluetooth or the car going
-  away plays again when they come back within 10 minutes, unless he pressed play or pause
-  between; the phone speaker or AirPlay never resumes it. **Long mixes carry on** (Settings, on
+  away plays again when they return within 10 minutes, unless he pressed play or pause
+  between (never on the speaker or AirPlay). **Long mixes carry on** (Settings, on
   by default): a track of 20 minutes or more starts again where it was left (the last 30 kept;
   played to its last minute, it starts over); in such tracks the player shows back 15 s and
   forward 30 s. **Skip non-music parts** (Settings, on by default): music videos skip intros,
@@ -40,8 +40,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (from the radios of its first three songs, up to 30, none in the list); the queue marks them, + adds one to the list, and Repeat all plays the list without them.
 - **Downloads**, Spotify-style: Download in a song's menu, on an album or playlist page (and
   its menu), and beside Play and Shuffle in Liked songs and phone playlists. The button cancels
-  while the list downloads and offers to remove it once done; rows mark downloaded and waiting
-  songs. Library → Downloads shows the song downloading (progress,
+  while downloading and offers removal once done; rows mark downloaded and waiting songs. Library → Downloads shows the song downloading (progress,
   speed), how many wait, why it is paused, Cancel all and Try again for failed songs, and keeps
   the screen on. A hidden second page plays each song muted at up to 16×, so
   downloading needs the app open and online and counts a play on the account; it
@@ -57,16 +56,16 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Downloads finds, sorts (recent, title, artist, album, most or recently played), plays and shuffles them, and its Storage page shows each downloaded list's space and the free space, and
   removes downloads not played in 90 days; Liked songs and phone playlists can show downloaded songs only. With no
   connection a downloaded song plays from the phone with the other downloads after it, a list
-  plays only its downloaded songs, and songs that cannot play are dimmed. History, stats, Resume and the lock
-  screen follow them too. A limit for kept songs (500 MB to 10 GB, 2 GB by default)
+  plays only its downloaded songs, and songs that cannot play are dimmed; history, stats,
+  Resume and the lock screen follow. A limit for kept songs (500 MB to 10 GB, 2 GB by default)
   removes those not liked first, least recently played first; Remove download in a song's menu
-  and Remove all in Settings.
+  and Remove all (Settings).
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs (reorder, remove, clear, shuffle; Edit picks several
   to play next or remove; a song's menu removes its artist's; Undo after Clear), then the rest of the phone list or YouTube Music's own queue (tap to jump), each with its length; Save as playlist. The queued songs
   and the phone list playing survive the app closing (Resume carries on with them, not the
   song's radio).
 - **Every song's menu:** how often it played here and when last (the 90 days kept), play, play next, add to queue, start radio, like, add to playlist (with
-  New playlist; a checkmark marks playlists that have it, and tapping one takes it out), go to
+  New playlist; a checkmark marks playlists that have it; tap to take it out), go to
   album, go to artist (or More by the artist), share (a YouTube Music link), Never play this song
   and Don't play (its first artist). Swipe right on a song in a playlist or the queue: Play next
   or Add to queue.
@@ -80,7 +79,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Private session** (player menu): songs played stay out of history, stats, mixes and
   scrobbles; it ends six hours after the last song or when turned off. A phone playlist's
   More → Keep plays private does this for its own songs played from it (Spotify's taste
-  profile exclusion; the player and the playlist say so).
+  profile exclusion; the player, the playlist and its Library row say so).
 
 ## Lyrics
 
@@ -107,7 +106,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   then Jump back in (up to six lists played lately, with Liked songs), Recently played, Your
   week, Made for you, New from artists you follow (about a year of albums and singles), the
   account's YouTube Music shelves (song lists as rows, the rest as cards) and Your playlists
-  (pins first). Settings → Home hides any of these (hidden releases are not loaded). It
+  (pins first). Settings → Home hides any of these (hidden releases are not loaded; Show all). It
   reloads after 30 minutes or a sign-in change; a sign-in card shows when signed out.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist, Rediscover,
   a time-of-day mix (Morning, Afternoon, Evening or Late night: songs played around this hour
@@ -175,6 +174,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   share and first song, and plays it or its top songs. **Your
   year** adds a year's months up (minutes, plays, first song, top five songs and artists and the top one's share, biggest
   month; earlier years from a menu), plays or saves its top songs and shares a card image (with the first song).
+  **Share receipt** (stats period, month or year menu): top ten songs with plays, then
+  totals, as text (Wrapped 2026's Listening Receipts).
 - **Import from Spotify** (Library → +): pick `YourLibrary.json` and the `Playlist…json` files
   of a Spotify account-data export; each song is found on YouTube Music by title and artist,
   liked songs join Liked songs and each playlist becomes a phone playlist. It runs on after the
@@ -231,12 +232,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **Phase 1, core** (built): own screens in a plain style, library on the phone. Mockups come
   first for screen changes, except where Akshat gives a free hand.
-- **Phase 2, extras Akshat picked:** mixes, Spotify import, LRCLIB lyrics (approved request:
-  title, artist, album and length only), SponsorBlock skips (approved request: a 4-character
-  hash prefix of the video ID only), ListenBrainz scrobbling (approved request), stats with a weekly recap and streaks, App Intents and
-  quick actions, Control Center controls (all built), and an Apple Watch remote (not built: a
-  Watch target needs its own app slot; the Watch's Now Playing already shows the lock-screen
-  controls).
+- **Phase 2, extras Akshat picked:** mixes, Spotify import, LRCLIB lyrics (approved:
+  title, artist, album and length only), SponsorBlock skips (approved: a 4-character
+  video ID hash prefix only), ListenBrainz scrobbling (approved), stats with a weekly recap and streaks, App Intents and
+  quick actions, Control Center controls (all built), and an Apple Watch remote (not built: it needs
+  an app slot; the Watch's Now Playing already works).
 - **Phase 3, hardening:** page scripts updated from Akshat's own GitHub without a reinstall,
   checked by a pinned hash (a network request to approve); a scheduled CI check that ads and
   playback still work.
@@ -246,8 +246,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - CarPlay: needs an Apple entitlement a free Apple ID cannot get.
 - Downloading in the background or without playing: the web player streams only, so each
   download is a muted, sped-up play on a hidden page while the app is open.
-- iCloud sync and push: not available to a free Apple ID.
-- Crossfade: needs two players; later, if wanted.
+- iCloud sync and push: not open to a free Apple ID.
+- Crossfade: needs two players.
 - Sleep-timer fade and an equalizer: iOS keeps a web page's media volume fixed and gives no
   audio processing for it.
 - A like button on the lock screen: iOS shows it only for some players and not reliably.

@@ -150,7 +150,11 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Duplicate, shown in the player and its header); Settings → Home hides any of Home's sections
   (hidden new releases are not requested). Checks: play a private list for over 30 s, then
   confirm Recently played and ListenBrainz miss it; hide and show each Home section.
-- **Iteration 23:** next feature batch (refresh section 5 first). **Iteration 24:** clean-up only.
+- **Iteration 23 (built, build 57):** benchmarked against Spotify Wrapped 2026 (Listening
+  Receipts) and YouTube Music's Ask Music (AI, not possible here). Share receipt (text) for the
+  stats period, each month and each year; private plays marked on Library rows; Settings → Home
+  Show all. Checks: share each receipt; a private playlist's row says so.
+- **Iteration 24:** clean-up only. **Iteration 25:** next feature batch (refresh section 5 first).
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

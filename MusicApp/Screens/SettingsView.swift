@@ -112,6 +112,9 @@ struct HomeSectionsSection: View {
                     get: { !HomeSection.hidden(in: hidden).contains(section) },
                     set: { hidden = HomeSection.storing(section, shown: $0, in: hidden) }))
             }
+            if !HomeSection.hidden(in: hidden).isEmpty {
+                Button("Show all sections") { hidden = "" }
+            }
         } header: {
             Text("Home")
         } footer: {

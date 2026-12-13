@@ -56,7 +56,7 @@ struct PhonePlaylistRow: View {
 
     var body: some View {
         NavigationLink(value: Route.localPlaylist(playlist.id)) {
-            LibraryRow(title: playlist.name, subtitle: (playlist.pinned ? "Pinned · " : "") + "\(MusicService.songs(playlist.items.count)) · your playlist") {
+            LibraryRow(title: playlist.name, subtitle: (playlist.pinned ? "Pinned · " : "") + "\(MusicService.songs(playlist.items.count)) · your playlist" + (playlist.playsPrivate ? " · private plays" : "")) {
                 PlaylistCover(items: playlist.items, cover: playlist.cover, size: 56)
             }
         }
