@@ -103,9 +103,8 @@ public enum ListeningQuiz {
         guard stats.minutes >= 30 else { return nil }
         func tens(_ value: Double) -> Int { Swift.max(10, Int((value / 10).rounded()) * 10) }
         let right = tens(Double(stats.minutes))
-        let wrong = [0.5, 1.5, 2].map { tens(Double(right) * $0) }.filter { $0 != right }
-        let numbers = Array(Set([right] + wrong))
-        guard numbers.count == 4 else { return nil }
+        let numbers = [right] + [0.5, 1.5, 2].map { tens(Double(right) * $0) }
+        guard Set(numbers).count == 4 else { return nil }
         let choices = numbers.shuffled(using: &generator).map { "\($0) minutes" }
         return QuizQuestion(
             id: id, prompt: "About how many minutes did you listen in the last \(period)?", choices: choices,
