@@ -28,7 +28,11 @@ final class LossyDecodingTests: XCTestCase {
         object["playlists"] = playlists
         object["bookmarks"] = "not a list"
 
-        let read = try JSONDecoder().decode(LocalLibrary.self, from: JSONSerialization.data(withJSONObject: object))
+        let decoder = JSONDecoder()
+        let dropped = DroppedEntries()
+        decoder.userInfo[.droppedEntries] = dropped
+        let read = try decoder.decode(LocalLibrary.self, from: JSONSerialization.data(withJSONObject: object))
+        XCTAssertEqual(dropped.count, 4, "a song, a play, a playlist entry and the bookmarks list")
         XCTAssertEqual(read.liked.compactMap(\.videoId), ["a", "c"])
         XCTAssertEqual(read.history.count, 1)
         XCTAssertEqual(read.playlists.first?.items.compactMap(\.videoId), ["p", "q"])

@@ -202,7 +202,7 @@ struct LibraryBackupSection: View {
             Button("Restore from a backup") { picking = .restore }
             LabeledContent("Last backup", value: Self.when(lastBackup))
             if !LibraryFile.kept(beside: LibraryStore.fileURL).isEmpty {
-                Text("A library file that could not be read is kept on the phone. Restore a backup to bring your library back.")
+                Text("A copy of a damaged library file is kept on the phone. Restore a backup to bring back what is missing.")
                     .font(.footnote).foregroundStyle(.orange)
             }
             if !library.library.history.isEmpty {

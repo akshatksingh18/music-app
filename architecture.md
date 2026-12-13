@@ -135,10 +135,11 @@
   `isBlocked` (song, or artist by page or credited name) unless Akshat chose it (`playAnyway`);
   lists from the phone pass through `playable`. `MusicService.playsPrivately` (a private
   phone list's own songs, or `privateSongs`) keeps a play out of history, skips and scrobbles.
-- **Library file compatibility:** every `LocalLibrary` and `LocalPlaylist` field decodes with a
-  default and every list reads entry by entry (`lossyArray`: a damaged entry drops alone), so
-  new fields never break `library.json`; restore checks for its keys first. `LibraryFile` moves a file that still fails to decode aside (the newest five kept) before
-  anything saves; if it cannot be moved, nothing saves that session.
+- **Library file compatibility:** every `LocalLibrary` and `LocalPlaylist` field decodes with
+  a default and every list reads entry by entry (`lossyArray`: a damaged entry drops alone),
+  so new fields never break `library.json`; restore checks for its keys first. `LibraryFile`
+  moves a file that fails to decode aside, and copies one with dropped entries aside (newest
+  five kept), before anything saves; if that fails, nothing saves that session.
 - **Automatic backup:** `AutoBackup` keeps the chosen folder as a security-scoped
   bookmark and, at most once in 20 hours, writes `Music App library.json` there through
   `NSFileCoordinator` when the app goes to the background.

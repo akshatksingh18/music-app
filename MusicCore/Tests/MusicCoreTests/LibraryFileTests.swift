@@ -37,6 +37,24 @@ final class LibraryFileTests: XCTestCase {
         XCTAssertNotEqual(second, kept, "the same second gets its own name")
     }
 
+    func testAPartlyDamagedFileIsReadAndCopied() throws {
+        var library = LocalLibrary()
+        _ = library.like([MediaItem(kind: .song, title: "A", videoId: "a"), MediaItem(kind: .song, title: "B", videoId: "b")])
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(library)) as? [String: Any])
+        var liked = try XCTUnwrap(object["liked"] as? [Any])
+        liked[0] = 42
+        object["liked"] = liked
+        let original = try JSONSerialization.data(withJSONObject: object)
+        try original.write(to: file)
+        guard case .partly(let read, let dropped, let kept?) = LibraryFile.load(from: file, now: Date()) else {
+            return XCTFail("read with one entry left out")
+        }
+        XCTAssertEqual(read.liked.compactMap(\.videoId), ["b"])
+        XCTAssertEqual(dropped, 1)
+        XCTAssertEqual(try Data(contentsOf: kept), original, "the file as it was")
+        XCTAssertEqual(try Data(contentsOf: file), original, "left in place to be saved over")
+    }
+
     func testOnlyTheNewestCopiesStay() throws {
         for index in 0..<(LibraryFile.keptLimit + 2) {
             try Data("x".utf8).write(to: file)

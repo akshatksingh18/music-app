@@ -153,9 +153,11 @@ Staging) at each clean-up.
   queue aside, queue others, switch back; skip midway, Undo, it carries on there and is not in
   Songs you skip; a private song played 30 s+ misses Recently played; queue two albums, Albums
   together, remove one. Clean-ups every third from 66 to 99 (builds 103–136), the last staged.
-- **Hardening from 100 (builds 137–138):** an unreadable library file is kept aside instead of
-  saved over; library lists read entry by entry, so a damaged entry drops alone. No phone
-  checks (a damaged file is not reproducible there). **102:** clean-up; 103 hardening.
+- **Hardening from 100 (builds 137–139):** an unreadable library file is kept aside instead of
+  saved over; library lists read entry by entry, so a damaged entry drops alone, and a file
+  read with dropped entries is copied aside before it is saved over. No phone checks (a
+  damaged file is not reproducible there). **103:** hardening (limits on kept lists); 104
+  hardening; 105 clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

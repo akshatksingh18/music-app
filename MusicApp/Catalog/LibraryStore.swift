@@ -45,6 +45,10 @@ final class LibraryStore {
         switch LibraryFile.load(from: fileURL, now: Date()) {
         case .library(let saved):
             library = saved
+        case .partly(let saved, let dropped, let kept):
+            library = saved
+            keepsFileAsIs = kept == nil
+            notify("\(dropped) damaged \(dropped == 1 ? "entry was" : "entries were") left out of your library; the file as it was is kept.")
         case .missing:
             library = LocalLibrary()
         case .unreadable(let kept):

@@ -1,10 +1,14 @@
 import Foundation
 
 /// Reading the saved library without ever losing it: a file that exists but cannot be read
-/// (damaged, or written by a newer build) is moved aside before anything saves over it.
+/// (damaged, or written by a newer build) is moved aside before anything saves over it, and a
+/// file read with damaged entries left out is copied aside first.
 public enum LibraryFile {
     public enum Loaded {
         case library(LocalLibrary)
+        /// Read, but `dropped` damaged entries were left out; the file as it was was copied to
+        /// `keptAs` (nil when copying failed, in which case the caller must not save over it).
+        case partly(LocalLibrary, dropped: Int, keptAs: URL?)
         /// No file yet (first launch).
         case missing
         /// The file could not be read; it was kept at `keptAs` (nil when even moving it failed,
@@ -12,15 +16,24 @@ public enum LibraryFile {
         case unreadable(keptAs: URL?)
     }
 
-    /// Unreadable copies kept beside the library, newest last.
+    /// Copies kept beside the library (unreadable or partly damaged files), newest last.
     public static let keptLimit = 5
 
     public static func load(from url: URL, now: Date) -> Loaded {
         let files = FileManager.default
         guard files.fileExists(atPath: url.path) else { return .missing }
+        let decoder = JSONDecoder()
+        let dropped = DroppedEntries()
+        decoder.userInfo[.droppedEntries] = dropped
         if let data = try? Data(contentsOf: url),
-           let library = try? JSONDecoder().decode(LocalLibrary.self, from: data) {
-            return .library(library)
+           let library = try? decoder.decode(LocalLibrary.self, from: data) {
+            guard dropped.count > 0 else { return .library(library) }
+            let copy = keptURL(for: url, at: now)
+            guard (try? files.copyItem(at: url, to: copy)) != nil else {
+                return .partly(library, dropped: dropped.count, keptAs: nil)
+            }
+            pruneKept(beside: url)
+            return .partly(library, dropped: dropped.count, keptAs: copy)
         }
         let kept = keptURL(for: url, at: now)
         do {
@@ -48,7 +61,7 @@ public enum LibraryFile {
         return kept
     }
 
-    /// The unreadable copies kept beside `url`, oldest first.
+    /// The copies kept beside `url`, oldest first.
     public static func kept(beside url: URL) -> [URL] {
         let prefix = url.deletingPathExtension().lastPathComponent + "-unreadable-"
         let folder = url.deletingLastPathComponent()
