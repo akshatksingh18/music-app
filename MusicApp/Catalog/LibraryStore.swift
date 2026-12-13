@@ -326,74 +326,6 @@ final class LibraryStore {
         save()
     }
 
-    /// Sets or removes (nil) a playlist's own cover photo.
-    func setAbout(_ text: String, ofPlaylist id: UUID) {
-        library.setAbout(text, ofPlaylist: id, at: Date())
-        save()
-    }
-
-    func setAddsToTop(_ on: Bool, ofPlaylist id: UUID) {
-        library.setAddsToTop(on, ofPlaylist: id)
-        save()
-    }
-
-    func setPlaysPrivate(_ on: Bool, ofPlaylist id: UUID) {
-        library.setPlaysPrivate(on, ofPlaylist: id)
-        save()
-    }
-
-    func setCollectsLikes(_ on: Bool, ofPlaylist id: UUID) {
-        library.setCollectsLikes(on, ofPlaylist: id)
-        save()
-    }
-
-    func setCover(_ data: Data?, ofPlaylist id: UUID) {
-        library.setCover(data, ofPlaylist: id, at: Date())
-        save()
-    }
-
-    func togglePin(_ id: UUID) {
-        library.togglePin(id)
-        save()
-    }
-
-    /// Files a playlist in a folder (a new name makes one), or takes it out (nil).
-    func move(playlist id: UUID, toFolder folder: String?) {
-        library.move(playlist: id, toFolder: folder)
-        save()
-    }
-
-    func renameFolder(_ old: String, to new: String) {
-        library.renameFolder(old, to: new)
-        save()
-    }
-
-    /// Removes a folder; its playlists stay in Library.
-    func removeFolder(_ name: String) {
-        library.removeFolder(name)
-        save()
-    }
-
-    /// Pins an album, playlist or artist to the top of Library, or unpins it.
-    func togglePinned(_ item: MediaItem) {
-        library.togglePinned(item)
-        save()
-    }
-
-    @discardableResult
-    func combinePlaylists(_ first: UUID, with second: UUID) -> UUID? {
-        let combined = library.combinePlaylists(first, with: second, at: Date())
-        save()
-        return combined
-    }
-
-    @discardableResult
-    func duplicatePlaylist(_ id: UUID) -> UUID? {
-        let copy = library.duplicatePlaylist(id, at: Date())
-        save()
-        return copy
-    }
-
     func isFollowing(_ browseId: String?) -> Bool { library.isFollowing(browseId) }
 
     func toggleFollow(_ artist: MediaItem) {
@@ -457,6 +389,14 @@ final class LibraryStore {
         let summary = library.merge(other, now: Date())
         save()
         return summary
+    }
+
+    /// Applies a change to the library and saves it (for the store's extensions in other files).
+    @discardableResult
+    func update<Result>(_ change: (inout LocalLibrary) -> Result) -> Result {
+        let result = change(&library)
+        save()
+        return result
     }
 
     private func save() {

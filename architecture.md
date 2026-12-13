@@ -262,7 +262,7 @@
 | `MusicApp/App/RootView.swift` | Tabs (Home, Search, Library) with the mini player, the page behind them, player and settings sheets |
 | `MusicApp/App/TestPanel.swift` | The four phase 0 checks, counters, options and the on-phone log (Settings → Tests and log) |
 | `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page and parsing; `+Playing` (what to play and from where, sleep timer, the app's up-next), `+Shortcuts` (Siri), `+Discovery` (suggestions, releases, Spotify import), `+Downloads` (a list's songs to download, its download state) |
-| `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON |
+| `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON; `+Playlists` organizes them |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/LRCLIBClient.swift` | The LRCLIB lyrics request (no cookies), behind the Settings switch |
 | `MusicApp/Screens/` | Components (state, routes, artwork, rows, cards), ItemActions (item menu), ListActions (picked songs, queue, save), FindField, Home, MadeForYou (mixes), Search (suggestions, moods, artist songs), Library (local playlists), DetailViews (album/playlist and artist pages), Stats (Your week), Player (sleep timer), MiniPlayer, CarMode, Lyrics (timed fill, full screen, timing), Spotify import, Queue, Settings (backups, Offline, Home), SeeAll, Downloads, DownloadControls (Download button, row marks, Downloading section), hidden songs, playlist covers |

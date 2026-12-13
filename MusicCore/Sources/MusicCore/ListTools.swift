@@ -61,7 +61,6 @@ extension LocalLibrary {
 }
 
 extension LocalLibrary {
-    /// Sets or removes (nil) a phone playlist's own cover photo.
     /// The longest description kept.
     public static let aboutLimit = 300
 
@@ -106,6 +105,7 @@ extension LocalLibrary {
         return list.items.contains { $0.videoId == videoId }
     }
 
+    /// Sets or removes (nil) a phone playlist's own cover photo.
     public mutating func setCover(_ data: Data?, ofPlaylist id: UUID, at date: Date) {
         guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
         playlists[index].cover = data

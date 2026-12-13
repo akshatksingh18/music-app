@@ -42,8 +42,8 @@ songs, cover photos and the Next line await the checks in `todo.md`.
 - **Staging, only when Akshat will install** (he asks, or a batch ends): every build is tested
   in CI, but only the one he installs is downloaded.
   `../final-ipas/stage-music-app.ps1 [-Build <n>]` takes the newest passed build (or that
-  one; it refuses one without the passed line, and any published release), checks `SHA256SUMS`, puts the plain IPA in Downloads, recycles the
-  older testing folder, updates the Current line below, `final-ipas/README.md` and
+  one; it refuses one without the passed line, and any published release), checks
+  `SHA256SUMS`, puts the plain IPA in Downloads, recycles the older testing folder, updates the Current line below, `final-ipas/README.md` and
   `.handoff.md`, commits this file, pushes it after the privacy gate (left local while code
   commits wait) and refreshes the vault. Run it with the PowerShell tool.
 - `origin` is the public `akshatksingh18/music-app` (public for free Actions minutes; standard

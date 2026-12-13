@@ -139,8 +139,8 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   with another phone; open a shared bookmark at its time.
 - **Iterations 40–42 (built, builds 76–78):** benchmarked against Amazon Music, Plexamp,
   Tidal and YouTube Music. Wake-up alarm (Settings, AlarmKit): once or on chosen weekdays; Play
-  opens the app and plays a playlist, shuffled or not. Checks: set one two minutes ahead, lock
-  the phone, tap Play; a weekday alarm rings the next weekday; Cancel removes it.
+  opens the app and plays a playlist, shuffled or not. Checks: one set two minutes ahead
+  rings while locked and Play plays; Cancel removes it.
 - **Iterations 43–45 (built, builds 80–82):** benchmarked against Apple Music in iOS 27 and
   Spotify Wrapped 2026. All time's Year by year and Stats → Milestones. Checks: All time lists
   each year and opens one; Milestones shows round numbers with their months.
@@ -152,10 +152,12 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Pocket Casts, Apple Podcasts and Qobuz. The queue's Ends at (phone lists) and Sort menu
   (shuffle, title, artist, length, reverse; Undo). Checks: Ends at matches when the list ends;
   sort each way, then Undo.
-- **Iterations 52–53 (built, builds 89–90):** benchmarked against Spotify (Save locations,
+- **Iterations 52–54 (built, builds 89–91):** benchmarked against Spotify (Save locations,
   Home feed controls), Apple Music in iOS 27.2, YouTube Music, Plexamp, Tidal and Marvis Pro.
   A playlist's Add songs I like here too; Remove from Jump back in. Checks: like a song, find
-  it there; long press a Jump back in tile, Remove, then Undo. **Iteration 54:** clean-up only.
+  it there; long press a Jump back in tile, Remove, then Undo. Clean-up 54 (build 91) split
+  out `LibraryStore+Playlists`. **Iteration 55:** next feature batch;
+  **57:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

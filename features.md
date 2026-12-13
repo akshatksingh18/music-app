@@ -17,13 +17,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Plays locked, in other apps or across app switches:** undoes pauses and mutes the page
   did not ask for, keeps the app running with a silent loop, presses play when music stops on
   its own, and reopens the last song if iOS ends the page (not his pauses, calls or headphones
-  out). **Resume on reconnect** (Settings, on by default): music paused by headphones,
-  Bluetooth or the car leaving plays again if they return within 10 minutes and he pressed
-  nothing (never on the speaker or AirPlay). **Long mixes carry on** (Settings, on by
-  default): a track of 20 minutes or more resumes where it was left (the last 30 kept; from its
-  last minute it starts over), with back 15 s and forward 30 s. **Skip non-music parts**
-  (Settings, on by default): music videos skip parts SponsorBlock users marked non-music
-  (`music_offtopic`) as play reaches them; seeking into one plays it; not downloads.
+  out). Settings, each on by default: **Resume on reconnect** (headphones, Bluetooth or the
+  car back within 10 minutes with nothing pressed plays again; never the speaker or AirPlay);
+  **Long mixes carry on** (tracks of 20+ minutes resume where left, the last 30 kept, from
+  the last minute they start over; back 15 s, forward 30 s); **Skip non-music parts** (music
+  videos skip SponsorBlock's `music_offtopic` parts as play reaches them, not when seeked
+  into; not downloads).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing (WebKit's for the page; the app's own stay as a Tests comparison).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
@@ -49,9 +48,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   removed). **Smart downloads** (Settings → Offline) keep On repeat on the phone. Songs
   are WebM/Opus repackaged as CAF, with artwork and lyrics, kept until removed. **Offline
   mode** (Settings → Offline, banner to undo) plays only downloads and pauses downloading.
-  Keep songs played to the end (off by default; reloads the page) keeps those too. Downloads
-  finds, sorts (recent, title, artist, album, most or recently played), plays and shuffles;
-  Storage shows each list's and the free space, removes downloads unplayed in 90 days; lists show
+  Keep songs played to the end (off by default) keeps those too. Downloads finds, sorts
+  (recent, title, artist, album, most or recently played), plays and shuffles; Storage shows
+  each list's size and free space and removes downloads unplayed in 90 days; lists show
   downloaded songs only. With no connection downloads play from the phone, lists play only
   their downloaded songs and others are dimmed; history, stats, Resume and the lock screen
   follow. A limit (500 MB to 10 GB, 2 GB default) removes unliked, least recently played songs
@@ -152,9 +151,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Refresh). More → Add songs I like here too (Spotify's Save locations: each song liked joins
   it, imports don't, unliking leaves it), Share song list, Remove duplicates (the same song,
   or title and main artist; Undo).
-- **Smart playlists** (Library → +): Liked songs, played songs or both with playlists, by
-  artist, words in the title, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept current. Edit
-  rules, Save as playlist, Delete; long press plays; in search, Siri and backups.
+- **Smart playlists** (Library → +): liked, played or both with playlists, by artist, title
+  words, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept
+  current. Edit, Save as playlist, Delete; long press plays; in search, Siri and backups.
 - **Bookmarks** (Pocket Casts'): the player's menu bookmarks the moment a song is at (one
   within 5 s replaces it; 200 kept); Library → Bookmarks plays each from there, swipe deletes
   with Undo, a long press shares a link from the moment; a song's menu plays from its
@@ -207,10 +206,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Siri, Shortcuts and controls
 
-- **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (smart too), Play a
-  mix (Home's), Play my top songs (30 days, this month, year or all time), Play my <artist> songs (liked;
-  the 50 most liked artists), Play my downloads (also offline), Resume, Search and play, Like
-  this song, Play or pause, Next song, Previous song and Set sleep timer. Those that start music
+- **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (smart too), Play
+  a mix, Play my top songs (30 days, month, year, all time), Play my <artist> songs (50 most
+  liked artists), Play my downloads (offline too), Resume, Search and play, Like this song,
+  Play or pause, Next song, Previous song and Set sleep timer. Those that start music
   open the app and wait for the page; the others work in the background. **Recognize and
   play:** a Shortcut recipe (`setup.md`) passes Shazam's match to Search and play.
 - **Wake-up alarm** (Settings, experimental, AlarmKit): rings with the phone's alarm sound at a
