@@ -227,6 +227,19 @@ final class LibraryStore {
         save()
     }
 
+    /// Puts a playlist from Library → Recently deleted back.
+    func restoreDeleted(_ entry: DeletedPlaylist) {
+        guard library.restoreDeleted(entry.id) else { return }
+        save()
+        notify("Restored \(entry.playlist.name)")
+    }
+
+    /// Deletes a playlist in Recently deleted for good.
+    func forgetDeleted(_ id: UUID) {
+        library.forgetDeleted(id)
+        save()
+    }
+
     /// Adds the artist and album links YouTube Music gave for a song to its copies in the library
     /// (history, liked songs, playlists), so their menus can open those pages.
     func enrich(_ item: MediaItem) {

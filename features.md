@@ -140,7 +140,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   under Play until it ends.
 - **Undo** (above the mini player, 6 s): unliking, hiding, snoozing, removing a
   playlist's songs, deleting a playlist.
-- **Phone playlists:** create, rename, reorder, remove, delete (asks), pin, sorted in Library by
+- **Phone playlists:** create, rename, reorder, remove, delete (asks; Library → Recently
+  deleted restores it for 30 days, Spotify's), pin, sorted in Library by
   your order, recently played or changed or name (kept; or downloaded only), duplicate, a
   description (searched, shared), four-artwork covers or a cover photo (More), new songs at the
   end or top, Edit to pick songs (play next, queue, move to top or bottom with Undo, add to

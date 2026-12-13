@@ -209,6 +209,15 @@ struct LibraryView: View {
             }
             .buttonStyle(.plain)
         }
+        let deleted = library.library.recentlyDeleted(now: Date()).count
+        if deleted > 0 {
+            NavigationLink(value: Route.recentlyDeleted) {
+                LibraryRow(title: "Recently deleted", subtitle: deleted == 1 ? "1 playlist to restore" : "\(deleted) playlists to restore") {
+                    IconTile(systemName: "trash")
+                }
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     private var likedSongs: some View {

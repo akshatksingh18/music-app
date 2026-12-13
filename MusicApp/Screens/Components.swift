@@ -87,6 +87,7 @@ enum Route: Hashable {
     case qrCode(MediaItem)
     case stats
     case hidden
+    case recentlyDeleted
     case liked
     case downloads
     /// A shelf in full: its "More" page from YouTube Music, or all of its own items.

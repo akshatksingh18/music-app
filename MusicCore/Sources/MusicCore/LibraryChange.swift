@@ -77,6 +77,7 @@ extension LocalLibrary {
             }
             playlists[list].updated = date
         case .deletedPlaylist(let playlist, let index):
+            forgetDeleted(playlist.id)
             guard !playlists.contains(where: { $0.id == playlist.id }) else { return }
             playlists.insert(playlist, at: min(index, playlists.count))
         case .hid(let videoId):

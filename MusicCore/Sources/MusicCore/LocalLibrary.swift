@@ -86,6 +86,8 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     public var smartPlaylists: [SmartPlaylist] = []
     /// Moments in songs kept to play from (`Bookmarks.swift`), newest first.
     public var bookmarks: [Bookmark] = []
+    /// Phone playlists deleted lately, newest first, to restore (`LocalLibrary+Deleted.swift`).
+    public var deletedPlaylists: [DeletedPlaylist] = []
 
     public static let recentListLimit = 12
     /// `browseId` of the entries in `recentLists` that stand for lists on the phone.
@@ -117,6 +119,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         skips = try container.decodeIfPresent([Play].self, forKey: .skips) ?? []
         smartPlaylists = try container.decodeIfPresent([SmartPlaylist].self, forKey: .smartPlaylists) ?? []
         bookmarks = try container.decodeIfPresent([Bookmark].self, forKey: .bookmarks) ?? []
+        deletedPlaylists = try container.decodeIfPresent([DeletedPlaylist].self, forKey: .deletedPlaylists) ?? []
     }
 
     static func listKey(_ item: MediaItem) -> String {
@@ -390,7 +393,9 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         playlists[index].name = trimmed
     }
 
-    public mutating func deletePlaylist(_ id: UUID) {
-        playlists.removeAll { $0.id == id }
+    /// Deletes a phone playlist, keeping it 30 days in Recently deleted.
+    public mutating func deletePlaylist(_ id: UUID, at date: Date = Date()) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        keepDeleted(playlists.remove(at: index), at: date)
     }
 }

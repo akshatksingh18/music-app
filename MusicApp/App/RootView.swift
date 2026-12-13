@@ -123,6 +123,7 @@ private extension View {
             case .qrCode(let item): QRCodeView(item: item)
             case .stats: StatsView()
             case .hidden: HiddenSongsView()
+            case .recentlyDeleted: RecentlyDeletedView()
             case .liked: LikedSongsPage()
             case .downloads: DownloadsView()
             case .seeAll(let shelf): SeeAllView(shelf: shelf)

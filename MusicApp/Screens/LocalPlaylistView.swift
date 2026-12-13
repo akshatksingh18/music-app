@@ -224,7 +224,7 @@ struct LocalPlaylistView: View {
                     dismiss()
                 }
             } message: {
-                Text("Its \(playlist.items.count) songs stay in your liked songs and history. A library backup can bring it back.")
+                Text("Its \(playlist.items.count) songs stay in your liked songs and history. Library → Recently deleted keeps it for 30 days.")
             }
         } else {
             Text("This playlist was deleted.").foregroundStyle(.secondary)
