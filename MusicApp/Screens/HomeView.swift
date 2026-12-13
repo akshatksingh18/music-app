@@ -187,8 +187,9 @@ struct HomeView: View {
     /// tap plays it with its radio.
     @ViewBuilder
     private var pickOfTheDay: some View {
-        let pick = Mixes.pickOfTheDay(liked: library.library.liked, history: library.library.history, now: Date())
-        if let pick, let song = library.library.playable([pick]).first {
+        // Hidden and snoozed songs are left out first, so the day still has a pick.
+        let liked = library.library.playable(library.library.liked)
+        if let song = Mixes.pickOfTheDay(liked: liked, history: library.library.history, now: Date()) {
             SectionHeader("Pick of the day")
             ItemRow(item: song, note: "One of your liked songs, a new one each day") {
                 music.play(song, from: "Pick of the day")

@@ -125,23 +125,13 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   CSV playlist import and export, lyrics staying open, Don't suggest this song. Checks: a
   private list's plays miss Recently played; hide Home sections; CSV out and back in; Don't
   suggest a Discover song, then Suggest again.
-- **Iterations 28–33 (built, builds 62–68):** benchmarked against Apple Music Replay,
-  Spotify Wrapped, Metrolist, Marvis and Doppler. All time, Songs you skip, smart playlists.
-  Checks: All time card; skip one song three times and find it in Stats; make "Not played in
-  30 days" from Liked songs, edit its rules, and say "Play <it> in Music App".
-- **Iterations 34–36 (built, builds 69–71):** benchmarked against Apple Music in iOS 27,
-  YouTube Music, Pocket Casts, Qobuz, Spotify and Deezer. Bookmarks, smart playlist
-  Duplicate, the Next line's two songs after. Checks: bookmark a chorus and play it from
-  Bookmarks and the song's menu; duplicate a smart playlist; queue three songs and read the
-  Next lines.
-- **Iterations 37–39 (built, builds 73–75):** benchmarked against Marvis Pro, Doppler,
-  Namida, ArchiveTune, Apple Music wish lists and Spotify's filters. Smart playlist rules
-  Title contains and Downloaded only; full-screen lyrics stay lit; QR codes; Share from a
-  moment. Checks: a smart playlist of downloaded songs with "love" in the title; lyrics stay
-  lit for a whole song; scan a QR code with another phone; open a shared bookmark at its time.
-- **Iterations 40–42 (built, builds 76–78):** benchmarked against Amazon Music, Plexamp,
-  Tidal and YouTube Music. Wake-up alarm. Checks: one set two minutes ahead rings while locked
-  and Play plays; Cancel removes it.
+- **Iterations 28–42 (built, builds 62–78):** benchmarked against Apple Music, Spotify,
+  YouTube Music, Marvis, Doppler, Metrolist, Namida, ArchiveTune, Pocket Casts, Qobuz, Deezer,
+  Amazon Music, Plexamp and Tidal. All time, Songs you skip, smart playlists (Title contains,
+  Downloaded only, Duplicate), Bookmarks, the Next line, lit lyrics, QR codes, Share from a
+  moment, Wake-up alarm. Checks: skip a song three times and find it in Stats; a smart
+  playlist plays by Siri; bookmark a chorus and play it; lyrics stay lit; scan a QR code; an
+  alarm two minutes ahead rings while locked.
 - **Iterations 43–54 (built, builds 80–91):** benchmarked against Apple Music in iOS 27,
   Spotify, Deezer, Metrolist, Plexamp, YouTube Music, Pocket Casts, Qobuz and Tidal. Year by
   year, Milestones, Pitch follows speed, Discover's New picks, the queue's Ends at and Sort,
@@ -154,16 +144,16 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   folder, Like songs you add to playlists, Move to top or bottom, Settings → Library, busiest
   day, top song month by month, Played from most, artist cards, artwork-tinted pages, artist
   bio, Recently deleted, 20 pins with Edit pins, listening quiz, Related, radio tuning, Home
-  order, Speed dial, Your month, Remember searches, Grow Discover, Pick of the day, M3U import. Checks: a
-  marked artist leaves Discover; Listen later clears once played; Note shares; long press a
-  folder → Shuffle; an added song is liked; Move to top, then Undo; hide Bookmarks; Months
-  shows busiest days; Your year charts its top song; a playlist played from shows in Your
-  stats; share an artist card; an album page is tinted; an artist's bio opens; delete a
-  playlist, then Restore; reorder pins; take the quiz; open Related; tune a radio to Deep
-  cuts; move Made for you to Home's top; Speed dial leads with this week's songs; Your month
-  shows on the 1st; Remember searches off keeps no recent; Grow Discover names its song first;
-  Pick of the day stays all day; an .m3u8 file imports. Clean-ups every third from 66 to 90
-  (builds 103–127), the last staged. **93:** clean-up; 94 feature.
+  order, Speed dial, Your month, Remember searches, Grow Discover, Pick of the day, M3U
+  import. Checks: a marked artist leaves Discover; Listen later clears once played; Note
+  shares; long press a folder → Shuffle; an added song is liked; Move to top, then Undo; hide
+  Bookmarks; Months shows busiest days; Your year charts its top song; a playlist played from
+  shows in Your stats; share an artist card; an album page is tinted; an artist's bio opens;
+  delete a playlist, then Restore; reorder pins; take the quiz; open Related; tune a radio to
+  Deep cuts; move Made for you to Home's top; Speed dial leads with this week's songs; Your
+  month shows on the 1st; Remember searches off keeps no recent; Grow Discover names its song
+  first; Pick of the day stays all day; an .m3u8 file imports. Clean-ups every third from 66
+  to 93 (builds 103–130), the last staged. **94:** feature; 96 clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

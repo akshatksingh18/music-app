@@ -234,10 +234,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - Notices: no connection (reloads once back), "YouTube Music did not load" (Try again).
 - **Settings:** account and sign-in, ad removal, keep-alive, lock screen, non-music skips,
   Offline, backup, Scrobbling, Home, Library, LRCLIB, Tests and log.
-- **Tests panel:** counters (songs, ads and how they ended, background play, keep-alive,
-  resumes, unmute fixes, watchdog and lock-screen presses, page reloads), switches for ad
-  removal, own lock-screen controls and keep-alive, a log kept on the phone, and **Offline
-  test** (each try at saving a song, newest six: whole or not, plays in iOS, Play saved file).
+- **Tests panel:** counters (songs, ads, background play, keep-alive, resumes, unmute fixes,
+  watchdog, lock-screen presses, reloads), switches for ad removal, lock-screen controls and
+  keep-alive, a phone-only log, and **Offline test** (the last six saves: whole, plays, Play).
 
 ## Accepted scope
 

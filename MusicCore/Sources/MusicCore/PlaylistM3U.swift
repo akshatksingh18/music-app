@@ -3,8 +3,8 @@ import Foundation
 /// M3U and M3U8 playlists for import (ArchiveTune's M3U import): other players' exports, read
 /// for each song's title and artist; a YouTube or YouTube Music link picks that exact song.
 public enum PlaylistM3U {
-    /// One track per entry, named by its `#EXTINF` line ("Artist - Title") or else its file name
-    /// (a leading track number dropped); comments and blank lines are skipped.
+    /// One track per entry, named by its `#EXTINF` line ("Artist - Title"), else a link's video
+    /// id or the file name (a leading track number dropped); comments and blank lines are skipped.
     public static func tracks(_ text: String) -> [SpotifyTrack] {
         var tracks: [SpotifyTrack] = []
         var info: String?
@@ -17,10 +17,11 @@ public enum PlaylistM3U {
                 }
                 continue
             }
-            let name = info.flatMap { $0.isEmpty ? nil : $0 } ?? fileName(line)
+            let id = videoId(in: line)
+            let name = info.flatMap { $0.isEmpty ? nil : $0 } ?? id ?? fileName(line)
             info = nil
             var track = split(name)
-            if let id = videoId(in: line) { track?.videoId = id }
+            track?.videoId = id
             if let track { tracks.append(track) }
         }
         return tracks

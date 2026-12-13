@@ -13,7 +13,7 @@ extension Mixes {
         guard songs.count >= 5,
               let day = calendar.ordinality(of: .day, in: .era, for: now) else { return nil }
         let today = calendar.startOfDay(for: now)
-        let since = today.addingTimeInterval(-14 * 86_400)
+        let since = calendar.date(byAdding: .day, value: -14, to: today) ?? today
         let recent = Set(history.filter { $0.at >= since && $0.at < today }.compactMap { $0.item.videoId })
         let rested = songs.filter { !recent.contains($0.videoId ?? "") }
         let pool = rested.count >= 2 ? rested : songs
