@@ -28,9 +28,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   scrubbing (WebKit's for the page; the app's own stay as a Tests comparison).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
   haptic), like, scrubber, shuffle, previous, play/pause, next, repeat (off, all, one), output
-  picker, queue, next song and the two after (opens the queue), today's removed-ad count, sleep timer (15–90 minutes, end of the song, after 3 or 5 songs, or the end of the phone
-  list playing; while it runs, Add 10 minutes or One more song), car
-  mode (large type, three big buttons, swipe to skip, screen kept awake) and private session.
+  picker, queue, next song and the two after (opens the queue), today's removed-ad count,
+  sleep timer (15–90 minutes, end of the song, after 3 or 5 songs or the phone list playing;
+  while it runs, Add 10 minutes or One more song), car mode (large type, three big buttons,
+  swipe to skip, screen kept awake) and private session.
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s in), Shuffle reshuffles the rest, Repeat all
   starts the list again. Their shuffles spread each artist's songs apart (none back to back
@@ -81,8 +82,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Lyrics
 
-- In the full player, in place of the artwork (stays open until turned off): time-synced lines from LRCLIB, else YouTube
-  Music's plain text (marked as not timed), else LRCLIB's plain text, with the source shown.
+- In the full player, in place of the artwork (until turned off): time-synced lines from
+  LRCLIB, else YouTube Music's plain text (marked not timed), else LRCLIB's, source shown.
   Settings can turn LRCLIB off.
 - Spotify-style: the line being sung fills in word by word (word stamps when present, else paced
   across the line) in the upper third, sung lines fade above it, tapping a line jumps there, and
@@ -103,8 +104,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   then Jump back in (up to six lists played lately, with Liked songs), Recently played, Your
   week, Made for you, New from artists you follow (about a year of albums and singles), the
   account's YouTube Music shelves (song lists as rows, the rest as cards) and Your playlists
-  (pins first). Settings → Home hides any of these (hidden releases are not loaded; Show all). It
-  reloads after 30 minutes or a sign-in change; a sign-in card shows when signed out.
+  (pins first). Settings → Home hides any (Show all). It reloads after 30 minutes or a sign-in
+  change; a sign-in card shows when signed out.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist, Rediscover,
   a time-of-day mix (songs played around this hour in 30 days), Forgotten favourites (liked,
   unplayed in 30 days, not the 20 liked last, reordered daily), A year ago (to 5 years: this
@@ -137,13 +138,13 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   yet (songs with no play in history or any month, such as Spotify imports).
 - **Continue:** liked songs or a phone playlist played part way shows Continue: <song>
   under Play until it ends.
-- **Undo:** unliking, hiding, snoozing, taking songs out of a playlist and deleting one show Undo above the
-  mini player for six seconds.
+- **Undo** (above the mini player, six seconds): unliking, hiding, snoozing, taking songs out of
+  a playlist, deleting one.
 - **Phone playlists:** create, rename, reorder, remove, delete (asks), pin to top,
   sorted in Library by your order, recently played, recently changed or name (kept; or
   downloaded only), duplicate, a description (searched, shared), four-artwork covers or your
-  own cover photo (More → Choose cover photo; in the library file), new songs at the end or top, Edit to pick several songs (play next, queue, add to another playlist,
-  remove with Undo), length, find and sort inside (title, artist, most or recently played, or
+  own cover photo (More → Choose cover photo; in the library file), new songs at the end or
+  top, Edit to pick several songs (play next, queue, add to another playlist, remove with Undo), length, find and sort inside (title, artist, most or recently played, or
   your order), Combine with another (new playlist), Suggested songs (radios of three of its newest songs, none in it or hidden; + adds one, Refresh).
   More → Share song list, Remove duplicates
   (later copies: the same song, or the same title by the same main artist; with Undo).
