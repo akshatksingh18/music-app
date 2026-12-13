@@ -80,6 +80,9 @@ final class ListenBrainzTests: XCTestCase {
         XCTAssertEqual(queue.singles, 0)
         for index in 0..<3 { queue.add(Scrobble(item: song, listenedAt: start.addingTimeInterval(Double(index + 10) * 400))) }
         XCTAssertEqual(queue.nextBatch.count, 3, "new listens go in batches again")
+        queue.refused(queue.nextBatch)
+        for index in 0..<ScrobbleQueue.limit { queue.add(Scrobble(item: song, listenedAt: start.addingTimeInterval(Double(index + 20) * 400))) }
+        XCTAssertEqual(queue.singles, 0, "listens dropped past the limit leave the split too")
     }
 
     func testAnswersAreRead() {

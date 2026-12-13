@@ -7,6 +7,7 @@ final class FailedPlaysTests: XCTestCase {
         var plays = FailedPlays()
         for _ in 1..<FailedPlays.limit { XCTAssertTrue(plays.failed()) }
         XCTAssertFalse(plays.failed())
+        XCTAssertTrue(plays.failed(), "after stopping, the next song gets a fresh count")
     }
 
     func testASongThatPlaysEndsTheRun() {

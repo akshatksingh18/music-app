@@ -37,21 +37,19 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   has most of the list). **Smart shuffle** (sparkles beside Shuffle on liked songs and phone
   playlists, kept): a suggested song after every three (radios of its first three songs, up
   to 30, none in the list); the queue marks them, + adds one, Repeat all skips them.
-- **Downloads**, Spotify-style: Download in a song's menu, on album and playlist pages, and in
-  Liked songs and phone playlists (the button cancels or removes; rows mark downloaded and
-  waiting songs). Library → Downloads shows progress, speed, the queue, why it waits, Cancel
-  all, Try again. A hidden muted page plays each song at up to 16×, so it needs the app open
-  and online and counts a play; it waits for Wi-Fi (unless Settings → Offline allows mobile
-  data) and 1 GB free; a page that fails waits, costing the song no try. Downloaded lists stay
-  in step (new songs download; ones removed by hand stay so). **Smart downloads** (Settings →
-  Offline) keep On repeat; Keep songs played to the end (off at first) keeps those. Songs are
-  kept as CAF (repackaged WebM/Opus) with artwork (fetched again if its copy failed) and
-  lyrics; one that will not play is skipped. **Offline mode** (Settings → Offline, banner to
-  undo) plays only downloads and pauses downloading; offline, lists play only downloaded songs
-  (others dimmed). Downloads finds, sorts, plays and shuffles; Storage shows each list's size,
-  free space, and removes downloads unplayed in 90 days. A limit (500 MB–10 GB, 2 GB default)
-  removes unliked, least recently played songs first; Remove download (song menu) or all
-  (Settings).
+- **Downloads:** Download in a song's menu, on album and playlist pages, and in Liked songs
+  and phone playlists (the button cancels or removes). Library → Downloads shows progress,
+  speed, the queue, why it waits, Cancel all, Try again. A hidden muted page plays each song
+  at up to 16×, so it needs the app open and online and counts a play; it waits for Wi-Fi
+  (unless Settings → Offline allows mobile data) and 1 GB free. Downloaded lists stay in step
+  (new songs download; ones removed by hand stay so). **Smart downloads** (Settings → Offline)
+  keep On repeat; Keep songs played to the end (off at first) keeps those. Songs are kept as
+  CAF (repackaged WebM/Opus) with artwork and lyrics; one that will not play is skipped.
+  **Offline mode** (Settings → Offline, banner to undo) plays only downloads and pauses
+  downloading; offline, lists play only downloaded songs (others dimmed). Downloads finds,
+  sorts, plays and shuffles; Storage shows each list's size, free space, and removes downloads
+  unplayed in 90 days. A limit (500 MB–10 GB, 2 GB default) removes unliked, least recently
+  played songs first; Remove download (song menu) or all (Settings).
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
   (reorder, remove, clear with Undo, Sort: shuffle, title, artist, Albums together, length or
   reverse; Edit picks several to play next or remove; a song's menu → Remove from queue takes
@@ -182,12 +180,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   and 20 artists, first song, busiest day; backed up), with change and top artist's share,
   playing its top or first song. **Your year** adds its months up (minutes, plays, first song,
   top five songs and artists, biggest month, busiest day, top song month by month), as do
-  earlier years and **All time** (Replay's: every month kept, since when; Year by year: each
-  year's minutes, change, top artist and song). It plays or saves its top songs and shares a
-  card, or one per top-five artist (Wrapped's trading cards). **Milestones:** round minutes or
-  plays passed, and when. **Share receipt** (Wrapped's): top ten songs and totals as text.
-  **Quiz** (toolbar; Spotify's Music Quiz): top song, artist and album, which played more,
-  minutes; share the score.
+  earlier years and **All time** (every month kept, since when; Year by year: each year's
+  minutes, change, top artist and song). It plays or saves its top songs and shares a card, or
+  one per top-five artist. **Milestones:** round minutes or plays passed, and when. **Share
+  receipt** (Wrapped's): top ten songs and totals as text. **Quiz** (toolbar; Spotify's Music
+  Quiz): top song, artist and album, which played more, minutes; share the score.
 - **Import from Spotify** (Library → +): a data export's `YourLibrary.json` and
   `Playlist…json`, matched by title and artist into Liked songs and a phone playlist each, in
   the background (progress, Stop keeps finds, a list of misses). **Listening history:**

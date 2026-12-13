@@ -58,7 +58,11 @@ public struct ScrobbleQueue: Codable, Equatable, Sendable {
         if pending.contains(where: { $0.videoId == scrobble.videoId && $0.title == scrobble.title
             && abs($0.listenedAt.timeIntervalSince(scrobble.listenedAt)) < 30 }) { return }
         pending.append(scrobble)
-        if pending.count > Self.limit { pending.removeFirst(pending.count - Self.limit) }
+        if pending.count > Self.limit {
+            let over = pending.count - Self.limit
+            pending.removeFirst(over)
+            singles = max(0, singles - over)
+        }
     }
 
     /// The oldest listens, as many as one request takes (one while `singles` are left).

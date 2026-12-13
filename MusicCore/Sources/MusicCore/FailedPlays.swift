@@ -13,10 +13,15 @@ public struct FailedPlays: Equatable, Sendable {
 
     public init() {}
 
-    /// A song would not play: whether to go on to the next.
+    /// A song would not play: whether to go on to the next. At the limit playback stops and
+    /// the count starts again, so the next song picked is not stopped at its first failure.
     public mutating func failed() -> Bool {
         inARow += 1
-        return inARow < Self.limit
+        guard inARow < Self.limit else {
+            inARow = 0
+            return false
+        }
+        return true
     }
 
     /// A saved song is playing at `position`: past `playedEnough`, the run ends.
