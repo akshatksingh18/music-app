@@ -264,6 +264,7 @@ extension MusicService {
             player.control(.next)
             return
         }
+        noteSkip(before: item)
         upNext.nowPlaying(item)
         saveUpNext()
         noteListProgress(item)
@@ -286,8 +287,17 @@ extension MusicService {
 
     /// The song played long enough to count: into history, unless private or hidden.
     func listened(_ item: MediaItem) {
+        if lastStarted?.item.videoId == item.videoId { lastStarted?.counted = true }
         guard !isPrivate, !library.isBlocked(item), !playsPrivately(item) else { return }
         library.recordPlay(item)
+    }
+
+    /// A new song started: the one before it, left before it counted, was skipped (not in a
+    /// private session or list; the same song again, as a reload or Repeat one, is no skip).
+    private func noteSkip(before item: MediaItem) {
+        if let last = lastStarted, last.item.videoId == item.videoId { return }
+        if let last = lastStarted, !last.counted, !last.quiet { library.recordSkip(last.item) }
+        lastStarted = (item, false, isPrivate || playsPrivately(item))
     }
 
     /// The song is one of a private phone list's own, playing from that list (not after it ends).

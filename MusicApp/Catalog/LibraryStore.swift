@@ -107,6 +107,11 @@ final class LibraryStore {
         save()
     }
 
+    func recordSkip(_ item: MediaItem) {
+        library.recordSkip(item, at: Date())
+        save()
+    }
+
     func recordSearch(_ query: String) {
         library.recordSearch(query)
         save()

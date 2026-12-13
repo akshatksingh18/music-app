@@ -160,12 +160,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   followed artists by name or follow; a played-most artist's long press plays your top songs.
 - **Plays** are kept 90 days for Recently played, stats, mixes and Resume (History page
   hidden); Settings → Your library → Export listening history shares them as CSV; Clear
-  listening history clears them and the months (asks first).
+  listening history clears them, the months and skips (asks first).
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;
   the artists played most and the ones followed.
 - **Your stats:** minutes, plays, streak, artists, a bar per day, the listening clock (plays
   per hour; busiest weekday over 30 or 90 days), top songs and artists (Show all; top
-  artist's share; long press: top songs), new artists and songs, albums for 7, 30 or 90 days (play, shuffle or save the top 50 songs), and Your week (minutes
+  artist's share; long press: top songs), new artists and songs, albums for 7, 30 or 90 days
+  (play, shuffle or save the top 50 songs), **Songs you skip** (left before counting, 3+
+  times, with the skip rate; not in private sessions), and Your week (minutes
   against last week, top song and artist, new artists and songs, streak; also a Home row). **Months** keep
   listening past the 90 days: plays leaving the history fold into their month (plays, minutes,
   top 50 songs, top 20 artists, first song; in backups); each shows its change, top artist's

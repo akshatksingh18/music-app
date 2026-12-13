@@ -48,6 +48,7 @@ struct StatsView: View {
                     newArtists
                     newSongs
                     topAlbums(stats)
+                    SkipsSection(days: period.rawValue, period: period.title)
                 }
                 YearSection()
                 MonthsSection()

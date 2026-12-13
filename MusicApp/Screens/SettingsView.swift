@@ -163,7 +163,7 @@ struct LibraryBackupSection: View {
                 .confirmationDialog("Clear all \(library.library.history.count) plays" + (library.library.months.isEmpty ? "?" : " and past months?"), isPresented: $confirmingClear, titleVisibility: .visible) {
                     Button("Clear history", role: .destructive) { library.clearHistory() }
                 } message: {
-                    Text("Stats, Recently played and the mixes start again from nothing. Likes and playlists stay. A library backup can bring the history back.")
+                    Text("Stats, skips, Recently played and the mixes start again from nothing. Likes and playlists stay. A library backup can bring the history back.")
                 }
         } header: {
             Text("Your library")

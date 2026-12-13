@@ -100,6 +100,9 @@ final class MusicService {
     @ObservationIgnored var listInOrder: (id: String, name: String)?
     /// The phone list playing, in order or shuffled (for a list whose plays are private).
     @ObservationIgnored var listPlaying: (id: String, name: String)?
+    /// The song started last and whether it has counted as a play: left uncounted for another
+    /// song, it was skipped (`trackStarted`).
+    @ObservationIgnored var lastStarted: (item: MediaItem, counted: Bool, quiet: Bool)?
     /// Listens sent to ListenBrainz (Settings → Scrobbling).
     let scrobbler = Scrobbler()
 

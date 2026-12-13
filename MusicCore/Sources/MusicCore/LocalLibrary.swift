@@ -72,6 +72,8 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     /// Songs never to suggest again (Don't suggest; Spotify's "less of this"), newest first.
     /// They still play when chosen (`LocalLibrary+Hidden.swift`).
     public var unsuggested: [MediaItem] = []
+    /// Songs left before they counted as a play, newest first, for 90 days (`Skips.swift`).
+    public var skips: [Play] = []
 
     public static let recentListLimit = 12
     /// `browseId` of the entries in `recentLists` that stand for lists on the phone.
@@ -98,6 +100,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         pins = try container.decodeIfPresent([MediaItem].self, forKey: .pins) ?? []
         snoozed = try container.decodeIfPresent([Snooze].self, forKey: .snoozed) ?? []
         unsuggested = try container.decodeIfPresent([MediaItem].self, forKey: .unsuggested) ?? []
+        skips = try container.decodeIfPresent([Play].self, forKey: .skips) ?? []
     }
 
     static func listKey(_ item: MediaItem) -> String {
@@ -191,6 +194,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         history.removeAll()
         months.removeAll()
         spotifyMonths.removeAll()
+        skips.removeAll()
     }
 
     /// Playlists for Library: pinned ones first, each group in its saved order.

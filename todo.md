@@ -145,7 +145,13 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   has All time (every month kept: minutes, plays, top songs and artists, biggest month, since
   when; card, receipt, play and save); Siri's Play my top songs takes all time. Checks: pick All
   time and share its card; "Play my top songs all time".
-- **Iteration 29:** next feature batch (refresh section 5 first). **Iteration 30:** clean-up only.
+- **Iteration 29 (built, build 63):** benchmarked against Spotify Wrapped 2026 (reads skips;
+  Audio Twin and Prompted Playlist are social or AI; SongDNA needs credits data), Amazon Music,
+  Tidal and SoundCloud (social or catalogue policy). Songs you skip in Stats: a song left for
+  another before it counted is a skip (90 days, not private); songs skipped 3+ times with the
+  skip rate, their menus snooze, hide or stop suggesting. Checks: skip one song three times,
+  then find it under Stats → Songs you skip.
+- **Iteration 30:** clean-up only. **Iteration 31:** next feature batch (refresh section 5 first).
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
