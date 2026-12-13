@@ -18,7 +18,10 @@ struct SettingsView: View {
                 OfflineSection()
                 LibraryBackupSection()
                 ScrobbleSection()
-                HomeSectionsSection()
+                ShownSectionsSection<HomeSection>(key: HomeView.hiddenKey, header: "Home",
+                    footer: "Hidden sections leave Home; New from artists you follow is not loaded while hidden. Your downloads still comes first offline.")
+                ShownSectionsSection<LibraryShortcut>(key: LibraryView.hiddenKey, header: "Library",
+                    footer: "Hidden rows leave Library only; Liked songs, playlists and Hidden always show.")
                 Section {
                     Toggle("Time-synced lyrics from LRCLIB", isOn: $syncedLyrics)
                 } header: {
@@ -101,25 +104,32 @@ struct SettingsView: View {
     }
 }
 
-/// Settings → Home: which of Home's own sections show (all of them by default).
-struct HomeSectionsSection: View {
-    static let key = "homeHiddenSections"
-    @AppStorage(key) private var hidden = ""
+/// Settings → Home and Settings → Library: which sections or rows show (all by default).
+struct ShownSectionsSection<Item: HideableSection>: View {
+    let header: String
+    let footer: String
+    @AppStorage private var hidden: String
+
+    init(key: String, header: String, footer: String) {
+        _hidden = AppStorage(wrappedValue: "", key)
+        self.header = header
+        self.footer = footer
+    }
 
     var body: some View {
         Section {
-            ForEach(HomeSection.allCases) { section in
-                Toggle(section.title, isOn: Binding(
-                    get: { !HomeSection.hidden(in: hidden).contains(section) },
-                    set: { hidden = HomeSection.storing(section, shown: $0, in: hidden) }))
+            ForEach(Array(Item.allCases)) { item in
+                Toggle(item.title, isOn: Binding(
+                    get: { !Item.hidden(in: hidden).contains(item) },
+                    set: { hidden = Item.storing(item, shown: $0, in: hidden) }))
             }
-            if !HomeSection.hidden(in: hidden).isEmpty {
-                Button("Show all sections") { hidden = "" }
+            if !Item.hidden(in: hidden).isEmpty {
+                Button("Show all") { hidden = "" }
             }
         } header: {
-            Text("Home")
+            Text(header)
         } footer: {
-            Text("Hidden sections leave Home; New from artists you follow is not loaded while hidden. Your downloads still comes first offline.")
+            Text(footer)
         }
     }
 }

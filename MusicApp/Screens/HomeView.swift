@@ -10,7 +10,9 @@ struct HomeView: View {
     @Environment(AppScreens.self) private var screens
 
     @State private var shelves: [Shelf] = []
-    @AppStorage(HomeSectionsSection.key) private var hiddenSections = ""
+    /// Settings → Home's hidden sections.
+    static let hiddenKey = "homeHiddenSections"
+    @AppStorage(hiddenKey) private var hiddenSections = ""
     /// Home's sections Akshat hid in Settings → Home.
     private var hidden: Set<HomeSection> { HomeSection.hidden(in: hiddenSections) }
     @State private var savedPlaylists: [MediaItem] = []

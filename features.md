@@ -159,16 +159,18 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   bookmarks; in backups. The player's menu shares a link from now. Smart playlists duplicate.
 - **Listen later** (Tripod's Someday list): a song's, album's or playlist's menu saves it
   (300 kept); Library → Listen later, oldest first; a song leaves once played, a list once
-  started; swipe removes; Play the songs; in backups.
+  started; swipe removes; Play the songs; backed up.
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
   lately), playlists and folders, saved albums and followed artists; a playlist's long press
-  files it in a folder (rename or remove it; its playlists stay; Play, Shuffle or Download
-  its songs as one list, also on a long press, private playlists left out, none says so); up to six albums,
+  files it in a folder (rename or remove it, its playlists stay; Play, Shuffle or Download its
+  songs as one list, also on a long press, leaving out private playlists); up to six albums,
   playlists or artists pin as cards at the top (Pin to Library); saved albums sort by title or
-  artist, followed artists by name or follow; a played-most artist's long press plays your top songs.
+  artist, followed artists by name or follow; a played-most artist's long press plays your
+  top songs. **Settings → Library** hides Downloads, Your stats, Listen later or Bookmarks
+  (as Doppler does).
 - **Plays** are kept 90 days for Recently played, stats, mixes and Resume (History page
-  hidden); Settings → Your library → Export listening history shares them as CSV; Clear
-  listening history clears them, the months and skips (asks first).
+  hidden); Settings → Your library exports them as CSV or clears them, the months and skips
+  (asks first).
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;
   the artists played most and the ones followed.
 - **Your stats:** minutes, plays, streak, artists, a bar per day, the listening clock (plays
@@ -188,16 +190,15 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Import from Spotify** (Library → +): a data export's `YourLibrary.json` and
   `Playlist…json`; songs are matched on YouTube Music by title and artist into Liked songs and
   a phone playlist each. It runs on after the screen closes, shows progress, can stop (keeping
-  finds) and lists misses. **Listening
-  history:** `StreamingHistory…json` (or extended `Streaming_History_Audio…json`) files fill
+  finds) and lists misses. **Listening history:** `StreamingHistory…json` (or extended `Streaming_History_Audio…json`) files fill
   Stats → Months and Your year before the app (plays of 30 s+, no podcasts; a second import
   replaces its months); each month's top ten songs are found on YouTube Music to play.
   **CSV playlists** (same screen): Exportify's, another app's or this app's Export as CSV
   (Liked songs' sort menu, a playlist's More) each become a playlist named after the file; a
   `video_id` column picks that exact song.
 - **Backup** (Settings → Your library): the library as a JSON file in Files or iCloud Drive;
-  restoring adds what is missing (nothing is removed). **Automatic backup:** pick a folder once;
-  a copy goes there daily when the app goes to the background. Older library files still read.
+  restoring adds what is missing, removing nothing. **Automatic backup:** a daily copy in a
+  folder picked once, made when the app goes to the background. Older files still read.
 
 ## Scrobbling
 
@@ -231,7 +232,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - Notices for no connection (the page reloads when it returns) and for "YouTube Music did
   not load" with Try again.
 - **Settings:** account and sign-in page, ad removal, keep-alive, lock screen, non-music
-  skips, Offline, backup, Scrobbling, Home, LRCLIB, Tests and log.
+  skips, Offline, backup, Scrobbling, Home, Library, LRCLIB, Tests and log.
 - **Tests panel:** counters (songs, ads and how they ended, background play, keep-alive,
   resumes, unmute fixes, watchdog presses, page reloads, lock-screen presses), switches for ad
   removal, own lock-screen controls and keep-alive, and a log kept on the phone.

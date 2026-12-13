@@ -18,6 +18,9 @@ struct LibraryView: View {
     @AppStorage("downloadedPlaylistsOnly") private var downloadedOnly = false
     /// Followed artists by name instead of newest follow first.
     @AppStorage("followedByName") private var followedByName = false
+    /// Settings → Library's hidden rows.
+    static let hiddenKey = "libraryHiddenRows"
+    @AppStorage(hiddenKey) private var hiddenRows = ""
     @State private var savedPlaylists: [MediaItem] = []
     @State private var savedAlbums: [MediaItem] = []
     @State private var albumsProblem: String?
@@ -110,19 +113,25 @@ struct LibraryView: View {
             }
         }
         .buttonStyle(.plain)
-        NavigationLink(value: Route.downloads) {
-            let waiting = player.downloader.queue.count + (player.downloader.current == nil ? 0 : 1)
-            LibraryRow(title: "Downloads", subtitle: "\(MusicService.songs(player.downloads.songs.count)) · "
-                + (waiting > 0 ? "\(waiting) downloading" : "plays with no connection")) {
-                IconTile(systemName: "arrow.down.circle")
+        // Settings → Library can hide these shortcut rows.
+        let shortcutsHidden = LibraryShortcut.hidden(in: hiddenRows)
+        if !shortcutsHidden.contains(.downloads) {
+            NavigationLink(value: Route.downloads) {
+                let waiting = player.downloader.queue.count + (player.downloader.current == nil ? 0 : 1)
+                LibraryRow(title: "Downloads", subtitle: "\(MusicService.songs(player.downloads.songs.count)) · "
+                    + (waiting > 0 ? "\(waiting) downloading" : "plays with no connection")) {
+                    IconTile(systemName: "arrow.down.circle")
+                }
             }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
-        NavigationLink(value: Route.stats) {
-            LibraryRow(title: "Your stats", subtitle: statsLine) { IconTile(systemName: "chart.bar") }
+        if !shortcutsHidden.contains(.stats) {
+            NavigationLink(value: Route.stats) {
+                LibraryRow(title: "Your stats", subtitle: statsLine) { IconTile(systemName: "chart.bar") }
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
-        if !library.library.later.isEmpty {
+        if !shortcutsHidden.contains(.listenLater), !library.library.later.isEmpty {
             NavigationLink(value: Route.later) {
                 let count = library.library.later.count
                 LibraryRow(title: "Listen later", subtitle: count == 1 ? "1 to get to" : "\(count) to get to") {
@@ -131,7 +140,7 @@ struct LibraryView: View {
             }
             .buttonStyle(.plain)
         }
-        if !library.library.bookmarks.isEmpty {
+        if !shortcutsHidden.contains(.bookmarks), !library.library.bookmarks.isEmpty {
             NavigationLink(value: Route.bookmarks) {
                 let count = library.library.bookmarks.count
                 LibraryRow(title: "Bookmarks", subtitle: count == 1 ? "1 moment" : "\(count) moments") { IconTile(systemName: "bookmark") }

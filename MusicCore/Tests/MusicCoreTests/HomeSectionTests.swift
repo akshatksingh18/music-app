@@ -19,6 +19,16 @@ final class HomeSectionTests: XCTestCase {
         XCTAssertEqual(HomeSection.listenLater.title, "Listen later")
     }
 
+    /// Settings → Library's rows use the same stored list as Home's sections.
+    func testLibraryShortcutsHideInTheirOwnOrder() {
+        var stored = LibraryShortcut.storing(.bookmarks, shown: false, in: "")
+        stored = LibraryShortcut.storing(.downloads, shown: false, in: stored)
+        XCTAssertEqual(stored, "downloads,bookmarks")
+        XCTAssertEqual(LibraryShortcut.hidden(in: stored + ",jumpBackIn"), [.downloads, .bookmarks])
+        XCTAssertEqual(LibraryShortcut.storing(.downloads, shown: true, in: stored), "bookmarks")
+        XCTAssertEqual(LibraryShortcut.allCases.map(\.title), ["Downloads", "Your stats", "Listen later", "Bookmarks"])
+    }
+
     /// Jump back in: a removed list leaves, Undo puts it back at its place, and Undo after the
     /// list was played again keeps it once.
     func testRemovingFromJumpBackIn() throws {
