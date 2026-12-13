@@ -38,4 +38,29 @@ final class UnsuggestedTests: XCTestCase {
         let old = try JSONSerialization.data(withJSONObject: object)
         XCTAssertTrue(try JSONDecoder().decode(LocalLibrary.self, from: old).unsuggested.isEmpty)
     }
+
+    /// Don't suggest this artist: its songs (features too, or by page) leave suggestions but
+    /// still play; unmarking brings them back; merged from a backup and kept in the file.
+    func testDontSuggestAnArtist() throws {
+        var library = LocalLibrary()
+        let amy = song("a")
+        let duet = MediaItem(kind: .song, title: "Duet", artist: "Bea & amy", videoId: "d")
+        let paged = MediaItem(kind: .song, title: "Other", artist: "A. W.", videoId: "p", artistId: "UCamy")
+        let bea = MediaItem(kind: .song, title: "Sun", artist: "Bea", videoId: "b")
+        XCTAssertEqual(library.suggestable([amy, bea]).count, 2, "nothing marked")
+        XCTAssertTrue(library.toggleUnsuggestedArtist(name: "Amy", id: "UCamy"))
+        XCTAssertTrue(library.isArtistUnsuggested(name: "amy", id: nil))
+        XCTAssertEqual(library.suggestable([amy, duet, paged, bea]).compactMap { $0.videoId }, ["b"])
+        XCTAssertFalse(library.isBlocked(amy), "it still plays when chosen")
+        XCTAssertFalse(library.isArtistHidden(name: "Amy", id: "UCamy"), "not the same as Don't play")
+        var other = LocalLibrary()
+        other.toggleUnsuggestedArtist(name: "Amy", id: "UCamy")
+        other.toggleUnsuggestedArtist(name: "Cy", id: nil)
+        _ = library.merge(other, now: Date())
+        XCTAssertEqual(library.unsuggestedArtists.map { $0.title }, ["Amy", "Cy"])
+        let saved = try JSONDecoder().decode(LocalLibrary.self, from: JSONEncoder().encode(library))
+        XCTAssertEqual(saved.unsuggestedArtists.count, 2)
+        XCTAssertFalse(library.toggleUnsuggestedArtist(name: "Amy", id: "UCamy"))
+        XCTAssertEqual(library.suggestable([amy, duet]).count, 2)
+    }
 }

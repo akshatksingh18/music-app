@@ -75,6 +75,7 @@ struct HiddenSongsView: View {
         let artists = library.library.hiddenArtists
         let snoozed = library.library.snoozed.filter { $0.until > Date() }
         let unsuggested = library.library.unsuggested
+        let quietArtists = library.library.unsuggestedArtists
         List {
             if !snoozed.isEmpty {
                 Section("Snoozed") {
@@ -117,7 +118,7 @@ struct HiddenSongsView: View {
                     HiddenSongRow(item: item, action: "Unhide", icon: "eye") { library.toggleHidden(item) }
                 }
             } header: {
-                if !hidden.isEmpty, !artists.isEmpty || !snoozed.isEmpty || !unsuggested.isEmpty { Text("Songs") }
+                if !hidden.isEmpty, !artists.isEmpty || !snoozed.isEmpty || !unsuggested.isEmpty || !quietArtists.isEmpty { Text("Songs") }
             }
             if !unsuggested.isEmpty {
                 Section {
@@ -130,11 +131,36 @@ struct HiddenSongsView: View {
                     Text("Left out of Discover, Suggested songs and Smart shuffle; they still play when you choose them.")
                 }
             }
+            if !quietArtists.isEmpty {
+                Section {
+                    ForEach(quietArtists) { artist in
+                        HStack(spacing: 12) {
+                            Artwork(url: artist.thumbnail, size: 44, circle: true)
+                            Text(artist.title).lineLimit(1)
+                        }
+                        .swipeActions {
+                            Button("Suggest again", systemImage: "hand.thumbsup") {
+                                library.toggleUnsuggestedArtist(artist.title, id: artist.browseId)
+                            }
+                            .tint(Color.appAccent)
+                        }
+                        .contextMenu {
+                            Button("Suggest again", systemImage: "hand.thumbsup") {
+                                library.toggleUnsuggestedArtist(artist.title, id: artist.browseId)
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Artists not suggested")
+                } footer: {
+                    Text("Their songs stay out of suggestions; they still play when you choose them.")
+                }
+            }
         }
         .listStyle(.plain)
         .overlay {
-            if hidden.isEmpty, artists.isEmpty, snoozed.isEmpty, unsuggested.isEmpty {
-                Text("Songs and artists you choose not to play, songs snoozed and songs not to suggest appear here.").foregroundStyle(.secondary).padding()
+            if hidden.isEmpty, artists.isEmpty, snoozed.isEmpty, unsuggested.isEmpty, quietArtists.isEmpty {
+                Text("Songs and artists you choose not to play or suggest, and songs snoozed, appear here.").foregroundStyle(.secondary).padding()
             }
         }
         .navigationTitle("Hidden")

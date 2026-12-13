@@ -141,23 +141,15 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Tidal and YouTube Music. Wake-up alarm (Settings, AlarmKit): once or on chosen weekdays; Play
   opens the app and plays a playlist, shuffled or not. Checks: one set two minutes ahead
   rings while locked and Play plays; Cancel removes it.
-- **Iterations 43–45 (built, builds 80–82):** benchmarked against Apple Music in iOS 27 and
-  Spotify Wrapped 2026. All time's Year by year and Stats → Milestones. Checks: All time lists
-  each year and opens one; Milestones shows round numbers with their months.
-- **Iterations 46–48 (built, builds 83–85):** benchmarked against Deezer (Remix Lab, Flow
-  Tuner), Metrolist, OuterTune forks, Spotify Wrapped 2026 and Apple Music in iOS 27. Pitch follows speed (player → Speed; saved songs too); Discover's long
-  press names its songs and offers New picks. Checks: 1.25× sounds higher with it on, 0.75×
-  lower; New picks twice gives other songs each time.
-- **Iterations 49–51 (built, builds 86–88):** benchmarked against Plexamp, YouTube Music,
-  Pocket Casts, Apple Podcasts and Qobuz. The queue's Ends at (phone lists) and Sort menu
-  (shuffle, title, artist, length, reverse; Undo). Checks: Ends at matches when the list ends;
-  sort each way, then Undo.
-- **Iterations 52–54 (built, builds 89–91):** benchmarked against Spotify (Save locations,
-  Home feed controls), Apple Music in iOS 27.2, YouTube Music, Plexamp, Tidal and Marvis Pro.
-  A playlist's Add songs I like here too; Remove from Jump back in. Checks: like a song, find
-  it there; long press a Jump back in tile, Remove, then Undo. Clean-up 54 (build 91) split
-  out `LibraryStore+Playlists`. **Iteration 55:** next feature batch;
-  **57:** clean-up only.
+- **Iterations 43–54 (built, builds 80–91):** benchmarked against Apple Music in iOS 27,
+  Spotify (Wrapped 2026, Save locations, Home feed controls), Deezer, Metrolist, Plexamp,
+  YouTube Music, Pocket Casts, Qobuz and Tidal. Year by year, Milestones, Pitch follows speed,
+  Discover's New picks, the queue's Ends at and Sort, Add songs I like here too, Remove from
+  Jump back in. Checks: All time lists each year; 1.25× sounds higher; New picks gives other
+  songs; Ends at matches; sort, then Undo; a liked song joins the playlist; Remove, then Undo.
+- **Iteration 55 (build 92):** benchmarked against Deezer, Amazon Music Insights, SoundCloud
+  Playback, Symfonium and Poweramp. Don't suggest <artist>. Checks: mark a Discover song's
+  artist, see its songs leave; it still plays from search. **56:** next; **57:** clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

@@ -113,7 +113,8 @@ struct ItemActions: View {
         }
     }
 
-    /// Don't play this artist (the song's first credited artist, or the artist itself).
+    /// Don't play this artist (the song's first credited artist, or the artist itself), and Don't
+    /// suggest it while it plays.
     @ViewBuilder
     private var hideArtistButton: some View {
         let name = LocalLibrary.mainArtist(of: item)
@@ -124,6 +125,13 @@ struct ItemActions: View {
                 library.toggleHiddenArtist(name, id: id, thumbnail: item.kind == .artist ? item.thumbnail : nil)
                 // Hiding the artist playing skips the song at once.
                 if !hidden, let state = music.player.state.item, library.isBlocked(state) { music.player.control(.next) }
+            }
+            if !hidden {
+                let unsuggested = library.library.isArtistUnsuggested(name: name, id: id)
+                Button(unsuggested ? "Suggest \(name) again" : "Don't suggest \(name)",
+                       systemImage: unsuggested ? "hand.thumbsup" : "hand.thumbsdown") {
+                    music.toggleDontSuggestArtist(name, id: id, thumbnail: item.kind == .artist ? item.thumbnail : nil)
+                }
             }
         }
     }

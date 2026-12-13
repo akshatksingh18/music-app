@@ -138,6 +138,9 @@ extension LocalLibrary {
         var unsuggestedIds = Set(unsuggested.compactMap(\.videoId))
         unsuggested += other.unsuggested.filter { item in item.videoId.map { unsuggestedIds.insert($0).inserted } ?? false }
         if unsuggested.count > Self.unsuggestedLimit { unsuggested.removeLast(unsuggested.count - Self.unsuggestedLimit) }
+        for artist in other.unsuggestedArtists where !isArtistUnsuggested(name: artist.title, id: artist.browseId) {
+            unsuggestedArtists.append(artist)
+        }
         for item in other.pins where !isPinned(item) && pins.count < Self.pinLimit { pins.append(item) }
         return summary
     }

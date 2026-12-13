@@ -293,6 +293,11 @@ final class LibraryStore {
         save()
     }
 
+    func toggleUnsuggestedArtist(_ name: String, id: String?, thumbnail: URL? = nil) {
+        library.toggleUnsuggestedArtist(name: name, id: id, thumbnail: thumbnail)
+        save()
+    }
+
     func playlist(_ id: UUID, contains videoId: String?) -> Bool { library.playlist(id, contains: videoId) }
 
     /// Later copies of a song in a playlist (or liked songs, `id` nil), as Remove duplicates counts them.

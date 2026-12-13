@@ -28,7 +28,8 @@ extension MusicService {
         }
         if radios.isEmpty, let lastError { throw lastError }
         let exclude = excluding.union(library.library.unsuggestableIds)
-        return PlaylistSuggestions.pick(from: radios.map(library.library.playable), excluding: exclude, limit: limit)
+        let known = library.library
+        return PlaylistSuggestions.pick(from: radios.map { known.suggestable(known.playable($0)) }, excluding: exclude, limit: limit)
     }
 
     /// Don't suggest: marks or unmarks a song; a marked one leaves this week's Discover at once.
@@ -37,6 +38,12 @@ extension MusicService {
         if library.library.isUnsuggested(item.videoId) {
             discover?.items.removeAll { $0.videoId == item.videoId }
         }
+    }
+
+    /// Don't suggest this artist: marks or unmarks it; its songs leave this week's Discover at once.
+    func toggleDontSuggestArtist(_ name: String, id: String?, thumbnail: URL?) {
+        library.toggleUnsuggestedArtist(name, id: id, thumbnail: thumbnail)
+        if let items = discover?.items { discover?.items = library.library.suggestable(items) }
     }
 
     /// Makes this week's Discover mix once (three radio requests): new songs only, none heard

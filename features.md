@@ -72,7 +72,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   by name among a song's credited artists. Library → Hidden lists both; swipe to unhide.
   **Snooze for 30 days** skips a song the same way until then. **Don't suggest this song**
   (Spotify's "less of this"; up to 500) keeps it from Discover, Suggested songs and Smart
-  shuffle but still plays. Hidden lists all four.
+  shuffle but still plays; **Don't suggest <artist>** (Deezer's Manage My Recommendations)
+  does so for an artist's songs. Hidden lists all five.
 - **Plays count after 30 s** (or half of a song shorter than a minute), as Spotify counts
   streams, so skips stay out of history, stats and mixes.
 - **Private session** (player menu): songs played stay out of history, stats, mixes and

@@ -1,8 +1,8 @@
 import Foundation
 
 /// Never play this song and Don't play this artist: hidden songs and artists are skipped when
-/// they start, left out of lists from the phone, history and suggestions. Don't suggest this
-/// song only keeps a song out of suggestions.
+/// they start, left out of lists from the phone, history and suggestions. Don't suggest (a song
+/// or an artist) only keeps it out of suggestions.
 extension LocalLibrary {
     public func isHidden(_ videoId: String?) -> Bool {
         guard let videoId else { return false }
@@ -54,13 +54,7 @@ extension LocalLibrary {
 
     /// The hidden artist a song is by, if any: the same artist page, or the same name as one of
     /// the song's credited artists ("A & B", "A, B", "A feat. B").
-    public func hiddenArtist(of item: MediaItem) -> MediaItem? {
-        guard !hiddenArtists.isEmpty else { return nil }
-        if let id = item.artistId, let match = hiddenArtists.first(where: { $0.browseId == id }) { return match }
-        let names = Set(Self.artistNames(item.artist.isEmpty ? item.subtitle : item.artist))
-        guard !names.isEmpty else { return nil }
-        return hiddenArtists.first { names.contains(Self.normalized($0.title)) }
-    }
+    public func hiddenArtist(of item: MediaItem) -> MediaItem? { Self.artist(of: item, in: hiddenArtists) }
 
     public func isArtistHidden(name: String, id: String?) -> Bool {
         hiddenArtists.contains { Self.sameArtist($0, name: name, id: id) }
@@ -69,13 +63,44 @@ extension LocalLibrary {
     /// Hides or unhides an artist by name (and page, when known); returns whether it is now hidden.
     @discardableResult
     public mutating func toggleHiddenArtist(name: String, id: String?, thumbnail: URL? = nil) -> Bool {
+        Self.toggle(&hiddenArtists, name: name, id: id, thumbnail: thumbnail)
+    }
+
+    public func isArtistUnsuggested(name: String, id: String?) -> Bool {
+        unsuggestedArtists.contains { Self.sameArtist($0, name: name, id: id) }
+    }
+
+    /// Don't suggest this artist (Deezer's Manage My Recommendations): marks or unmarks an artist;
+    /// returns whether it is now marked. Its songs still play when chosen and in your lists.
+    @discardableResult
+    public mutating func toggleUnsuggestedArtist(name: String, id: String?, thumbnail: URL? = nil) -> Bool {
+        Self.toggle(&unsuggestedArtists, name: name, id: id, thumbnail: thumbnail)
+    }
+
+    /// Suggested songs that may be offered: none by an artist marked Don't suggest.
+    public func suggestable(_ items: [MediaItem]) -> [MediaItem] {
+        guard !unsuggestedArtists.isEmpty else { return items }
+        return items.filter { Self.artist(of: $0, in: unsuggestedArtists) == nil }
+    }
+
+    /// The artist of `artists` a song is by: the same artist page, or one of its credited names.
+    static func artist(of item: MediaItem, in artists: [MediaItem]) -> MediaItem? {
+        guard !artists.isEmpty else { return nil }
+        if let id = item.artistId, let match = artists.first(where: { $0.browseId == id }) { return match }
+        let names = Set(artistNames(item.artist.isEmpty ? item.subtitle : item.artist))
+        guard !names.isEmpty else { return nil }
+        return artists.first { names.contains(normalized($0.title)) }
+    }
+
+    /// Adds an artist (by name, and page when known) to `artists` or takes it out; whether it is in.
+    private static func toggle(_ artists: inout [MediaItem], name: String, id: String?, thumbnail: URL?) -> Bool {
         let name = name.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty else { return false }
-        if let index = hiddenArtists.firstIndex(where: { Self.sameArtist($0, name: name, id: id) }) {
-            hiddenArtists.remove(at: index)
+        if let index = artists.firstIndex(where: { sameArtist($0, name: name, id: id) }) {
+            artists.remove(at: index)
             return false
         }
-        hiddenArtists.insert(MediaItem(kind: .artist, title: name, thumbnail: thumbnail, browseId: id), at: 0)
+        artists.insert(MediaItem(kind: .artist, title: name, thumbnail: thumbnail, browseId: id), at: 0)
         return true
     }
 
