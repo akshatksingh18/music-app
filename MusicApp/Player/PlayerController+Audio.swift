@@ -80,12 +80,18 @@ extension PlayerController {
             Task { @MainActor in self?.routeChanged(reason: reason) }
         })
         observers.append(center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in
-                self?.record("Audio services reset; reactivating")
-                self?.activateAudioSession()
-                self?.tick()
-            }
+            Task { @MainActor in self?.audioServicesReset() }
         })
+    }
+
+    /// iOS restarted its audio services (rare): every audio player made before no longer plays,
+    /// so the silent loop and a saved song are made again (Apple's advice for this notice).
+    private func audioServicesReset() {
+        record("Audio services reset; rebuilding the players")
+        activateAudioSession()
+        keepAlive.discard()
+        saved.rebuild()
+        tick()
     }
 
     private func interruption(type: UInt?, options: UInt?, reason: UInt?) {

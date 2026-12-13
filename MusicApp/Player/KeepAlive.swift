@@ -19,7 +19,10 @@ final class KeepAlive {
                 player.volume = 1
                 self.player = player
             }
-            guard player?.play() == true else { return "the silent player did not start" }
+            guard player?.play() == true else {
+                player = nil  // the next start builds a fresh one
+                return "the silent player did not start"
+            }
             return nil
         } catch {
             return error.localizedDescription
@@ -28,5 +31,12 @@ final class KeepAlive {
 
     func stop() {
         player?.stop()
+    }
+
+    /// iOS restarted its audio services: the old player no longer plays, so the next start
+    /// builds a new one.
+    func discard() {
+        player?.stop()
+        player = nil
     }
 }

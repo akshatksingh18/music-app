@@ -51,10 +51,11 @@
   are undone (`background.js`; once the app leaves the front, a pause up to 3 s before is
   undone too; back in front, `AwayResume` plays music that stopped as it left); a silent
   native loop keeps the app running (`KeepAlive`) from first play until ten minutes after the
-  last; a watchdog asks a quiet page for its state, presses play after 6 s of an unwanted
-  pause (three times at most), and after three unanswered pings, or when iOS ends the page's
-  process (at most three in five minutes: `PageRecovery`), reopens the last song page and
-  seeks back (`BackgroundWatchdog`, `RestorePoint`).
+  last (made again, with a saved song, when iOS resets its audio services); a watchdog asks a
+  quiet page for its state, presses play after 6 s of an unwanted pause (three times at most),
+  and after three unanswered pings, or when iOS ends the page's process (at most three in five
+  minutes: `PageRecovery`), reopens the last song page and seeks back (`BackgroundWatchdog`,
+  `RestorePoint`).
 - **The app's audio session mixes with others** (`.playback` with `.mixWithOthers`). WebKit
   plays the page in its own process and session; on iOS 27 a non-mixable app session starting
   the silent loop interrupts it (WebKit pauses each song about 2 s in). A mixable app cannot

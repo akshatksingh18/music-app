@@ -8,6 +8,9 @@ import MusicCore
 final class SavedPlayer {
     private(set) var song: SavedSong?
     private var artwork: URL?
+    private var url: URL?
+    /// Started and not paused since: what a rebuild after an audio reset carries on.
+    private var wantsToPlay = false
     private var player: AVPlayer?
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
@@ -34,6 +37,7 @@ final class SavedPlayer {
         let player = AVPlayer(playerItem: item)
         self.song = song
         self.artwork = artwork
+        self.url = url
         self.player = player
         timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 1, preferredTimescale: 10), queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.publish() }
@@ -68,7 +72,19 @@ final class SavedPlayer {
         }
         player.defaultRate = Float(PlaybackSpeed.current)
         player.play()
+        wantsToPlay = true
         publish()
+    }
+
+    /// iOS restarted its audio services, so the old `AVPlayer` no longer plays: load the song
+    /// again in a new one at the same place, playing if it was.
+    func rebuild() {
+        guard let song, let url else { return }
+        let place = position
+        let playing = wantsToPlay
+        load(song, url: url, artwork: artwork)
+        seek(to: place)
+        if playing { resume() }
     }
 
     /// The speed changed: a song playing changes at once.
@@ -86,6 +102,7 @@ final class SavedPlayer {
 
     func pause() {
         player?.pause()
+        wantsToPlay = false
         publish()
     }
 
@@ -115,9 +132,11 @@ final class SavedPlayer {
         rateObserver = nil
         statusObserver = nil
         failureReported = false
+        wantsToPlay = false
         player = nil
         song = nil
         artwork = nil
+        url = nil
     }
 
     var position: Double {
