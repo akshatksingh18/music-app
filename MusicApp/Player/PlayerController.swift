@@ -74,6 +74,9 @@ final class PlayerController {
     @ObservationIgnored var intent = PlaybackIntent()
     /// Music paused by headphones or the car going away, to resume when they come back.
     @ObservationIgnored var reconnect = ReconnectResume()
+    @ObservationIgnored var interrupted = InterruptionResume()
+    /// When a saved song last stopped playing (`InterruptionResume.wasPlaying`).
+    @ObservationIgnored var savedStoppedAt: Date?
     @ObservationIgnored var watchdog = BackgroundWatchdog()
     @ObservationIgnored var backgroundRun: BackgroundRun
     @ObservationIgnored var lastStateAt: Date?

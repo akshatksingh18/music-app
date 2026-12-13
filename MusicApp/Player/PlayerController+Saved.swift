@@ -108,6 +108,7 @@ extension PlayerController {
             onTrackStarted?(item)
         }
         if new.isPlaying { failedPlays.playing(at: new.position) }
+        if old.isPlaying, !new.isPlaying { savedStoppedAt = now }
         trackListening(new, now: now)
         nowPlaying.update(new)
     }

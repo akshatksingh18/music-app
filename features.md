@@ -16,12 +16,13 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Picture (experimental).
 - **Plays locked, in other apps or across app switches:** undoes pauses and mutes the page did
   not ask for, keeps the app running with a silent loop, presses play when music stops on its
-  own, reopens the last song if iOS ends the page (not Akshat's pauses, calls or unplugging).
-  Settings, each on by default: **Resume on reconnect** (headphones, Bluetooth or the car back
-  within 10 minutes, nothing pressed, plays again; never the speaker or AirPlay); **Long mixes
-  carry on** (tracks of 20+ minutes resume where left, the last 30 kept, starting over in the
-  last minute; back 15 s, forward 30 s); **Skip non-music parts** (music videos skip
-  SponsorBlock's `music_offtopic` parts as play reaches them, not seeked into; not downloads).
+  own, reopens the last song if iOS ends the page (not Akshat's pauses, calls or unplugging);
+  after a call only music that was playing resumes. Settings, each on by default: **Resume on
+  reconnect** (headphones, Bluetooth or the car back within 10 minutes, nothing pressed, plays
+  again; never the speaker or AirPlay); **Long mixes carry on** (tracks of 20+ minutes resume
+  where left, the last 30 kept, starting over in the last minute; back 15 s, forward 30 s);
+  **Skip non-music parts** (music videos skip SponsorBlock's `music_offtopic` parts as play
+  reaches them, not seeked into; not downloads).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing (WebKit's; the app's own in Tests, to compare).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and

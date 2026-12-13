@@ -28,23 +28,29 @@ extension PlayerController {
         if command == .previous, onPrevious?() == true { return }
         // A saved song's presses are its own; they must not ask the page's layers to resume.
         if saved.isActive {
-            if [.play, .pause, .toggle].contains(command) { reconnect.userActed() }
+            if [.play, .pause, .toggle].contains(command) { userActed() }
             send(command)
             return
         }
         switch command {
         case .pause:
             intent.userPaused()
-            reconnect.userActed()
+            userActed()
         case .play:
             intent.userPlayed(now: Date())
-            reconnect.userActed()
+            userActed()
         case .toggle:
             if state.isPlaying { intent.userPaused() } else { intent.userPlayed(now: Date()) }
-            reconnect.userActed()
+            userActed()
         default: break
         }
         send(command)
+    }
+
+    /// Akshat's own play or pause outranks resuming after a disconnect or an interruption.
+    private func userActed() {
+        reconnect.userActed()
+        interrupted.userActed()
     }
 
     func activateAudioSession() {
@@ -66,7 +72,8 @@ extension PlayerController {
         observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
             let type = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? NSNumber)?.uintValue
             let options = (note.userInfo?[AVAudioSessionInterruptionOptionKey] as? NSNumber)?.uintValue
-            Task { @MainActor in self?.interruption(type: type, options: options) }
+            let reason = (note.userInfo?[AVAudioSessionInterruptionReasonKey] as? NSNumber)?.uintValue
+            Task { @MainActor in self?.interruption(type: type, options: options, reason: reason) }
         })
         observers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in
             let reason = (note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? NSNumber)?.uintValue
@@ -81,13 +88,21 @@ extension PlayerController {
         })
     }
 
-    private func interruption(type: UInt?, options: UInt?) {
+    private func interruption(type: UInt?, options: UInt?, reason: UInt?) {
         guard let type, let kind = AVAudioSession.InterruptionType(rawValue: type) else { return }
         switch kind {
         case .began:
-            record("Audio interrupted (call, Siri or another app)")
+            let suspended = reason.flatMap(AVAudioSession.InterruptionReason.init(rawValue:)) == .appWasSuspended
+            // The page's own pause may be reported first: what Akshat wants playing counts.
+            let playing = saved.isActive
+                ? InterruptionResume.wasPlaying(isPlaying: state.isPlaying, stoppedAt: savedStoppedAt, now: Date())
+                : state.isPlaying || intent.wantsPlayback
+            interrupted.began(wasPlaying: playing, appWasSuspended: suspended)
+            record("Audio interrupted (call, Siri or another app)\(suspended ? " while suspended" : "")")
         case .ended:
-            let shouldResume = options.map { AVAudioSession.InterruptionOptions(rawValue: $0).contains(.shouldResume) } ?? false
+            let allowed = options.map { AVAudioSession.InterruptionOptions(rawValue: $0).contains(.shouldResume) } ?? false
+            // Only what was playing resumes: never a song paused before the call.
+            let shouldResume = interrupted.ended(shouldResume: allowed)
             record("Interruption ended\(shouldResume ? "; resuming" : "; staying paused")")
             activateAudioSession()
             if shouldResume {

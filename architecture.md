@@ -66,7 +66,8 @@
 - **Akshat's pauses win.** `PlaybackIntent` turns off only on an explicit pause: his tap with
   data loaded, a lock-screen or AirPods pause, headphones or a speaker disconnecting, or a
   call that ends without "resume". Any time the page plays turns it back on. `ReconnectResume`
-  plays again when headphones, Bluetooth or the car return within the keep-alive grace.
+  plays again when headphones, Bluetooth or the car return within the keep-alive grace; after
+  a call, `InterruptionResume` resumes only what was playing.
 - **One press, one action.** WebKit publishes its own lock-screen controls for the page's Media
   Session as well as the app's; `bridge.js` drops a second press of the same group (play/pause,
   next, previous, seek) within 800 ms, so next never skips two songs.
@@ -180,21 +181,20 @@
   unchanged into CAF (`desc`, `pakt` with the OpusHead pre-skip as priming, `data`);
   AVFoundation says whether it plays. CI's macOS job runs `scripts/check-opus.swift`: Apple's
   decoder plays a synthetic fixture (`scripts/make-opus-fixture.py`) before each build.
-- **Downloading:** Download queues songs not on the phone (`MusicService+Downloads`; album
-  tracks get its name and artwork). `Downloader` runs the queue (`DownloadQueue`, saved,
-  current song first) on a hidden second `WKWebView` (same sign-in; 320×240 behind the main
-  page, so WebKit does not pause it), with the main page's scripts plus `offline.js` and
-  `download.js` (`downloader: true`): the first song opens `watch?v=`, later ones use the
-  page's `play`; `download.js` mutes, asks for 16× (stepping down when reset) and reports the
-  end. Its own `OfflineTest` (`DownloadTakes/`; unowned files go on launch) joins the pieces;
-  a kept song goes to Downloads, a failed take is retried once, then listed as failed; a
-  failing page costs no try (it waits out `PageRecovery`). The queue moves only in front,
-  online, started, not in offline mode, not on an expensive path unless allowed, and with 1 GB
-  free (else the song returns to the front); it retries after 45 s without progress and
-  empties the page (`about:blank`) when done. A downloaded list records its songs
-  (`DownloadedLists`); each library save downloads new ones. Smart downloads keep On repeat so
-  (`Mixes.onRepeatListId`). Its lyrics (`songLyrics`) are saved beside it as JSON and read
-  first, for offline.
+- **Downloading:** Download queues songs not on the phone (`MusicService+Downloads`).
+  `Downloader` runs the queue (`DownloadQueue`, saved, current song first) on a hidden second
+  `WKWebView` (same sign-in; 320×240 behind the main page, so WebKit does not pause it), with
+  the main page's scripts plus `offline.js` and `download.js` (`downloader: true`): the first
+  song opens `watch?v=`, later ones use the page's `play`; `download.js` mutes, asks for 16×
+  (stepping down when reset) and reports the end. Its own `OfflineTest` (`DownloadTakes/`;
+  unowned files go on launch) joins the pieces; a kept song goes to Downloads, a failed take
+  is retried once, then listed as failed; a failing page costs no try (it waits out
+  `PageRecovery`). The queue moves only in front, online, started, not in offline mode, not on
+  an expensive path unless allowed, and with 1 GB free (else the song returns to the front);
+  it retries after 45 s without progress and empties the page (`about:blank`) when done. A
+  downloaded list records its songs (`DownloadedLists`); each library save downloads new ones.
+  Smart downloads keep On repeat so (`Mixes.onRepeatListId`). Its lyrics (`songLyrics`) are
+  saved beside it as JSON and read first, for offline.
 - **Offline mode:** `canStream` is false: `MusicService.start` plays downloads from their
   files and `PlayerController.play` refuses the page.
 - **Data saver:** `datasaver.js` asks for `tiny` quality per song (first try logs).
