@@ -153,13 +153,13 @@ Staging) at each clean-up.
   queue aside, queue others, switch back; skip midway, Undo, it carries on there and is not in
   Songs you skip; a private song played 30 s+ misses Recently played; queue two albums, Albums
   together, remove one. Clean-ups every third from 66 to 99 (builds 103–136), the last staged.
-- **Hardening from 100 (builds 137–148):** a damaged library file is kept aside, never saved
+- **Hardening from 100 (builds 137–149):** a damaged library file is kept aside, never saved
   over; every kept list (library, downloads, up-next, download queue, scrobbles) drops a
-  damaged entry alone; files no download owns are removed; the library saves off the main
-  thread; the three files near 500 lines are split; the catalogue skips rows nothing can open;
-  song menus keep hiding and queue removals one submenu deep. Kept lists stay capped except
-  what Akshat makes. No phone checks. **112:** hardening (songs being saved); 113 hardening;
-  114 clean-up.
+  damaged entry alone; files no download or save owns are removed; the library saves off the
+  main thread; the three files near 500 lines are split; the catalogue skips rows nothing can
+  open; song menus keep hiding and queue removals one submenu deep. Kept lists stay capped
+  except what Akshat makes. No phone checks. 112: songs being saved too. **113:** hardening
+  (long-song places, downloaded lists); 114 clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
@@ -194,7 +194,5 @@ In order; the first two need Akshat's approval (a new network request or CI serv
 
 - Remote page-script updates from Akshat's GitHub with a pinned hash (approve the request).
 - Scheduled CI check that ads stay removed and playback starts.
-- Songs being saved (`OfflineTake` lists in `OfflineTest/` and `DownloadTakes/`) read entry by
-  entry, and files no take owns removed on launch, as Downloads now does.
 - Places in long songs (`LongPlaces`) and downloaded lists (`DownloadedLists`) read entry by
   entry, so one bad entry no longer resets them.

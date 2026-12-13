@@ -35,11 +35,17 @@ final class OfflineTest {
         key = storageKey
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         folder = base.appendingPathComponent(folderName, isDirectory: true)
-        if let data = UserDefaults.standard.data(forKey: storageKey),
-           let saved = try? JSONDecoder().decode([OfflineTake].self, from: data) {
-            takes = saved
-        } else {
-            takes = []
+        let stored = UserDefaults.standard.data(forKey: storageKey)
+        let saved = stored.flatMap { try? JSONDecoder().decode(LossyList<OfflineTake>.self, from: $0).items }
+        takes = saved ?? []
+        // Nothing is being saved at launch: files no take owns are left over (a list that
+        // could not be read at all leaves its files be).
+        if stored == nil || saved != nil {
+            let manager = FileManager.default
+            let names = (try? manager.contentsOfDirectory(atPath: folder.path)) ?? []
+            for name in OfflineTake.strayFiles(names, takes: takes) {
+                try? manager.removeItem(at: folder.appendingPathComponent(name))
+            }
         }
         // WebM songs saved before the repackager existed: make their CAF copies now.
         let manager = FileManager.default

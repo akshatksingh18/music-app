@@ -118,4 +118,12 @@ public struct OfflineTake: Codable, Equatable, Identifiable, Sendable {
         takes.removeLast(takes.count - limit)
         return removed
     }
+
+    /// Files in a saving folder that no listed take owns (its pieces or their CAF copy): a
+    /// song being saved when the app closed, or a take whose entry could not be read. Hidden
+    /// files are left alone.
+    public static func strayFiles(_ names: [String], takes: [OfflineTake]) -> [String] {
+        let owned = Set(takes.flatMap { [$0.fileName, $0.playFileName] })
+        return names.filter { !$0.hasPrefix(".") && !owned.contains($0) }
+    }
 }
