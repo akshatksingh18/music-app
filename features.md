@@ -101,9 +101,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Home:** offline, Your downloads first (Play, Shuffle, the latest twelve, See all); then
   Jump back in (six lists played lately, with Liked songs; long press removes one, Undo),
   Speed dial (YouTube Music's: nine songs gone back to lately, recent plays weighing more; tap
-  plays with radio), Listen later (cards; See all), Recently played, Your week, Made for you, New from artists
-  you follow (about a year of albums and singles), the account's YouTube Music shelves (song
-  lists as rows, the rest as cards) and Your playlists (pins first). Settings → Home hides any
+  plays with radio), Listen later (cards; See all), Recently played, Your week, Your month (My
+  Deezer Month's: in a month's first week, last month's minutes, top artist and song; long
+  press plays or shares), Made for you, New from artists you follow (about a year of albums
+  and singles), the account's shelves (song lists as rows, the rest as cards) and Your
+  playlists (pins first). Settings → Home hides any
   (Show all) or reorders them (Order of sections, Deezer's). It reloads after 30 minutes or a
   sign-in change; signed out, it asks to sign in.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist, Rediscover,
@@ -112,10 +114,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   month's top songs then), Recently liked (newest 25), Discover (weekly: radios of three top
   songs, none played or liked; long press names them and offers New picks), New finds (first
   heard in 30 days). Long press: shuffle, queue or save.
-- **Search:** suggestions while typing (searches, then songs, artists and lists), recent
-  searches, moods and genres, "In your library" first (matching phone playlists, liked or
-  played songs), then grouped results (top result with Play and Radio, songs, albums,
-  playlists, artists, videos) and filters (songs, albums, artists, playlists).
+- **Search:** suggestions while typing (searches, songs, artists, lists), recent searches,
+  moods and genres, "In your library" first (phone playlists, liked or played songs), then
+  grouped results (top result with Play and Radio, songs, albums, playlists, artists, videos)
+  and filters.
 - **Album and playlist pages:** artwork, artist link, year, length and your plays, Play,
   Shuffle and Download, the whole track list (filled in up to 5,000; tap one to play from it;
   Find from 15 tracks, every word in title, artist or album), the shelves under it, and Save
@@ -123,8 +125,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   its songs (up to 500), Add songs to playlist (or a new one named after it), Like all songs.
 - **Artist pages:** photo, bio (tap for all), Shuffle and Mix, top five songs (All: the full
   list), albums, singles, videos, similar artists, your liked songs by them (Download,
-  Shuffle, Show all), You play most, plays since, rank over 30 days, and Follow (first in
-  Library → Artists; feeds Home's new releases).
+  Shuffle, Show all), You play most, plays since, 30-day rank, and Follow (first in Library →
+  Artists; feeds Home's new releases).
 - **See all** on shelves (Home, moods, artist and album pages): YouTube Music's "More" page
   as cards or songs with Play all; a song shelf without one shows all its songs.
 - Tapping an album, playlist or artist anywhere opens its page; radios and mixes play. These

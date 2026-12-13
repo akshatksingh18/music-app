@@ -146,6 +146,15 @@ extension MonthSummary {
         return Int(((seconds - earlier.seconds) / earlier.seconds * 100).rounded())
     }
 
+    /// Last month, for Home in a month's first week (My Deezer Month); nil later in the month or
+    /// when last month had under 10 plays.
+    public static func recap(in months: [MonthSummary], now: Date, calendar: Calendar = .current) -> MonthSummary? {
+        guard calendar.component(.day, from: now) <= 7,
+              let last = calendar.date(byAdding: .month, value: -1, to: now) else { return nil }
+        let wanted = Self.key(of: last, calendar: calendar)
+        return months.first { $0.month == wanted && $0.plays >= 10 }
+    }
+
     /// The year and month of a "2026-09" key; nil for anything else.
     static func parts(of month: String) -> (year: Int, month: Int)? {
         let parts = month.split(separator: "-").compactMap { Int($0) }

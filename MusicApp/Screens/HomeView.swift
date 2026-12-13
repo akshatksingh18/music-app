@@ -72,6 +72,7 @@ struct HomeView: View {
         case .listenLater: listenLater
         case .recentlyPlayed: recentlyPlayed
         case .yourWeek: yourWeek
+        case .yourMonth: yourMonth
         case .madeForYou: MadeForYouShelf()
         case .newReleases:
             if !music.releases.isEmpty {
@@ -268,6 +269,43 @@ struct HomeView: View {
                 .padding(.top, 20)
             }
             .buttonStyle(.plain)
+        }
+    }
+
+    /// In a month's first week, last month in one card (My Deezer Month): minutes against the
+    /// month before, top artist and song; opens Stats, a long press plays or shares its top songs.
+    @ViewBuilder
+    private var yourMonth: some View {
+        let months = library.library.listeningMonths()
+        if let month = MonthSummary.recap(in: months, now: Date()) {
+            let songs = library.library.playable(month.songs.map(\.item).filter { $0.videoId != nil })
+            NavigationLink(value: Route.stats) {
+                HStack(spacing: 12) {
+                    IconTile(systemName: "calendar", filled: true, tint: .appAccent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Your \(month.name)").font(.headline)
+                        Text("\(month.minutes.formatted()) min"
+                             + (month.change(in: months).map { " (\($0.changeLabel))" } ?? "")
+                             + (month.artists.first.map { " · most \($0.name)" } ?? ""))
+                            .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                        if let top = month.songs.first {
+                            Text("Top song: \(top.item.title)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                }
+                .padding(.top, 20)
+            }
+            .buttonStyle(.plain)
+            .contextMenu {
+                if !songs.isEmpty {
+                    Button("Play its top \(songs.count)", systemImage: "play.fill") {
+                        music.play(list: songs, startingAt: 0, name: "Top songs, \(month.title)")
+                    }
+                }
+                ReceiptShareLink(period: month.title, lines: ListeningReceipt.lines(month.songs), plays: month.plays, minutes: month.minutes)
+            }
         }
     }
 
