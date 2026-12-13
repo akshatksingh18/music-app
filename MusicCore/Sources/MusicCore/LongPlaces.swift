@@ -20,6 +20,13 @@ public struct LongPlaces: Codable, Equatable, Sendable {
 
     public init() {}
 
+    private enum CodingKeys: String, CodingKey { case places }
+
+    /// Read entry by entry: a damaged place drops alone.
+    public init(from decoder: Decoder) throws {
+        places = try decoder.container(keyedBy: CodingKeys.self).lossyArray(of: Place.self, forKey: .places)
+    }
+
     /// Notes a long track's position while it plays; returns whether anything changed. A position
     /// in the first minute changes nothing (the jump back may not have happened yet); one in the
     /// last minute forgets the track.

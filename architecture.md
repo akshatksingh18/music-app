@@ -140,10 +140,10 @@
   phone list's own songs, or `privateSongs`) keeps a play out of history, skips and scrobbles.
 - **Library file compatibility:** every `LocalLibrary` and `LocalPlaylist` field decodes with
   a default and every list reads entry by entry (`lossyArray`: a damaged entry drops alone; so
-  do up-next, scrobbles and `LossyList` downloads), so new fields never break `library.json`;
-  restore checks for its keys first. `LibraryFile` moves a file that fails to decode aside,
-  and copies one with dropped entries aside (newest five kept), before anything saves; if that
-  fails, nothing saves that session.
+  do the other kept lists, `LossyList` for a bare one), so new fields never break
+  `library.json`; restore checks for its keys first. `LibraryFile` moves a file that fails to
+  decode aside, and copies one with dropped entries aside (newest five kept), before anything
+  saves; if that fails, nothing saves that session.
 - **Automatic backup:** `AutoBackup` keeps the chosen folder as a security-scoped
   bookmark and, at most once in 20 hours, writes `Music App library.json` there through
   `NSFileCoordinator` when the app goes to the background.
@@ -182,15 +182,14 @@
   video it thinks invisible), with the main page's scripts, `offline.js` and `download.js`
   (`downloader: true`); the first song opens `watch?v=`, later ones use the page's `play`.
   `download.js` mutes, asks for 16× (stepping down when reset) and reports the end. Its own
-  `OfflineTest` (`DownloadTakes/`; its list reads entry by entry, and files no take owns go on
-  launch) joins the pieces; a kept song goes to Downloads, a failed take is tried once more,
-  then listed as failed. The queue moves only in front, online, started, not in offline mode,
-  not on an expensive path unless allowed, and with 1 GB free; otherwise the song goes back to
-  the front. It retries after 45 s without progress and empties the page (`about:blank`) when
-  done. A downloaded phone list records its songs (`DownloadedLists`); each library save
-  downloads songs added since. Smart downloads keep On repeat the same way
-  (`Mixes.onRepeatListId`, recomputed from history). A download's lyrics (`songLyrics`) are
-  saved beside it as JSON and read first, for offline.
+  `OfflineTest` (`DownloadTakes/`; files no take owns go on launch) joins the pieces; a kept
+  song goes to Downloads, a failed take is tried once more, then listed as failed. The queue
+  moves only in front, online, started, not in offline mode, not on an expensive path unless
+  allowed, and with 1 GB free; otherwise the song goes back to the front. It retries after 45
+  s without progress and empties the page (`about:blank`) when done. A downloaded phone list
+  records its songs (`DownloadedLists`); each library save downloads songs added since. Smart
+  downloads keep On repeat the same way (`Mixes.onRepeatListId`, recomputed from history). A
+  download's lyrics (`songLyrics`) are saved beside it as JSON and read first, for offline.
 - **Offline mode:** `canStream` is false: `MusicService.start` plays downloads from their
   files and `PlayerController.play` refuses the page.
 - **Data saver:** `datasaver.js` asks for `tiny` quality per song (first try logs).

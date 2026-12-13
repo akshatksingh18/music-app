@@ -10,6 +10,25 @@ public struct DownloadedLists: Codable, Equatable, Sendable {
 
     public init() {}
 
+    private enum CodingKeys: String, CodingKey { case known }
+
+    /// Read list by list: a damaged list drops alone (its songs download again when it is
+    /// downloaded again); the others keep their songs.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        guard let lists = try? container.nestedContainer(keyedBy: ListKey.self, forKey: .known) else { return }
+        for key in lists.allKeys {
+            if let songs = try? lists.decode(Set<String>.self, forKey: key) { known[key.stringValue] = songs }
+        }
+    }
+
+    private struct ListKey: CodingKey {
+        var stringValue: String
+        var intValue: Int? { nil }
+        init(stringValue: String) { self.stringValue = stringValue }
+        init?(intValue: Int) { nil }
+    }
+
     public var listIds: [String] { known.keys.sorted() }
 
     public func contains(_ listId: String?) -> Bool {
