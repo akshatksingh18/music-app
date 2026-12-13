@@ -61,15 +61,31 @@ public struct OfflineLibrary: Codable, Equatable, Sendable {
         songs = try decoder.container(keyedBy: CodingKeys.self).lossyArray(of: SavedSong.self, forKey: .songs)
     }
 
+    /// More songs' audio than this without an entry means the list, not the files, went missing.
+    public static let mostStrayAudio = 3
+
     /// Files in the downloads folder that no song owns (its audio, artwork copy or lyrics), as
     /// a song moved in just before the app was closed leaves: removed on launch so their space
-    /// is not lost unseen. Hidden files are left alone.
-    public func strayFiles(_ names: [String]) -> [String] {
+    /// is not lost unseen. Hidden files are left alone. None when the list was not read (an
+    /// early launch can read no settings) or when more than `mostStrayAudio` songs' audio would
+    /// go: those are downloads whose list was lost, never deleted.
+    public func strayFiles(_ names: [String], listRead: Bool = true) -> [String] {
+        guard listRead else { return [] }
         var owned = Set<String>()
         for song in songs {
             owned.formUnion([song.fileName, "\(song.videoId).jpg", "\(song.videoId).lyrics.json"])
         }
-        return names.filter { !$0.hasPrefix(".") && !owned.contains($0) }
+        let strays = names.filter { !$0.hasPrefix(".") && !owned.contains($0) }
+        let audio = strays.filter { !$0.hasSuffix(".jpg") && !$0.hasSuffix(".lyrics.json") }
+        return audio.count > Self.mostStrayAudio ? [] : strays
+    }
+
+    /// The saved list read late (launch read none) with the songs added since on top: the
+    /// newer copy of a song wins.
+    public func recovered(_ saved: OfflineLibrary) -> OfflineLibrary {
+        var result = saved
+        for song in songs.reversed() { result.add(song) }
+        return result
     }
 
     /// Songs whose artwork copy is not among the folder's `names` but whose page artwork is known

@@ -31,6 +31,26 @@ final class DownloadsListTests: XCTestCase {
         XCTAssertEqual(OfflineLibrary().strayFiles(["x.caf"]), ["x.caf"])
     }
 
+    func testDownloadsWhoseListWentMissingAreNeverDeleted() {
+        let folder = ["a.caf", "a.jpg", "b.caf", "c.caf", "d.caf", "e.caf", "e.lyrics.json"]
+        XCTAssertEqual(OfflineLibrary().strayFiles(folder, listRead: false), [], "a list not read deletes nothing")
+        XCTAssertEqual(OfflineLibrary().strayFiles(folder), [], "five songs' audio at once is a lost list, kept")
+        let mostly = OfflineLibrary(songs: [song("a"), song("b"), song("c")])
+        XCTAssertEqual(mostly.strayFiles(folder), ["d.caf", "e.caf", "e.lyrics.json"], "a few leftovers still go")
+    }
+
+    func testAListReadLateKeepsItsSongsAndTheNewerOnes() {
+        var meanwhile = OfflineLibrary(songs: [song("new")])
+        var later = song("a")
+        later.lastPlayedAt = Date(timeIntervalSince1970: 9_000)
+        meanwhile.add(later)
+        let saved = OfflineLibrary(songs: [song("a"), song("b")])
+        let recovered = meanwhile.recovered(saved)
+        XCTAssertEqual(Set(recovered.songs.map(\.videoId)), ["a", "b", "new"])
+        XCTAssertEqual(recovered.song("a")?.lastPlayedAt, Date(timeIntervalSince1970: 9_000))
+        XCTAssertEqual(recovered.songs.count, 3)
+    }
+
     func testMissingArtworkIsFetchedOnlyWhenItsAddressIsKnown() {
         func song(_ id: String, art: String?) -> SavedSong {
             SavedSong(videoId: id, title: id, artist: "Amy", artworkURL: art.flatMap(URL.init(string:)), duration: 200,

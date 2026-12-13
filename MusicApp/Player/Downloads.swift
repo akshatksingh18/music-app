@@ -1,6 +1,7 @@
 import Foundation
 import MusicCore
 import Observation
+import UIKit
 
 /// Songs saved for offline listening, as CAF files with a copy of their artwork in Application
 /// Support (not backed up): songs Akshat downloaded (kept until he removes them) and, when that
@@ -20,6 +21,9 @@ final class Downloads {
     /// The song playing, never deleted to make room.
     @ObservationIgnored var playingId: () -> String? = { nil }
     @ObservationIgnored var log: ((String) -> Void)?
+    /// The saved list could not be read at launch (an early launch can read no settings): it is
+    /// read again later and never saved over while the phone's data is locked.
+    @ObservationIgnored private var listUnread = false
     @ObservationIgnored private var fetchingArtwork = false
 
     private static let key = "downloads"
@@ -40,9 +44,27 @@ final class Downloads {
         } else {
             keptLists = DownloadedLists()
         }
+        listUnread = saved == nil
         dropMissingFiles()
-        // A list that could not be read at all leaves its files be, as before.
-        if stored == nil || saved != nil { removeStrayFiles() }
+        // A list that was not read leaves every file be (`strayFiles`).
+        removeStrayFiles()
+    }
+
+    /// Reads the saved list again if launch could not (the app is in front, so the phone is
+    /// unlocked): its songs come back alongside any downloaded since.
+    func readListAgain() {
+        guard listUnread else { return }
+        guard let data = UserDefaults.standard.data(forKey: Self.key),
+              let saved = try? JSONDecoder().decode(OfflineLibrary.self, from: data) else {
+            listUnread = false
+            return
+        }
+        let before = library.songs.count
+        library = library.recovered(saved)
+        listUnread = false
+        save()
+        dropMissingFiles()
+        if library.songs.count != before { log?("Downloads list read late: \(library.songs.count - before) songs back") }
     }
 
     static var folder: URL {
@@ -241,7 +263,7 @@ final class Downloads {
     /// Files no download owns (see `OfflineLibrary.strayFiles`) are removed.
     private func removeStrayFiles() {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: Self.folder.path)) ?? []
-        for name in library.strayFiles(names) {
+        for name in library.strayFiles(names, listRead: !listUnread) {
             try? FileManager.default.removeItem(at: Self.folder.appendingPathComponent(name))
         }
     }
@@ -255,6 +277,8 @@ final class Downloads {
     }
 
     private func save() {
+        // Never over a list not read yet while the phone's data is locked.
+        if listUnread, !UIApplication.shared.isProtectedDataAvailable { return }
         if let data = try? JSONEncoder().encode(library) { UserDefaults.standard.set(data, forKey: Self.key) }
     }
 }
