@@ -24,6 +24,27 @@ final class LibraryFileTests: XCTestCase {
         XCTAssertEqual(read.liked.compactMap(\.videoId), ["a"])
     }
 
+    func testAFileThatCannotBeOpenedIsLeftAsItIs() throws {
+        var library = LocalLibrary()
+        _ = library.like([MediaItem(kind: .song, title: "A", videoId: "a")])
+        let saved = try JSONEncoder().encode(library)
+        try saved.write(to: file)
+        let files = FileManager.default
+        try files.setAttributes([.posixPermissions: 0], ofItemAtPath: file.path)
+        defer { try? files.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path) }
+        try XCTSkipIf(files.isReadableFile(atPath: file.path), "running as root: every file opens")
+        guard case .locked = LibraryFile.load(from: file, now: Date()) else { return XCTFail("left to read later") }
+        XCTAssertTrue(files.fileExists(atPath: file.path), "not moved aside")
+        XCTAssertEqual(LibraryFile.kept(beside: file), [])
+        try files.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)
+        guard case .library(var read) = LibraryFile.load(from: file, now: Date()) else { return XCTFail("read once open") }
+        XCTAssertEqual(read.liked.compactMap(\.videoId), ["a"])
+        var meanwhile = LocalLibrary()
+        _ = meanwhile.like([MediaItem(kind: .song, title: "B", videoId: "b")])
+        _ = read.merge(meanwhile, now: Date())
+        XCTAssertEqual(read.liked.compactMap(\.videoId), ["a", "b"], "a like made while locked is kept")
+    }
+
     func testAnUnreadableFileIsKeptNotLost() throws {
         let damaged = Data("{\"liked\": [{\"oops\"".utf8)
         try damaged.write(to: file)

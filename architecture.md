@@ -145,10 +145,11 @@
 - **Library file compatibility:** every `LocalLibrary` and `LocalPlaylist` field decodes with
   a default and every list reads entry by entry (`lossyArray`: a damaged entry drops alone; so
   do the other kept lists, `LossyList` for a bare one), so new fields never break
-  `library.json`; restore checks for its keys first. `LibraryFile` moves a file that fails to
-  decode aside, and copies one with dropped entries aside (newest five kept), before anything
-  saves; if that fails, nothing saves that session. A failed write (`LibrarySaver`) is kept
-  for the next save or flush; `onFailure` reports it and the recovery.
+  `library.json`. `LibraryFile` moves a file that fails to decode aside, and copies one with
+  dropped entries aside (newest five kept), before anything saves; if that fails, nothing
+  saves that session. A `.locked` one (before the first unlock) waits, unsaved and not backed
+  up, for `readFileAgain`. A failed write (`LibrarySaver`) is kept for the next save or flush;
+  `onFailure` reports it.
 - **Automatic backup:** `AutoBackup` keeps the chosen folder as a security-scoped
   bookmark and, at most once in 20 hours, writes `Music App library.json` there through
   `NSFileCoordinator` when the app goes to the background.

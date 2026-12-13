@@ -21,6 +21,7 @@ struct MusicApp: App {
             model.player.sceneChanged(to: phase)
             // Listens that waited (no connection) go when the app comes back.
             if phase == .active {
+                model.library.readFileAgain()
                 model.music.scrobbler.flush()
                 model.player.downloads.readListAgain()
             }

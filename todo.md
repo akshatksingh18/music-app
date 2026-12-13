@@ -153,16 +153,17 @@ Staging) at each clean-up.
   queue aside, queue others, switch back; skip midway, Undo, it carries on there and is not in
   Songs you skip; a private song played 30 s+ misses Recently played; queue two albums, Albums
   together, remove one. Clean-ups every third from 66 to 99 (builds 103–136), the last staged.
-- **Hardening from 100 (builds 137–165):** a damaged library file is kept aside, never saved
+- **Hardening from 100 (builds 137–166):** a damaged library file is kept aside, never saved
   over; every kept list drops a damaged entry alone; files no download or save owns are
   removed; the library saves off the main thread; the three files near 500 lines are split;
   the catalogue skips rows nothing can open; a failed page load retries by itself; a crashing
   page reloads three times in five minutes at most; download page failures cost songs no try;
   missing download artwork is fetched again; an unplayable download is skipped; one refused
   listen no longer loses its batch; a failed library save is kept and shown; waiting listens
-  send on reconnecting; a lost downloads list deletes no downloads; song menus nest hiding and
-  queue removals. Lists stay capped except Akshat's own; no file is past 450 lines. No phone
-  checks. **128:** hardening (from a survey); 129 clean-up.
+  send on reconnecting; a lost downloads list deletes no downloads; a library locked after a
+  restart is read later; song menus nest hiding and queue removals. Lists stay capped except
+  Akshat's own; no file is past 450 lines. No phone checks. **129:** clean-up; 130 hardening
+  (downloader queue, kept lists and ListenBrainz account read empty before the first unlock).
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

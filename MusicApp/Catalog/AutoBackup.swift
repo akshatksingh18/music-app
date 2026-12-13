@@ -36,7 +36,8 @@ enum AutoBackup {
 
     /// Writes a copy if the last one is older than a day; problems are kept for Settings to show.
     static func runIfDue(_ library: LibraryStore) {
-        guard isOn else { return }
+        // Never a copy of the empty library shown before the file could be read.
+        guard isOn, !library.fileUnread else { return }
         let last = UserDefaults.standard.double(forKey: lastKey)
         guard Date().timeIntervalSince1970 - last >= interval else { return }
         try? write(library)

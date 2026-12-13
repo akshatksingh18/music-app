@@ -1,8 +1,9 @@
 import Foundation
 
 /// Reading the saved library without ever losing it: a file that exists but cannot be read
-/// (damaged, or written by a newer build) is moved aside before anything saves over it, and a
-/// file read with damaged entries left out is copied aside first.
+/// (damaged, or written by a newer build) is moved aside before anything saves over it, a file
+/// read with damaged entries left out is copied aside first, and a file that cannot be opened
+/// is left as it is.
 public enum LibraryFile {
     public enum Loaded {
         case library(LocalLibrary)
@@ -11,6 +12,9 @@ public enum LibraryFile {
         case partly(LocalLibrary, dropped: Int, keptAs: URL?)
         /// No file yet (first launch).
         case missing
+        /// The file is there but could not be opened, as before the phone's first unlock after a
+        /// restart: left as it is to be read again; the caller must not save over it.
+        case locked
         /// The file could not be read; it was kept at `keptAs` (nil when even moving it failed,
         /// in which case the caller must not save over it).
         case unreadable(keptAs: URL?)
@@ -25,8 +29,8 @@ public enum LibraryFile {
         let decoder = JSONDecoder()
         let dropped = DroppedEntries()
         decoder.userInfo[.droppedEntries] = dropped
-        if let data = try? Data(contentsOf: url),
-           let library = try? decoder.decode(LocalLibrary.self, from: data) {
+        guard let data = try? Data(contentsOf: url) else { return .locked }
+        if let library = try? decoder.decode(LocalLibrary.self, from: data) {
             guard dropped.count > 0 else { return .library(library) }
             let copy = keptURL(for: url, at: now)
             guard (try? files.copyItem(at: url, to: copy)) != nil else {

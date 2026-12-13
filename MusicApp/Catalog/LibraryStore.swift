@@ -40,6 +40,9 @@ final class LibraryStore {
     @ObservationIgnored private let saver: LibrarySaver
     /// The saved file could not be read or moved aside: nothing saves over it this session.
     @ObservationIgnored private var keepsFileAsIs = false
+    /// The saved file could not be opened at launch (phone not unlocked since a restart): it is
+    /// read again when the app comes to the front (`readFileAgain`).
+    @ObservationIgnored private(set) var fileUnread = false
     /// A save failed and Akshat was told; cleared when one succeeds.
     @ObservationIgnored private var toldSaveFailed = false
 
@@ -56,6 +59,10 @@ final class LibraryStore {
             notify("\(dropped) damaged \(dropped == 1 ? "entry was" : "entries were") left out of your library; the file as it was is kept.")
         case .missing:
             library = LocalLibrary()
+        case .locked:
+            library = LocalLibrary()
+            keepsFileAsIs = true
+            fileUnread = true
         case .unreadable(let kept):
             library = LocalLibrary()
             keepsFileAsIs = kept == nil
@@ -67,6 +74,38 @@ final class LibraryStore {
         saver.onFailure = { [weak self] reason in
             Task { @MainActor in self?.saveFailed(reason) }
         }
+    }
+
+    /// Reads the file launch could not open (the app is in front, so the phone is unlocked);
+    /// changes made meanwhile are merged into it, nothing lost.
+    func readFileAgain() {
+        guard fileUnread else { return }
+        var read: LocalLibrary
+        var stayAsIs = false
+        switch LibraryFile.load(from: fileURL, now: Date()) {
+        case .locked:
+            return
+        case .library(let saved):
+            read = saved
+        case .partly(let saved, let dropped, let kept):
+            read = saved
+            notify("\(dropped) damaged \(dropped == 1 ? "entry was" : "entries were") left out of your library; the file as it was is kept.")
+            stayAsIs = kept == nil
+        case .missing:
+            read = LocalLibrary()
+        case .unreadable(let kept):
+            fileUnread = false
+            keepsFileAsIs = kept == nil
+            notify("Your library could not be read; it was kept aside. Restore a backup in Settings → Your library.")
+            save()
+            return
+        }
+        _ = read.merge(library, now: Date())
+        read.dropEndedSnoozes(now: Date())
+        library = read
+        fileUnread = false
+        keepsFileAsIs = stayAsIs
+        save()
     }
 
     /// A write failed (`reason`) or, nil, succeeded again: told once each way. The changes stay
