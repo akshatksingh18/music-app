@@ -153,7 +153,12 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   here. Built section 5's wake-up alarm (Settings, AlarmKit): rings at a time, Play opens the
   app and plays a chosen playlist. Checks: allow alarms, set one two minutes ahead, lock the
   phone, tap Play; Cancel removes it.
-- **Iteration 41:** next feature batch (refresh section 5 first). **Iteration 42:** clean-up only.
+- **Iteration 41 (built, build 77):** benchmarked against Tidal (sleep timer, crossfade,
+  collaborative playlists), Tesla's Tidal (gapless, large queues) and YouTube Music's Ask Music
+  (Premium AI); nothing new fits. The wake-up alarm repeats on chosen weekdays (as the Clock
+  app's) and can shuffle. Checks: a weekday alarm rings the next weekday; Shuffle plays out of
+  order.
+- **Iteration 42:** clean-up only. **Iteration 43:** next feature batch.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

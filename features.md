@@ -207,8 +207,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   this song, Play or pause, Next song, Previous song and Set sleep timer. Those that start music
   open the app and wait for the page; the others work in the background. **Recognize and
   play:** a Shortcut recipe (`setup.md`) passes Shazam's match to Search and play.
-- **Wake-up alarm** (Settings, experimental, AlarmKit): rings at a time with the phone's alarm
-  sound; its Play button opens the app and plays a phone or smart playlist. One at a time.
+- **Wake-up alarm** (Settings, experimental, AlarmKit): rings with the phone's alarm sound at a
+  time, once or on chosen weekdays; Play opens the app and plays a phone or smart playlist
+  (Shuffle optional).
 - **Icon quick actions:** Search, Resume, Shuffle liked songs, Mix for now.
 - **Control Center and lock-screen controls:** play/pause, next, previous and like, in a small
   extension shipped as a second IPA (`…-controls.ipa`), since it needs a free app slot
