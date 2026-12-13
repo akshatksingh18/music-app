@@ -141,7 +141,7 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   names the two songs after it; iteration 36 was clean-up. Checks: bookmark a chorus and play
   it from Bookmarks and the song's menu; duplicate a smart playlist; queue three songs and
   read the Next lines.
-- **Iteration 37 (built, build 72):** benchmarked against Marvis Pro (custom views by title
+- **Iteration 37 (built, build 73):** benchmarked against Marvis Pro (custom views by title
   words), Doppler (offline player, listening reports: here), Namida and ArchiveTune (YouTube
   clients; always-on lyrics). Smart playlist rules: Title contains, Downloaded only; full
   screen lyrics keep the screen on while a song plays. Checks: a smart playlist of downloaded

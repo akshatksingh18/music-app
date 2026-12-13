@@ -371,6 +371,7 @@ final class LibraryStore {
         return combined
     }
 
+    @discardableResult
     func duplicatePlaylist(_ id: UUID) -> UUID? {
         let copy = library.duplicatePlaylist(id, at: Date())
         save()
