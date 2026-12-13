@@ -140,10 +140,10 @@
   bookmark and, at most once in 20 hours, writes `Music App library.json` there through
   `NSFileCoordinator` when the app goes to the background.
 - **Discovery:** playlist suggestions are `next` requests with the seed song's radio
-  (`RDAMVM<videoId>`), one per seed, merged by `PlaylistSuggestions` (and Discover, weekly, without
-  `knownSongIds`; New picks moves `round` on three seeds); new releases come from the
-  followed artists' pages (`browse`, at most 15, one at a time, cached six hours) filtered by
-  the year in each album card's subtitle (`Releases`).
+  (`RDAMVM<videoId>`), one per seed, merged by `PlaylistSuggestions` (and Discover, weekly,
+  without `knownSongIds`; New picks moves `round` on three seeds; `leading` seeds Grow
+  Discover); new releases come from the followed artists' pages (`browse`, at most 15, one at
+  a time, cached six hours) filtered by the year in each album card's subtitle (`Releases`).
 - **Playback flow:** a list from the phone is a "phone list" in `UpNext` (it keeps
   the full list and the songs already played), so Previous steps back inside it, Shuffle
   shuffles what is left and Repeat all refills it at its end; other lists leave Previous,

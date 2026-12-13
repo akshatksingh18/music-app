@@ -155,7 +155,7 @@ final class LibraryStore {
     func recordSearch(_ query: String) {
         let defaults = UserDefaults.standard
         guard defaults.object(forKey: Self.rememberSearchesKey) as? Bool ?? true,
-              (defaults.object(forKey: "privateUntil") as? Date ?? .distantPast) <= Date() else { return }
+              (defaults.object(forKey: MusicService.privateUntilKey) as? Date ?? .distantPast) <= Date() else { return }
         library.recordSearch(query)
         save()
     }

@@ -14,13 +14,13 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Video view:** the player's Video button shows the song's video instead of the artwork
   (about 480p; remembered; not over lyrics or downloads); a corner button tries Picture in
   Picture (experimental).
-- **Plays locked, in other apps or across app switches:** undoes pauses and mutes the page
-  did not ask for, keeps the app running with a silent loop, presses play when music stops on
-  its own, reopens the last song if iOS ends the page (not his pauses, calls or unplugging).
-  Settings, each on by default: **Resume on reconnect** (headphones, Bluetooth or the car
-  back within 10 minutes, nothing pressed, plays again; never the speaker or AirPlay); **Long
-  mixes carry on** (tracks of 20+ minutes resume where left, the last 30 kept, starting over
-  in the last minute; back 15 s, forward 30 s); **Skip non-music parts** (music videos skip
+- **Plays locked, in other apps or across app switches:** undoes pauses and mutes the page did
+  not ask for, keeps the app running with a silent loop, presses play when music stops on its
+  own, reopens the last song if iOS ends the page (not Akshat's pauses, calls or unplugging).
+  Settings, each on by default: **Resume on reconnect** (headphones, Bluetooth or the car back
+  within 10 minutes, nothing pressed, plays again; never the speaker or AirPlay); **Long mixes
+  carry on** (tracks of 20+ minutes resume where left, the last 30 kept, starting over in the
+  last minute; back 15 s, forward 30 s); **Skip non-music parts** (music videos skip
   SponsorBlock's `music_offtopic` parts as play reaches them, not seeked into; not downloads).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing (WebKit's; the app's own in Tests, to compare).
@@ -30,7 +30,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   sleep timer (15–90 minutes, end of the song, after 3 or 5 songs or the phone list; while it
   runs, Add 10 minutes or One more song), car mode (large type, three big buttons, swipe to
   skip, screen kept awake), private session and **Related** (Qobuz's Explore: YouTube Music's
-  Related tab: songs like it, its artist's, playlists, similar artists).
+  Related tab of similar songs, its artist's, playlists, similar artists).
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s), Shuffle reshuffles the rest, Repeat all
   restarts it. Shuffles spread each artist's songs apart (none back to back unless one artist
@@ -40,39 +40,39 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Downloads**, Spotify-style: Download in a song's menu, on album and playlist pages, and in
   Liked songs and phone playlists (the button cancels or removes; rows mark downloaded and
   waiting songs). Library → Downloads shows progress, speed, the queue, why it waits, Cancel
-  all and Try again, and keeps the screen on. A hidden muted page plays each song at up to
-  16×, so it needs the app open and online and counts a play; it waits for Wi-Fi (unless
-  Settings → Offline allows mobile data) and 1 GB free. Downloaded lists stay in step (new
-  songs download; ones removed by hand stay removed). **Smart downloads** (Settings →
-  Offline) keep On repeat; Keep songs played to the end (off at first) keeps those. Songs are kept as CAF (repackaged WebM/Opus) with artwork and lyrics.
-  **Offline mode** (Settings → Offline, banner to undo) plays only downloads and pauses
-  downloading; offline, lists play only downloaded songs (others dimmed); history, stats,
-  Resume and the lock screen still work. Downloads finds, sorts (recent, title, artist,
-  album, most or recently played), plays and shuffles; Storage shows each list's size, free
-  space, and removes downloads unplayed in 90 days. A limit (500 MB–10 GB, 2 GB default)
-  removes unliked, least recently played songs first; Remove download (song menu), Remove all
-  (Settings).
+  all and Try again (screen kept on). A hidden muted page plays each song at up to 16×, so it
+  needs the app open and online and counts a play; it waits for Wi-Fi (unless Settings →
+  Offline allows mobile data) and 1 GB free. Downloaded lists stay in step (new songs
+  download; ones removed by hand stay so). **Smart downloads** (Settings → Offline) keep On
+  repeat; Keep songs played to the end (off at first) keeps those. Songs are kept as CAF
+  (repackaged WebM/Opus) with artwork and lyrics. **Offline mode** (Settings → Offline, banner
+  to undo) plays only downloads and pauses downloading; offline, lists play only downloaded
+  songs (others dimmed); history, stats, Resume and the lock screen still work. Downloads
+  finds, sorts (recent, title, artist, album, most or recently played), plays and shuffles;
+  Storage shows each list's size, free space, and removes downloads unplayed in 90 days. A
+  limit (500 MB–10 GB, 2 GB default) removes unliked, least recently played songs first;
+  Remove download (song menu), Remove all (Settings).
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
   (reorder, remove, clear with Undo, Sort: shuffle, title, artist, length or reverse; Edit
   picks several to play next or remove; a song's menu removes its artist's), then the rest of
-  the phone list or YouTube Music's queue (tap to jump), with lengths and, for a list that
-  ends, Ends at (its finish time); Save as playlist. **Tune this radio** (YouTube Music's
-  chips: Popular, Discover, Deep cuts, moods, genres) refills a radio after the song, which
-  carries on in place (not a second play). Queued songs and the phone list playing survive
-  closing the app (Resume carries on with them).
-- **Every song's menu:** its plays here and when last (90 days), play, play next, add to
-  queue, start radio, like, add to playlist (New playlist; checkmarks on ones that have it, tap
-  to take it out), go to album or artist, share a link or QR code (made on the phone), Never
-  play, Snooze, Don't suggest and Don't play its artist. Swipe
-  right on a playlist or queue song: Play next or Add to queue.
+  the phone list or YouTube Music's queue (tap to jump), with lengths and Ends at (a list's
+  finish time); Save as playlist. **Tune this radio** (YouTube Music's chips: Popular,
+  Discover, Deep cuts, moods, genres) refills a radio after the song, which carries on in
+  place (not a second play). Queued songs and the phone list playing survive closing the app
+  (Resume carries on).
+- **Every song's menu:** its plays and when last (90 days), play, play next, add to queue,
+  start radio, like, add to playlist (New playlist; checkmarks on ones that have it, tap to
+  take it out), go to album or artist, share a link or QR code (made on the phone), Never
+  play, Snooze, Don't suggest and Don't play its artist. Swipe right on a playlist or queue
+  song: Play next or Add to queue.
 - **Never play this song / Don't play an artist** (song or artist menu): skipped whenever it
   starts (radio, queue, mixes), left out of phone lists, history and playlist suggestions; a
-  direct tap still plays it once. An artist matches by page or by name
-  among a song's credited artists. **Snooze for 30 days** skips a song likewise until then.
-  **Don't suggest this song** (Spotify's "less of this"; up to 500) or **<artist>** (Deezer's
-  Manage My Recommendations) keeps it from Discover, Suggested songs and Smart shuffle; it
-  still plays. Library → Hidden lists all five; swipe to undo.
-- **Plays count after 30 s** (half a song under a minute), as Spotify's: skips stay out of
+  direct tap still plays it once. An artist matches by page or by name among a song's artists.
+  **Snooze for 30 days** skips a song likewise until then. **Don't suggest this song**
+  (Spotify's "less of this"; up to 500) or **<artist>** (Deezer's Manage My Recommendations)
+  keeps it from Discover, Suggested songs and Smart shuffle; it still plays. Library → Hidden
+  lists all five; swipe to undo.
+- **Plays count after 30 s** (half a song under a minute; Spotify's): skips stay out of
   history, stats and mixes.
 - **Private session** (player menu): songs played and searches stay out of history, stats,
   mixes and scrobbles; it ends six hours after the last song or when turned off. A phone
@@ -81,14 +81,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Lyrics
 
-- In the full player, instead of the artwork (until turned off): time-synced lines from LRCLIB
-  (Settings can turn it off), else YouTube Music's plain text (marked not timed), else
+- In the full player, instead of the artwork (until turned off): LRCLIB's time-synced lines
+  (Settings can turn them off), else YouTube Music's plain text (marked not timed), else
   LRCLIB's; source shown.
-- Spotify-style: the sung line fills in word by word (word stamps if present, else paced) in
-  the upper third, sung lines fade above it, a tap jumps to a line; expand opens them full
-  screen with play, previous and next (screen kept on while playing).
+- Spotify-style: the sung line fills in word by word (word stamps, else paced) in the upper
+  third, sung lines fade above, a tap jumps to a line; expand opens them full screen with
+  play, previous and next (screen kept on).
 - **Share lyrics** (also full screen): up to five lines in a row (the sung one first) as a
-  card with artwork, title and artist on a dark shade of the artwork's colour.
+  card with artwork, title and artist on a dark shade of its colour.
 - **Timing nudge** (timed lyrics): earlier or later in quarter seconds, kept per song.
 - **Pronunciation and Translation** (speech-bubble button on the lyrics, kept): a second line
   under each line, also full screen. Pronunciation spells other scripts in Latin letters:
@@ -104,9 +104,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Deezer Month's: in a month's first week, last month's minutes, top artist and song; long
   press plays or shares), Made for you, New from artists you follow (about a year of albums
   and singles), the account's shelves (song lists as rows, the rest as cards) and Your
-  playlists (pins first). Settings → Home hides any
-  (Show all) or reorders them (Order of sections, Deezer's). It reloads after 30 minutes or a
-  sign-in change; signed out, it asks to sign in.
+  playlists (pins first). Settings → Home hides any (Show all) or reorders them (Order of
+  sections, Deezer's). It reloads after 30 minutes or a sign-in change; signed out, asks to
+  sign in.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist,
   Rediscover, a time-of-day mix (songs played around this hour in 30 days), Forgotten
   favourites (liked, unplayed in 30 days, not the 20 liked last, reordered daily), A year ago
@@ -129,33 +129,34 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Artists; feeds Home's new releases).
 - **See all** on shelves (Home, moods, artist and album pages): YouTube Music's "More" page
   as cards or songs with Play all; a song shelf without one shows all its songs.
-- Tapping an album, playlist or artist anywhere opens its page; radios and mixes play. These
-  pages fade in a dark shade of their artwork's colour (Apple Music's; grey stays black).
+- An album, playlist or artist opens its page anywhere (radios and mixes play), faded in a
+  dark shade of its artwork's colour (Apple Music's; grey stays black).
 
 ## Library (on the phone)
 
 - **Liked songs:** length, artist chips (3+ liked songs), search and sort (most or recently
   played too); the sort menu has Select songs (as a playlist's Edit; remove unlikes, Undo),
-  Share song list, Remove duplicates and Not played yet (no play in history or any month).
+  Share song list, Remove duplicates and Not played yet (no play in history or months).
 - **Continue:** liked songs or a phone playlist played part way shows Continue: <song> under
   Play until it ends.
-- **Undo** (above the mini player, 6 s): unliking, hiding, snoozing, removing a
-  playlist's songs, deleting a playlist.
+- **Undo** (above the mini player, 6 s): unliking, hiding, snoozing, removing a playlist's
+  songs, deleting a playlist.
 - **Phone playlists:** create, rename, reorder, remove, delete (asks; Library → Recently
-  deleted restores it for 30 days, Spotify's, not its downloads), pin, sort in Library (your
-  order, recently played or changed, name; kept; or downloaded only), duplicate, a
-  description (searched, shared), four-artwork covers or a cover photo (More), new songs at the
-  end or top, Edit to pick songs (play next, queue, move to top or bottom with Undo, add to
-  another playlist, remove with Undo), length, find, sort (title, artist, most or recently
-  played, your order), song notes (swipe right → Note, Spotify's; shown under it, shared),
-  Combine with another, Suggested songs (radios of its three newest songs, none in it or
-  hidden; + adds, Refresh). More → Add songs I like here too (Spotify's Save locations: liked
-  songs join it, not imports; unliking leaves them), Share song list, Remove duplicates (same
-  song, or title and main artist; Undo). Settings → Like songs you add to playlists (Apple
-  Music's; off at first; not Save as playlist).
+  deleted restores it for 30 days, Spotify's, without its downloads), pin, sort in Library
+  (your order, recently played or changed, name; kept; or downloaded only), duplicate, a
+  description (searched, shared), four-artwork covers or a cover photo (More), new songs at
+  the end or top, Edit to pick songs (play next, queue, move to top or bottom, add to another
+  playlist, remove; Undo), length, find, sort (title, artist, most or recently played, your
+  order), song notes (swipe right → Note, Spotify's; shown under it, shared), Combine with
+  another, Suggested songs (radios of its three newest songs, none in it or hidden; + adds,
+  Refresh). More → Add songs I like here too (Spotify's Save locations: liked songs join it,
+  not imports; unliking leaves them), Share song list, Remove duplicates (same song, or title
+  and main artist; Undo). Settings → Like songs you add to playlists (Apple Music's; off at
+  first; not Save as playlist).
 - **Smart playlists** (Library → +): liked, played or both with playlists, by artist, title
   words, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept
-  current. Edit, Duplicate, Save as playlist, Delete; long press plays; in search, Siri, backups.
+  current. Edit, Duplicate, Save as playlist, Delete; long press plays; in search, Siri,
+  backups.
 - **Bookmarks** (Pocket Casts'): the player's menu bookmarks the moment (one within 5 s
   replaces it; 200 kept) or shares a link from it; Library → Bookmarks plays each from there
   (swipe deletes, Undo; long press shares); a song's menu plays its bookmarks; backed up.
@@ -163,13 +164,13 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   kept); Library → Listen later, oldest first; a song leaves once played, a list once started;
   swipe removes; Play the songs; backed up.
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
-  lately), playlists, folders, saved albums and followed artists. A playlist's long press files
-  it in a folder (rename or remove; its playlists stay; Play, Shuffle or Download its songs as
-  one list, also on a long press, without private playlists). Up to 20 albums, playlists or
-  artists pin as cards at the top (Pin to Library; a card's long press → Edit pins reorders or
-  unpins, Spotify's). Saved albums sort by title or artist, followed artists by name or
-  follow; a played-most artist's long press plays your top songs. **Settings → Library**
-  hides Downloads, Your stats, Listen later or Bookmarks (Doppler's).
+  lately), playlists, folders, saved albums and followed artists. A playlist's long press
+  files it in a folder (rename or remove; its playlists stay; Play, Shuffle or Download its
+  songs as one list, also on a long press, without private playlists). Up to 20 albums,
+  playlists or artists pin as cards at the top (Pin to Library; a card's long press → Edit
+  pins reorders or unpins, Spotify's). Saved albums sort by title or artist, followed artists
+  by name or follow date; a played-most artist's long press plays your top songs by them.
+  **Settings → Library** hides Downloads, Your stats, Listen later or Bookmarks (Doppler's).
 - **Plays** are kept 90 days for Recently played, stats, mixes and Resume (no History page);
   Settings → Your library exports them as CSV or clears them, the months and skips (asks).
 - **Saved and account lists:** albums and playlists saved here, then the account's; artists
@@ -200,13 +201,13 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Exportify's, another app's or this app's Export as CSV (Liked songs' sort menu, a playlist's
   More) become playlists named after the file; a `video_id` column picks that exact song.
 - **Backup** (Settings → Your library): the library as a JSON file in Files or iCloud Drive;
-  restoring adds what is missing, removing nothing (older files read). **Automatic backup:** a
-  daily copy in a folder picked once, made when the app goes to the background.
+  restoring adds what is missing, removing nothing (reads older files). **Automatic backup:**
+  a daily copy in a folder picked once, made when the app goes to the background.
 
 ## Scrobbling
 
-- **ListenBrainz** (Settings → Scrobbling, off until a user token is connected): a song counts
-  once half of it, or 4 minutes, has played (over 30 s), downloads included; it sends title,
+- **ListenBrainz** (Settings → Scrobbling, off until a user token is set): a song counts once
+  half of it, or 4 minutes, has played (over 30 s), downloads included; it sends title,
   artist, album, length, start time and the YouTube Music link, plus Playing now; not private
   plays or hidden songs. Offline, up to 1,000 listens wait; Disconnect forgets the token and
   them.
@@ -227,12 +228,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Status and tests
 
-- **VoiceOver:** every control has a spoken name and state; covers and decorative icons are
-  skipped; the mini player opens the player (previous and next as actions); the artwork offers
-  Like; unplayable songs say why.
-- Notices for no connection (reloads once back) and "YouTube Music did not load" (Try again).
-- **Settings:** account and sign-in page, ad removal, keep-alive, lock screen, non-music
-  skips, Offline, backup, Scrobbling, Home, Library, LRCLIB, Tests and log.
+- **VoiceOver:** every control has a spoken name and state; covers and icons are skipped; the
+  mini player opens the player (previous and next as actions); the artwork offers Like;
+  unplayable songs say why.
+- Notices: no connection (reloads once back), "YouTube Music did not load" (Try again).
+- **Settings:** account and sign-in, ad removal, keep-alive, lock screen, non-music skips,
+  Offline, backup, Scrobbling, Home, Library, LRCLIB, Tests and log.
 - **Tests panel:** counters (songs, ads and how they ended, background play, keep-alive,
   resumes, unmute fixes, watchdog and lock-screen presses, page reloads), switches for ad
   removal, own lock-screen controls and keep-alive, a log kept on the phone, and **Offline

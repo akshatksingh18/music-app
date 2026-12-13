@@ -344,7 +344,7 @@ extension MusicService {
     /// either). It ends six hours after the last song, or when turned off.
     func setPrivate(_ on: Bool) {
         privateUntil = on ? Date().addingTimeInterval(6 * 3600) : nil
-        UserDefaults.standard.set(privateUntil, forKey: "privateUntil")
+        UserDefaults.standard.set(privateUntil, forKey: Self.privateUntilKey)
     }
 
     func syncUpNext() {

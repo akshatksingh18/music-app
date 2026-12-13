@@ -31,7 +31,8 @@ check gets a fix build before anything new.
 - Online: Downloads → Play plays from the phone, Next and Previous step through them, and the
   lock screen shows the song with working buttons; tapping a Home song returns to the page.
 - Airplane mode: the banner's Downloads button opens them; a downloaded song tapped in Liked
-  songs or Recently played plays, a list plays only its downloaded songs, and Next skips the rest.
+  songs or Recently played plays, a list plays only its downloaded songs, and Next skips the
+  rest.
 - After a call or Siri, a saved song resumes; headphones out pause it.
 - Settings → Offline: the storage limit and Remove all; a song's menu has Remove download.
 - If the lock screen still shows WebKit's controls during a saved song, report it.
@@ -39,56 +40,58 @@ check gets a fix build before anything new.
 ## 2. Feature checks (Akshat, on the phone, as he uses it)
 
 - **Playing:** Home and Search load; a tapped song plays with its radio; Play next / Add to
-  queue play in order (also from the lock screen's next); in a phone playlist Previous goes back
-  a song, Shuffle reshuffles the rest and Repeat all starts again; a song skipped within 30 s
+  queue play in order (also from the lock screen's next); in a phone playlist Previous goes
+  back a song, Shuffle reshuffles the rest, Repeat all restarts; a song skipped within 30 s
   stays out of Recently played; closing mid-song, then play on the mini player resumes there;
-  the mini player swipes both ways; sleep timer (try End of this song); car mode; double tap likes.
+  the mini player swipes both ways; sleep timer (try End of this song); car mode; double tap
+  likes.
 - **Pages and menus:** an album, a playlist and an artist page open and play; Go to album /
   artist from a menu and the player; Save to Library on an album shows it in Library → Albums;
-  Follow two artists and see their new releases on Home (pull to refresh); Never play this song
-  skips it in a radio and Library → Hidden unhides it; Don't play an artist skips their songs
-  (also "A feat. B"); a song's Add to playlist ticks its playlists and a tick takes it out; in
-  airplane mode Home starts with Your downloads; Undo after unliking, removing a song from a
-  playlist and deleting a playlist puts it back in place; Share lyrics makes a card of the lines
+  Follow two artists and see their new releases on Home (pull to refresh); Never play this
+  song skips it in a radio and Library → Hidden unhides it; Don't play an artist skips their
+  songs (also "A feat. B"); a song's Add to playlist ticks its playlists and a tick takes it
+  out; in airplane mode Home starts with Your downloads; Undo after unliking, removing a
+  playlist's song or deleting a playlist puts it back; Share lyrics makes a card of the lines
   picked (try a bright and a dark cover) and shares it to Photos or Messages; Keep On repeat
   downloaded (Settings → Offline) downloads the On repeat songs on Wi-Fi, and a song played a
   second time this month downloads too; AirPods in the case pause and out within 10 minutes
   play again, also locked; play a phone playlist, queue a song, swipe the app away, reopen and
-  tap Resume: the song carries on, the queued song comes next, then the playlist;
-  sleep timer After 3 songs pauses at the end of the third, End of <list> at the list's last
-  song; a song's menu starts with its play count; Downloads → Storage lists space per list and
-  removes downloads not played in 90 days; "Play my downloads in Music App" in airplane mode;
-  an album's menu: Play next, Add to queue, Add songs to playlist, Like all songs (each with a
+  tap Resume: the song carries on, the queued song comes next, then the playlist; sleep timer
+  After 3 songs pauses at the end of the third, End of <list> at the list's last song; a
+  song's menu starts with its play count; Downloads → Storage lists space per list and removes
+  downloads not played in 90 days; "Play my downloads in Music App" in airplane mode; an
+  album's menu: Play next, Add to queue, Add songs to playlist, Like all songs (each with a
   notice); Find on a long playlist; long-press the mini player for the song's menu; Forgotten
-  favourites on Home; an artist page lists your liked songs by them; sleep timer Add 10 minutes
-  and One more song; Stats → Top songs → Save as playlist; Remove duplicates and Share song
-  list on a playlist and Liked songs; "Play my <artist> songs in Music App"; leave an hour-long
-  mix halfway, play another song, then the mix again: it carries on (and shows −15/+30 s);
-  play a playlist in order, stop part way, reopen it: Continue: <song>; sort Library's
-  playlists; an artist's liked songs Download; Stats → Months (after a month changes); a
-  playlist's Choose cover photo; Edit in a playlist, pick three songs, Add to queue and Remove
-  (Undo); the player's Next line; Shuffle on a big playlist never plays one artist twice in a
-  row; Stats → Your 2026 (Play top songs, Save, Share card); Liked songs → Not played yet lists songs never played in the app;
-  lyrics Pronunciation on a Hindi or Punjabi song reads naturally, and Translation asks to
-  download a language once, then shows each line in English; import Spotify's StreamingHistory
-  files: Stats → Months and Your 2025 fill in, and a month's Play top songs plays; Smart
-  shuffle on Liked songs puts a marked suggestion after every three songs, + likes it; the
-  Recognize and play Shortcut (`setup.md`) plays a song heard nearby; a music video with a
-  marked intro (Video view) starts after it, and the log says SponsorBlock skipped it;
-  Settings → Scrobbling connects a ListenBrainz token and a finished song shows on the profile.
+  favourites on Home; an artist page lists your liked songs by them; sleep timer Add 10
+  minutes and One more song; Stats → Top songs → Save as playlist; Remove duplicates and Share
+  song list on a playlist and Liked songs; "Play my <artist> songs in Music App"; leave an
+  hour-long mix halfway, play another song, then the mix again: it carries on (and shows
+  −15/+30 s); play a playlist in order, stop part way, reopen it: Continue: <song>; sort
+  Library's playlists; an artist's liked songs Download; Stats → Months (after a month
+  changes); a playlist's Choose cover photo; Edit in a playlist, pick three songs, Add to
+  queue and Remove (Undo); the player's Next line; Shuffle on a big playlist never plays one
+  artist twice in a row; Stats → Your 2026 (Play top songs, Save, Share card); Liked songs →
+  Not played yet; lyrics Pronunciation on a Hindi or Punjabi song reads naturally, and
+  Translation asks to download a language once, then shows each line in English; import
+  Spotify's StreamingHistory files: Stats → Months and Your 2025 fill in, and a month's Play
+  top songs plays; Smart shuffle on Liked songs puts a marked suggestion after every three
+  songs, + likes it; the Recognize and play Shortcut (`setup.md`) plays a song heard nearby; a
+  music video with a marked intro (Video view) starts after it, and the log says SponsorBlock
+  skipped it; Settings → Scrobbling connects a ListenBrainz token and a finished song shows on
+  the profile.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the
   time-of-day mix fill in after a few days; suggestions while typing; a liked song's name shows
   "In your library"; airplane mode shows the offline notice and the page recovers after it.
-- **Library:** Library's search finds a liked song, a playlist by its folder and a saved album;
-  file two playlists in a new folder, rename it, remove it (they stay); pin an album and an
-  artist (cards at the top); sort saved albums; in the queue, Edit, pick two and Play next;
-  search and sort liked songs; pin, duplicate, sort and search a playlist; Suggested
+- **Library:** Library's search finds a liked song, a playlist by its folder and a saved
+  album; file two playlists in a new folder, rename it, remove it (they stay); pin an album
+  and an artist (cards at the top); sort saved albums; in the queue, Edit, pick two and Play
+  next; search and sort liked songs; pin, duplicate, sort and search a playlist; Suggested
   songs + adds one; swipe right on a playlist song (Play next); a private session keeps songs
   out of Recently played; Settings → Your library → Clear listening history; Stats shows Your
-  week and the listening clock; Save as playlist from the queue; import a Spotify export (or one playlist file) and check the
-  not-found list.
+  week and the listening clock; Save as playlist from the queue; import a Spotify export (or
+  one playlist file) and check the misses.
 - **Siri and backup:** "Play my liked songs in Music App" (also with the app closed); Shortcuts
   lists Music App's actions and Play playlist lists the phone playlists; icon quick actions
   Resume and Shuffle liked songs; Back up to Files saves a file and Restore reports "already
@@ -96,9 +99,9 @@ check gets a fix build before anything new.
 
 ## 3. Control Center controls
 
-- After WHOOP is removed (FlowState replaces it), install the `-controls` IPA over the app, add
-  Play or Pause, Next, Previous and Like to Control Center and the lock screen, and try each with
-  the app playing and after closing it.
+- After WHOOP is removed (FlowState replaces it), install the `-controls` IPA over the app,
+  add Play or Pause, Next, Previous and Like to Control Center and the lock screen, and try
+  each with the app playing and after closing it.
 
 ## 4. Build loop
 
@@ -141,10 +144,11 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   and Play plays; Cancel removes it.
 - **Iterations 43–54 (built, builds 80–91):** benchmarked against Apple Music in iOS 27,
   Spotify, Deezer, Metrolist, Plexamp, YouTube Music, Pocket Casts, Qobuz and Tidal. Year by
-  year, Milestones, Pitch follows speed, Discover's New picks, the queue's Ends at and Sort, Add songs I like here too, Remove from
-  Jump back in. Checks: All time lists each year; 1.25× sounds higher; New picks gives other
-  songs; Ends at matches; sort, then Undo; a liked song joins the playlist; Remove, then Undo.
-- **Iterations 55–89 (built, builds 92–126):** benchmarked against Deezer, Amazon Music,
+  year, Milestones, Pitch follows speed, Discover's New picks, the queue's Ends at and Sort,
+  Add songs I like here too, Remove from Jump back in. Checks: All time lists each year; 1.25×
+  sounds higher; New picks gives other songs; Ends at matches; sort, then Undo; a liked song
+  joins the playlist; Remove, then Undo.
+- **Iterations 55–90 (built, builds 92–127):** benchmarked against Deezer, Amazon Music,
   SoundCloud, Tripod, Castro, Apple Music, Spotify, Pocket Casts, Tidal, Doppler, Symfonium,
   Plexamp, Qobuz and YouTube Music. Don't suggest <artist>, Listen later, song notes, play a
   folder, Like songs you add to playlists, Move to top or bottom, Settings → Library, busiest
@@ -157,9 +161,9 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   share an artist card; an album page is tinted; an artist's bio opens; delete a playlist,
   then Restore; reorder pins; take the quiz; open Related; tune a radio to Deep cuts; move
   Made for you to Home's top; Speed dial leads with this week's songs; Your month shows on the
-  1st; with Remember searches off, a search leaves no recent; Grow Discover from a song names
-  it first. Clean-ups every third from 66 to 87 (builds 103–124), the last staged. **90:**
-  clean-up, staged.
+  1st; Remember searches off keeps no recent; Grow Discover names its song first. Clean-ups
+  every third from 66 to 90 (builds 103–127), the last staged. **91–92:** features; 93
+  clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
@@ -184,8 +188,8 @@ Music clients against `features.md`.
 - Shuffle as an on/off state: it reshuffles once (the app's list in phone lists, else the
   page's own button).
 - Watch remote and home-screen widgets: each extension takes one of the three app slots a free
-  Apple ID allows on the phone (a second Apple ID adds none) and Sideloadly may strip Watch apps;
-  a Watch app needs another slot or the paid Developer Program. The Watch's Now Playing
+  Apple ID allows on the phone (a second Apple ID adds none) and Sideloadly may strip Watch
+  apps; a Watch app needs another slot or the paid Developer Program. The Watch's Now Playing
   already works.
 
 ## 7. Hardening

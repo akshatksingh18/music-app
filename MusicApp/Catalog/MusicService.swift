@@ -58,7 +58,8 @@ final class MusicService {
     /// While Discover is being made (a second New picks waits for the first).
     var discoverBusy = false
     /// While set and in the future, plays are not added to history (six hours after the last song).
-    var privateUntil: Date? = UserDefaults.standard.object(forKey: "privateUntil") as? Date
+    var privateUntil: Date? = UserDefaults.standard.object(forKey: MusicService.privateUntilKey) as? Date
+    static let privateUntilKey = "privateUntil"
 
     var isPrivate: Bool { (privateUntil ?? .distantPast) > Date() }
 
