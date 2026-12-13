@@ -13,6 +13,9 @@ struct HomeView: View {
     /// Settings → Home's hidden sections.
     static let hiddenKey = "homeHiddenSections"
     @AppStorage(hiddenKey) private var hiddenSections = ""
+    /// Settings → Home's order of sections.
+    static let orderKey = "homeSectionOrder"
+    @AppStorage(orderKey) private var sectionOrder = ""
     /// Home's sections Akshat hid in Settings → Home.
     private var hidden: Set<HomeSection> { HomeSection.hidden(in: hiddenSections) }
     @State private var savedPlaylists: [MediaItem] = []
@@ -32,20 +35,7 @@ struct HomeView: View {
                     ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
                 }
                 signInCard
-                if !hidden.contains(.jumpBackIn) { jumpBackIn }
-                if !hidden.contains(.listenLater) { listenLater }
-                if !hidden.contains(.recentlyPlayed) { recentlyPlayed }
-                if !hidden.contains(.yourWeek) { yourWeek }
-                if !hidden.contains(.madeForYou) { MadeForYouShelf() }
-                if !hidden.contains(.newReleases), !music.releases.isEmpty {
-                    ShelfView(shelf: Shelf(title: "New from artists you follow", items: music.releases, style: .cards))
-                }
-                if !hidden.contains(.accountShelves) {
-                    ForEach(shelves) { shelf in
-                        ShelfView(shelf: shelf)
-                    }
-                }
-                if !hidden.contains(.yourPlaylists) { yourPlaylists }
+                ForEach(HomeSection.ordered(in: sectionOrder).filter { !hidden.contains($0) }) { section($0) }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
@@ -70,6 +60,24 @@ struct HomeView: View {
         .task(id: player.state.loggedIn) {
             if let loaded, loaded.signedIn == player.state.loggedIn, Date().timeIntervalSince(loaded.at) < 1800, !shelves.isEmpty { return }
             await load()
+        }
+    }
+
+    /// One of Home's own sections, in the order Settings → Home keeps.
+    @ViewBuilder
+    private func section(_ section: HomeSection) -> some View {
+        switch section {
+        case .jumpBackIn: jumpBackIn
+        case .listenLater: listenLater
+        case .recentlyPlayed: recentlyPlayed
+        case .yourWeek: yourWeek
+        case .madeForYou: MadeForYouShelf()
+        case .newReleases:
+            if !music.releases.isEmpty {
+                ShelfView(shelf: Shelf(title: "New from artists you follow", items: music.releases, style: .cards))
+            }
+        case .accountShelves: ForEach(shelves) { ShelfView(shelf: $0) }
+        case .yourPlaylists: yourPlaylists
         }
     }
 

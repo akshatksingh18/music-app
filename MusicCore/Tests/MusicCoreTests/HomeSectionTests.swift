@@ -19,6 +19,18 @@ final class HomeSectionTests: XCTestCase {
         XCTAssertEqual(HomeSection.listenLater.title, "Listen later")
     }
 
+    func testHomeSectionsKeepAChosenOrder() {
+        XCTAssertEqual(HomeSection.ordered(in: ""), Array(HomeSection.allCases))
+        let order = HomeSection.ordered(in: "madeForYou,someLaterSection,yourWeek,madeForYou")
+        XCTAssertEqual(Array(order.prefix(3)), [.madeForYou, .yourWeek, .jumpBackIn])
+        XCTAssertEqual(order.count, HomeSection.allCases.count)
+        XCTAssertEqual(Set(order), Set(HomeSection.allCases))
+        let stored = HomeSection.storing(order: order)
+        XCTAssertTrue(stored.hasPrefix("madeForYou,yourWeek,jumpBackIn,"))
+        XCTAssertEqual(HomeSection.ordered(in: stored), order)
+        XCTAssertEqual(HomeSection.storing(order: Array(HomeSection.allCases)), "")
+    }
+
     /// Settings → Library's rows use the same stored list as Home's sections.
     func testLibraryShortcutsHideInTheirOwnOrder() {
         var stored = LibraryShortcut.storing(.bookmarks, shown: false, in: "")

@@ -20,6 +20,19 @@ extension HideableSection {
         if shown { hidden.remove(section) } else { hidden.insert(section) }
         return allCases.filter { hidden.contains($0) }.map(\.rawValue).joined(separator: ",")
     }
+
+    /// Every section in a stored order (Deezer's layout choice): the listed ones first, once each,
+    /// then any not listed (new in a later version) in their own order.
+    public static func ordered(in stored: String) -> [Self] {
+        var seen = Set<Self>()
+        let listed = stored.split(separator: ",").compactMap { Self(rawValue: String($0)) }.filter { seen.insert($0).inserted }
+        return listed + allCases.filter { !seen.contains($0) }
+    }
+
+    /// The stored order for `order`; empty when it is the sections' own.
+    public static func storing(order: [Self]) -> String {
+        order == ordered(in: "") ? "" : order.map(\.rawValue).joined(separator: ",")
+    }
 }
 
 /// Library's shortcut rows Settings → Library can hide (Doppler's and Apple Music's library
