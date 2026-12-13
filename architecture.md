@@ -178,18 +178,18 @@
 - **Downloading:** Download on a song, album, playlist or Liked songs queues its songs not on
   the phone (`MusicService+Downloads`; an album's tracks get its name and artwork).
   `Downloader` runs the queue (`DownloadQueue`, saved with the current song first) on a hidden
-  second `WKWebView` with the same sign-in, 320×240 behind the main page (WebKit may pause muted
+  second `WKWebView` with the same sign-in, 320×240 behind the main page (WebKit pauses muted
   video it thinks invisible), with the main page's scripts, `offline.js` and `download.js`
   (`downloader: true`); the first song opens `watch?v=`, later ones use the page's `play`.
   `download.js` mutes, asks for 16× (stepping down when reset) and reports the end. Its own
   `OfflineTest` (`DownloadTakes/`) joins the pieces; a kept song goes to Downloads, a failed
-  take is tried once more, then listed as failed. The queue moves
-  only in front, online, started, not in offline mode, not on an expensive path unless allowed,
-  and with 1 GB free; otherwise the song goes back to the front. It retries after 45 s without
-  progress and empties the page (`about:blank`) when done. A downloaded phone list records its
-  songs (`DownloadedLists`); each library save downloads songs added since. Smart downloads
-  keep On repeat the same way (`Mixes.onRepeatListId`, recomputed from history). A download's
-  lyrics (`songLyrics`) are saved beside it as JSON and read first, for offline.
+  take is tried once more, then listed as failed. The queue moves only in front, online,
+  started, not in offline mode, not on an expensive path unless allowed, and with 1 GB free;
+  otherwise the song goes back to the front. It retries after 45 s without progress and
+  empties the page (`about:blank`) when done. A downloaded phone list records its songs
+  (`DownloadedLists`); each library save downloads songs added since. Smart downloads keep On
+  repeat the same way (`Mixes.onRepeatListId`, recomputed from history). A download's lyrics
+  (`songLyrics`) are saved beside it as JSON and read first, for offline.
 - **Offline mode:** `canStream` is false: `MusicService.start` plays downloads from their
   files and `PlayerController.play` refuses the page.
 - **Data saver:** `datasaver.js` asks for `tiny` quality per song (first try logs).
@@ -199,11 +199,11 @@
 - **Downloads:** a whole song whose CAF plays and is about as long as the song goes from
   `OfflineTest` to `Downloads` (file moved to Application Support `Downloads/`, not backed up,
   with a copy of the artwork the page named; WebM copy deleted). Songs already downloaded are
-  not copied again. `OfflineLibrary` (MusicCore) keeps the list; downloads asked for stay
-  until removed, and only songs kept from playing count toward the limit, which deletes those
-  not liked first, least recently played first, never the song playing. The list reads entry
-  by entry; on launch an entry whose file is gone drops, and a file no entry owns is removed
-  (`strayFiles`) unless the list could not be read at all.
+  not copied again. `OfflineLibrary` (MusicCore) keeps the list, read entry by entry;
+  downloads asked for stay until removed, and only songs kept from playing count toward the
+  limit (not liked first, least recently played first, never the song playing). On launch an
+  entry without its file drops and a file no entry owns goes (`strayFiles`), unless the list
+  was unreadable.
 - **Saved playback:** `SavedPlayer` plays one file with `AVPlayer` and reports a
   `PlaybackState` (the address names the song), so screens, history, stats, Resume and the
   lock screen work unchanged (`PlayerController+Saved.swift`). While it is active the page is
