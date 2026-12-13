@@ -160,8 +160,9 @@
   `ResumePoint` (UserDefaults) for Resume. Lists that are played are noted as recent lists
   for Jump back in.
 - **Artwork and connection:** `ArtworkLoader`: an `NSCache` of downsampled images (60 MB) over
-  a 200 MB disk URL cache, no cookies, one request per URL at a time. `PlayerController` watches
-  the connection (`NWPathMonitor`) and reloads the page when it returns after a load error.
+  a 200 MB disk URL cache, no cookies, one request per URL at a time. `PlayerController`
+  watches the connection (`NWPathMonitor`) and reloads the page when it returns after a load
+  error; a load failing online retries after 5 s, 30 s and 2 min (`PageRecovery`).
 - **Saving songs:** `offline.js` (on the download page, and on the main page while Also keep
   songs played to the end is on) wraps `addSourceBuffer` to note each buffer's MIME type and
   `appendBuffer` to copy audio pieces (base64, tagged with song, buffer and piece number) to

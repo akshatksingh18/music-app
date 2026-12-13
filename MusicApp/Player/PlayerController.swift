@@ -56,6 +56,9 @@ final class PlayerController {
     /// Next pressed, or a saved song ended, while saved songs play: MusicService picks the next.
     @ObservationIgnored var onSavedNext: (() -> Void)?
     @ObservationIgnored let saved = SavedPlayer()
+    /// Failed loads tried again by themselves (`PageRecovery`), and the wait running.
+    @ObservationIgnored var pageRecovery = PageRecovery()
+    @ObservationIgnored private var retryTask: Task<Void, Never>?
     @ObservationIgnored var savedStartedAt = Date.distantPast
 
     @ObservationIgnored let proxy: WebEventProxy
@@ -132,6 +135,7 @@ final class PlayerController {
         proxy.onFinish = { [weak self] in
             self?.isLoading = false
             self?.loadError = nil
+            self?.pageRecovery.loaded()
             if self?.videoShown == true { self?.applyVideoMode() }
             self?.onPageReady?()
         }
@@ -139,6 +143,7 @@ final class PlayerController {
             self?.isLoading = false
             self?.loadError = error.localizedDescription
             self?.record("Page failed: \(error.localizedDescription)")
+            self?.retryAfterFailure()
         }
         proxy.onCrash = { [weak self] in self?.pageCrashed() }
 
@@ -221,6 +226,19 @@ final class PlayerController {
         if !background { run("window.__musicApp && window.__musicApp.sendState && window.__musicApp.sendState()") }
         downloader.conditionsChanged()
         tick()
+    }
+
+    /// A load failed while online: try again by itself after `PageRecovery`'s wait, unless it
+    /// loaded or the connection went meanwhile.
+    private func retryAfterFailure() {
+        guard let wait = pageRecovery.loadFailed(online: isOnline) else { return }
+        record("Trying the page again in \(Int(wait)) s")
+        retryTask?.cancel()
+        retryTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(wait))
+            guard !Task.isCancelled, let self, self.loadError != nil, self.isOnline else { return }
+            self.reload()
+        }
     }
 
     func reload() {

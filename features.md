@@ -226,7 +226,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **VoiceOver:** every control has a spoken name and state; covers and icons are skipped; the
   mini player opens the player (previous and next as actions); the artwork offers Like;
   unplayable songs say why.
-- Notices: no connection (reloads once back), "YouTube Music did not load" (Try again).
+- Notices: no connection (reloads once back), "YouTube Music did not load" (tried again by
+  itself three times, then Try again).
 - **Settings:** account and sign-in, ad removal, keep-alive, lock screen, non-music skips,
   Offline, backup, Scrobbling, Home, Library, LRCLIB, Tests and log.
 - **Tests panel:** counters (songs, ads, background play, keep-alive, resumes, unmute fixes,
