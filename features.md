@@ -60,9 +60,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (tap to jump), with lengths; Save as playlist. Queued songs and the phone list playing
   survive the app closing (Resume carries on with them, not the song's radio).
 - **Every song's menu:** its plays here and when last (90 days), play, play next, add to
-  queue, start radio, like, add to playlist (New playlist; a checkmark marks playlists that have
-  it; tap to take it out), go to album or artist, share (a YouTube Music link) or its QR code (made on the phone, shareable), Never play, Snooze,
-  Don't suggest and Don't play its artist. Swipe right on a playlist or queue song: Play next or
+  queue, start radio, like, add to playlist (New playlist; a checkmark marks playlists that
+  have it; tap to take it out), go to album or artist, share (a YouTube Music link) or its QR
+  code (made on the phone, shareable), Never play, Snooze, Don't suggest and Don't play its
+  artist. Swipe right on a playlist or queue song: Play next or
   Add to queue.
 - **Never play this song / Don't play an artist** (song or artist menu): skipped whenever it
   starts (radio, YouTube Music's queue, mixes), left out of lists from the phone, history and
@@ -85,7 +86,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Settings can turn LRCLIB off.
 - Spotify-style: the line being sung fills in word by word (word stamps when present, else paced
   across the line) in the upper third, sung lines fade above it, tapping a line jumps there, and
-  an expand button opens them full screen with play, previous and next (the screen stays on while playing).
+  an expand button opens them full screen with play, previous and next (the screen stays on
+  while playing).
 - **Share lyrics** (also full screen): up to five lines in a row (the sung one first) as an
   image card with artwork, title and artist on a dark shade of the artwork's colour.
 - **Timing nudge** (timed lyrics): earlier or later in quarter seconds, kept per song.

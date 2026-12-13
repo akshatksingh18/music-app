@@ -141,18 +141,14 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   names the two songs after it; iteration 36 was clean-up. Checks: bookmark a chorus and play
   it from Bookmarks and the song's menu; duplicate a smart playlist; queue three songs and
   read the Next lines.
-- **Iteration 37 (built, build 73):** benchmarked against Marvis Pro (custom views by title
-  words), Doppler (offline player, listening reports: here), Namida and ArchiveTune (YouTube
-  clients; always-on lyrics). Smart playlist rules: Title contains, Downloaded only; full
-  screen lyrics keep the screen on while a song plays. Checks: a smart playlist of downloaded
-  songs with "love" in the title; full-screen lyrics stay lit for a whole song.
-- **Iteration 38 (built, build 74):** benchmarked against Apple Music wish lists (continuity,
-  duplicates, thumbs down, artist blocking and play counts: here or not possible; Spotify-style
-  share codes) and Spotify's library sort and filters (custom order and downloaded filter are
-  here). QR codes for songs, lists and artists (menu → QR code, made on the phone); Share from
-  a moment (player menu, bookmarks). Checks: scan a song's QR code with another phone; share a
-  bookmark and open it at its time.
-- **Iteration 39:** clean-up only. **Iteration 40:** next feature batch.
+- **Iterations 37–39 (built, builds 73–75):** benchmarked against Marvis Pro (custom views),
+  Doppler, Namida and ArchiveTune, Apple Music wish lists and Spotify's library filters (most
+  here or not possible). Smart playlist rules Title contains and Downloaded only; full-screen
+  lyrics keep the screen on while playing; QR codes for songs, lists and artists; Share from
+  a moment (player menu, bookmarks); iteration 39 was clean-up. Checks: a smart playlist of
+  downloaded songs with "love" in the title; lyrics stay lit for a whole song; scan a QR code
+  with another phone; open a shared bookmark at its time.
+- **Iteration 40:** next feature batch (refresh section 5 first). **Iteration 42:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

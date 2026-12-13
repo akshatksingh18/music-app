@@ -130,11 +130,10 @@ struct PlayerView: View {
             Menu {
                 if let item = nowPlaying { ItemActions(item: item) }
                 if let item = nowPlaying, item.videoId != nil {
-                    Button("Bookmark \(formatTime(player.state.position))", systemImage: "bookmark") {
-                        library.addBookmark(item, at: player.state.position)
-                    }
-                    if let link = item.shareLink(at: player.state.position) {
-                        ShareLink(item: link) { Label("Share from \(formatTime(player.state.position))", systemImage: "square.and.arrow.up") }
+                    let position = player.state.position
+                    Button("Bookmark \(formatTime(position))", systemImage: "bookmark") { library.addBookmark(item, at: position) }
+                    if let link = item.shareLink(at: position) {
+                        ShareLink(item: link) { Label("Share from \(formatTime(position))", systemImage: "square.and.arrow.up") }
                     }
                 }
                 sleepMenu
