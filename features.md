@@ -46,7 +46,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (unless Settings → Offline allows mobile data) and 1 GB free. Downloaded Liked songs and
   phone playlists stay in step (songs added later download; one removed by hand stays
   removed). **Smart downloads** (Settings → Offline) keep On repeat on the phone. Songs
-  are WebM/Opus repackaged as CAF, with artwork and lyrics, kept until removed. **Offline
+  are kept as CAF (repackaged WebM/Opus) with artwork and lyrics until removed. **Offline
   mode** (Settings → Offline, banner to undo) plays only downloads and pauses downloading.
   Keep songs played to the end (off by default) keeps those too. Downloads finds, sorts
   (recent, title, artist, album, most or recently played), plays and shuffles; Storage shows
@@ -62,8 +62,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   survive closing the app (Resume carries on with them, not a radio).
 - **Every song's menu:** its plays here and when last (90 days), play, play next, add to
   queue, start radio, like, add to playlist (New playlist; a checkmark marks playlists that
-  have it; tap to take it out), go to album or artist, share (a YouTube Music link) or its QR
-  code (made on the phone, shareable), Never play, Snooze, Don't suggest and Don't play its
+  have it; tap to take it out), go to album or artist, share a YouTube Music link or its QR
+  code (made on the phone), Never play, Snooze, Don't suggest and Don't play its
   artist. Swipe right on a playlist or queue song: Play next or Add to queue.
 - **Never play this song / Don't play an artist** (song or artist menu): skipped whenever it
   starts (radio, YouTube Music's queue, mixes), left out of lists from the phone, history and
@@ -86,16 +86,16 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Settings can turn LRCLIB off.
 - Spotify-style: the line being sung fills in word by word (word stamps when present, else paced
   across the line) in the upper third, sung lines fade above it, tapping a line jumps there, and
-  an expand button opens them full screen with play, previous and next (the screen stays on
-  while playing).
+  an expand button opens them full screen with play, previous and next (screen kept on while
+  playing).
 - **Share lyrics** (also full screen): up to five lines in a row (the sung one first) as an
   image card with artwork, title and artist on a dark shade of the artwork's colour.
 - **Timing nudge** (timed lyrics): earlier or later in quarter seconds, kept per song.
 - **Pronunciation and Translation** (speech-bubble button on the lyrics, kept): a second line
   under each line. Pronunciation spells lines in other scripts in Latin letters: Hindi and
   Punjabi the way people type them ("pyaar"), Japanese by its readings, the rest with iOS's
-  transliteration. Translation uses Apple's on-device translation into the phone's
-  language; both work full screen.
+  transliteration. Translation: Apple's on-device, into the phone's language; both work full
+  screen.
 
 ## Finding music
 
@@ -183,10 +183,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   **Milestones:** round numbers passed (minutes, an artist's or song's plays) and the
   month (a song's plays it). **Share receipt** (period, month or year menu): top ten songs
   with plays, then totals, as text (Wrapped's Listening Receipts).
-- **Import from Spotify** (Library → +): a Spotify data export's `YourLibrary.json` and
-  `Playlist…json` files; each song is found on YouTube Music by title and artist, liked songs
-  join Liked songs, each playlist becomes a phone playlist. It runs on after the screen closes,
-  shows progress, can stop (keeping what was found) and lists songs not found. **Listening
+- **Import from Spotify** (Library → +): a data export's `YourLibrary.json` and
+  `Playlist…json`; songs are matched on YouTube Music by title and artist into Liked songs and
+  a phone playlist each. It runs on after the screen closes, shows progress, can stop (keeping
+  finds) and lists misses. **Listening
   history:** `StreamingHistory…json` (or extended `Streaming_History_Audio…json`) files fill
   Stats → Months and Your year before the app (plays of 30 s+, no podcasts; a second import
   replaces its months); each month's top ten songs are found on YouTube Music to play.

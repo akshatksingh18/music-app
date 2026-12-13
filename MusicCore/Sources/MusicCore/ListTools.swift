@@ -77,8 +77,9 @@ extension LocalLibrary {
 
     public static let noteLimit = 200
 
-    /// Sets a song's note in a playlist, trimmed and cut to `noteLimit`; empty removes it. Notes
-    /// of songs no longer in the playlist go at the same time.
+    /// Sets a song's note in a playlist, trimmed and cut to `noteLimit`; empty removes it. Taking
+    /// a song out keeps its note (so Undo brings both back); notes of songs no longer in the
+    /// playlist go here instead.
     public mutating func setNote(_ text: String, forSong videoId: String, inPlaylist id: UUID, at date: Date) {
         guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
         let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.noteLimit))
