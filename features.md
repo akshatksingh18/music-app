@@ -74,10 +74,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   still plays. Library → Hidden lists all five; swipe to undo.
 - **Plays count after 30 s** (half a song under a minute), as Spotify's: skips stay out of
   history, stats and mixes.
-- **Private session** (player menu): songs played stay out of history, stats, mixes and
-  scrobbles; it ends six hours after the last song or when turned off. A phone playlist's
-  More → Keep plays private does this for songs played from it (Spotify's taste profile
-  exclusion; marked in the player, playlist and Library).
+- **Private session** (player menu): songs played and searches stay out of history, stats,
+  mixes and scrobbles; it ends six hours after the last song or when turned off. A phone
+  playlist's More → Keep plays private does this for songs played from it (Spotify's taste
+  profile exclusion; marked in the player, playlist and Library).
 
 ## Lyrics
 
@@ -113,10 +113,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   month's top songs then), Recently liked (newest 25), Discover (weekly: radios of three top
   songs, none played or liked; long press names them and offers New picks), New finds (first
   heard in 30 days). Long press: shuffle, queue or save.
-- **Search:** suggestions while typing (searches, songs, artists, lists), recent searches,
-  moods and genres, "In your library" first (phone playlists, liked or played songs), then
-  grouped results (top result with Play and Radio, songs, albums, playlists, artists, videos)
-  and filters.
+- **Search:** suggestions while typing (searches, songs, artists, lists), recent searches
+  (long press removes one; Settings → Remember searches), moods and genres, "In your library"
+  first (phone playlists, liked or played songs), then grouped results (top result with Play
+  and Radio, songs, albums, playlists, artists, videos) and filters.
 - **Album and playlist pages:** artwork, artist link, year, length and your plays, Play,
   Shuffle and Download, the whole track list (up to 5,000; tap one to play from it; Find from
   15 tracks, every word in title, artist or album), the shelves under it, and Save to Library

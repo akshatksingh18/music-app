@@ -49,6 +49,16 @@ final class LocalLibraryTests: XCTestCase {
         XCTAssertEqual(library.recentSearches.filter { $0.lowercased() == "query 5" }.count, 1)
     }
 
+    func testOneRecentSearchCanBeForgotten() {
+        var library = LocalLibrary()
+        library.recordSearch("Lo-fi")
+        library.recordSearch("Jazz")
+        library.forgetSearch(" lo-FI ")
+        XCTAssertEqual(library.recentSearches, ["Jazz"])
+        library.forgetSearch("Nothing like it")
+        XCTAssertEqual(library.recentSearches, ["Jazz"])
+    }
+
     func testPlaylistsAddRemoveRenameDelete() {
         var library = LocalLibrary()
         let id = library.createPlaylist(named: "  Late drives ", at: start)

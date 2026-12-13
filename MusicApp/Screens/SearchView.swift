@@ -6,6 +6,7 @@ struct SearchView: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
     @Environment(AppScreens.self) private var screens
+    @AppStorage(LibraryStore.rememberSearchesKey) private var rememberSearches = true
 
     @State private var query = ""
     @State private var submitted = ""
@@ -112,7 +113,7 @@ struct SearchView: View {
 
     @ViewBuilder
     private var recent: some View {
-        if !library.library.recentSearches.isEmpty {
+        if rememberSearches, !library.library.recentSearches.isEmpty {
             SectionHeader(title: "Recent searches") {
                 Button("Clear") { library.clearRecentSearches() }
             }
@@ -131,6 +132,11 @@ struct SearchView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .contextMenu {
+                    Button("Remove from recent searches", systemImage: "minus.circle", role: .destructive) {
+                        library.forgetSearch(text)
+                    }
+                }
             }
         }
     }

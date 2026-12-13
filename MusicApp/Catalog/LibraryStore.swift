@@ -148,8 +148,20 @@ final class LibraryStore {
         save()
     }
 
+    /// Off in Settings → Your library: searches are neither kept nor shown.
+    static let rememberSearchesKey = "rememberSearches"
+
+    /// Keeps a search unless searches are not remembered or a private session is on.
     func recordSearch(_ query: String) {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: Self.rememberSearchesKey) as? Bool ?? true,
+              (defaults.object(forKey: "privateUntil") as? Date ?? .distantPast) <= Date() else { return }
         library.recordSearch(query)
+        save()
+    }
+
+    func forgetSearch(_ query: String) {
+        library.forgetSearch(query)
         save()
     }
 

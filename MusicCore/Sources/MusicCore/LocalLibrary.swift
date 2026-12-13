@@ -329,6 +329,12 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         if recentSearches.count > Self.searchLimit { recentSearches.removeLast(recentSearches.count - Self.searchLimit) }
     }
 
+    /// Removes one recent search, whatever its case.
+    public mutating func forgetSearch(_ query: String) {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        recentSearches.removeAll { $0.caseInsensitiveCompare(trimmed) == .orderedSame }
+    }
+
     @discardableResult
     public mutating func createPlaylist(named name: String, at date: Date) -> UUID {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
