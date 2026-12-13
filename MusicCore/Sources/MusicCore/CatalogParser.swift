@@ -153,6 +153,11 @@ public enum CatalogParser {
         var page = ArtistPage(name: text(header["title"]), thumbnail: thumbnail(header), detail: text(header["monthlyListenerCount"]))
         page.shuffle = buttonItem(header["playButton"], title: "\(page.name): shuffle", artist: page.name)
         page.radio = buttonItem(header["startRadioButton"], title: "\(page.name) mix", artist: page.name)
+        page.about = text(header["description"])
+        if page.about.isEmpty, let shelf = first("musicDescriptionShelfRenderer", in: root) {
+            page.about = text(shelf["description"])
+        }
+        page.about = page.about.trimmingCharacters(in: .whitespacesAndNewlines)
         if let top = first("musicShelfRenderer", in: root) {
             let endpoint = dict(top["bottomEndpoint"]) ?? firstRunEndpoint(top["title"])
             page.songsBrowseId = string(dict(endpoint?["browseEndpoint"])?["browseId"])

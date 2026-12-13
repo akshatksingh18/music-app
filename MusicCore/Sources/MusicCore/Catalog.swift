@@ -257,6 +257,8 @@ public struct ArtistPage: Hashable, Sendable {
     /// The full top-songs list, as a playlist page.
     public var songsBrowseId: String?
     public var shelves: [Shelf]
+    /// The artist's bio from YouTube Music (empty when it has none).
+    public var about = ""
 
     public init(
         name: String, thumbnail: URL? = nil, detail: String = "", shuffle: MediaItem? = nil, radio: MediaItem? = nil,

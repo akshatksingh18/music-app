@@ -122,7 +122,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   it, and Save to Library (on the phone only). Its menu (anywhere) also has Play next and Add
   to queue for all its songs (up to 500), Add songs to playlist (or a new one named after it)
   and Like all songs.
-- **Artist pages:** photo, Shuffle and Mix, top five songs (All opens the full list), albums,
+- **Artist pages:** photo, bio (tap for all), Shuffle and Mix, top five songs (All opens the full list), albums,
   singles, videos, similar artists, your liked songs by them (Download, Shuffle, Show all), You
   play most, plays since, rank over 30 days, and Follow (followed come first in Library →
   Artists and feed Home's new releases).

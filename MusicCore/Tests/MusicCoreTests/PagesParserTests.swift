@@ -53,6 +53,7 @@ final class PagesParserTests: XCTestCase {
         XCTAssertEqual(page.radio?.playlistId, "RDEMuf6htoZivPnz-ZIwGU0dDA")
         XCTAssertEqual(page.shuffle?.playlistId, "RDAOuf6htoZivPnz-ZIwGU0dDA")
         XCTAssertEqual(page.songsBrowseId, "VLOLAK5uy_liXcxQvpMB2kqa4Ub-tAmhjT3u-SSQxKA")
+        XCTAssertEqual(page.about, "Placeholder line one\nPlaceholder line two\n\nPlaceholder line three", "the bio, line breaks kept")
         XCTAssertEqual(page.shelves.first?.title, "Top songs")
         XCTAssertEqual(page.shelves.first?.style, .rows)
         let top = try XCTUnwrap(page.shelves.first?.items.first)

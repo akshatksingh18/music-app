@@ -291,6 +291,9 @@ struct ArtistView: View {
             if !page.detail.isEmpty {
                 Text(page.detail).font(.caption).foregroundStyle(.secondary)
             }
+            if !page.about.isEmpty {
+                ArtistAbout(name: page.name, about: page.about)
+            }
             HStack(spacing: 10) {
                 if let shuffle = page.shuffle {
                     Button("Shuffle", systemImage: "shuffle") { music.play(shuffle, from: "\(page.name): shuffle") }
