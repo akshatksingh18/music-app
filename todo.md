@@ -147,12 +147,13 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Discover's New picks, the queue's Ends at and Sort, Add songs I like here too, Remove from
   Jump back in. Checks: All time lists each year; 1.25× sounds higher; New picks gives other
   songs; Ends at matches; sort, then Undo; a liked song joins the playlist; Remove, then Undo.
-- **Iterations 55–62 (built, builds 92–99):** benchmarked against Deezer, Amazon Music,
+- **Iterations 55–63 (built, builds 92–100):** benchmarked against Deezer, Amazon Music,
   SoundCloud, Tripod, Castro, Apple Music in iOS 27, Spotify, Pocket Casts, Tidal, Symfonium
   and Plexamp. Don't suggest <artist>; Listen later (Library, Home); song notes; play a
   folder; Like songs you add to playlists. Checks: a marked artist's songs leave Discover;
   a Listen later song leaves once played; swipe right → Note shows and shares; long press a
-  folder → Shuffle; with the switch on, an added song shows in Liked songs. **63:** clean-up.
+  folder → Shuffle; with the switch on, an added song shows in Liked songs. Clean-up 63
+  (build 100): an empty folder's Play says so; `features.md` condensed. **64:** next batch.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
