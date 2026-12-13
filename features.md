@@ -17,27 +17,26 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Plays locked, in other apps or across app switches:** undoes pauses and mutes the page
   did not ask for, keeps the app running with a silent loop, presses play when music stops on
   its own, reopens the last song if iOS ends the page (not his pauses, calls or unplugging).
-  Settings, each on by default: **Resume on reconnect** (headphones, Bluetooth or the
-  car back within 10 minutes with nothing pressed plays again; never the speaker or AirPlay);
-  **Long mixes carry on** (tracks of 20+ minutes resume where left, the last 30 kept, from
-  the last minute they start over; back 15 s, forward 30 s); **Skip non-music parts** (music
-  videos skip SponsorBlock's `music_offtopic` parts as play reaches them, not when seeked
-  into; not downloads).
+  Settings, each on by default: **Resume on reconnect** (headphones, Bluetooth or the car
+  back within 10 minutes, nothing pressed, plays again; never the speaker or AirPlay); **Long
+  mixes carry on** (tracks of 20+ minutes resume where left, the last 30 kept, starting over
+  in the last minute; back 15 s, forward 30 s); **Skip non-music parts** (music videos skip
+  SponsorBlock's `music_offtopic` parts as play reaches them, not seeked into; not downloads).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing (WebKit's; the app's own in Tests, to compare).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and
   haptic), like, scrubber, shuffle, previous, play/pause, next, repeat (off, all, one), output
   picker, queue, next song and the two after (opens the queue), today's removed-ad count,
-  sleep timer (15–90 minutes, end of the song, after 3 or 5 songs or the phone list playing;
-  while it runs, Add 10 minutes or One more song), car mode (large type, three big buttons,
-  swipe to skip, screen kept awake), private session and **Related** (Qobuz's Explore:
-  YouTube Music's Related tab, songs like it, its artist's, playlists, similar artists).
+  sleep timer (15–90 minutes, end of the song, after 3 or 5 songs or the phone list; while it
+  runs, Add 10 minutes or One more song), car mode (large type, three big buttons, swipe to
+  skip, screen kept awake), private session and **Related** (Qobuz's Explore: YouTube Music's
+  Related tab: songs like it, its artist's, playlists, similar artists).
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s), Shuffle reshuffles the rest, Repeat all
   restarts it. Shuffles spread each artist's songs apart (none back to back unless one artist
   has most of the list). **Smart shuffle** (sparkles beside Shuffle on liked songs and phone
-  playlists, kept): a suggested song after every three (radios of its first three songs, up to
-  30, none in the list); the queue marks them, + adds one, Repeat all skips them.
+  playlists, kept): a suggested song after every three (radios of its first three songs, up
+  to 30, none in the list); the queue marks them, + adds one, Repeat all skips them.
 - **Downloads**, Spotify-style: Download in a song's menu, on album and playlist pages, and in
   Liked songs and phone playlists (the button cancels or removes; rows mark downloaded and
   waiting songs). Library → Downloads shows progress, speed, the queue, why it waits, Cancel
@@ -86,7 +85,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (Settings can turn it off), else YouTube Music's plain text (marked not timed), else
   LRCLIB's; source shown.
 - Spotify-style: the sung line fills in word by word (word stamps if present, else paced) in
-  the upper third, sung lines fade above it, a tap jumps to a line, and expand opens them full
+  the upper third, sung lines fade above it, a tap jumps to a line; expand opens them full
   screen with play, previous and next (screen kept on while playing).
 - **Share lyrics** (also full screen): up to five lines in a row (the sung one first) as a
   card with artwork, title and artist on a dark shade of the artwork's colour.
@@ -108,8 +107,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   playlists (pins first). Settings → Home hides any
   (Show all) or reorders them (Order of sections, Deezer's). It reloads after 30 minutes or a
   sign-in change; signed out, it asks to sign in.
-- **Made for you,** made on the phone from history: On repeat, a mix per top artist, Rediscover,
-  a time-of-day mix (songs played around this hour in 30 days), Forgotten favourites (liked,
+- **Made for you,** made on the phone from history: On repeat, a mix per top artist,
+  Rediscover, a time-of-day mix (songs played around this hour in 30 days), Forgotten favourites (liked,
   unplayed in 30 days, not the 20 liked last, reordered daily), A year ago (to 5 years: this
   month's top songs then), Recently liked (newest 25), Discover (weekly: radios of three top
   songs, none played or liked; long press names them and offers New picks), New finds (first
@@ -119,10 +118,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   grouped results (top result with Play and Radio, songs, albums, playlists, artists, videos)
   and filters.
 - **Album and playlist pages:** artwork, artist link, year, length and your plays, Play,
-  Shuffle and Download, the whole track list (filled in up to 5,000; tap one to play from it;
-  Find from 15 tracks, every word in title, artist or album), the shelves under it, and Save
-  to Library (on the phone only). Its menu anywhere adds Play next and Add to queue for all
-  its songs (up to 500), Add songs to playlist (or a new one named after it), Like all songs.
+  Shuffle and Download, the whole track list (up to 5,000; tap one to play from it; Find from
+  15 tracks, every word in title, artist or album), the shelves under it, and Save to Library
+  (on the phone only). Its menu anywhere: Play next and Add to queue for all its songs (up to
+  500), Add songs to playlist (or a new one named after it), Like all songs.
 - **Artist pages:** photo, bio (tap for all), Shuffle and Mix, top five songs (All: the full
   list), albums, singles, videos, similar artists, your liked songs by them (Download,
   Shuffle, Show all), You play most, plays since, 30-day rank, and Follow (first in Library →
@@ -136,10 +135,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **Liked songs:** length, artist chips (3+ liked songs), search and sort (most or recently
   played too); the sort menu has Select songs (as a playlist's Edit; remove unlikes, Undo),
-  Share song list, Remove duplicates and Not played yet (no play in history or any month, such
-  as Spotify imports).
-- **Continue:** liked songs or a phone playlist played part way shows Continue: <song>
-  under Play until it ends.
+  Share song list, Remove duplicates and Not played yet (no play in history or any month).
+- **Continue:** liked songs or a phone playlist played part way shows Continue: <song> under
+  Play until it ends.
 - **Undo** (above the mini player, 6 s): unliking, hiding, snoozing, removing a
   playlist's songs, deleting a playlist.
 - **Phone playlists:** create, rename, reorder, remove, delete (asks; Library → Recently
@@ -171,35 +169,34 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   unpins, Spotify's). Saved albums sort by title or artist, followed artists by name or
   follow; a played-most artist's long press plays your top songs. **Settings → Library**
   hides Downloads, Your stats, Listen later or Bookmarks (Doppler's).
-- **Plays** are kept 90 days for Recently played, stats, mixes and Resume (History page
-  hidden); Settings → Your library exports them as CSV or clears them, the months and skips
-  (asks first).
+- **Plays** are kept 90 days for Recently played, stats, mixes and Resume (no History page);
+  Settings → Your library exports them as CSV or clears them, the months and skips (asks).
 - **Saved and account lists:** albums and playlists saved here, then the account's; artists
   played most and followed.
 - **Your stats** (7, 30 or 90 days): minutes, plays, streak, artists, a bar per day, the
   listening clock (plays per hour; busiest weekday over 30 or 90 days), top songs and artists
   (Show all; top artist's share; long press: top songs), new artists and songs, albums and the
-  five lists played from most (a phone playlist's row plays it); play, shuffle, save the top 50. **Songs you skip:** left before counting, 3+ times, skip rate; not private sessions.
+  five lists played from most (a phone playlist's row plays it); play, shuffle, save the top
+  50. **Songs you skip:** left before counting 3+ times, skip rate; not private sessions.
   **Your week:** minutes against last week, top song and artist, new artists and songs,
   streak; on Home too. **Months** keep listening past 90 days (plays, minutes, top 50 songs
-  and 20 artists, first song, busiest day; backed up), each with its change and top artist's
-  share, playing it or its top songs. **Your year** adds its months up (minutes, plays, first
-  song, top five songs and artists, biggest month, busiest day, top song month by month), as
-  do earlier years and **All time** (Replay's: every month kept, since when; Year by year:
-  each year's minutes, change, top artist and song). It plays or saves its top songs and
-  shares a card, or one per top-five artist (Wrapped's trading cards). **Milestones:** round
-  numbers of minutes or plays passed, and when. **Share receipt** (period, month or year
-  menu): top ten songs and totals as text (Wrapped's). **Quiz** (toolbar; Spotify's Music
-  Quiz from your plays): top song, artist and album, which of two played more, minutes; each
-  answer shows the fact; share the score or play again.
+  and 20 artists, first song, busiest day; backed up), with change and top artist's share,
+  playing its top or first song. **Your year** adds its months up (minutes, plays, first song,
+  top five songs and artists, biggest month, busiest day, top song month by month), as do
+  earlier years and **All time** (Replay's: every month kept, since when; Year by year: each
+  year's minutes, change, top artist and song). It plays or saves its top songs and shares a
+  card, or one per top-five artist (Wrapped's trading cards). **Milestones:** round numbers of
+  minutes or plays passed, and when. **Share receipt** (period, month or year menu): top ten
+  songs and totals as text (Wrapped's). **Quiz** (toolbar; Spotify's Music Quiz from your
+  plays): top song, artist and album, which of two played more, minutes; each answer shows the
+  fact; share the score or play again.
 - **Import from Spotify** (Library → +): a data export's `YourLibrary.json` and
-  `Playlist…json`, matched on YouTube Music by title and artist into Liked songs and a phone
-  playlist each, in the background (progress, Stop keeping finds, a list of misses).
+  `Playlist…json`, matched by title and artist into Liked songs and a phone playlist each, in the background (progress, Stop keeping finds, a list of misses).
   **Listening history:** `StreamingHistory…json` (or extended `Streaming_History_Audio…json`)
   files fill Stats → Months and Your year before the app (plays of 30 s+, no podcasts; a
   second import replaces its months); each month's top ten songs are found to play.
   **CSV playlists** (same screen): Exportify's, another app's or this app's Export as CSV
-  (Liked songs' sort menu, a playlist's More) each become a playlist named after the file; a
+  (Liked songs' sort menu, a playlist's More) become playlists named after the file; a
   `video_id` column picks that exact song.
 - **Backup** (Settings → Your library): the library as a JSON file in Files or iCloud Drive;
   restoring adds what is missing, removing nothing (older files read). **Automatic backup:** a
@@ -221,8 +218,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Play or pause, Next or Previous song, Set sleep timer. Ones starting music open the app and
   wait for the page; the rest run in the background. **Recognize and play:** a Shortcut
   recipe (`setup.md`) passes Shazam's match to Search and play.
-- **Wake-up alarm** (Settings, experimental, AlarmKit): the phone's alarm sound, once or on
-  chosen weekdays; Play opens the app and plays a phone or smart playlist (Shuffle optional).
+- **Wake-up alarm** (Settings, experimental, AlarmKit): the alarm sound, once or on chosen
+  weekdays; Play opens the app and plays a phone or smart playlist (Shuffle optional).
 - **Icon quick actions:** Search, Resume, Shuffle liked songs, Mix for now.
 - **Control Center and lock-screen controls:** play/pause, next, previous and like, in an
   extension shipped as a second IPA (`…-controls.ipa`; a free app slot, `setup.md`).
@@ -245,7 +242,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Phase 1, core** (built): own screens in a plain style, library on the phone.
 - **Phase 2, extras Akshat picked:** mixes, Spotify import, LRCLIB lyrics, SponsorBlock
   skips, ListenBrainz scrobbling (each approved; what they send: `CLAUDE.md`), stats, App
-  Intents, quick actions, Control Center controls (all built), and an Apple Watch remote (not
+  Intents, quick actions, Control Center controls (built), and an Apple Watch remote (not
   built: `todo.md` section 6).
 - **Phase 3, hardening:** page scripts updated from Akshat's own GitHub without a reinstall,
   checked by a pinned hash (a network request to approve); a scheduled CI check that ads and
@@ -253,12 +250,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Out
 
-- CarPlay: needs an Apple entitlement a free Apple ID cannot get.
-- Downloading in the background or without playing: the web player only streams (Downloads).
-- iCloud sync and push: not open to a free Apple ID.
-- Crossfade: needs two players.
-- Sleep-timer fade and an equalizer: a web page's media volume is fixed, with no audio
-  processing.
-- A like button on the lock screen: iOS shows it only for some players and not reliably.
+- CarPlay, iCloud sync and push: not open to a free Apple ID.
+- Downloading in the background or without playing: the web player only streams.
+- Crossfade (needs two players); sleep-timer fade and an equalizer (a web page's media volume
+  is fixed, with no audio processing).
+- A lock-screen like button: iOS shows it only for some players, unreliably.
 - Playing on another device (Spotify Connect style): the web player cannot hand its session
   over.

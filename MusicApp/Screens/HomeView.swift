@@ -276,8 +276,10 @@ struct HomeView: View {
     /// month before, top artist and song; opens Stats, a long press plays or shares its top songs.
     @ViewBuilder
     private var yourMonth: some View {
-        let months = library.library.listeningMonths()
-        if let month = MonthSummary.recap(in: months, now: Date()) {
+        let now = Date()
+        // Months are only worked out in a month's first week, when the card can show.
+        let months = Calendar.current.component(.day, from: now) <= 7 ? library.library.listeningMonths() : []
+        if let month = MonthSummary.recap(in: months, now: now) {
             let songs = library.library.playable(month.songs.map(\.item).filter { $0.videoId != nil })
             NavigationLink(value: Route.stats) {
                 HStack(spacing: 12) {
