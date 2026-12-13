@@ -51,16 +51,15 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Keep songs played to the end (off by default) keeps those too. Downloads finds, sorts
   (recent, title, artist, album, most or recently played), plays and shuffles; Storage shows
   each list's size and free space and removes downloads unplayed in 90 days; lists show
-  downloaded songs only. With no connection downloads play from the phone, lists play only
-  their downloaded songs and others are dimmed; history, stats, Resume and the lock screen
-  follow. A limit (500 MB to 10 GB, 2 GB default) removes unliked, least recently played songs
+  downloaded songs only. Offline, downloads play from the phone and lists play only their
+  downloaded songs (others dimmed); history, stats, Resume and the lock screen follow. A limit (500 MB to 10 GB, 2 GB default) removes unliked, least recently played songs
   first; Remove download (song menu) and Remove all (Settings).
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
   (reorder, remove, clear with Undo, Sort: shuffle, title, artist, length or reverse; Edit
   picks several to play next or remove; a song's menu removes its artist's), then the rest of
   the phone list or YouTube Music's queue (tap to jump), with lengths and, for a list that
   ends, Ends at (its finish time); Save as playlist. Queued songs and the phone list playing
-  survive the app closing (Resume carries on with them, not the song's radio).
+  survive closing the app (Resume carries on with them, not a radio).
 - **Every song's menu:** its plays here and when last (90 days), play, play next, add to
   queue, start radio, like, add to playlist (New playlist; a checkmark marks playlists that
   have it; tap to take it out), go to album or artist, share (a YouTube Music link) or its QR
@@ -69,11 +68,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Never play this song / Don't play an artist** (song or artist menu): skipped whenever it
   starts (radio, YouTube Music's queue, mixes), left out of lists from the phone, history and
   playlist suggestions; tapping a song directly still plays it once. An artist matches by page or
-  by name among a song's credited artists. Library → Hidden lists both; swipe to unhide.
-  **Snooze for 30 days** skips a song the same way until then. **Don't suggest this song**
-  (Spotify's "less of this"; up to 500) keeps it from Discover, Suggested songs and Smart
-  shuffle but still plays; **Don't suggest <artist>** (Deezer's Manage My Recommendations)
-  does so for an artist's songs. Hidden lists all five.
+  by name among a song's credited artists. **Snooze for 30 days** skips a song the same way
+  until then. **Don't suggest this song** (Spotify's "less of this"; up to 500) or **<artist>**
+  (Deezer's Manage My Recommendations) keeps it from Discover, Suggested songs and Smart
+  shuffle but still plays. Library → Hidden lists all five; swipe to undo.
 - **Plays count after 30 s** (or half of a song shorter than a minute), as Spotify counts
   streams, so skips stay out of history, stats and mixes.
 - **Private session** (player menu): songs played stay out of history, stats, mixes and

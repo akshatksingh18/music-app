@@ -289,8 +289,7 @@ final class LibraryStore {
     func isArtistHidden(_ name: String, id: String?) -> Bool { library.isArtistHidden(name: name, id: id) }
 
     func toggleHiddenArtist(_ name: String, id: String?, thumbnail: URL? = nil) {
-        library.toggleHiddenArtist(name: name, id: id, thumbnail: thumbnail)
-        save()
+        update { $0.toggleHiddenArtist(name: name, id: id, thumbnail: thumbnail) }
     }
 
     /// Adds to Listen later or takes out, saying which.
@@ -300,8 +299,7 @@ final class LibraryStore {
     }
 
     func toggleUnsuggestedArtist(_ name: String, id: String?, thumbnail: URL? = nil) {
-        library.toggleUnsuggestedArtist(name: name, id: id, thumbnail: thumbnail)
-        save()
+        update { $0.toggleUnsuggestedArtist(name: name, id: id, thumbnail: thumbnail) }
     }
 
     func playlist(_ id: UUID, contains videoId: String?) -> Bool { library.playlist(id, contains: videoId) }

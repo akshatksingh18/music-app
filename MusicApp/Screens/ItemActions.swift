@@ -118,8 +118,8 @@ struct ItemActions: View {
         }
     }
 
-    /// Don't play this artist (the song's first credited artist, or the artist itself), and Don't
-    /// suggest it while it plays.
+    /// Don't play this artist (the song's first credited artist, or the artist itself), and, while
+    /// it is not hidden, Don't suggest it.
     @ViewBuilder
     private var hideArtistButton: some View {
         let name = LocalLibrary.mainArtist(of: item)

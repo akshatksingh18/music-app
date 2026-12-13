@@ -70,6 +70,13 @@ struct PrivateSessionBanner: View {
 struct HiddenSongsView: View {
     @Environment(LibraryStore.self) private var library
 
+    /// Takes an artist off Don't suggest (its row's swipe and long press).
+    private func suggestAgain(_ artist: MediaItem) -> some View {
+        Button("Suggest again", systemImage: "hand.thumbsup") {
+            library.toggleUnsuggestedArtist(artist.title, id: artist.browseId)
+        }
+    }
+
     var body: some View {
         let hidden = library.library.hidden
         let artists = library.library.hiddenArtists
@@ -138,17 +145,8 @@ struct HiddenSongsView: View {
                             Artwork(url: artist.thumbnail, size: 44, circle: true)
                             Text(artist.title).lineLimit(1)
                         }
-                        .swipeActions {
-                            Button("Suggest again", systemImage: "hand.thumbsup") {
-                                library.toggleUnsuggestedArtist(artist.title, id: artist.browseId)
-                            }
-                            .tint(Color.appAccent)
-                        }
-                        .contextMenu {
-                            Button("Suggest again", systemImage: "hand.thumbsup") {
-                                library.toggleUnsuggestedArtist(artist.title, id: artist.browseId)
-                            }
-                        }
+                        .swipeActions { suggestAgain(artist).tint(Color.appAccent) }
+                        .contextMenu { suggestAgain(artist) }
                     }
                 } header: {
                     Text("Artists not suggested")
