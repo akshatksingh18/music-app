@@ -31,8 +31,8 @@ extension MusicService {
         return PlaylistSuggestions.pick(from: radios.map(library.library.playable), excluding: exclude, limit: limit)
     }
 
-    /// Don't suggest: marks a song and takes it out of this week's Discover at once.
-    func dontSuggest(_ item: MediaItem) {
+    /// Don't suggest: marks or unmarks a song; a marked one leaves this week's Discover at once.
+    func toggleDontSuggest(_ item: MediaItem) {
         library.toggleUnsuggested(item)
         if library.library.isUnsuggested(item.videoId) {
             discover?.items.removeAll { $0.videoId == item.videoId }

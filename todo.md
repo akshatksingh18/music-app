@@ -119,19 +119,12 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   and MiniPlayer their own files. Rejected: landscape player, Audio Twin, Prompted Playlist,
   Your Year as a Book, Listening Place, Friends playlist, widgets, Spotify's Messages, Jams,
   Mixing and Studio (no visual check, social, AI, location, app slots or no audio access).
-- **Iteration 22 (built, build 56):** benchmarked against Spotify (taste-profile exclusion),
-  Metrolist (hiding Home's most-played lists) and Apple Music. A phone playlist's Keep plays
-  private (no history, stats, mixes or scrobbles for its own songs played from it; copied with
-  Duplicate, shown in the player and its header); Settings → Home hides any of Home's sections
-  (hidden new releases are not requested). Checks: play a private list for over 30 s, then
-  confirm Recently played and ListenBrainz miss it; hide and show each Home section.
-- **Iteration 23 (built, build 57):** benchmarked against Spotify Wrapped 2026 (Listening
-  Receipts) and YouTube Music's Ask Music (AI, not possible here). Share receipt (text) for the
-  stats period, each month and each year; private plays marked on Library rows; Settings → Home
-  Show all. Checks: share each receipt; a private playlist's row says so.
-- **Iteration 24 (clean-up, built, build 58):** one Share receipt link for Stats, months and
-  Your year; Home reads its hidden sections once; docs trimmed back under their limits with
-  room to grow (iterations 7–21 condensed here; the MusicCore code-map row points to its files).
+- **Iterations 22–24 (built, builds 56–58):** benchmarked against Spotify's taste-profile
+  exclusion and Wrapped 2026 Listening Receipts, Metrolist's Home hiding and Apple Music. A
+  playlist's Keep plays private, Settings → Home section hiding, Share receipt (stats period,
+  month, year); clean-up 24 shared the receipt link and trimmed the docs. Checks: a private
+  list's plays miss Recently played and ListenBrainz; hide and show each Home section; share
+  each receipt.
 - **Iteration 25 (built, build 59):** benchmarked against ArchiveTune 14–16 (playlist CSV
   export and import, lyrics Auto/Show), Apple Music iOS 26.2 and 27 and Namida 6 (nothing new
   that works here). CSV playlist import (Exportify, other apps, this app's own; `video_id` picks
@@ -143,7 +136,10 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   (every song's menu, with Undo): left out of Discover (at once), Suggested songs and Smart
   shuffle, still playable; Hidden lists them (Suggest again); merged from backups. Checks: mark
   a Discover song and see it leave; Suggest again from Hidden.
-- **Iteration 27:** clean-up only. **Iteration 28:** next feature batch (refresh section 5 first).
+- **Iteration 27 (clean-up, built, build 61):** one row view for the Hidden page's songs;
+  Don't suggest's toggle named as one; iterations 22–24 condensed here; `features.md` trimmed
+  back under its limit.
+- **Iteration 28:** next feature batch (refresh section 5 first). **Iteration 30:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

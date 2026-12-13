@@ -1,7 +1,8 @@
 import Foundation
 
 /// Never play this song and Don't play this artist: hidden songs and artists are skipped when
-/// they start, left out of lists from the phone, history and suggestions.
+/// they start, left out of lists from the phone, history and suggestions. Don't suggest this
+/// song only keeps a song out of suggestions.
 extension LocalLibrary {
     public func isHidden(_ videoId: String?) -> Bool {
         guard let videoId else { return false }

@@ -114,19 +114,7 @@ struct HiddenSongsView: View {
             }
             Section {
                 ForEach(hidden) { item in
-                    HStack(spacing: 12) {
-                        Artwork(url: item.thumbnail, size: 44, corner: 5)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.title).lineLimit(1)
-                            Text(item.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                    }
-                    .swipeActions {
-                        Button("Unhide", systemImage: "eye") { library.toggleHidden(item) }.tint(Color.appAccent)
-                    }
-                    .contextMenu {
-                        Button("Unhide", systemImage: "eye") { library.toggleHidden(item) }
-                    }
+                    HiddenSongRow(item: item, action: "Unhide", icon: "eye") { library.toggleHidden(item) }
                 }
             } header: {
                 if !hidden.isEmpty, !artists.isEmpty || !snoozed.isEmpty || !unsuggested.isEmpty { Text("Songs") }
@@ -134,19 +122,7 @@ struct HiddenSongsView: View {
             if !unsuggested.isEmpty {
                 Section {
                     ForEach(unsuggested) { item in
-                        HStack(spacing: 12) {
-                            Artwork(url: item.thumbnail, size: 44, corner: 5)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.title).lineLimit(1)
-                                Text(item.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
-                            }
-                        }
-                        .swipeActions {
-                            Button("Suggest again", systemImage: "hand.thumbsup") { library.toggleUnsuggested(item) }.tint(Color.appAccent)
-                        }
-                        .contextMenu {
-                            Button("Suggest again", systemImage: "hand.thumbsup") { library.toggleUnsuggested(item) }
-                        }
+                        HiddenSongRow(item: item, action: "Suggest again", icon: "hand.thumbsup") { library.toggleUnsuggested(item) }
                     }
                 } header: {
                     Text("Not suggested")
@@ -162,5 +138,25 @@ struct HiddenSongsView: View {
             }
         }
         .navigationTitle("Hidden")
+    }
+}
+
+/// A song on the Hidden page, with its one way back (swipe or long press).
+private struct HiddenSongRow: View {
+    let item: MediaItem
+    let action: String
+    let icon: String
+    let perform: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Artwork(url: item.thumbnail, size: 44, corner: 5)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.title).lineLimit(1)
+                Text(item.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+            }
+        }
+        .swipeActions { Button(action, systemImage: icon, action: perform).tint(Color.appAccent) }
+        .contextMenu { Button(action, systemImage: icon, action: perform) }
     }
 }
