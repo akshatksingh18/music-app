@@ -69,6 +69,7 @@ struct HomeView: View {
         switch section {
         case .jumpBackIn: jumpBackIn
         case .speedDial: speedDial
+        case .pickOfTheDay: pickOfTheDay
         case .listenLater: listenLater
         case .recentlyPlayed: recentlyPlayed
         case .yourWeek: yourWeek
@@ -178,6 +179,19 @@ struct HomeView: View {
                 ForEach(songs) { item in
                     ItemCard(item: item, size: 104) { music.play(item, from: "Speed dial") }
                 }
+            }
+        }
+    }
+
+    /// Pick of the day (Marvis Pro's): one liked song a day, ones not played lately first; a
+    /// tap plays it with its radio.
+    @ViewBuilder
+    private var pickOfTheDay: some View {
+        let pick = Mixes.pickOfTheDay(liked: library.library.liked, history: library.library.history, now: Date())
+        if let pick, let song = library.library.playable([pick]).first {
+            SectionHeader("Pick of the day")
+            ItemRow(item: song, note: "One of your liked songs, a new one each day") {
+                music.play(song, from: "Pick of the day")
             }
         }
     }

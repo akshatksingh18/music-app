@@ -99,14 +99,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **Home:** offline, Your downloads first (Play, Shuffle, the latest twelve, See all); then
   Jump back in (six lists played lately, with Liked songs; long press removes one, Undo),
-  Speed dial (YouTube Music's: nine songs gone back to lately, recent plays weighing more; tap
-  plays with radio), Listen later (cards; See all), Recently played, Your week, Your month (My
+  Speed dial (YouTube Music's: nine songs gone back to lately, recent plays weigh more; tap
+  plays with radio), Pick of the day (Marvis Pro's: a liked song a day, ones unplayed for 14
+  days first), Listen later (cards; See all), Recently played, Your week, Your month (My
   Deezer Month's: in a month's first week, last month's minutes, top artist and song; long
   press plays or shares), Made for you, New from artists you follow (about a year of albums
-  and singles), the account's shelves (song lists as rows, the rest as cards) and Your
-  playlists (pins first). Settings → Home hides any (Show all) or reorders them (Order of
-  sections, Deezer's). It reloads after 30 minutes or a sign-in change; signed out, asks to
-  sign in.
+  and singles), the account's shelves (song lists as rows, else cards) and Your playlists
+  (pins first). Settings → Home hides any (Show all) or reorders them (Order of sections,
+  Deezer's). It reloads after 30 minutes or a sign-in change; signed out, asks to sign in.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist,
   Rediscover, a time-of-day mix (songs played around this hour in 30 days), Forgotten
   favourites (liked, unplayed in 30 days, not the 20 liked last, reordered daily), A year ago
