@@ -35,7 +35,7 @@ struct MiniPlayer: View {
             .accessibilityHint("Opens the player")
             .accessibilityAction { screens.showPlayer = true }
             .accessibilityAction(named: "Previous song") { player.control(.previous) }
-            .accessibilityAction(named: "Next song") { player.control(.next) }
+            .accessibilityAction(named: "Next song") { music.skipToNext() }
             Spacer(minLength: 0)
             Button(state.isPlaying ? "Pause" : "Play", systemImage: state.isPlaying ? "pause.fill" : "play.fill") {
                 if resume != nil {
@@ -45,7 +45,7 @@ struct MiniPlayer: View {
                 }
             }
             .font(.title3)
-            Button("Next", systemImage: "forward.fill") { player.control(.next) }
+            Button("Next", systemImage: "forward.fill") { music.skipToNext() }
                 .font(.body)
         }
         .labelStyle(.iconOnly)
@@ -63,7 +63,7 @@ struct MiniPlayer: View {
             DragGesture(minimumDistance: 30).onEnded { drag in
                 guard resume == nil, abs(drag.translation.width) > 60,
                       abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
-                player.control(drag.translation.width < 0 ? .next : .previous)
+                if drag.translation.width < 0 { music.skipToNext() } else { player.control(.previous) }
                 swipes += 1
             }
         )

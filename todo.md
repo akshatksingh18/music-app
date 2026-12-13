@@ -138,23 +138,23 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Add songs I like here too, Remove from Jump back in. Checks: All time lists each year; 1.25×
   sounds higher; New picks gives other songs; Ends at matches; sort, then Undo; a liked song
   joins the playlist; Remove, then Undo.
-- **Iterations 55–94 (built, builds 92–131):** benchmarked against Deezer, Amazon Music,
+- **Iterations 55–95 (built, builds 92–132):** benchmarked against Deezer, Amazon Music,
   SoundCloud, Tripod, Castro, Apple Music, Spotify, Pocket Casts, Tidal, Doppler, Symfonium,
   Plexamp, Qobuz and YouTube Music. Don't suggest <artist>, Listen later, song notes, play a
   folder, Like songs you add to playlists, Move to top or bottom, Settings → Library, busiest
   day, top song month by month, Played from most, artist cards, artwork-tinted pages, artist
   bio, Recently deleted, 20 pins with Edit pins, listening quiz, Related, radio tuning, Home
   order, Speed dial, Your month, Remember searches, Grow Discover, Pick of the day, M3U
-  import, a second queue. Checks: a marked artist leaves Discover; Listen later clears once
-  played; Note shares; long press a folder → Shuffle; an added song is liked; Move to top,
-  then Undo; hide Bookmarks; Months shows busiest days; Your year charts its top song; a
-  playlist played from shows in Your stats; share an artist card; an album page is tinted; an
-  artist's bio opens; delete a playlist, then Restore; reorder pins; take the quiz; open
+  import, a second queue, Undo a skip. Checks: a marked artist leaves Discover; Listen later
+  clears once played; Note shares; long press a folder → Shuffle; an added song is liked; Move
+  to top, then Undo; hide Bookmarks; Months shows busiest days; Your year charts its top song;
+  a playlist played from shows in Your stats; share an artist card; an album page is tinted;
+  an artist's bio opens; delete a playlist, then Restore; reorder pins; take the quiz; open
   Related; tune a radio to Deep cuts; move Made for you to Home's top; Speed dial leads with
   this week's songs; Your month shows on the 1st; Remember searches off keeps no recent; Grow
   Discover names its song first; Pick of the day stays all day; an .m3u8 file imports; set a
-  queue aside, queue others, switch back. Clean-ups every third from 66 to 93 (builds
-  103–130), the last staged. **95:** feature; 96 clean-up.
+  queue aside, queue others, switch back; skip midway, Undo, it carries on there. Clean-ups
+  every third from 66 to 93 (builds 103–130), the last staged. **96:** clean-up; 97 feature.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

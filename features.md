@@ -140,8 +140,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Share song list, Remove duplicates and Not played yet (no play in history or months).
 - **Continue:** liked songs or a phone playlist played part way shows Continue: <song> under
   Play until it ends.
-- **Undo** (above the mini player, 6 s): unliking, hiding, snoozing, removing a playlist's
-  songs, deleting a playlist.
+- **Undo** (above the mini player or atop the player, 6 s): unliking, hiding, snoozing,
+  removing a playlist's songs, deleting a playlist, and Next 10 s+ into a song not near its
+  end (Overcast's: back to it, where it was).
 - **Phone playlists:** create, rename, reorder, remove, delete (asks; Library → Recently
   deleted restores it for 30 days, Spotify's, without its downloads), pin, sort in Library
   (your order, recently played or changed, name; kept; or downloaded only), duplicate, a

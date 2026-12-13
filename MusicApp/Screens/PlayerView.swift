@@ -46,6 +46,8 @@ struct PlayerView: View {
         .padding(.horizontal, 24)
         .padding(.bottom, 12)
         .background(Color.black.ignoresSafeArea())
+        // The app's notices (Undo a skip, a like) sit under this sheet; at the top, clear of the controls.
+        .overlay(alignment: .top) { UndoToast().padding(.top, 52) }
         .sheet(isPresented: $screens.showQueue) { QueueView() }
         .sheet(isPresented: $screens.showRelated) { RelatedView(item: nowPlaying) }
         .fullScreenCover(isPresented: $carMode) { CarModeView() }
@@ -270,7 +272,7 @@ struct PlayerView: View {
             .font(.system(size: 68))
             .foregroundStyle(Color.appAccent)
             Spacer()
-            Button("Next", systemImage: "forward.fill") { player.control(.next) }
+            Button("Next", systemImage: "forward.fill") { music.skipToNext() }
                 .font(.title)
             Spacer()
             Button("Repeat", systemImage: state.repeatMode == "one" ? "repeat.1" : "repeat") { player.command("repeat") }
