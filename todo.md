@@ -154,7 +154,9 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   artist, see its songs leave while it still plays from search; add an album and a song to
   Listen later, see them on Home, play the song, see it leave; swipe right → Note, see it under
   the song and in Share song list. Clean-up 60 (build 97) condensed `features.md`.
-  **Iteration 61:** next feature batch; **63:** clean-up only.
+- **Iteration 61 (build 98):** benchmarked against Pocket Casts, Spotify, Symfonium and
+  Poweramp. Play, Shuffle and Download a folder. Checks: long press a folder → Shuffle plays
+  its playlists' songs. **62:** next; **63:** clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

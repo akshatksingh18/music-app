@@ -60,6 +60,15 @@ extension MusicService {
         return true
     }
 
+    /// Plays all of a folder's songs as one list (`songs(inFolder:)`); false when there are none.
+    @discardableResult
+    func playFolder(_ name: String, shuffled: Bool) -> Bool {
+        let songs = library.library.playable(library.library.songs(inFolder: name))
+        guard !songs.isEmpty else { return false }
+        if shuffled { shuffle(list: songs, name: name) } else { play(list: songs, startingAt: 0, name: name) }
+        return true
+    }
+
     /// Plays a bookmarked song from its moment, with the song's radio after it.
     func play(bookmark: Bookmark) {
         guard let videoId = bookmark.item.videoId else { return }

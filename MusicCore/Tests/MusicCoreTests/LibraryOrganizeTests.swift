@@ -40,6 +40,23 @@ final class LibraryOrganizeTests: XCTestCase {
         XCTAssertNil(try JSONDecoder().decode(LocalPlaylist.self, from: Data(old.utf8)).folder)
     }
 
+    /// Playing a folder: its playlists' songs in your order, each once, none from a private
+    /// playlist or another folder.
+    func testFolderSongsPlayAsOneList() {
+        var library = LocalLibrary()
+        let date = Date(timeIntervalSince1970: 1)
+        library.playlists = [
+            LocalPlaylist(name: "Run", items: [song("a", "A"), song("b", "B")], updated: date),
+            LocalPlaylist(name: "Gym", items: [song("b", "B"), song("c", "C"), album("MPREb_x", "X", subtitle: "")], updated: date),
+            LocalPlaylist(name: "Night", items: [song("d", "D")], updated: date),
+            LocalPlaylist(name: "Other", items: [song("e", "E")], updated: date),
+        ]
+        for index in 0..<3 { library.move(playlist: library.playlists[index].id, toFolder: "Workout") }
+        library.setPlaysPrivate(true, ofPlaylist: library.playlists[2].id)
+        XCTAssertEqual(library.songs(inFolder: "Workout").compactMap { $0.videoId }, ["a", "b", "c"])
+        XCTAssertTrue(library.songs(inFolder: "Nothing").isEmpty)
+    }
+
     func testSixPinsAtMostAndNoSongs() {
         var library = LocalLibrary()
         library.togglePinned(song("s1", "A song"))

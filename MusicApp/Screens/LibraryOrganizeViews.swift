@@ -95,6 +95,7 @@ struct PhonePlaylistRow: View {
 struct FolderRow: View {
     let name: String
     let count: Int
+    @Environment(MusicService.self) private var music
 
     var body: some View {
         NavigationLink(value: Route.folder(name)) {
@@ -103,10 +104,16 @@ struct FolderRow: View {
             }
         }
         .buttonStyle(.plain)
+        // Pocket Casts' folder menus: play the folder's songs without opening it.
+        .contextMenu {
+            Button("Play", systemImage: "play.fill") { music.playFolder(name, shuffled: false) }
+            Button("Shuffle", systemImage: "shuffle") { music.playFolder(name, shuffled: true) }
+        }
     }
 }
 
-/// The playlists in one folder; rename or remove the folder (its playlists stay).
+/// The playlists in one folder, with Play, Shuffle and Download for all their songs; rename or
+/// remove the folder (its playlists stay).
 struct PlaylistFolderView: View {
     @Environment(LibraryStore.self) private var library
     @Environment(\.dismiss) private var dismiss
@@ -121,8 +128,12 @@ struct PlaylistFolderView: View {
 
     var body: some View {
         let playlists = library.library.orderedPlaylists(by: playlistOrder).filter { $0.folder == name }
+        let songs = library.library.songs(inFolder: name)
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                if !songs.isEmpty {
+                    PlayShuffleButtons(list: songs, name: name).padding(.vertical, 12)
+                }
                 ForEach(playlists) { PhonePlaylistRow(playlist: $0) }
             }
             .padding(.horizontal, 16)

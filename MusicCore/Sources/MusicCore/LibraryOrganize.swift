@@ -66,6 +66,16 @@ extension LocalLibrary {
         for index in playlists.indices where playlists[index].folder == old { playlists[index].folder = name }
     }
 
+    /// A folder's songs as one list (Spotify plays a folder whole): its playlists in your order,
+    /// each song once, leaving out playlists that keep their plays private.
+    public func songs(inFolder name: String) -> [MediaItem] {
+        var seen = Set<String>()
+        return orderedPlaylists(by: .custom)
+            .filter { $0.folder == name && !$0.playsPrivate }
+            .flatMap { $0.items }
+            .filter { item in item.isTrack && (item.videoId.map { seen.insert($0).inserted } ?? false) }
+    }
+
     /// Removes a folder; its playlists stay, out of any folder.
     public mutating func removeFolder(_ name: String) {
         for index in playlists.indices where playlists[index].folder == name { playlists[index].folder = nil }

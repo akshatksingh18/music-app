@@ -161,9 +161,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   started; swipe removes; Play the songs; in backups.
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
   lately), playlists and folders, saved albums and followed artists; a playlist's long press
-  files it in a folder (rename or remove it; its playlists stay); up to six albums, playlists
-  or artists pin as cards at the top (Pin to Library); saved albums sort by title or artist,
-  followed artists by name or follow; a played-most artist's long press plays your top songs.
+  files it in a folder (rename or remove it; its playlists stay; Play, Shuffle or Download
+  its songs as one list, also on a long press, private playlists left out); up to six albums,
+  playlists or artists pin as cards at the top (Pin to Library); saved albums sort by title or
+  artist, followed artists by name or follow; a played-most artist's long press plays your top songs.
 - **Plays** are kept 90 days for Recently played, stats, mixes and Resume (History page
   hidden); Settings → Your library → Export listening history shares them as CSV; Clear
   listening history clears them, the months and skips (asks first).
@@ -228,8 +229,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   player with previous and next as actions, the artwork offers Like, and unplayable songs say why.
 - Notices for no connection (the page reloads when it returns) and for "YouTube Music did
   not load" with Try again.
-- **Settings:** account, the page (to sign in), ad removal, keep-alive and lock-screen
-  switches, non-music skips, Offline, library backup, Scrobbling, Home, LRCLIB, Tests and log.
+- **Settings:** account and sign-in page, ad removal, keep-alive, lock screen, non-music
+  skips, Offline, backup, Scrobbling, Home, LRCLIB, Tests and log.
 - **Tests panel:** counters (songs, ads and how they ended, background play, keep-alive,
   resumes, unmute fixes, watchdog presses, page reloads, lock-screen presses), switches for ad
   removal, own lock-screen controls and keep-alive, and a log kept on the phone.
