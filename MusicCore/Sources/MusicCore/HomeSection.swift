@@ -1,11 +1,9 @@
 import Foundation
 
 /// Home's own sections, each of which Akshat can hide in Settings (Metrolist lets its most-played
-/// playlists be hidden). Kept as a comma-separated list of the hidden ones' raw values.
+/// playlists be hidden); stored as `HideableSection` describes.
 public enum HomeSection: String, CaseIterable, HideableSection, Sendable {
     case jumpBackIn, listenLater, recentlyPlayed, yourWeek, madeForYou, newReleases, accountShelves, yourPlaylists
-
-    public var id: String { rawValue }
 
     public var title: String {
         switch self {

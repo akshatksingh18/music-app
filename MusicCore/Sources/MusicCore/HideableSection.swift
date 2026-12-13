@@ -7,6 +7,8 @@ public protocol HideableSection: CaseIterable, Hashable, Identifiable, RawRepres
 }
 
 extension HideableSection {
+    public var id: String { rawValue }
+
     /// The hidden sections in a stored list; unknown names (from a later version) are ignored.
     public static func hidden(in stored: String) -> Set<Self> {
         Set(stored.split(separator: ",").compactMap { Self(rawValue: String($0)) })
@@ -24,8 +26,6 @@ extension HideableSection {
 /// customization). Liked songs, playlists and Hidden always show.
 public enum LibraryShortcut: String, CaseIterable, HideableSection, Sendable {
     case downloads, stats, listenLater, bookmarks
-
-    public var id: String { rawValue }
 
     public var title: String {
         switch self {

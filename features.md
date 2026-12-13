@@ -63,16 +63,16 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   survive closing the app (Resume carries on with them, not a radio).
 - **Every song's menu:** its plays here and when last (90 days), play, play next, add to
   queue, start radio, like, add to playlist (New playlist; a checkmark marks playlists that
-  have it; tap to take it out), go to album or artist, share a YouTube Music link or its QR
-  code (made on the phone), Never play, Snooze, Don't suggest and Don't play its
-  artist. Swipe right on a playlist or queue song: Play next or Add to queue.
+  have it, tap to take it out), go to album or artist, share a YouTube Music link or a QR code
+  (made on the phone), Never play, Snooze, Don't suggest and Don't play its artist. Swipe
+  right on a playlist or queue song: Play next or Add to queue.
 - **Never play this song / Don't play an artist** (song or artist menu): skipped whenever it
-  starts (radio, YouTube Music's queue, mixes), left out of lists from the phone, history and
-  playlist suggestions; tapping a song directly still plays it once. An artist matches by page or
-  by name among a song's credited artists. **Snooze for 30 days** skips a song the same way
-  until then. **Don't suggest this song** (Spotify's "less of this"; up to 500) or **<artist>**
-  (Deezer's Manage My Recommendations) keeps it from Discover, Suggested songs and Smart
-  shuffle but still plays. Library → Hidden lists all five; swipe to undo.
+  starts (radio, YouTube Music's queue, mixes) and left out of phone lists, history and
+  playlist suggestions; a direct tap still plays it once. An artist matches by page or by name
+  among a song's credited artists. **Snooze for 30 days** skips a song likewise until then.
+  **Don't suggest this song** (Spotify's "less of this"; up to 500) or **<artist>** (Deezer's
+  Manage My Recommendations) keeps it from Discover, Suggested songs and Smart shuffle; it
+  still plays. Library → Hidden lists all five; swipe to undo.
 - **Plays count after 30 s** (or half of a song shorter than a minute), as Spotify counts
   streams, so skips stay out of history, stats and mixes.
 - **Private session** (player menu): songs played stay out of history, stats, mixes and
@@ -176,17 +176,17 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Your stats:** minutes, plays, streak, artists, a bar per day, the listening clock (plays
   per hour; busiest weekday over 30 or 90 days), top songs and artists (Show all; top artist's
   share; long press: top songs), new artists and songs, albums for 7, 30 or 90 days (play,
-  shuffle or save the top 50), **Songs you skip** (left before counting, 3+ times, with the
-  skip rate; not in private sessions), and Your week (minutes against last week, top song and
-  artist, new artists and songs, streak; also a Home row). **Months** keep listening past the
-  90 days (plays, minutes, top 50 songs, top 20 artists, first song; in backups), with each
-  month's change and top artist's share, playing it or its top songs. **Your year** adds its
-  months up (minutes, plays, first song, top five songs and artists, biggest month), or earlier
-  years or **All time** (Replay's: every month kept, since when; Year by year: each year's
-  minutes, change, top artist and song); it plays or saves its top songs and shares a card.
-  **Milestones:** round numbers passed (minutes, an artist's or song's plays) and the
-  month (a song's plays it). **Share receipt** (period, month or year menu): top ten songs
-  with plays, then totals, as text (Wrapped's Listening Receipts).
+  shuffle or save the top 50), **Songs you skip** (left before counting, 3+ times, skip rate;
+  not private sessions), and Your week (minutes against last week, top song and artist, new
+  artists and songs, streak; also on Home). **Months** keep listening past 90 days (plays,
+  minutes, top 50 songs, top 20 artists, first song; backed up), with each month's change and
+  top artist's share, playing it or its top songs. **Your year** adds its months up (minutes,
+  plays, first song, top five songs and artists, biggest month), or earlier years or **All
+  time** (Replay's: every month kept, since when; Year by year: each year's minutes, change,
+  top artist and song); it plays or saves its top songs and shares a card. **Milestones:**
+  round numbers passed (minutes, an artist's or song's plays) and the month (a song's plays
+  it). **Share receipt** (period, month or year menu): top ten songs with plays, then totals,
+  as text (Wrapped's Listening Receipts).
 - **Import from Spotify** (Library → +): a data export's `YourLibrary.json` and
   `Playlist…json`; songs are matched on YouTube Music by title and artist into Liked songs and
   a phone playlist each. It runs on after the screen closes, shows progress, can stop (keeping
@@ -204,33 +204,33 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **ListenBrainz** (Settings → Scrobbling, off until a user token is connected): a song counts
   once half of it, or 4 minutes, has played (over 30 s), downloads included; it sends title,
-  artist, album, length, start time and the YouTube Music link, plus Playing now. Not for
-  private plays or hidden songs. Listens wait on the phone (up to 1,000) when there is no
-  connection and go when the app comes back; Disconnect forgets the token and the waiting ones.
+  artist, album, length, start time and the YouTube Music link, plus Playing now; not private
+  plays or hidden songs. Offline, listens wait on the phone (up to 1,000) and go when the app
+  comes back; Disconnect forgets the token and the waiting ones.
 
 ## Siri, Shortcuts and controls
 
 - **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (smart too), Play
   a mix, Play my top songs (30 days, month, year, all time), Play my <artist> songs (50 most
   liked artists), Play my downloads (offline too), Resume, Search and play, Like this song,
-  Play or pause, Next or Previous song, Set sleep timer. Those starting music open the
-  app and wait for the page; the rest work in the background. **Recognize and
-  play:** a Shortcut recipe (`setup.md`) passes Shazam's match to Search and play.
+  Play or pause, Next or Previous song, Set sleep timer. Those starting music open the app
+  and wait for the page; the rest work in the background. **Recognize and play:** a Shortcut
+  recipe (`setup.md`) passes Shazam's match to Search and play.
 - **Wake-up alarm** (Settings, experimental, AlarmKit): rings with the phone's alarm sound,
   once or on chosen weekdays; Play opens the app and plays a phone or smart playlist
   (Shuffle optional).
 - **Icon quick actions:** Search, Resume, Shuffle liked songs, Mix for now.
 - **Control Center and lock-screen controls:** play/pause, next, previous and like, in a small
-  extension shipped as a second IPA (`…-controls.ipa`), since it needs a free app slot
-  (`setup.md`); the plain IPA has everything else.
+  extension in a second IPA (`…-controls.ipa`; it needs a free app slot, `setup.md`); the plain
+  IPA has everything else.
 
 ## Status and tests
 
 - **VoiceOver:** every control has a spoken name (menus, sort, timers, repeat and lyrics state,
-  the scrubber's position), covers and decorative icons are skipped, the mini player opens the
-  player with previous and next as actions, the artwork offers Like, and unplayable songs say why.
-- Notices for no connection (the page reloads when it returns) and for "YouTube Music did
-  not load" with Try again.
+  scrubber position); covers and decorative icons are skipped; the mini player opens the player
+  (previous and next as actions); the artwork offers Like; unplayable songs say why.
+- Notices for no connection (the page reloads on its return) and "YouTube Music did not load"
+  (Try again).
 - **Settings:** account and sign-in page, ad removal, keep-alive, lock screen, non-music
   skips, Offline, backup, Scrobbling, Home, Library, LRCLIB, Tests and log.
 - **Tests panel:** counters (songs, ads and how they ended, background play, keep-alive,
@@ -254,7 +254,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Out
 
 - CarPlay: needs an Apple entitlement a free Apple ID cannot get.
-- Downloading in the background or without playing: the web player streams only, so each
+- Downloading in the background or without playing: the web player only streams, so each
   download is a muted, sped-up play on a hidden page while the app is open.
 - iCloud sync and push: not open to a free Apple ID.
 - Crossfade: needs two players.
