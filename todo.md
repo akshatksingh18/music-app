@@ -146,7 +146,13 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   clients; always-on lyrics). Smart playlist rules: Title contains, Downloaded only; full
   screen lyrics keep the screen on while a song plays. Checks: a smart playlist of downloaded
   songs with "love" in the title; full-screen lyrics stay lit for a whole song.
-- **Iteration 38:** next feature batch (refresh section 5 first). **Iteration 39:** clean-up only.
+- **Iteration 38 (built, build 74):** benchmarked against Apple Music wish lists (continuity,
+  duplicates, thumbs down, artist blocking and play counts: here or not possible; Spotify-style
+  share codes) and Spotify's library sort and filters (custom order and downloaded filter are
+  here). QR codes for songs, lists and artists (menu → QR code, made on the phone); Share from
+  a moment (player menu, bookmarks). Checks: scan a song's QR code with another phone; share a
+  bookmark and open it at its time.
+- **Iteration 39:** clean-up only. **Iteration 40:** next feature batch.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

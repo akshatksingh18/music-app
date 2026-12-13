@@ -133,6 +133,9 @@ struct PlayerView: View {
                     Button("Bookmark \(formatTime(player.state.position))", systemImage: "bookmark") {
                         library.addBookmark(item, at: player.state.position)
                     }
+                    if let link = item.shareLink(at: player.state.position) {
+                        ShareLink(item: link) { Label("Share from \(formatTime(player.state.position))", systemImage: "square.and.arrow.up") }
+                    }
                 }
                 sleepMenu
                 Menu("Speed: \(PlaybackSpeed.label(player.speed))", systemImage: "gauge.with.dots.needle.67percent") {

@@ -109,6 +109,7 @@ struct ItemActions: View {
         }
         if let link = item.shareLink {
             ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }
+            Button("QR code", systemImage: "qrcode") { screens.open(.qrCode(item)) }
         }
     }
 
@@ -128,15 +129,6 @@ struct ItemActions: View {
     }
 }
 
-extension MediaItem {
-    /// The YouTube Music address of the song, list or artist, for sharing.
-    var shareLink: URL? {
-        if isTrack, let videoId { return URL(string: "https://music.youtube.com/watch?v=\(videoId)") }
-        if let playlistId, !playlistId.hasPrefix("RD") { return URL(string: "https://music.youtube.com/playlist?list=\(playlistId)") }
-        if let browseId { return URL(string: "https://music.youtube.com/browse/\(browseId)") }
-        return nil
-    }
-}
 
 /// A whole album's or playlist's songs: into the queue, into a playlist, or liked.
 private struct ListActions: View {

@@ -61,7 +61,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   survive the app closing (Resume carries on with them, not the song's radio).
 - **Every song's menu:** its plays here and when last (90 days), play, play next, add to
   queue, start radio, like, add to playlist (New playlist; a checkmark marks playlists that have
-  it; tap to take it out), go to album or artist, share (a YouTube Music link), Never play, Snooze,
+  it; tap to take it out), go to album or artist, share (a YouTube Music link) or its QR code (made on the phone, shareable), Never play, Snooze,
   Don't suggest and Don't play its artist. Swipe right on a playlist or queue song: Play next or
   Add to queue.
 - **Never play this song / Don't play an artist** (song or artist menu): skipped whenever it
@@ -150,7 +150,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   rules, Save as playlist, Delete; long press plays; in search, Siri and backups.
 - **Bookmarks** (Pocket Casts'): the player's menu bookmarks the moment a song is at (one
   within 5 s replaces it; 200 kept); Library → Bookmarks plays each from there, swipe deletes
-  with Undo; a song's menu plays from its bookmarks; in backups. Smart playlists duplicate.
+  with Undo, a long press shares a link from the moment; a song's menu plays from its
+  bookmarks; in backups. The player's menu shares a link from now. Smart playlists duplicate.
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
   lately), playlists and folders, saved albums and followed artists; a playlist's long press
   files it in a folder (rename or remove it; its playlists stay); up to six albums, playlists
