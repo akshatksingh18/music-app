@@ -436,6 +436,16 @@ final class LibraryStore {
         save()
     }
 
+    /// Takes a list out of Jump back in, with Undo.
+    func forgetList(_ item: MediaItem) {
+        guard let index = library.forgetList(item) else { return }
+        save()
+        notify("Removed \(item.title) from Jump back in") { [weak self] in
+            self?.library.restoreList(item, at: index)
+            self?.save()
+        }
+    }
+
     /// The whole library as a backup file's contents.
     func backupData() throws -> Data {
         try LibraryBackup(library: library, exportedAt: Date()).encoded()

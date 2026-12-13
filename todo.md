@@ -106,11 +106,9 @@ Akshat's standing loop: batches of 5–8, every third iteration clean-up only (n
 each benchmarked against leading music apps. This section is the roadmap. Each build is tested
 in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch ends.
 
-- **Iterations 1–6 (built, builds 34–39):** benchmarked against Spotify's 2026 folders, queue
-  picking, bulk editing and Mix playlists, Apple Music's pins and play counts, Replay and
-  Wrapped, and Metrolist's speed; all of it is in `features.md`. Clean-ups (3, 6) shared the
-  icon tile, Save as playlist, song find and sort and the is-by-artist check, and split
-  `ItemActions`, `+Shortcuts` and `UpNext` into their own files.
+- **Iterations 1–6 (built, builds 34–39):** benchmarked against Spotify, Apple Music and
+  Metrolist (folders, queue picking, bulk editing, pins, play counts, Replay, speed); all in
+  `features.md`. Clean-ups split `ItemActions`, `+Shortcuts` and `UpNext` out.
 - **Iterations 7–21 (built, builds 40–54):** history CSV export, Recently played sorts, month
   changes and first songs, Your week on Home, bulk picking, Downloads sorts, Discover, Recently
   liked and New finds mixes, queue Undo, artist ranks, Sound Status and Time Machine, playlist
@@ -154,10 +152,10 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Pocket Casts, Apple Podcasts and Qobuz. The queue's Ends at (phone lists) and Sort menu
   (shuffle, title, artist, length, reverse; Undo). Checks: Ends at matches when the list ends;
   sort each way, then Undo.
-- **Iteration 52 (build 89):** benchmarked against Spotify's Save locations test, Apple Music in
-  iOS 27.2, YouTube Music, Metrolist, SimpMusic and Marvis Pro. A phone playlist's More → Add
-  songs I like here too. Checks: like a song, find it there; unliking leaves it.
-  **Iteration 53:** next feature. **Iteration 54:** clean-up only.
+- **Iterations 52–53 (built, builds 89–90):** benchmarked against Spotify (Save locations,
+  Home feed controls), Apple Music in iOS 27.2, YouTube Music, Plexamp, Tidal and Marvis Pro.
+  A playlist's Add songs I like here too; Remove from Jump back in. Checks: like a song, find
+  it there; long press a Jump back in tile, Remove, then Undo. **Iteration 54:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

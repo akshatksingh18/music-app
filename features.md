@@ -102,7 +102,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Finding music
 
 - **Home:** offline, Your downloads comes first (Play, Shuffle, the latest twelve, See all);
-  then Jump back in (up to six lists played lately, with Liked songs), Recently played, Your
+  then Jump back in (six lists played lately, with Liked songs; long press removes one, with
+  Undo, as Spotify's Remove from Recents), Recently played, Your
   week, Made for you, New from artists you follow (about a year of albums and singles), the
   account's YouTube Music shelves (song lists as rows, the rest as cards) and Your playlists
   (pins first). Settings → Home hides any (Show all). It reloads after 30 minutes or a sign-in

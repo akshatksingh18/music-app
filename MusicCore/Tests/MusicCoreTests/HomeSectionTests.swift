@@ -15,4 +15,25 @@ final class HomeSectionTests: XCTestCase {
         XCTAssertEqual(HomeSection.hidden(in: "madeForYou,someLaterSection,"), [.madeForYou])
         XCTAssertTrue(HomeSection.hidden(in: "").isEmpty)
     }
+
+    /// Jump back in: a removed list leaves, Undo puts it back at its place, and Undo after the
+    /// list was played again keeps it once.
+    func testRemovingFromJumpBackIn() throws {
+        let album = MediaItem(kind: .album, title: "Blue", artist: "Amy", browseId: "MPREb_1")
+        let mix = MediaItem(kind: .playlist, title: "Mix", artist: "", browseId: "VLRD1")
+        let other = MediaItem(kind: .album, title: "Red", artist: "Bea", browseId: "MPREb_2")
+        var library = LocalLibrary()
+        for item in [other, mix, album] { library.noteList(item) }
+        XCTAssertEqual(library.jumpBackIn.map { $0.title }, ["Blue", "Mix", "Red"])
+        let index = try XCTUnwrap(library.forgetList(mix))
+        XCTAssertEqual(index, 1)
+        XCTAssertEqual(library.jumpBackIn.map { $0.title }, ["Blue", "Red"])
+        XCTAssertNil(library.forgetList(mix), "already gone")
+        library.restoreList(mix, at: index)
+        XCTAssertEqual(library.jumpBackIn.map { $0.title }, ["Blue", "Mix", "Red"])
+        library.forgetList(mix)
+        library.noteList(mix)
+        library.restoreList(mix, at: index)
+        XCTAssertEqual(library.jumpBackIn.map { $0.title }, ["Mix", "Blue", "Red"], "played again: kept once")
+    }
 }

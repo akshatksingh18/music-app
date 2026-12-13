@@ -138,6 +138,23 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         if recentLists.count > Self.recentListLimit { recentLists.removeLast(recentLists.count - Self.recentListLimit) }
     }
 
+    /// Takes a list out of Jump back in (Spotify's Remove from Recents); its place, for Undo.
+    @discardableResult
+    public mutating func forgetList(_ item: MediaItem) -> Int? {
+        let key = Self.listKey(item)
+        guard let index = recentLists.firstIndex(where: { Self.listKey($0) == key }) else { return nil }
+        recentLists.remove(at: index)
+        return index
+    }
+
+    /// Puts a forgotten list back at its place (Undo), unless it was played again meanwhile.
+    public mutating func restoreList(_ item: MediaItem, at index: Int) {
+        let key = Self.listKey(item)
+        guard !recentLists.contains(where: { Self.listKey($0) == key }) else { return }
+        recentLists.insert(item, at: Swift.min(Swift.max(index, 0), recentLists.count))
+        if recentLists.count > Self.recentListLimit { recentLists.removeLast(recentLists.count - Self.recentListLimit) }
+    }
+
     /// Lists played lately that still exist (a deleted phone playlist drops out).
     public var jumpBackIn: [MediaItem] {
         recentLists.filter { item in

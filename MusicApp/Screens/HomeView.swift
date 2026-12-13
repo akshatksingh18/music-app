@@ -141,6 +141,13 @@ struct HomeView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        if item.browseId != LocalLibrary.likedListId {
+                            Button("Remove from Jump back in", systemImage: "minus.circle", role: .destructive) {
+                                library.forgetList(item)
+                            }
+                        }
+                    }
                 }
             }
             .padding(.top, 14)
