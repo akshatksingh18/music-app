@@ -147,15 +147,15 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Discover's New picks, the queue's Ends at and Sort, Add songs I like here too, Remove from
   Jump back in. Checks: All time lists each year; 1.25× sounds higher; New picks gives other
   songs; Ends at matches; sort, then Undo; a liked song joins the playlist; Remove, then Undo.
-- **Iterations 55–71 (built, builds 92–108):** benchmarked against Deezer, Amazon Music,
+- **Iterations 55–72 (built, builds 92–109):** benchmarked against Deezer, Amazon Music,
   SoundCloud, Tripod, Castro, Apple Music, Spotify, Pocket Casts, Tidal, Doppler, Symfonium,
   Plexamp and YouTube Music. Don't suggest <artist>, Listen later, song notes, play a folder,
   Like songs you add to playlists, Move to top or bottom, Settings → Library, busiest day,
-  top song month by month, Played from most (Wrapped's Top Playlists), artist cards. Checks: a marked artist leaves Discover; Listen later clears once
-  played; Note shares; long press a folder → Shuffle; an added song is liked; Move to top,
-  then Undo; hide Bookmarks; Months shows busiest days; Your year charts its top song;
-  a phone playlist played from shows in Your stats; share an artist card.
-  Clean-ups 66 and 69 (builds 103, 106). **72:** clean-up.
+  top song month by month, Played from most, artist cards. Checks: a marked artist leaves
+  Discover; Listen later clears once played; Note shares; long press a folder → Shuffle; an
+  added song is liked; Move to top, then Undo; hide Bookmarks; Months shows busiest days;
+  Your year charts its top song; a playlist played from shows in Your stats; share an artist
+  card. Clean-ups 66, 69 and 72 (builds 103, 106, 109). **73:** next feature.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

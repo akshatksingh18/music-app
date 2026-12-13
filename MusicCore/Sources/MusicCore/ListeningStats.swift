@@ -26,17 +26,22 @@ public struct SourcePlays: Hashable, Sendable, Identifiable {
 
     /// The five lists played from most, most first; a tie goes to the one played more recently.
     static func top(of period: [Play], limit: Int = 5) -> [SourcePlays] {
-        var order: [String] = []
-        var counts: [String: Int] = [:]
+        var found: [SourcePlays] = []
+        var index: [String: Int] = [:]
         for play in period {
             guard let name = play.from?.trimmingCharacters(in: .whitespaces), !name.isEmpty else { continue }
-            if counts[name] == nil { order.append(name) }
-            counts[name, default: 0] += 1
+            if let at = index[name] {
+                found[at].plays += 1
+            } else {
+                index[name] = found.count
+                found.append(SourcePlays(name: name, plays: 1))
+            }
         }
-        return order.enumerated()
-            .sorted { counts[$0.element]! != counts[$1.element]! ? counts[$0.element]! > counts[$1.element]! : $0.offset < $1.offset }
-            .prefix(limit)
-            .map { SourcePlays(name: $0.element, plays: counts[$0.element]!) }
+        // `found` is newest first, so on a tie the earlier one was played more recently.
+        return Array(found.enumerated()
+            .sorted { $0.element.plays != $1.element.plays ? $0.element.plays > $1.element.plays : $0.offset < $1.offset }
+            .map(\.element)
+            .prefix(limit))
     }
 }
 

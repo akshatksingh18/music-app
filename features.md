@@ -143,7 +143,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Phone playlists:** create, rename, reorder, remove, delete (asks), pin, sorted in Library by
   your order, recently played or changed or name (kept; or downloaded only), duplicate, a
   description (searched, shared), four-artwork covers or a cover photo (More), new songs at the
-  end or top, Edit to pick songs (play next, queue, move to top or bottom, Spotify's, Undo; add to
+  end or top, Edit to pick songs (play next, queue, move to top or bottom with Undo, add to
   another playlist, remove with Undo), length, find, sort (title, artist, most or recently
   played, your order), song notes (swipe right → Note, Spotify's; shown under it, shared),
   Combine with another, Suggested songs (radios of three newest songs, none in it or hidden; +
@@ -153,11 +153,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   at first; not Save as playlist).
 - **Smart playlists** (Library → +): liked, played or both with playlists, by artist, title
   words, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept
-  current. Edit, Save as playlist, Delete; long press plays; in search, Siri and backups.
+  current. Edit, Duplicate, Save as playlist, Delete; long press plays; in search, Siri and backups.
 - **Bookmarks** (Pocket Casts'): the player's menu bookmarks the moment a song is at (one
   within 5 s replaces it; 200 kept); Library → Bookmarks plays each from there, swipe deletes
   with Undo, a long press shares a link from the moment; a song's menu plays from its
-  bookmarks; in backups. The player's menu shares a link from now. Smart playlists duplicate.
+  bookmarks; in backups. The player's menu shares a link from now.
 - **Listen later** (Tripod's Someday list): a song's, album's or playlist's menu saves it
   (300 kept); Library → Listen later, oldest first; a song leaves once played, a list once
   started; swipe removes; Play the songs; backed up.
@@ -210,8 +210,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **ListenBrainz** (Settings → Scrobbling, off until a user token is connected): a song counts
   once half of it, or 4 minutes, has played (over 30 s), downloads included; it sends title,
   artist, album, length, start time and the YouTube Music link, plus Playing now; not private
-  plays or hidden songs. Offline, listens wait on the phone (up to 1,000) and go when the app
-  comes back; Disconnect forgets the token and the waiting ones.
+  plays or hidden songs. Offline, up to 1,000 listens wait on the phone and go once back;
+  Disconnect forgets the token and the waiting ones.
 
 ## Siri, Shortcuts and controls
 
@@ -226,8 +226,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (Shuffle optional).
 - **Icon quick actions:** Search, Resume, Shuffle liked songs, Mix for now.
 - **Control Center and lock-screen controls:** play/pause, next, previous and like, in a small
-  extension in a second IPA (`…-controls.ipa`; it needs a free app slot, `setup.md`); the plain
-  IPA has everything else.
+  extension in a second IPA (`…-controls.ipa`, needing a free app slot, `setup.md`); the plain
+  IPA has the rest.
 
 ## Status and tests
 
@@ -246,8 +246,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Accepted scope
 
-- **Phase 1, core** (built): own screens in a plain style, library on the phone. Mockups come
-  first for screen changes, except where Akshat gives a free hand.
+- **Phase 1, core** (built): own screens in a plain style, library on the phone.
 - **Phase 2, extras Akshat picked:** mixes, Spotify import, LRCLIB lyrics, SponsorBlock
   skips, ListenBrainz scrobbling (each approved; what they send: `CLAUDE.md`), stats, App
   Intents, quick actions, Control Center controls (all built), and an Apple Watch remote (not
@@ -259,8 +258,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Out
 
 - CarPlay: needs an Apple entitlement a free Apple ID cannot get.
-- Downloading in the background or without playing: the web player only streams, so each
-  download is a muted, sped-up play on a hidden page while the app is open.
+- Downloading in the background or without playing: the web player only streams (Downloads).
 - iCloud sync and push: not open to a free Apple ID.
 - Crossfade: needs two players.
 - Sleep-timer fade and an equalizer: iOS keeps a web page's media volume fixed and gives no
