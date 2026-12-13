@@ -64,4 +64,17 @@ public struct YearSummary: Equatable, Sendable {
     public static func years(in months: [MonthSummary]) -> [Int] {
         Set(months.filter { $0.plays > 0 }.compactMap { Int($0.month.prefix(4)) }).sorted(by: >)
     }
+
+    /// Each year with music, newest first (Spotify Wrapped's Time Machine): All time's Year by
+    /// year list.
+    public static func timeline(in months: [MonthSummary]) -> [YearSummary] {
+        years(in: months).map { YearSummary(year: $0, months: months) }
+    }
+
+    /// Minutes against the year just before, in percent; nil when that year is not the one
+    /// before or had no music.
+    public func change(from earlier: YearSummary?) -> Int? {
+        guard let year, let earlier, earlier.year == year - 1, earlier.seconds > 0 else { return nil }
+        return Int(((seconds - earlier.seconds) / earlier.seconds * 100).rounded())
+    }
 }

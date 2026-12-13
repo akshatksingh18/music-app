@@ -154,7 +154,11 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   weekdays; Play opens the app and plays a chosen playlist, in order or shuffled; iteration 42
   was clean-up. Checks: allow alarms, set one two minutes ahead, lock the phone, tap Play; a
   weekday alarm rings the next weekday; Cancel removes it.
-- **Iteration 43:** next feature batch (refresh section 5 first). **Iteration 45:** clean-up only.
+- **Iteration 43 (built, build 79):** benchmarked against Apple Music in iOS 27 and Spotify
+  Wrapped 2026; built All time's Year by year (Time Machine). Skipped landscape (no visual
+  check), widgets, AutoMix, social and Listening Age (no release years). Check: All time lists
+  each year; tapping one opens it.
+- **Iteration 44:** next feature batch. **Iteration 45:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

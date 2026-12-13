@@ -98,4 +98,24 @@ final class NotPlayedYetTests: XCTestCase {
         XCTAssertEqual(library.notPlayedYet(liked).compactMap { $0.videoId }, ["new", "imported"])
         XCTAssertEqual(library.notPlayedYet([]), [])
     }
+
+    func testTimelineAndChange() {
+        let a = song("a", "Alpha")
+        let c = song("c", "Gamma")
+        let months = [
+            month("2026-02", [(a, 6)]),
+            month("2025-07", [(c, 4)]),
+            month("2023-01", [(c, 2)]),
+            month("2024-05", []),
+        ]
+        let timeline = YearSummary.timeline(in: months)
+        XCTAssertEqual(timeline.map(\.year), [2026, 2025, 2023])
+        XCTAssertEqual(timeline.map { $0.artists.first?.name }, ["Alpha", "Gamma", "Gamma"])
+        // 18 minutes against 12: up 50%.
+        XCTAssertEqual(timeline[0].change(from: timeline[1]), 50)
+        // 2024 had no music, so 2025 has nothing to compare with.
+        XCTAssertNil(timeline[1].change(from: timeline[2]))
+        XCTAssertNil(timeline[2].change(from: nil))
+        XCTAssertNil(YearSummary(year: nil, months: months).change(from: timeline[0]))
+    }
 }

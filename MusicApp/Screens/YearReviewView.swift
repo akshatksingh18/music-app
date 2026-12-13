@@ -61,6 +61,9 @@ struct YearSection: View {
                 if let share = summary.topArtistShare, let top = summary.artists.first {
                     Text("\(top.name) is \(share)% of your plays \(year == nil ? "of all time" : "this year").").font(.footnote).foregroundStyle(.secondary)
                 }
+                if year == nil, years.count > 1 {
+                    yearByYear(YearSummary.timeline(in: months))
+                }
                 HStack(spacing: 10) {
                     Button("Play top songs", systemImage: "play.fill") {
                         music.play(list: songs, startingAt: 0, name: "Top songs, \(name)")
@@ -100,6 +103,43 @@ struct YearSection: View {
         guard summary.isAllTime, let since = summary.since else { return months }
         let years = summary.yearsListened > 1 ? " over \(summary.yearsListened) years" : ""
         return months + years + ", since " + MonthSummary(month: since).title
+    }
+
+    /// All time's Year by year (Spotify Wrapped's Time Machine): each year's minutes, change on
+    /// the year before and top artist and song; tapping one opens that year.
+    private func yearByYear(_ timeline: [YearSummary]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Year by year").font(.subheadline.bold()).padding(.top, 4)
+            ForEach(Array(timeline.enumerated()), id: \.offset) { item in
+                let entry = item.element
+                let earlier = timeline.indices.contains(item.offset + 1) ? timeline[item.offset + 1] : nil
+                if let number = entry.year {
+                    Button {
+                        picked = number
+                        allTime = false
+                    } label: {
+                        VStack(alignment: .leading, spacing: 1) {
+                            HStack(spacing: 6) {
+                                Text(String(number)).font(.subheadline.bold())
+                                Text("\(entry.minutes.formatted()) min").font(.subheadline.monospacedDigit())
+                                if let change = entry.change(from: earlier) {
+                                    Text(change.changeLabel).font(.caption.bold())
+                                        .foregroundStyle(change >= 0 ? Color.appAccent : .secondary)
+                                }
+                            }
+                            let tops = [entry.artists.first?.name, entry.songs.first?.item.title].compactMap { $0 }
+                            if !tops.isEmpty {
+                                Text(tops.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Opens your \(String(number))")
+                }
+            }
+        }
     }
 
     private func ranked(_ title: String, _ names: [String]) -> some View {

@@ -174,8 +174,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   90 days (plays, minutes, top 50 songs, top 20 artists, first song; in backups), with each
   month's change and top artist's share, playing it or its top songs. **Your year** adds its
   months up (minutes, plays, first song, top five songs and artists, biggest month), or earlier
-  years or **All time** (Apple Music Replay's: every month kept, since when); it plays or saves
-  its top songs and shares a card image.
+  years or **All time** (Apple Music Replay's: every month kept, since when; Year by year lists
+  each year's minutes, change and top artist and song, Wrapped's Time Machine); it plays or
+  saves its top songs and shares a card image.
   **Share receipt** (stats period, month or year menu): top ten songs with plays, then
   totals, as text (Wrapped 2026's Listening Receipts).
 - **Import from Spotify** (Library → +): a Spotify data export's `YourLibrary.json` and
