@@ -61,10 +61,16 @@ final class LibraryStore {
     func toggleLike(_ item: MediaItem) {
         if let videoId = item.videoId, library.isLiked(videoId) {
             offerUndo(library.unlike([videoId]), "Removed from liked songs")
-        } else {
-            library.toggleLike(item)
+        } else if library.toggleLike(item) {
+            noteCollected(library.collectLikes([item], at: Date()))
         }
         save()
+    }
+
+    /// A notice naming the playlists that took a liked song (Add songs I like here too).
+    private func noteCollected(_ names: [String]) {
+        guard let first = names.first else { return }
+        notify("Also added to " + (names.count == 1 ? first : "\(first) and \(names.count - 1) more"))
     }
 
     /// Unlikes several songs at once, with Undo.
@@ -159,10 +165,15 @@ final class LibraryStore {
         return id
     }
 
-    /// Adds songs to liked songs unless already there; returns how many were new.
+    /// Adds songs to liked songs unless already there; returns how many were new. New ones also
+    /// go to playlists that collect likes unless `collect` is false (a Spotify import).
     @discardableResult
-    func like(_ items: [MediaItem]) -> Int {
+    func like(_ items: [MediaItem], collect: Bool = true) -> Int {
+        let known = Set(library.liked.compactMap(\.videoId))
         let added = library.like(items)
+        if collect, added > 0 {
+            library.collectLikes(items.filter { $0.videoId.map { !known.contains($0) } ?? false }, at: Date())
+        }
         save()
         return added
     }
@@ -328,6 +339,11 @@ final class LibraryStore {
 
     func setPlaysPrivate(_ on: Bool, ofPlaylist id: UUID) {
         library.setPlaysPrivate(on, ofPlaylist: id)
+        save()
+    }
+
+    func setCollectsLikes(_ on: Bool, ofPlaylist id: UUID) {
+        library.setCollectsLikes(on, ofPlaylist: id)
         save()
     }
 

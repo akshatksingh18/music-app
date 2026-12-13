@@ -83,6 +83,20 @@ extension LocalLibrary {
         playlists[index].playsPrivate = on
     }
 
+    public mutating func setCollectsLikes(_ on: Bool, ofPlaylist id: UUID) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        playlists[index].collectsLikes = on
+    }
+
+    /// Adds newly liked songs to each playlist that collects likes (leaving out songs already in
+    /// it); the names of the playlists that got any, in Library order.
+    @discardableResult
+    public mutating func collectLikes(_ items: [MediaItem], at date: Date) -> [String] {
+        orderedPlaylists.filter(\.collectsLikes).compactMap { list in
+            add(items, toPlaylist: list.id, at: date) > 0 ? list.name : nil
+        }
+    }
+
     /// True when `item` plays from the phone list `listId` (`phoneListId`) whose plays are
     /// private and which holds the song; songs after the list (radio, suggestions) still count.
     public func keepsPlayPrivate(_ item: MediaItem, inList listId: String?) -> Bool {

@@ -45,6 +45,9 @@ struct LocalPlaylistView: View {
                         if playlist.playsPrivate {
                             Label("Plays kept private", systemImage: "eye.slash").font(.footnote).foregroundStyle(.secondary)
                         }
+                        if playlist.collectsLikes {
+                            Label("Songs you like go here too", systemImage: "heart").font(.footnote).foregroundStyle(.secondary)
+                        }
                     }
                 }
                 .listRowSeparator(.hidden)
@@ -159,6 +162,9 @@ struct LocalPlaylistView: View {
                         }
                         Toggle(isOn: Binding(get: { playlist.playsPrivate }, set: { library.setPlaysPrivate($0, ofPlaylist: id) })) {
                             Label("Keep plays private", systemImage: "eye.slash")
+                        }
+                        Toggle(isOn: Binding(get: { playlist.collectsLikes }, set: { library.setCollectsLikes($0, ofPlaylist: id) })) {
+                            Label("Add songs I like here too", systemImage: "heart.text.square")
                         }
                         Button("Choose cover photo", systemImage: "photo") { pickingCover = true }
                         if playlist.cover != nil {

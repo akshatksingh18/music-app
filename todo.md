@@ -121,9 +121,9 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Mixing and Studio (no visual check, social, AI, location, app slots or no audio access).
 - **Iterations 22–27 (built, builds 56–61):** benchmarked against Spotify, Metrolist,
   ArchiveTune, Apple Music and Qobuz. Keep plays private, Home section hiding, Share receipt,
-  CSV playlist import and export, lyrics staying open, Don't suggest this song. Checks: a private list's plays miss Recently played and ListenBrainz; hide
-  and show Home sections; share each receipt; export a playlist as CSV and import it back (and
-  an Exportify CSV); mark a Discover song Don't suggest and see it leave, then Suggest again.
+  CSV playlist import and export, lyrics staying open, Don't suggest this song. Checks: a
+  private list's plays miss Recently played; hide Home sections; CSV out and back in; Don't
+  suggest a Discover song, then Suggest again.
 - **Iterations 28–33 (built, builds 62–68):** benchmarked against Apple Music Replay,
   Spotify Wrapped, Metrolist, Marvis and Doppler. Your year's All time view; Songs you skip in
   Stats; smart playlists (Library → +; in search, Siri and long press). Checks: All time card; skip one song three times and find it in Stats; make "Not played in
@@ -154,7 +154,10 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Pocket Casts, Apple Podcasts and Qobuz. The queue's Ends at (phone lists) and Sort menu
   (shuffle, title, artist, length, reverse; Undo). Checks: Ends at matches when the list ends;
   sort each way, then Undo.
-- **Iteration 52:** next feature batch. **Iteration 54:** clean-up only.
+- **Iteration 52 (build 89):** benchmarked against Spotify's Save locations test, Apple Music in
+  iOS 27.2, YouTube Music, Metrolist, SimpMusic and Marvis Pro. A phone playlist's More → Add
+  songs I like here too. Checks: like a song, find it there; unliking leaves it.
+  **Iteration 53:** next feature. **Iteration 54:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

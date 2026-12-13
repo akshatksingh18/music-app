@@ -29,6 +29,22 @@ final class PrivateListTests: XCTestCase {
         XCTAssertFalse(library.keepsPlayPrivate(song, inList: listId))
     }
 
+    func testLikedSongsGoToCollectingPlaylists() throws {
+        var (library, id) = libraryWithPlaylist()
+        let gym = LocalPlaylist(name: "Gym", updated: date)
+        library.playlists.append(gym)
+        XCTAssertEqual(library.collectLikes([other], at: date), [], "no playlist collects by default")
+        library.setCollectsLikes(true, ofPlaylist: id)
+        library.setCollectsLikes(true, ofPlaylist: gym.id)
+        XCTAssertEqual(library.collectLikes([song, other], at: date), ["Sleep", "Gym"])
+        XCTAssertEqual(library.playlists[0].items.compactMap { $0.videoId }, ["a", "b"], "a song already in it stays once")
+        XCTAssertEqual(library.playlists[1].items.compactMap { $0.videoId }, ["a", "b"])
+        XCTAssertEqual(library.collectLikes([song], at: date), [], "nothing new")
+        library.setCollectsLikes(false, ofPlaylist: gym.id)
+        let saved = try JSONDecoder().decode(LocalLibrary.self, from: JSONEncoder().encode(library))
+        XCTAssertEqual(saved.playlists.map { $0.collectsLikes }, [true, false], "kept in the library file")
+    }
+
     func testDuplicateKeepsTheSwitches() throws {
         var (library, id) = libraryWithPlaylist()
         library.setPlaysPrivate(true, ofPlaylist: id)

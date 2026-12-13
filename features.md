@@ -142,14 +142,15 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   under Play until it ends.
 - **Undo** (above the mini player, six seconds): unliking, hiding, snoozing, taking songs out of
   a playlist, deleting one.
-- **Phone playlists:** create, rename, reorder, remove, delete (asks), pin to top,
-  sorted in Library by your order, recently played, recently changed or name (kept; or
-  downloaded only), duplicate, a description (searched, shared), four-artwork covers or your
-  own cover photo (More → Choose cover photo; in the library file), new songs at the end or
-  top, Edit to pick several songs (play next, queue, add to another playlist, remove with Undo), length, find and sort inside (title, artist, most or recently played, or
-  your order), Combine with another (new playlist), Suggested songs (radios of three of its newest songs, none in it or hidden; + adds one, Refresh).
-  More → Share song list, Remove duplicates
-  (later copies: the same song, or the same title by the same main artist; with Undo).
+- **Phone playlists:** create, rename, reorder, remove, delete (asks), pin, sorted in Library
+  by your order, recently played or changed or name (kept; or downloaded only), duplicate, a
+  description (searched, shared), four-artwork covers or a cover photo (More), new songs at
+  the end or top, Edit to pick songs (play next, queue, add to another playlist, remove with
+  Undo), length, find and sort (title, artist, most or recently played, your order), Combine
+  with another, Suggested songs (radios of three newest songs, none in it or hidden; + adds,
+  Refresh). More → Add songs I like here too (Spotify's Save locations: each song liked joins
+  it, imports don't, unliking leaves it), Share song list, Remove duplicates (the same song,
+  or title and main artist; Undo).
 - **Smart playlists** (Library → +): Liked songs, played songs or both with playlists, by
   artist, words in the title, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept current. Edit
   rules, Save as playlist, Delete; long press plays; in search, Siri and backups.

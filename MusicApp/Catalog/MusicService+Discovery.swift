@@ -145,7 +145,7 @@ extension MusicService {
                 guard !Task.isCancelled else { break }
                 if let found = await find(track) { liked.append(found) }
             }
-            importProgress?.likedAdded = library.like(liked)
+            importProgress?.likedAdded = library.like(liked, collect: false)
             for list in export.playlists {
                 guard !Task.isCancelled else { break }
                 var songs: [MediaItem] = []
