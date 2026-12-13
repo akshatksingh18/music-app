@@ -11,9 +11,10 @@ struct YearSection: View {
     @State private var allTime = false
     /// The share card, drawn once per year and play count.
     @State private var card: UIImage?
+    /// `LocalLibrary.listeningMonths()`, from Stats.
+    let months: [MonthSummary]
 
     var body: some View {
-        let months = library.library.listeningMonths()
         let years = YearSummary.years(in: months)
         if let newest = years.first {
             let year = allTime ? nil : picked.flatMap { years.contains($0) ? $0 : nil } ?? newest

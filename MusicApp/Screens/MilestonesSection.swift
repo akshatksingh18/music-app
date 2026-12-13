@@ -5,13 +5,14 @@ import SwiftUI
 /// song's plays, newest first with the month each was passed; a song's milestone plays it.
 struct MilestonesSection: View {
     @Environment(MusicService.self) private var music
-    @Environment(LibraryStore.self) private var library
     @State private var showingAll = false
+    /// `LocalLibrary.listeningMonths()`, from Stats.
+    let months: [MonthSummary]
 
     static let shown = 6
 
     var body: some View {
-        let milestones = Milestone.all(in: library.library.listeningMonths())
+        let milestones = Milestone.all(in: months)
         if !milestones.isEmpty {
             SectionHeader("Milestones")
             VStack(alignment: .leading, spacing: 10) {

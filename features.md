@@ -117,26 +117,26 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   searches, moods and genres pages, "In your library" first (matching phone playlists and liked
   or played songs), then grouped results (top result with Play and Radio, songs, albums,
   playlists, artists, videos) and filters for songs, albums, artists and playlists.
-- **Album and playlist pages:** artwork, artist link, year, length and your plays, Play, Shuffle and
-  Download, the whole track list (a long playlist's later tracks fill in after the first ones,
-  up to 5,000; tap a track to play the list from it; lists of 15 or more have Find, matching
-  every word in title, artist or album), the shelves under it, and Save to Library (kept on the
-  phone; the account is not changed). The menu of an album or playlist (on its page or in any
-  list) also has Play next and Add to queue for all its songs (up to 500), Add songs to playlist (or
-  a new one named after it) and Like all songs; a notice confirms each.
+- **Album and playlist pages:** artwork, artist link, year, length and your plays, Play,
+  Shuffle and Download, the whole track list (later tracks fill in, up to 5,000; tap one to
+  play from it; Find from 15 tracks, every word in title, artist or album), the shelves under
+  it, and Save to Library (on the phone only). Its menu (anywhere) also has Play next and Add
+  to queue for all its songs (up to 500), Add songs to playlist (or a new one named after it)
+  and Like all songs; a notice confirms each.
 - **Artist pages:** photo, Shuffle and Mix, top five songs (All opens the full list), albums,
-  singles, videos, similar artists, your liked songs by them (Download, Shuffle, Show all), You play most, plays since, rank over 30 days,
-  and Follow (followed artists come first in
-  Library → Artists and feed Home's new releases).
+  singles, videos, similar artists, your liked songs by them (Download, Shuffle, Show all), You
+  play most, plays since, rank over 30 days, and Follow (followed come first in Library →
+  Artists and feed Home's new releases).
 - **See all** on shelves (Home, moods, artist and album pages): YouTube Music's own "More" page
   as a grid of cards or songs with Play all; a song shelf without one shows all its songs.
 - Tapping an album, playlist or artist anywhere opens its page; radios and mixes play.
 
 ## Library (on the phone)
 
-- **Liked songs:** length, artist chips (3+ liked songs), search and sort (most or recently played too); its
-  sort menu also has Select songs (as a playlist's Edit; remove unlikes with Undo), Share song list, Remove duplicates and Not played
-  yet (songs with no play in history or any month, such as Spotify imports).
+- **Liked songs:** length, artist chips (3+ liked songs), search and sort (most or recently
+  played too); its sort menu also has Select songs (as a playlist's Edit; remove unlikes with
+  Undo), Share song list, Remove duplicates and Not played yet (no play in history or any
+  month, such as Spotify imports).
 - **Continue:** liked songs or a phone playlist played part way shows Continue: <song>
   under Play until it ends.
 - **Undo** (above the mini player, six seconds): unliking, hiding, snoozing, taking songs out of

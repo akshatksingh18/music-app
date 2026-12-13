@@ -119,46 +119,36 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   and MiniPlayer their own files. Rejected: landscape player, Audio Twin, Prompted Playlist,
   Your Year as a Book, Listening Place, Friends playlist, widgets, Spotify's Messages, Jams,
   Mixing and Studio (no visual check, social, AI, location, app slots or no audio access).
-- **Iterations 22–27 (built, builds 56–61):** benchmarked against Spotify's taste profile and
-  Wrapped 2026 receipts, Metrolist, ArchiveTune 14–16, Apple Music and Qobuz. Keep plays private,
-  Home section hiding, Share receipt, CSV playlist import and export, lyrics staying open, Don't
-  suggest this song; clean-ups 24 and 27 shared the receipt link and the Hidden song row and
-  trimmed the docs. Checks: a private list's plays miss Recently played and ListenBrainz; hide
+- **Iterations 22–27 (built, builds 56–61):** benchmarked against Spotify, Metrolist,
+  ArchiveTune, Apple Music and Qobuz. Keep plays private, Home section hiding, Share receipt,
+  CSV playlist import and export, lyrics staying open, Don't suggest this song. Checks: a private list's plays miss Recently played and ListenBrainz; hide
   and show Home sections; share each receipt; export a playlist as CSV and import it back (and
   an Exportify CSV); mark a Discover song Don't suggest and see it leave, then Suggest again.
-- **Iterations 28–33 (built, builds 62–68):** benchmarked against Apple Music Replay '26,
-  Spotify Wrapped 2026, Metrolist 13.x, Marvis and Doppler (audio engines, AI and social
-  features don't apply here). Your year's All time view (Siri's top songs too); Songs you skip
-  in Stats (left before counting, 90 days); smart playlists (Library → +; rules over liked,
-  played or all songs; in search, Siri and long press); iterations 30 and 33 were clean-up.
-  Checks: All time card; skip one song three times and find it in Stats; make "Not played in
+- **Iterations 28–33 (built, builds 62–68):** benchmarked against Apple Music Replay,
+  Spotify Wrapped, Metrolist, Marvis and Doppler. Your year's All time view; Songs you skip in
+  Stats; smart playlists (Library → +; in search, Siri and long press). Checks: All time card; skip one song three times and find it in Stats; make "Not played in
   30 days" from Liked songs, edit its rules, and say "Play <it> in Music App".
-- **Iterations 34–36 (built, builds 69–71):** benchmarked against Apple Music in iOS 27
-  (AI Siri, AutoMix and lyric translation need services or audio access), YouTube Music's Ask
-  Music (AI), Pocket Casts 8.x, Qobuz's 2026 player, Spotify's weekly stats and Deezer's
-  recommendation controls (most already here). Bookmarks (player menu; Library → Bookmarks; a
-  song's menu plays from them), smart playlist Duplicate, and the full player's Next line
-  names the two songs after it; iteration 36 was clean-up. Checks: bookmark a chorus and play
+- **Iterations 34–36 (built, builds 69–71):** benchmarked against Apple Music in iOS 27,
+  YouTube Music, Pocket Casts, Qobuz, Spotify and Deezer. Bookmarks (player menu; Library →
+  Bookmarks; a song's menu), smart playlist Duplicate, the Next line's two songs after. Checks: bookmark a chorus and play
   it from Bookmarks and the song's menu; duplicate a smart playlist; queue three songs and
   read the Next lines.
-- **Iterations 37–39 (built, builds 73–75):** benchmarked against Marvis Pro (custom views),
-  Doppler, Namida and ArchiveTune, Apple Music wish lists and Spotify's library filters (most
-  here or not possible). Smart playlist rules Title contains and Downloaded only; full-screen
+- **Iterations 37–39 (built, builds 73–75):** benchmarked against Marvis Pro, Doppler,
+  Namida, ArchiveTune, Apple Music wish lists and Spotify's filters. Smart playlist rules Title contains and Downloaded only; full-screen
   lyrics keep the screen on while playing; QR codes for songs, lists and artists; Share from
-  a moment (player menu, bookmarks); iteration 39 was clean-up. Checks: a smart playlist of
+  a moment (player menu, bookmarks). Checks: a smart playlist of
   downloaded songs with "love" in the title; lyrics stay lit for a whole song; scan a QR code
   with another phone; open a shared bookmark at its time.
 - **Iterations 40–42 (built, builds 76–78):** benchmarked against Amazon Music, Plexamp,
   Tidal and YouTube Music. Wake-up alarm (Settings, AlarmKit): once or on chosen weekdays; Play
   opens the app and plays a playlist, shuffled or not. Checks: set one two minutes ahead, lock
   the phone, tap Play; a weekday alarm rings the next weekday; Cancel removes it.
-- **Iteration 43 (built, build 80):** benchmarked against Apple Music in iOS 27 and Spotify
-  Wrapped 2026; built All time's Year by year (Time Machine). Skipped landscape (no visual
-  check), widgets, AutoMix, social and Listening Age (no release years). Check: All time lists
-  each year; tapping one opens it.
-- **Iteration 44 (built, build 81):** Apple Music's artist-page Shuffle is here already; built
-  Stats → Milestones (Replay's). Check: Milestones lists round numbers with their months.
-- **Iteration 45:** clean-up only. **Iteration 46:** next feature batch.
+- **Iterations 43–45 (built, builds 80–82):** benchmarked against Apple Music in iOS 27 and
+  Spotify Wrapped 2026; built All time's Year by year (Time Machine) and Stats → Milestones
+  (Replay's). Skipped landscape (no visual check), widgets, AutoMix, social and Listening Age
+  (no release years). Checks: All time lists each year and opens one; Milestones shows round
+  numbers with their months.
+- **Iteration 46:** next feature batch. **Iteration 48:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

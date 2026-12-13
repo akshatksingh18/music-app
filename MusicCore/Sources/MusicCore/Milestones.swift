@@ -63,9 +63,11 @@ public struct Milestone: Equatable, Sendable, Identifiable {
             for artist in month.artists {
                 let key = LocalLibrary.normalized(artist.name)
                 let old = artists[key]?.plays ?? 0
-                artists[key] = (artists[key]?.name ?? artist.name, old + artist.plays)
+                // The name as first played, so one artist keeps one spelling.
+                let name = artists[key]?.name ?? artist.name
+                artists[key] = (name, old + artist.plays)
                 for step in artistSteps.reversed() where old < step && old + artist.plays >= step {
-                    artistPassed.append(Milestone(subject: .artist(artists[key]!.name), count: step, month: month.month))
+                    artistPassed.append(Milestone(subject: .artist(name), count: step, month: month.month))
                 }
             }
             var songPassed: [Milestone] = []

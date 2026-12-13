@@ -28,6 +28,8 @@ struct StatsView: View {
 
     var body: some View {
         let stats = ListeningStats(history: library.library.history, days: period.rawValue, now: Date())
+        // Worked out once for the year, milestone and month sections below.
+        let months = library.library.listeningMonths()
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Picker("Period", selection: $period) {
@@ -50,9 +52,9 @@ struct StatsView: View {
                     topAlbums(stats)
                     SkipsSection(days: period.rawValue, period: period.title)
                 }
-                YearSection()
-                MilestonesSection()
-                MonthsSection()
+                YearSection(months: months)
+                MilestonesSection(months: months)
+                MonthsSection(months: months)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
@@ -325,9 +327,9 @@ private struct Tile: View {
 private struct MonthsSection: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
+    let months: [MonthSummary]
 
     var body: some View {
-        let months = library.library.listeningMonths()
         if months.count > 1 || library.library.months.count > 0 {
             SectionHeader("Months")
             ForEach(months) { month in
