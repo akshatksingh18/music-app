@@ -40,18 +40,16 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Downloads**, Spotify-style: Download in a song's menu, on album and playlist pages, and in
   Liked songs and phone playlists (the button cancels or removes; rows mark downloaded and
   waiting songs). Library → Downloads shows progress, speed, the queue, why it waits, Cancel
-  all and Try again (screen kept on). A hidden muted page plays each song at up to 16×, so it
-  needs the app open and online and counts a play; it waits for Wi-Fi (unless Settings →
-  Offline allows mobile data) and 1 GB free. Downloaded lists stay in step (new songs
-  download; ones removed by hand stay so). **Smart downloads** (Settings → Offline) keep On
-  repeat; Keep songs played to the end (off at first) keeps those. Songs are kept as CAF
-  (repackaged WebM/Opus) with artwork and lyrics. **Offline mode** (Settings → Offline, banner
-  to undo) plays only downloads and pauses downloading; offline, lists play only downloaded
-  songs (others dimmed); history, stats, Resume and the lock screen still work. Downloads
-  finds, sorts (recent, title, artist, album, most or recently played), plays and shuffles;
-  Storage shows each list's size, free space, and removes downloads unplayed in 90 days. A
-  limit (500 MB–10 GB, 2 GB default) removes unliked, least recently played songs first;
-  Remove download (song menu), Remove all (Settings).
+  all, Try again. A hidden muted page plays each song at up to 16×, so it needs the app open
+  and online and counts a play; it waits for Wi-Fi (unless Settings → Offline allows mobile
+  data) and 1 GB free. Downloaded lists stay in step (new songs download; ones removed by hand
+  stay so). **Smart downloads** (Settings → Offline) keep On repeat; Keep songs played to the
+  end (off at first) keeps those. Songs are kept as CAF (repackaged WebM/Opus) with artwork
+  and lyrics. **Offline mode** (Settings → Offline, banner to undo) plays only downloads and
+  pauses downloading; offline, lists play only downloaded songs (others dimmed). Downloads
+  finds, sorts, plays and shuffles; Storage shows each list's size, free space, and removes
+  downloads unplayed in 90 days. A limit (500 MB–10 GB, 2 GB default) removes unliked, least
+  recently played songs first; Remove download (song menu) or all (Settings).
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
   (reorder, remove, clear with Undo, Sort: shuffle, title, artist, Albums together, length or
   reverse; Edit picks several to play next or remove; a song's menu removes its artist's or

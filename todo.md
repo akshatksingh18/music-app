@@ -109,17 +109,14 @@ Akshat's standing loop: batches of 5–8, every third iteration clean-up only (n
 each benchmarked against leading music apps. This section is the roadmap. Each build is tested
 in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch ends.
 
-- **Iterations 1–6 (built, builds 34–39):** benchmarked against Spotify, Apple Music and
-  Metrolist (folders, queue picking, bulk editing, pins, play counts, Replay, speed); all in
-  `features.md`. Clean-ups split `ItemActions`, `+Shortcuts` and `UpNext` out.
-- **Iterations 7–21 (built, builds 40–54):** history CSV export, Recently played sorts, month
-  changes and first songs, Your week on Home, bulk picking, Downloads sorts, Discover, Recently
-  liked and New finds mixes, queue Undo, artist ranks, Sound Status and Time Machine, playlist
-  descriptions, adding at the top, Siri's mixes and top songs, new songs per period, Picture in
-  Picture; clean-ups 9, 12, 15, 18 and 21 gave MadeForYou, ListActions, MusicIntentEntities
-  and MiniPlayer their own files. Rejected: landscape player, Audio Twin, Prompted Playlist,
-  Your Year as a Book, Listening Place, Friends playlist, widgets, Spotify's Messages, Jams,
-  Mixing and Studio (no visual check, social, AI, location, app slots or no audio access).
+- **Iterations 1–21 (built, builds 34–54):** benchmarked against Spotify, Apple Music and
+  Metrolist: folders, queue picking, bulk editing, pins, play counts, Replay, speed, history
+  CSV export, Recently played sorts, month changes, Your week on Home, Discover, Recently
+  liked and New finds, queue Undo, artist ranks, playlist descriptions, Siri's mixes, Picture
+  in Picture; clean-ups split files out. Rejected: landscape player, Audio Twin, Prompted
+  Playlist, Your Year as a Book, Listening Place, Friends playlist, widgets, Spotify's
+  Messages, Jams, Mixing and Studio (no visual check, social, AI, location, app slots or no
+  audio access).
 - **Iterations 22–27 (built, builds 56–61):** benchmarked against Spotify, Metrolist,
   ArchiveTune, Apple Music and Qobuz. Keep plays private, Home section hiding, Share receipt,
   CSV playlist import and export, lyrics staying open, Don't suggest this song. Checks: a
@@ -154,10 +151,10 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Made for you to Home's top; Speed dial leads with this week's songs; Your month shows on the
   1st; Remember searches off keeps no recent; Grow Discover names its song first; Pick of the
   day stays all day; an .m3u8 file imports; set a queue aside, queue others, switch back; skip
-  midway, Undo, it carries on there and is not in Songs you skip. Keep a song's plays private,
-  play it past 30 s: not in Recently played. Queue two albums, Sort → Albums together, remove
-  one album. Clean-ups every third from 66 to 96 (builds 103–133), the last staged. **99:**
-  clean-up; 100 feature.
+  midway, Undo, it carries on there and is not in Songs you skip; a private song played 30 s+
+  misses Recently played; queue two albums, Albums together, remove one. Clean-ups every third
+  from 66 to 99 (builds 103–136), the last staged. **100:** feature; 101 feature; 102
+  clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

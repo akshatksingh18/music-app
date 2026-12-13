@@ -265,7 +265,7 @@
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON; `+Playlists` organizes them |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/LRCLIBClient.swift` | The LRCLIB lyrics request (no cookies), behind the Settings switch |
-| `MusicApp/Screens/` | Components (state, routes, artwork, rows, cards), ItemActions (item menu), ListActions (picked songs), FindField, Home, MadeForYou, Search, Library, DetailViews (album, playlist, artist), Stats, Player, MiniPlayer, CarMode, Lyrics, Spotify, CSV and M3U import, Queue, Settings, SeeAll, Downloads, DownloadControls, hidden songs, playlist covers |
+| `MusicApp/Screens/` | Components (state, routes, artwork, rows, cards), ItemActions (item menu), ListActions (picked songs), one file per screen (Home, Search, Library, DetailViews, Player, Queue, Settings…), imports, hidden songs |
 | `MusicApp/Player/PlayerController.swift` | Owns the web view, connection, keep-alive, watchdog and commands; `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads), `+Video` (the Video view, `PageHost`), `+Skips` (SponsorBlock) |
 | `MusicApp/Player/OfflineTest.swift` | Saving songs: joins the page's audio pieces into files, repackages and checks them, hands whole songs to Downloads |
 | `MusicApp/Player/Downloads.swift` | The downloaded songs: files, artwork copies, storage limit, removal |

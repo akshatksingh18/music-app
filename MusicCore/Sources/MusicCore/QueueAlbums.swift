@@ -3,13 +3,14 @@ import Foundation
 /// Whole albums in the queue (Doppler 3's queue grouping): an album's queued songs kept
 /// together, or taken out together.
 extension UpNext {
-    /// The album a song is from: its album page, else its album's name with its main artist;
-    /// nil when it has neither (a video, or a song from a radio without an album).
+    /// The album a song is from: its album's name with its main artist (so songs with and
+    /// without an album page match), else its album page; nil when it has neither (a video, or
+    /// a song from a radio without an album).
     public static func albumKey(of item: MediaItem) -> String? {
-        if let albumId = item.albumId, !albumId.isEmpty { return albumId }
         let album = item.album.trimmingCharacters(in: .whitespaces)
-        guard !album.isEmpty else { return nil }
-        return album.lowercased() + "|" + LocalLibrary.mainArtist(of: item).lowercased()
+        if !album.isEmpty { return album.lowercased() + "|" + LocalLibrary.mainArtist(of: item).lowercased() }
+        if let albumId = item.albumId, !albumId.isEmpty { return albumId }
+        return nil
     }
 
     /// How many queued songs are from the same album as `item`.
