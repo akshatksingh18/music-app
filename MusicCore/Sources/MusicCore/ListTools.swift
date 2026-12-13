@@ -78,6 +78,20 @@ extension LocalLibrary {
         playlists[index].addsToTop = on
     }
 
+    public mutating func setPlaysPrivate(_ on: Bool, ofPlaylist id: UUID) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        playlists[index].playsPrivate = on
+    }
+
+    /// True when `item` plays from the phone list `listId` (`phoneListId`) whose plays are
+    /// private and which holds the song; songs after the list (radio, suggestions) still count.
+    public func keepsPlayPrivate(_ item: MediaItem, inList listId: String?) -> Bool {
+        guard let listId, let videoId = item.videoId,
+              let list = playlists.first(where: { Self.phoneListId($0.id) == listId }), list.playsPrivate
+        else { return false }
+        return list.items.contains { $0.videoId == videoId }
+    }
+
     public mutating func setCover(_ data: Data?, ofPlaylist id: UUID, at date: Date) {
         guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
         playlists[index].cover = data

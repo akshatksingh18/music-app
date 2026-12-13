@@ -77,8 +77,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   **Snooze for 30 days** skips a song the same way until then (Hidden lists it).
 - **Plays count after 30 s** (or half of a song shorter than a minute), as Spotify counts
   streams, so skips stay out of history, stats and mixes.
-- **Private session** (player menu): songs played stay out of history, stats and
-  mixes; it ends six hours after the last song or when turned off.
+- **Private session** (player menu): songs played stay out of history, stats, mixes and
+  scrobbles; it ends six hours after the last song or when turned off. A phone playlist's
+  More → Keep plays private does this for its own songs played from it (Spotify's taste
+  profile exclusion; the player and the playlist say so).
 
 ## Lyrics
 
@@ -101,12 +103,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Finding music
 
-- **Home:** with no connection or in offline mode, Your downloads comes first (Play, Shuffle,
-  the latest twelve, See all) in place of the shelves that cannot load; then Jump back in (a grid of up to six lists played recently, with Liked songs), the
-  account's YouTube Music shelves (song lists as rows, the rest as cards), Recently
-  played, Your week, Made for you, New from artists you follow (albums and singles from about the last
-  year), and Your playlists (pins first, with covers). It reloads after 30 minutes or a sign-in
-  change. A sign-in card shows when the page is signed out.
+- **Home:** offline, Your downloads comes first (Play, Shuffle, the latest twelve, See all);
+  then Jump back in (up to six lists played lately, with Liked songs), Recently played, Your
+  week, Made for you, New from artists you follow (about a year of albums and singles), the
+  account's YouTube Music shelves (song lists as rows, the rest as cards) and Your playlists
+  (pins first). Settings → Home hides any of these (hidden releases are not loaded). It
+  reloads after 30 minutes or a sign-in change; a sign-in card shows when signed out.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist, Rediscover,
   a time-of-day mix (Morning, Afternoon, Evening or Late night: songs played around this hour
   in the last 30 days), and Forgotten favourites (liked songs not played in 30 days, leaving out
@@ -190,8 +192,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **ListenBrainz** (Settings → Scrobbling, off until a user token is connected): a song counts
   once half of it, or 4 minutes, has played (over 30 s), downloads included; it sends title,
-  artist, album, length, start time and the YouTube Music link, plus Playing now. Not in a
-  private session or for hidden songs. Listens wait on the phone (up to 1,000) when there is no
+  artist, album, length, start time and the YouTube Music link, plus Playing now. Not for
+  private plays or hidden songs. Listens wait on the phone (up to 1,000) when there is no
   connection and go when the app comes back; Disconnect forgets the token and the waiting ones.
 
 ## Siri, Shortcuts and controls
@@ -216,11 +218,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - Notices for no connection (the page reloads when it returns) and for "YouTube Music did
   not load" with Try again.
-- **Settings:** account state, the page (for signing in), ad removal, keep-alive and
-  lock-screen switches, skipping non-music parts, Scrobbling, Offline (offline mode, mobile data for downloads, keeping played songs, their limit, Remove all),
-  LRCLIB lyrics, library backup, and Tests and log.
-- **Tests panel:** songs started, ad data removed, ads detected and how they ended, the longest
-  unbroken background play, keep-alive state, resumes, unmute fixes, watchdog presses, page
+- **Settings:** account, the page (to sign in), ad removal, keep-alive and lock-screen
+  switches, non-music skips, Offline, library backup, Scrobbling, Home, LRCLIB, Tests and log.
+- **Tests panel:** songs started, ad data removed, ads and how they ended, the longest
+  background play, keep-alive state, resumes, unmute fixes, watchdog presses, page
   reloads and reopenings, lock-screen presses (app and WebKit), switches for ad removal, own
   lock-screen controls and keep-alive, and a log kept on the phone.
 - **Offline test** (Tests → Offline test): each try at saving a song (newest six), whether the

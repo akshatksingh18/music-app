@@ -17,6 +17,7 @@ struct SettingsView: View {
                 OfflineSection()
                 LibraryBackupSection()
                 ScrobbleSection()
+                HomeSectionsSection()
                 Section {
                     Toggle("Time-synced lyrics from LRCLIB", isOn: $syncedLyrics)
                 } header: {
@@ -96,6 +97,26 @@ struct SettingsView: View {
                 settings[keyPath: key] = value
                 player.updateSettings(settings)
             })
+    }
+}
+
+/// Settings → Home: which of Home's own sections show (all of them by default).
+struct HomeSectionsSection: View {
+    static let key = "homeHiddenSections"
+    @AppStorage(key) private var hidden = ""
+
+    var body: some View {
+        Section {
+            ForEach(HomeSection.allCases) { section in
+                Toggle(section.title, isOn: Binding(
+                    get: { !HomeSection.hidden(in: hidden).contains(section) },
+                    set: { hidden = HomeSection.storing(section, shown: $0, in: hidden) }))
+            }
+        } header: {
+            Text("Home")
+        } footer: {
+            Text("Hidden sections leave Home; New from artists you follow is not loaded while hidden. Your downloads still comes first offline.")
+        }
     }
 }
 

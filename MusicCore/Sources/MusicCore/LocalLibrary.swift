@@ -206,6 +206,8 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         var copy = LocalPlaylist(name: playlists[index].name + " copy", items: playlists[index].items, updated: date)
         copy.folder = playlists[index].folder
         copy.about = playlists[index].about
+        copy.addsToTop = playlists[index].addsToTop
+        copy.playsPrivate = playlists[index].playsPrivate
         playlists.insert(copy, at: index + 1)
         return copy.id
     }

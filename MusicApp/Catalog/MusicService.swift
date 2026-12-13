@@ -98,6 +98,8 @@ final class MusicService {
     @ObservationIgnored let savedResumePoint = ResumePoint.load()
     /// The phone list playing in its own order (not shuffled): its ID and the name UpNext shows.
     @ObservationIgnored var listInOrder: (id: String, name: String)?
+    /// The phone list playing, in order or shuffled (for a list whose plays are private).
+    @ObservationIgnored var listPlaying: (id: String, name: String)?
     /// Listens sent to ListenBrainz (Settings → Scrobbling).
     let scrobbler = Scrobbler()
 

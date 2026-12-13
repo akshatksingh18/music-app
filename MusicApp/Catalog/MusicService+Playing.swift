@@ -59,6 +59,7 @@ extension MusicService {
         // The list first: a saved song reports that it started at once.
         upNext.startContext(Array(library.library.playable(Array(tracks[(index + 1)...])).prefix(300)), name: name, first: tracks[index])
         listInOrder = source?.browseId.flatMap { $0.hasPrefix("phone:") ? (id: $0, name: name) : nil }
+        listPlaying = listInOrder
         start(videoId: videoId, playlistId: nil)
         if let source { library.noteList(source) }
         playingFrom = name
@@ -266,7 +267,7 @@ extension MusicService {
         upNext.nowPlaying(item)
         saveUpNext()
         noteListProgress(item)
-        if !isPrivate { scrobbler.playingNow(item) }
+        if !isPrivate, !playsPrivately(item) { scrobbler.playingNow(item) }
         if isPrivate { setPrivate(true) }
         loopPhoneListIfRepeating()
     }
@@ -285,8 +286,14 @@ extension MusicService {
 
     /// The song played long enough to count: into history, unless private or hidden.
     func listened(_ item: MediaItem) {
-        guard !isPrivate, !library.isBlocked(item) else { return }
+        guard !isPrivate, !library.isBlocked(item), !playsPrivately(item) else { return }
         library.recordPlay(item)
+    }
+
+    /// The song is one of a private phone list's own, playing from that list (not after it ends).
+    func playsPrivately(_ item: MediaItem) -> Bool {
+        guard let list = listPlaying, upNext.contextName == list.name else { return false }
+        return library.library.keepsPlayPrivate(item, inList: list.id)
     }
 
     /// Previous in a phone list: back to the start after three seconds in, else the song before.

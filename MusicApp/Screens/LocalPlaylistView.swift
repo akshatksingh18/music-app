@@ -42,6 +42,9 @@ struct LocalPlaylistView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(playlist.name).font(.title3.bold()).lineLimit(2)
                         Text(playlist.items.lengthSummary).font(.footnote).foregroundStyle(.secondary)
+                        if playlist.playsPrivate {
+                            Label("Plays kept private", systemImage: "eye.slash").font(.footnote).foregroundStyle(.secondary)
+                        }
                     }
                 }
                 .listRowSeparator(.hidden)
@@ -153,6 +156,9 @@ struct LocalPlaylistView: View {
                         }
                         Toggle(isOn: Binding(get: { playlist.addsToTop }, set: { library.setAddsToTop($0, ofPlaylist: id) })) {
                             Label("Add new songs at the top", systemImage: "arrow.up.to.line")
+                        }
+                        Toggle(isOn: Binding(get: { playlist.playsPrivate }, set: { library.setPlaysPrivate($0, ofPlaylist: id) })) {
+                            Label("Keep plays private", systemImage: "eye.slash")
                         }
                         Button("Choose cover photo", systemImage: "photo") { pickingCover = true }
                         if playlist.cover != nil {

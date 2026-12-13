@@ -10,6 +10,7 @@ struct HomeView: View {
     @Environment(AppScreens.self) private var screens
 
     @State private var shelves: [Shelf] = []
+    @AppStorage(HomeSectionsSection.key) private var hiddenSections = ""
     @State private var savedPlaylists: [MediaItem] = []
     @State private var problem: String?
     /// When the shelves last loaded and for which sign-in state: coming back to Home reuses them.
@@ -27,17 +28,20 @@ struct HomeView: View {
                     ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
                 }
                 signInCard
-                jumpBackIn
-                recentlyPlayed
-                yourWeek
-                MadeForYouShelf()
-                if !music.releases.isEmpty {
+                let hidden = HomeSection.hidden(in: hiddenSections)
+                if !hidden.contains(.jumpBackIn) { jumpBackIn }
+                if !hidden.contains(.recentlyPlayed) { recentlyPlayed }
+                if !hidden.contains(.yourWeek) { yourWeek }
+                if !hidden.contains(.madeForYou) { MadeForYouShelf() }
+                if !hidden.contains(.newReleases), !music.releases.isEmpty {
                     ShelfView(shelf: Shelf(title: "New from artists you follow", items: music.releases, style: .cards))
                 }
-                ForEach(shelves) { shelf in
-                    ShelfView(shelf: shelf)
+                if !hidden.contains(.accountShelves) {
+                    ForEach(shelves) { shelf in
+                        ShelfView(shelf: shelf)
+                    }
                 }
-                yourPlaylists
+                if !hidden.contains(.yourPlaylists) { yourPlaylists }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
@@ -50,9 +54,12 @@ struct HomeView: View {
         }
         .refreshable {
             await load()
-            await music.loadReleases(force: true)
+            if !HomeSection.hidden(in: hiddenSections).contains(.newReleases) { await music.loadReleases(force: true) }
         }
-        .task(id: library.library.followed.map(\.id)) { await music.loadReleases() }
+        .task(id: library.library.followed.map(\.id)) {
+            // Hidden, the followed artists' releases are not asked for.
+            if !HomeSection.hidden(in: hiddenSections).contains(.newReleases) { await music.loadReleases() }
+        }
         .task(id: player.canStream) { await music.loadDiscover() }
         // Again after signing in (the shelves become the account's own) or after half an hour;
         // not each time Home comes back into view.

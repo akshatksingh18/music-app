@@ -144,7 +144,13 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   (Messages, Jams, Mixing, Studio) are social, AI or need audio access the page does not give.
 - **Iteration 21 (clean-up, built, build 54):** MiniPlayer gets its own file; one heart-flash view
   for artwork and video; VoiceOver reaches Picture in Picture (the video square's action).
-- **Iteration 22:** next feature batch (refresh section 5 first). **Iteration 24:** clean-up only.
+- **Iteration 22 (built, build 56):** benchmarked against Spotify (taste-profile exclusion),
+  Metrolist (hiding Home's most-played lists) and Apple Music. A phone playlist's Keep plays
+  private (no history, stats, mixes or scrobbles for its own songs played from it; copied with
+  Duplicate, shown in the player and its header); Settings → Home hides any of Home's sections
+  (hidden new releases are not requested). Checks: play a private list for over 30 s, then
+  confirm Recently played and ListenBrainz miss it; hide and show each Home section.
+- **Iteration 23:** next feature batch (refresh section 5 first). **Iteration 24:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

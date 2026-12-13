@@ -340,7 +340,8 @@ struct PlayerView: View {
         case .endOfList: sleep = " · Sleep at the end of the list"
         case nil: break
         }
-        let privately = music.isPrivate ? " · Private session" : ""
+        let privateList = nowPlaying.map { music.playsPrivately($0) } ?? false
+        let privately = music.isPrivate ? " · Private session" : privateList ? " · Plays kept private" : ""
         return Text(ads + locked + sleep + privately)
             .font(.caption)
             .foregroundStyle(.secondary)

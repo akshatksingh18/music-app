@@ -282,6 +282,11 @@ final class LibraryStore {
         save()
     }
 
+    func setPlaysPrivate(_ on: Bool, ofPlaylist id: UUID) {
+        library.setPlaysPrivate(on, ofPlaylist: id)
+        save()
+    }
+
     func setCover(_ data: Data?, ofPlaylist id: UUID) {
         library.setCover(data, ofPlaylist: id, at: Date())
         save()

@@ -190,9 +190,9 @@ enum TokenStore {
 }
 
 extension MusicService {
-    /// A song played long enough to scrobble (not in a private session or when hidden).
+    /// A song played long enough to scrobble (not in a private session or list, or when hidden).
     func scrobble(_ item: MediaItem, startedAt: Date) {
-        guard !isPrivate, !library.isBlocked(item) else { return }
+        guard !isPrivate, !library.isBlocked(item), !playsPrivately(item) else { return }
         scrobbler.add(item, startedAt: startedAt)
     }
 }
