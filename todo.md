@@ -153,12 +153,13 @@ Staging) at each clean-up.
   queue aside, queue others, switch back; skip midway, Undo, it carries on there and is not in
   Songs you skip; a private song played 30 s+ misses Recently played; queue two albums, Albums
   together, remove one. Clean-ups every third from 66 to 99 (builds 103–136), the last staged.
-- **Hardening from 100 (builds 137–146):** a damaged library file is kept aside, never saved
+- **Hardening from 100 (builds 137–147):** a damaged library file is kept aside, never saved
   over, and a damaged entry drops alone; the library saves off the main thread; the three
   files near 500 lines are split; the catalogue skips rows nothing can open; song menus keep
   hiding and queue removals one submenu deep. Kept lists stay capped except what Akshat makes.
   No phone checks. 109: the downloads list reads entry by entry and files no download owns are
-  removed. **110:** hardening (other kept lists); 111 clean-up.
+  removed. 110: so do up-next, the download queue and waiting scrobbles. **111:** clean-up and
+  a fresh survey.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
@@ -193,5 +194,3 @@ In order; the first two need Akshat's approval (a new network request or CI serv
 
 - Remote page-script updates from Akshat's GitHub with a pinned hash (approve the request).
 - Scheduled CI check that ads stay removed and playback starts.
-- The other kept state read entry by entry too: the app's up-next, the download queue and
-  waiting scrobbles (one bad entry now costs the whole list).

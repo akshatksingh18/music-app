@@ -35,6 +35,25 @@ public struct UpNext: Codable, Equatable, Sendable {
 
     public init() {}
 
+    private enum CodingKeys: String, CodingKey {
+        case queued, context, contextName, fullContext, previous, playing, suggestedIds, asideStore
+    }
+
+    /// Read entry by entry, each field with a default: a damaged song drops alone and the
+    /// rest of the queue survives a relaunch.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        queued = container.lossyArray(of: MediaItem.self, forKey: .queued)
+        context = container.lossyArray(of: MediaItem.self, forKey: .context)
+        contextName = try? container.decodeIfPresent(String.self, forKey: .contextName)
+        fullContext = container.lossyArray(of: MediaItem.self, forKey: .fullContext)
+        previous = container.lossyArray(of: MediaItem.self, forKey: .previous)
+        playing = try? container.decodeIfPresent(MediaItem.self, forKey: .playing)
+        suggestedIds = try? container.decodeIfPresent(Set<String>.self, forKey: .suggestedIds)
+        let aside = container.lossyArray(of: MediaItem.self, forKey: .asideStore)
+        asideStore = aside.isEmpty ? nil : aside
+    }
+
     /// Whether a list from the phone is playing (the app, not the page, steps through it).
     public var isPhoneList: Bool { contextName != nil }
 

@@ -40,6 +40,13 @@ public struct ScrobbleQueue: Codable, Equatable, Sendable {
 
     public init() {}
 
+    private enum CodingKeys: String, CodingKey { case pending }
+
+    /// Read entry by entry: a damaged listen drops alone, the rest still send.
+    public init(from decoder: Decoder) throws {
+        pending = try decoder.container(keyedBy: CodingKeys.self).lossyArray(of: Scrobble.self, forKey: .pending)
+    }
+
     /// Adds a listen (a song without a title or artist cannot be sent); the oldest go past the limit.
     public mutating func add(_ scrobble: Scrobble) {
         guard !scrobble.title.isEmpty, !scrobble.artist.isEmpty else { return }

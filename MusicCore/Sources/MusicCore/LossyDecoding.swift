@@ -10,24 +10,44 @@ extension KeyedDecodingContainer {
             noteDropped(forKey: key)
             return []
         }
-        var items: [Element] = []
-        while !list.isAtEnd {
-            if let item = try? list.decode(Element.self) {
-                items.append(item)
-            } else {
-                noteDropped(forKey: key)
-                // A failed read does not move past the entry; a null needs `decodeNil` to.
-                if (try? list.decodeNil()) == true { continue }
-                if (try? list.decode(SkippedEntry.self)) == nil { break }
-            }
-        }
-        return items
+        return list.lossyElements(of: Element.self) { noteDropped(forKey: key) }
     }
 
     private func noteDropped(forKey key: Key) {
         guard let decoder = try? superDecoder(forKey: key),
               let dropped = decoder.userInfo[.droppedEntries] as? DroppedEntries else { return }
         dropped.count += 1
+    }
+}
+
+extension UnkeyedDecodingContainer {
+    /// The entries that read, in order; `dropped` is called for each one that does not.
+    mutating func lossyElements<Element: Decodable>(of type: Element.Type, dropped: () -> Void) -> [Element] {
+        var items: [Element] = []
+        while !isAtEnd {
+            if let item = try? decode(Element.self) {
+                items.append(item)
+            } else {
+                dropped()
+                // A failed read does not move past the entry; a null needs `decodeNil` to.
+                if (try? decodeNil()) == true { continue }
+                if (try? decode(SkippedEntry.self)) == nil { break }
+            }
+        }
+        return items
+    }
+}
+
+/// A list saved on its own (the download queue), read entry by entry; not a list: empty.
+public struct LossyList<Element: Decodable>: Decodable {
+    public var items: [Element]
+
+    public init(from decoder: Decoder) throws {
+        guard var list = try? decoder.unkeyedContainer() else {
+            items = []
+            return
+        }
+        items = list.lossyElements(of: Element.self) {}
     }
 }
 

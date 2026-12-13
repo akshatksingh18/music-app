@@ -50,7 +50,7 @@ final class Downloader {
 
     init(downloads: Downloads) {
         self.downloads = downloads
-        let saved = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode([MediaItem].self, from: $0) }
+        let saved = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(LossyList<MediaItem>.self, from: $0).items }
         state = DownloadQueue(saved: saved ?? [])
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
