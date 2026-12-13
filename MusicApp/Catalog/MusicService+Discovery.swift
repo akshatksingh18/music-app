@@ -45,7 +45,9 @@ extension MusicService {
     func loadDiscover(fresh: Bool = false) async {
         let now = Date()
         let week = Mixes.discoverWeek(now: now)
-        guard fresh || discover?.week != week, player.canStream else { return }
+        guard fresh || discover?.week != week, player.canStream, !discoverBusy else { return }
+        discoverBusy = true
+        defer { discoverBusy = false }
         let round = fresh && discover?.week == week ? (discover?.round ?? 0) + 1 : 0
         let seeds = Mixes.discoverSeeds(history: library.library.history, now: now, round: round)
         var excluded = library.library.knownSongIds

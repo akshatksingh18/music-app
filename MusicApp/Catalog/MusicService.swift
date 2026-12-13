@@ -55,6 +55,8 @@ final class MusicService {
     /// This week's Discover mix and its week (`Mixes.discoverWeek`), for Home.
     /// `seeds` are the songs it grew from; `round` counts New picks this week.
     var discover: (week: String, items: [MediaItem], seeds: [MediaItem], round: Int)?
+    /// While Discover is being made (a second New picks waits for the first).
+    var discoverBusy = false
     /// While set and in the future, plays are not added to history (six hours after the last song).
     var privateUntil: Date? = UserDefaults.standard.object(forKey: "privateUntil") as? Date
 
