@@ -137,11 +137,12 @@ struct QueueView: View {
                     Text("Next from your queue")
                     Text("· \(items.lengthSummary)").foregroundStyle(.secondary).fixedSize()
                     Spacer()
-                    if items.count > 2 {
-                        Button("Shuffle") { music.shuffleQueued() }.font(.footnote).padding(.trailing, 8)
-                    }
+                    // Shuffle and the sorts share one menu so the header fits a phone's width.
                     if items.count > 1 {
                         Menu("Sort") {
+                            if items.count > 2 {
+                                Button("Shuffle", systemImage: "shuffle") { music.shuffleQueued() }
+                            }
                             ForEach(UpNext.QueueOrder.allCases, id: \.self) { order in
                                 Button(order.rawValue) { music.sortQueued(order) }
                             }

@@ -144,20 +144,17 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   opens the app and plays a playlist, shuffled or not. Checks: set one two minutes ahead, lock
   the phone, tap Play; a weekday alarm rings the next weekday; Cancel removes it.
 - **Iterations 43–45 (built, builds 80–82):** benchmarked against Apple Music in iOS 27 and
-  Spotify Wrapped 2026; built All time's Year by year (Time Machine) and Stats → Milestones
-  (Replay's). Skipped landscape (no visual check), widgets, AutoMix, social and Listening Age
-  (no release years). Checks: All time lists each year and opens one; Milestones shows round
-  numbers with their months.
+  Spotify Wrapped 2026. All time's Year by year and Stats → Milestones. Checks: All time lists
+  each year and opens one; Milestones shows round numbers with their months.
 - **Iterations 46–48 (built, builds 83–85):** benchmarked against Deezer (Remix Lab, Flow
-  Tuner), Metrolist, OuterTune forks, Spotify Wrapped 2026 and Apple Music in iOS 27 (widgets
-  need an App Group). Pitch follows speed (player → Speed; saved songs too); Discover's long
+  Tuner), Metrolist, OuterTune forks, Spotify Wrapped 2026 and Apple Music in iOS 27. Pitch follows speed (player → Speed; saved songs too); Discover's long
   press names its songs and offers New picks. Checks: 1.25× sounds higher with it on, 0.75×
   lower; New picks twice gives other songs each time.
-- **Iteration 49 (built, build 86):** benchmarked against Plexamp, YouTube Music and Pocket
-  Casts. The queue's Ends at for a phone list. Check: it matches when the list ends.
-- **Iteration 50 (built, build 87):** benchmarked against Pocket Casts, Apple Podcasts,
-  Spotify and Qobuz. The queue's Sort menu. Check: sort queued songs each way, then Undo.
-- **Iteration 51:** clean-up only.
+- **Iterations 49–51 (built, builds 86–88):** benchmarked against Plexamp, YouTube Music,
+  Pocket Casts, Apple Podcasts and Qobuz. The queue's Ends at (phone lists) and Sort menu
+  (shuffle, title, artist, length, reverse; Undo). Checks: Ends at matches when the list ends;
+  sort each way, then Undo.
+- **Iteration 52:** next feature batch. **Iteration 54:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

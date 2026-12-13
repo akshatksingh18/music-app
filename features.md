@@ -57,10 +57,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   follow. A limit (500 MB to 10 GB, 2 GB default) removes unliked, least recently played songs
   first; Remove download (song menu) and Remove all (Settings).
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
-  (reorder, remove, clear with Undo, shuffle, Sort by title, artist or length or reverse; Edit
-  picks several to play next or remove; a song's menu removes its artist's), then the rest of the phone list or YouTube Music's queue
-  (tap to jump), with lengths and, for a list that ends, Ends at (its finish time); Save as
-  playlist. Queued songs and the phone list playing
+  (reorder, remove, clear with Undo, Sort: shuffle, title, artist, length or reverse; Edit
+  picks several to play next or remove; a song's menu removes its artist's), then the rest of
+  the phone list or YouTube Music's queue (tap to jump), with lengths and, for a list that
+  ends, Ends at (its finish time); Save as playlist. Queued songs and the phone list playing
   survive the app closing (Resume carries on with them, not the song's radio).
 - **Every song's menu:** its plays here and when last (90 days), play, play next, add to
   queue, start radio, like, add to playlist (New playlist; a checkmark marks playlists that
