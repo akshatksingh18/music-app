@@ -128,7 +128,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Artists and feed Home's new releases).
 - **See all** on shelves (Home, moods, artist and album pages): YouTube Music's "More" page as
   cards or songs with Play all; a song shelf without one shows all its songs.
-- Tapping an album, playlist or artist anywhere opens its page; radios and mixes play.
+- Tapping an album, playlist or artist anywhere opens its page; radios and mixes play. These
+  pages fade in a dark shade of their artwork's colour (Apple Music's; grey stays black).
 
 ## Library (on the phone)
 

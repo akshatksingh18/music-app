@@ -48,6 +48,7 @@ struct CollectionView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+        .artworkTint(page.flatMap { MediaItem(kind: .album, title: "", thumbnail: $0.thumbnail).artwork(size: 600) })
         .navigationTitle(page?.title ?? item.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -225,6 +226,7 @@ struct ArtistView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+        .artworkTint(page.flatMap { MediaItem(kind: .artist, title: "", thumbnail: $0.thumbnail).artwork(size: 600) })
         .navigationTitle(page?.name ?? item.title)
         .navigationBarTitleDisplayMode(.inline)
         .task { if page == nil { await load() } }
