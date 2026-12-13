@@ -44,6 +44,10 @@ final class SmartPlaylistTests: XCTestCase {
         XCTAssertEqual(ids(SmartPlaylist(name: "x", notPlayedForDays: 30, order: .newest)), ["b", "c", "d"])
         XCTAssertEqual(ids(SmartPlaylist(name: "x", source: .played, minimumPlays: 2, order: .newest)), ["e", "a"])
         XCTAssertEqual(ids(SmartPlaylist(name: "x", order: .newest, limit: 2)), ["a", "b"])
+        XCTAssertEqual(ids(SmartPlaylist(name: "x", titleContains: " ZEB ", order: .newest)), ["a"], "any case")
+        XCTAssertEqual(library().songs(of: SmartPlaylist(name: "x", downloadedOnly: true, order: .newest), now: now,
+                                       isDownloaded: { ["b", "d"].contains($0) }).compactMap(\.videoId), ["b", "d"])
+        XCTAssertEqual(ids(SmartPlaylist(name: "x", downloadedOnly: true, order: .newest)), ["a", "b", "c", "d"], "no answer: every song")
         var hidden = library()
         hidden.toggleHidden(song("a"))
         XCTAssertEqual(ids(SmartPlaylist(name: "x", order: .newest), hidden), ["b", "c", "d"])
@@ -61,6 +65,8 @@ final class SmartPlaylistTests: XCTestCase {
         let smart = SmartPlaylist(name: "x", artist: "Amy", notPlayedForDays: 30, minimumPlays: 2, order: .mostPlayed, limit: 50)
         XCTAssertEqual(smart.summary, "Liked songs · by Amy · not played in 30 days · 2+ plays · most played · up to 50")
         XCTAssertEqual(SmartPlaylist(name: "x", source: .played, order: .title, limit: nil).summary, "Songs played lately · title · no limit")
+        XCTAssertEqual(SmartPlaylist(name: "x", titleContains: "love", downloadedOnly: true, limit: 25).summary,
+                       "Liked songs · title has \"love\" · downloaded · most played · up to 25")
     }
 
     func testSavingMergingAndOlderFiles() throws {
@@ -93,5 +99,7 @@ final class SmartPlaylistTests: XCTestCase {
         XCTAssertEqual(decoded.source, .liked, "an unknown source takes the default")
         XCTAssertEqual(decoded.order, .mostPlayed)
         XCTAssertNil(decoded.limit)
+        XCTAssertEqual(decoded.titleContains, "")
+        XCTAssertFalse(decoded.downloadedOnly)
     }
 }

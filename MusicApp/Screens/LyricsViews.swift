@@ -338,6 +338,10 @@ private struct FullLyricsView: View {
         }
         .background(Color.surface.ignoresSafeArea())
         .preferredColorScheme(.dark)
+        // The screen stays on while a song plays here, as in Car mode.
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = state.isPlaying }
+        .onChange(of: state.isPlaying) { _, playing in UIApplication.shared.isIdleTimerDisabled = playing }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .sheet(isPresented: $sharing) {
             if let lyrics {
                 LyricsShareView(lyrics: lyrics, title: state.title, artist: state.artist, artworkURL: state.artworkURL)

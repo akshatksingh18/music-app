@@ -7,6 +7,7 @@ import SwiftUI
 struct SmartPlaylistView: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
+    @Environment(PlayerController.self) private var player
     @Environment(\.dismiss) private var dismiss
     let id: UUID
     @State private var editing = false
@@ -15,7 +16,7 @@ struct SmartPlaylistView: View {
 
     var body: some View {
         if let smart = library.library.smartPlaylist(id) {
-            let songs = library.library.songs(of: smart, now: Date())
+            let songs = library.library.songs(of: smart, now: Date(), isDownloaded: { player.downloads.contains($0) })
             List {
                 Section {
                     Text(smart.summary).font(.footnote).foregroundStyle(.secondary)
@@ -77,6 +78,7 @@ struct SmartPlaylistRow: View {
 /// The rules of a new or existing smart playlist, with how many songs they pick as they change.
 struct SmartPlaylistForm: View {
     @Environment(LibraryStore.self) private var library
+    @Environment(PlayerController.self) private var player
     @Environment(\.dismiss) private var dismiss
     @State var smart: SmartPlaylist
 
@@ -90,6 +92,8 @@ struct SmartPlaylistForm: View {
                     }
                     TextField("By artist (any if empty)", text: $smart.artist)
                         .textInputAutocapitalization(.words)
+                    TextField("Title contains (any if empty)", text: $smart.titleContains)
+                    Toggle("Downloaded only", isOn: $smart.downloadedOnly)
                 }
                 Section {
                     Picker("Played in the last", selection: $smart.playedWithinDays) {
@@ -114,7 +118,7 @@ struct SmartPlaylistForm: View {
                         Text("No limit").tag(Int?.none)
                     }
                 } footer: {
-                    Text("Matches now: \(MusicService.songs(library.library.songs(of: smart, now: Date()).count))")
+                    Text("Matches now: \(MusicService.songs(library.library.songs(of: smart, now: Date(), isDownloaded: { player.downloads.contains($0) }).count))")
                 }
             }
             .navigationTitle(library.library.smartPlaylist(smart.id) != nil ? "Edit rules" : "New smart playlist")

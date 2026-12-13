@@ -85,7 +85,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Settings can turn LRCLIB off.
 - Spotify-style: the line being sung fills in word by word (word stamps when present, else paced
   across the line) in the upper third, sung lines fade above it, tapping a line jumps there, and
-  an expand button opens them full screen with play, previous and next.
+  an expand button opens them full screen with play, previous and next (the screen stays on while playing).
 - **Share lyrics** (also full screen): up to five lines in a row (the sung one first) as an
   image card with artwork, title and artist on a dark shade of the artwork's colour.
 - **Timing nudge** (timed lyrics): earlier or later in quarter seconds, kept per song.
@@ -146,7 +146,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   More → Share song list, Remove duplicates
   (later copies: the same song, or the same title by the same main artist; with Undo).
 - **Smart playlists** (Library → +): Liked songs, played songs or both with playlists, by
-  artist, played or not in 7/30/90 days, least plays, order and limit; kept current. Edit
+  artist, words in the title, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept current. Edit
   rules, Save as playlist, Delete; long press plays; in search, Siri and backups.
 - **Bookmarks** (Pocket Casts'): the player's menu bookmarks the moment a song is at (one
   within 5 s replaces it; 200 kept); Library → Bookmarks plays each from there, swipe deletes

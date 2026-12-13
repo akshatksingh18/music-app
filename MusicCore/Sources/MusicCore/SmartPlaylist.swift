@@ -23,6 +23,10 @@ public struct SmartPlaylist: Codable, Equatable, Identifiable, Sendable {
     public var source: Source
     /// Any of the song's credited artists; empty for any artist.
     public var artist: String
+    /// Words the title contains (Marvis's custom views); empty for any title.
+    public var titleContains: String
+    /// Only songs downloaded to the phone.
+    public var downloadedOnly: Bool
     /// Played at least once in the last this many days.
     public var playedWithinDays: Int?
     /// Not played in the last this many days (never played counts).
@@ -37,12 +41,14 @@ public struct SmartPlaylist: Codable, Equatable, Identifiable, Sendable {
     public static let limitChoices = [25, 50, 100]
 
     public init(id: UUID = UUID(), name: String, source: Source = .liked, artist: String = "",
-                playedWithinDays: Int? = nil, notPlayedForDays: Int? = nil, minimumPlays: Int = 0,
+                titleContains: String = "", downloadedOnly: Bool = false, playedWithinDays: Int? = nil, notPlayedForDays: Int? = nil, minimumPlays: Int = 0,
                 order: Order = .mostPlayed, limit: Int? = 50) {
         self.id = id
         self.name = name
         self.source = source
         self.artist = artist
+        self.titleContains = titleContains
+        self.downloadedOnly = downloadedOnly
         self.playedWithinDays = playedWithinDays
         self.notPlayedForDays = notPlayedForDays
         self.minimumPlays = minimumPlays
@@ -57,6 +63,8 @@ public struct SmartPlaylist: Codable, Equatable, Identifiable, Sendable {
         name = try container.decodeIfPresent(String.self, forKey: .name) ?? "Smart playlist"
         source = (try? container.decodeIfPresent(Source.self, forKey: .source)) ?? .liked
         artist = try container.decodeIfPresent(String.self, forKey: .artist) ?? ""
+        titleContains = try container.decodeIfPresent(String.self, forKey: .titleContains) ?? ""
+        downloadedOnly = try container.decodeIfPresent(Bool.self, forKey: .downloadedOnly) ?? false
         playedWithinDays = try container.decodeIfPresent(Int.self, forKey: .playedWithinDays)
         notPlayedForDays = try container.decodeIfPresent(Int.self, forKey: .notPlayedForDays)
         minimumPlays = try container.decodeIfPresent(Int.self, forKey: .minimumPlays) ?? 0
@@ -69,6 +77,9 @@ public struct SmartPlaylist: Codable, Equatable, Identifiable, Sendable {
         var parts = [source.rawValue]
         let artist = artist.trimmingCharacters(in: .whitespaces)
         if !artist.isEmpty { parts.append("by \(artist)") }
+        let words = titleContains.trimmingCharacters(in: .whitespaces)
+        if !words.isEmpty { parts.append("title has \"\(words)\"") }
+        if downloadedOnly { parts.append("downloaded") }
         if let days = playedWithinDays { parts.append("played in \(days) days") }
         if let days = notPlayedForDays { parts.append("not played in \(days) days") }
         if minimumPlays > 0 { parts.append("\(minimumPlays)+ plays") }
@@ -89,8 +100,9 @@ extension SmartPlaylist {
 }
 
 extension LocalLibrary {
-    /// The songs a smart playlist's rules pick now, playable ones only.
-    public func songs(of smart: SmartPlaylist, now: Date) -> [MediaItem] {
+    /// The songs a smart playlist's rules pick now, playable ones only. `isDownloaded` answers
+    /// the Downloaded only rule (without it, that rule picks every song).
+    public func songs(of smart: SmartPlaylist, now: Date, isDownloaded: ((String) -> Bool)? = nil) -> [MediaItem] {
         var plays: [String: (count: Int, last: Date)] = [:]
         for play in history {
             guard let id = play.item.videoId else { continue }
@@ -106,9 +118,12 @@ extension LocalLibrary {
         func since(_ days: Int) -> Date { now.addingTimeInterval(-Double(days) * 86_400) }
         var seen = Set<String>()
         let wanted = Self.normalized(smart.artist)
+        let words = smart.titleContains.trimmingCharacters(in: .whitespaces)
         let picked = playable(candidates).filter { item in
             guard let id = item.videoId, seen.insert(id).inserted else { return false }
             if !wanted.isEmpty, !Self.isBy(item, artist: wanted, id: nil) { return false }
+            if !words.isEmpty, item.title.range(of: words, options: [.caseInsensitive, .diacriticInsensitive]) == nil { return false }
+            if smart.downloadedOnly, let isDownloaded, !isDownloaded(id) { return false }
             let entry = plays[id]
             if let days = smart.playedWithinDays, (entry?.last ?? .distantPast) < since(days) { return false }
             if let days = smart.notPlayedForDays, let last = entry?.last, last >= since(days) { return false }
