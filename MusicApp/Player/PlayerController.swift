@@ -241,9 +241,16 @@ final class PlayerController {
         }
     }
 
+    /// The page stopped and is left for Try again, with the "did not load" notice.
+    func showLoadError(_ message: String) {
+        isLoading = false
+        loadError = message
+    }
+
     func reload() {
         isLoading = true
         loadError = nil
+        pageRecovery.triedAgain()
         // A page that never loaded has nothing to reload: load the home page instead.
         if webView.url == nil {
             webView.load(URLRequest(url: Self.homeURL))

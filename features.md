@@ -227,7 +227,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   mini player opens the player (previous and next as actions); the artwork offers Like;
   unplayable songs say why.
 - Notices: no connection (reloads once back), "YouTube Music did not load" (tried again by
-  itself three times, then Try again).
+  itself three times, then Try again; also after the page closes three times in five minutes).
 - **Settings:** account and sign-in, ad removal, keep-alive, lock screen, non-music skips,
   Offline, backup, Scrobbling, Home, Library, LRCLIB, Tests and log.
 - **Tests panel:** counters (songs, ads, background play, keep-alive, resumes, unmute fixes,

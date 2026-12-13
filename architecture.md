@@ -47,13 +47,14 @@
   processes, which iOS can suspend in the background, most often between songs; standalone web
   apps (PWAs) are known for it. Akshat's Brave (also WKWebView) keeps playing, so the method
   works on his phone; the layers below add margin.
-- **Layers, from the page out:** the page always looks visible and its own pauses and mutes are
-  undone (`background.js`; once the app leaves the front, a pause up to 3 s before is undone
-  too; back in front, `AwayResume` plays music that stopped as it left); a silent native loop
-  keeps the app running (`KeepAlive`) from first play until ten minutes after the last; a
-  watchdog asks a quiet page for its state, presses play after 6 s of an unwanted pause (three
-  times at most), and after three unanswered pings, or when iOS ends the page's process,
-  reopens the last song page and seeks back (`BackgroundWatchdog`, `RestorePoint`).
+- **Layers, from the page out:** the page always looks visible and its own pauses and mutes
+  are undone (`background.js`; once the app leaves the front, a pause up to 3 s before is
+  undone too; back in front, `AwayResume` plays music that stopped as it left); a silent
+  native loop keeps the app running (`KeepAlive`) from first play until ten minutes after the
+  last; a watchdog asks a quiet page for its state, presses play after 6 s of an unwanted
+  pause (three times at most), and after three unanswered pings, or when iOS ends the page's
+  process (at most three in five minutes: `PageRecovery`), reopens the last song page and
+  seeks back (`BackgroundWatchdog`, `RestorePoint`).
 - **The app's audio session mixes with others** (`.playback` with `.mixWithOthers`). WebKit
   plays the page in its own process and session; on iOS 27 a non-mixable app session starting
   the silent loop interrupts it (WebKit pauses each song about 2 s in). A mixable app cannot
@@ -162,7 +163,7 @@
 - **Artwork and connection:** `ArtworkLoader`: an `NSCache` of downsampled images (60 MB) over
   a 200 MB disk URL cache, no cookies, one request per URL at a time. `PlayerController`
   watches the connection (`NWPathMonitor`) and reloads the page when it returns after a load
-  error; a load failing online retries after 5 s, 30 s and 2 min (`PageRecovery`).
+  error; a load failing online retries three times (`PageRecovery`).
 - **Saving songs:** `offline.js` (on the download page, and on the main page while Also keep
   songs played to the end is on) wraps `addSourceBuffer` to note each buffer's MIME type and
   `appendBuffer` to copy audio pieces (base64, tagged with song, buffer and piece number) to

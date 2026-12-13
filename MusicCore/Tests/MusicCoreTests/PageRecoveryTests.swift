@@ -19,4 +19,31 @@ final class PageRecoveryTests: XCTestCase {
         XCTAssertEqual(recovery.failedLoads, 0)
         XCTAssertEqual(recovery.loadFailed(online: true), 5)
     }
+
+    func testACrashingPageReloadsThreeTimesInFiveMinutes() {
+        var recovery = PageRecovery()
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        XCTAssertTrue(recovery.crashed(at: start))
+        XCTAssertTrue(recovery.crashed(at: start.addingTimeInterval(60)))
+        XCTAssertTrue(recovery.crashed(at: start.addingTimeInterval(120)))
+        XCTAssertFalse(recovery.crashed(at: start.addingTimeInterval(180)))
+        // Five minutes after the first crash, one more reload is allowed.
+        XCTAssertTrue(recovery.crashed(at: start.addingTimeInterval(300)))
+        XCTAssertFalse(recovery.crashed(at: start.addingTimeInterval(310)))
+    }
+
+    func testTryAgainAndSpacedCrashesStartOver() {
+        var recovery = PageRecovery()
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        for minute in 0..<3 { XCTAssertTrue(recovery.crashed(at: start.addingTimeInterval(Double(minute) * 60))) }
+        XCTAssertFalse(recovery.crashed(at: start.addingTimeInterval(200)))
+        recovery.triedAgain()
+        XCTAssertTrue(recovery.crashed(at: start.addingTimeInterval(210)))
+        // A crash every ten minutes always reloads.
+        var spaced = PageRecovery()
+        for step in 0..<6 { XCTAssertTrue(spaced.crashed(at: start.addingTimeInterval(Double(step) * 600))) }
+        // Loading normally does not forget recent crashes: a page that loads and then closes again is the loop.
+        recovery.loaded()
+        XCTAssertEqual(recovery.recentCrashes.count, 1)
+    }
 }

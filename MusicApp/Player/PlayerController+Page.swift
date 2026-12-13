@@ -67,7 +67,13 @@ extension PlayerController {
         return try? String(contentsOf: url, encoding: .utf8)
     }
 
+    /// Reloads the page iOS ended, unless it keeps ending (`PageRecovery`): then Try again.
     func pageCrashed() {
+        guard pageRecovery.crashed(at: Date()) else {
+            record("The page keeps closing; waiting for Try again")
+            showLoadError("The page kept closing. Try again when you're ready.")
+            return
+        }
         counters.pageReloads += 1
         counters.save()
         restorePage(because: "iOS ended the page's process")
