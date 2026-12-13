@@ -19,12 +19,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   its own, and reopens the last song if iOS ends the page (not his pauses, calls or headphones
   out). **Resume on reconnect** (Settings, on by default): music paused by headphones,
   Bluetooth or the car leaving plays again if they return within 10 minutes and he pressed
-  nothing (never on the speaker or AirPlay). **Long mixes carry on** (Settings, on
-  by default): a track of 20 minutes or more starts again where it was left (the last 30 kept;
-  played to its last minute, it starts over); in such tracks the player shows back 15 s and
-  forward 30 s. **Skip non-music parts** (Settings, on by default): music videos skip intros,
-  talking and other parts SponsorBlock users marked as non-music (`music_offtopic`), as play
-  runs into them; seeking into one plays it. Downloads are not skipped.
+  nothing (never on the speaker or AirPlay). **Long mixes carry on** (Settings, on by
+  default): a track of 20 minutes or more resumes where it was left (the last 30 kept; from its
+  last minute it starts over), with back 15 s and forward 30 s. **Skip non-music parts**
+  (Settings, on by default): music videos skip parts SponsorBlock users marked non-music
+  (`music_offtopic`) as play reaches them; seeking into one plays it; not downloads.
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing (WebKit's for the page; the app's own stay as a Tests comparison).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
@@ -66,11 +65,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   song's menu removes its artist's), then the rest of the phone list or YouTube Music's queue
   (tap to jump), with lengths; Save as playlist. Queued songs and the phone list playing
   survive the app closing (Resume carries on with them, not the song's radio).
-- **Every song's menu:** how often it played here and when last (the 90 days kept), play, play next, add to queue, start radio, like, add to playlist (with
-  New playlist; a checkmark marks playlists that have it; tap to take it out), go to
-  album, go to artist (or More by the artist), share (a YouTube Music link), Never play this song
-  and Don't play (its first artist). Swipe right on a song in a playlist or the queue: Play next
-  or Add to queue.
+- **Every song's menu:** its plays here and when last (90 days), play, play next, add to
+  queue, start radio, like, add to playlist (New playlist; a checkmark marks playlists that have
+  it; tap to take it out), go to album or artist, share (a YouTube Music link), Never play, Snooze,
+  Don't suggest and Don't play its artist. Swipe right on a playlist or queue song: Play next or
+  Add to queue.
 - **Never play this song / Don't play an artist** (song or artist menu): skipped whenever it
   starts (radio, YouTube Music's queue, mixes), left out of lists from the phone, history and
   playlist suggestions; tapping a song directly still plays it once. An artist matches by page or
@@ -95,8 +94,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   an expand button opens them full screen with play, previous and next.
 - **Share lyrics** (also full screen): up to five lines in a row (the sung one first) as an
   image card with artwork, title and artist on a dark shade of the artwork's colour.
-- **Timing nudge** (timer button on timed lyrics): earlier or later in quarter seconds, kept per
-  song.
+- **Timing nudge** (timed lyrics): earlier or later in quarter seconds, kept per song.
 - **Pronunciation and Translation** (speech-bubble button on the lyrics, kept): a second line
   under each line. Pronunciation spells lines in other scripts in Latin letters: Hindi and
   Punjabi the way people type them ("pyaar"), Japanese by its readings, the rest with iOS's
@@ -177,21 +175,19 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   month kept, since when), plays or saves its top songs and shares a card image (with the first song).
   **Share receipt** (stats period, month or year menu): top ten songs with plays, then
   totals, as text (Wrapped 2026's Listening Receipts).
-- **Import from Spotify** (Library → +): pick `YourLibrary.json` and the `Playlist…json` files
-  of a Spotify account-data export; each song is found on YouTube Music by title and artist,
-  liked songs join Liked songs and each playlist becomes a phone playlist. It runs on after the
-  screen closes, shows progress, can be stopped (keeping what was found) and lists songs not
-  found. **Listening history:** the export's `StreamingHistory…json` files (or the extended
+- **Import from Spotify** (Library → +): a Spotify data export's `YourLibrary.json` and
+  `Playlist…json` files; each song is found on YouTube Music by title and artist, liked songs
+  join Liked songs, each playlist becomes a phone playlist. It runs on after the screen closes,
+  shows progress, can stop (keeping what was found) and lists songs not found. **Listening history:** the export's `StreamingHistory…json` files (or the extended
   history's `Streaming_History_Audio…json`) fill Stats → Months and Your year with the years
   before the app (plays of 30 s or more, no podcasts; a second import replaces the months it
   covers); each month's ten most played songs are found on YouTube Music so its lists play.
   **CSV playlists** (same screen): Exportify's, another app's or this app's Export as CSV
   (Liked songs' sort menu, a playlist's More) each become a playlist named after the file; a
   `video_id` column picks that exact song.
-- **Backup** (Settings → Your library): save likes, playlists, history and searches as a JSON
-  file in Files or iCloud Drive, and restore one by adding what is missing (nothing is removed).
-  **Automatic backup:** pick a folder once; a copy is saved there each day when the app goes to
-  the background. Library files from older versions still read when fields are added.
+- **Backup** (Settings → Your library): the library as a JSON file in Files or iCloud Drive;
+  restoring adds what is missing (nothing is removed). **Automatic backup:** pick a folder once;
+  a copy goes there daily when the app goes to the background. Older library files still read.
 
 ## Scrobbling
 

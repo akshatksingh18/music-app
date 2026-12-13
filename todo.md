@@ -119,26 +119,13 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   and MiniPlayer their own files. Rejected: landscape player, Audio Twin, Prompted Playlist,
   Your Year as a Book, Listening Place, Friends playlist, widgets, Spotify's Messages, Jams,
   Mixing and Studio (no visual check, social, AI, location, app slots or no audio access).
-- **Iterations 22–24 (built, builds 56–58):** benchmarked against Spotify's taste-profile
-  exclusion and Wrapped 2026 Listening Receipts, Metrolist's Home hiding and Apple Music. A
-  playlist's Keep plays private, Settings → Home section hiding, Share receipt (stats period,
-  month, year); clean-up 24 shared the receipt link and trimmed the docs. Checks: a private
-  list's plays miss Recently played and ListenBrainz; hide and show each Home section; share
-  each receipt.
-- **Iteration 25 (built, build 59):** benchmarked against ArchiveTune 14–16 (playlist CSV
-  export and import, lyrics Auto/Show), Apple Music iOS 26.2 and 27 and Namida 6 (nothing new
-  that works here). CSV playlist import (Exportify, other apps, this app's own; `video_id` picks
-  the exact song), Export as CSV for phone playlists and Liked songs, lyrics stay open across
-  songs. Checks: export a playlist and import it back; import an Exportify CSV.
-- **Iteration 26 (built, build 60):** benchmarked against Spotify's 2026 additions (Taste
-  Profile's "less of this"; Jam, Listening Activity, Prompted Playlist are social or AI), Qobuz's
-  new player (artwork colours: against the one-accent rule) and Deezer. Don't suggest this song
-  (every song's menu, with Undo): left out of Discover (at once), Suggested songs and Smart
-  shuffle, still playable; Hidden lists them (Suggest again); merged from backups. Checks: mark
-  a Discover song and see it leave; Suggest again from Hidden.
-- **Iteration 27 (clean-up, built, build 61):** one row view for the Hidden page's songs;
-  Don't suggest's toggle named as one; iterations 22–24 condensed here; `features.md` trimmed
-  back under its limit.
+- **Iterations 22–27 (built, builds 56–61):** benchmarked against Spotify's taste profile and
+  Wrapped 2026 receipts, Metrolist, ArchiveTune 14–16, Apple Music and Qobuz. Keep plays private,
+  Home section hiding, Share receipt, CSV playlist import and export, lyrics staying open, Don't
+  suggest this song; clean-ups 24 and 27 shared the receipt link and the Hidden song row and
+  trimmed the docs. Checks: a private list's plays miss Recently played and ListenBrainz; hide
+  and show Home sections; share each receipt; export a playlist as CSV and import it back (and
+  an Exportify CSV); mark a Discover song Don't suggest and see it leave, then Suggest again.
 - **Iteration 28 (built, build 62):** benchmarked against Apple Music Replay '26 (all-time
   view; the highlight reel is video), iOS 27's Music, YouTube Music's Ask Music and Podcast
   Lineup (AI), Symfonium 15 and Plexamp (audio engines: no audio access here). Your year's menu
@@ -151,7 +138,9 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   another before it counted is a skip (90 days, not private); songs skipped 3+ times with the
   skip rate, their menus snooze, hide or stop suggesting. Checks: skip one song three times,
   then find it under Stats → Songs you skip.
-- **Iteration 30:** clean-up only. **Iteration 31:** next feature batch (refresh section 5 first).
+- **Iteration 30 (clean-up, built, build 65):** Skips share one period filter; iterations
+  22–27 condensed here; `features.md` trimmed for headroom.
+- **Iteration 31:** next feature batch (refresh section 5 first). **Iteration 33:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

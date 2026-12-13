@@ -20,9 +20,8 @@ extension LocalLibrary {
     /// Songs skipped at least three times in the last `days`, most first (ties: most recent),
     /// leaving out songs that no longer play (hidden, snoozed or by a hidden artist).
     public func mostSkipped(days: Int, now: Date) -> [SongPlays] {
-        let cutoff = now.addingTimeInterval(-Double(days) * 86_400)
         var counts: [String: (song: SongPlays, last: Date)] = [:]
-        for skip in skips where skip.at >= cutoff && skip.at <= now {
+        for skip in Self.within(days, of: now, skips) {
             guard let id = skip.item.videoId, !isBlocked(skip.item) else { continue }
             if let entry = counts[id] {
                 counts[id] = (SongPlays(item: entry.song.item, plays: entry.song.plays + 1), max(entry.last, skip.at))
@@ -38,10 +37,15 @@ extension LocalLibrary {
     /// The share of songs skipped in the last `days`, in percent: skips against skips and plays,
     /// nil under 20 of them together.
     public func skipRate(days: Int, now: Date) -> Int? {
-        let cutoff = now.addingTimeInterval(-Double(days) * 86_400)
-        let skipped = skips.filter { $0.at >= cutoff && $0.at <= now }.count
-        let played = history.filter { $0.at >= cutoff && $0.at <= now }.count
+        let skipped = Self.within(days, of: now, skips).count
+        let played = Self.within(days, of: now, history).count
         guard skipped + played >= 20 else { return nil }
         return Int((Double(skipped) * 100 / Double(skipped + played)).rounded())
+    }
+
+    /// The plays or skips in the last `days` up to `now`.
+    private static func within(_ days: Int, of now: Date, _ list: [Play]) -> [Play] {
+        let cutoff = now.addingTimeInterval(-Double(days) * 86_400)
+        return list.filter { $0.at >= cutoff && $0.at <= now }
     }
 }
