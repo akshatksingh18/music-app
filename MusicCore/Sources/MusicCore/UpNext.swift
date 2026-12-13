@@ -16,6 +16,20 @@ public struct UpNext: Codable, Equatable, Sendable {
     public private(set) var playing: MediaItem?
     /// Songs smart shuffle mixed into the phone list (optional, so queues saved before it read).
     var suggestedIds: Set<String>?
+    /// The other queue (Musicolet's multiple queues, two of them): queued songs set aside until
+    /// Switch brings them back (optional, so queues saved before it read).
+    var asideStore: [MediaItem]?
+
+    /// The songs waiting in the other queue.
+    public var aside: [MediaItem] { asideStore ?? [] }
+
+    /// Swaps the queued songs with the other queue's: sets this queue aside, brings that one
+    /// back, or both. Running it again undoes it.
+    public mutating func switchQueues() {
+        let current = queued
+        queued = aside
+        asideStore = current.isEmpty ? nil : current
+    }
 
     public static let previousLimit = 50
 

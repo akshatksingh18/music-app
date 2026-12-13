@@ -21,6 +21,7 @@ struct QueueView: View {
                 if !editMode.isEditing { playedBefore }
                 nowPlaying
                 queued
+                if !editMode.isEditing { otherQueue }
                 after
             }
             .listStyle(.plain)
@@ -152,6 +153,25 @@ struct QueueView: View {
                     }
                     Button("Clear") { music.clearQueued() }.font(.footnote)
                 }
+            }
+        }
+    }
+
+    /// Musicolet's multiple queues, two of them: set this queue aside, then switch back.
+    @ViewBuilder
+    private var otherQueue: some View {
+        let count = music.upNext.queued.count
+        let aside = music.upNext.aside.count
+        if count > 0 || aside > 0 {
+            Section {
+                Button(aside == 0 ? "Set this queue aside" : count == 0 ? "Bring back your other queue"
+                       : "Switch to your other queue", systemImage: "arrow.left.arrow.right") {
+                    music.switchQueues()
+                }
+                .foregroundStyle(Color.appAccent)
+            } footer: {
+                Text(aside == 0 ? "Keeps these songs for later and empties the queue."
+                     : "\(MusicService.songs(aside)) waiting\(count > 0 ? "; these \(count) take their place" : "").")
             }
         }
     }

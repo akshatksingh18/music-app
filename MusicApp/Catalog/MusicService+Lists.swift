@@ -26,6 +26,19 @@ extension MusicService {
         }
     }
 
+    /// Swaps the queued songs with the other queue's, with Undo (switching back).
+    func switchQueues() {
+        let bringing = upNext.aside.count
+        upNext.switchQueues()
+        syncUpNext()
+        let note = bringing == 0 ? "Queue set aside (\(MusicService.songs(upNext.aside.count)))"
+            : "Switched to your other queue (\(MusicService.songs(bringing)))"
+        library.notify(note) { [weak self] in
+            self?.upNext.switchQueues()
+            self?.syncUpNext()
+        }
+    }
+
     /// Takes the artist's songs out of the queued songs, with a note of how many.
     func removeQueued(byArtist artist: String) {
         let earlier = upNext.queued

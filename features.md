@@ -56,7 +56,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (reorder, remove, clear with Undo, Sort: shuffle, title, artist, length or reverse; Edit
   picks several to play next or remove; a song's menu removes its artist's), then the rest of
   the phone list or YouTube Music's queue (tap to jump), with lengths and Ends at (a list's
-  finish time); Save as playlist. **Tune this radio** (YouTube Music's chips: Popular,
+  finish time); Save as playlist; **Set this queue aside** (Musicolet's two queues: switch
+  back later, Undo). **Tune this radio** (YouTube Music's chips: Popular,
   Discover, Deep cuts, moods, genres) refills a radio after the song, which carries on in
   place (not a second play). Queued songs and the phone list playing survive closing the app
   (Resume carries on).
