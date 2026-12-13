@@ -153,14 +153,14 @@ Staging) at each clean-up.
   queue aside, queue others, switch back; skip midway, Undo, it carries on there and is not in
   Songs you skip; a private song played 30 s+ misses Recently played; queue two albums, Albums
   together, remove one. Clean-ups every third from 66 to 99 (builds 103–136), the last staged.
-- **Hardening from 100 (builds 137–142):** an unreadable library file is kept aside instead of
+- **Hardening from 100 (builds 137–143):** an unreadable library file is kept aside instead of
   saved over; library lists read entry by entry, so a damaged entry drops alone, and a file
   read with dropped entries is copied aside before it is saved over. 103 writes the library
   off the main thread, a burst of changes as one write; kept lists were already capped except
   what Akshat makes (likes, playlists, follows), which stay whole. 104 split the three files
   near 500 lines (largest now under 435). No phone checks (a damaged file is not reproducible
-  there). 105 clean-up. **106:** hardening (`CatalogParser` skips unreadable shelves); 107
-  hardening; 108 clean-up.
+  there). 105 clean-up. 106: the catalogue skips a row nothing can open (a song without its
+  video), as it did unreadable shelves. **107:** hardening (song menus); 108 clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
@@ -195,6 +195,4 @@ In order; the first two need Akshat's approval (a new network request or CI serv
 
 - Remote page-script updates from Akshat's GitHub with a pinned hash (approve the request).
 - Scheduled CI check that ads stay removed and playback starts.
-- `CatalogParser` against missing or renamed fields: a shelf or row it cannot read is
-  skipped, never the page; fixtures for each.
 - Every song's menu shortened: rarely used actions moved into a submenu (none removed).

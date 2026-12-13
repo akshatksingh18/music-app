@@ -284,7 +284,7 @@ public enum CatalogParser {
             if item.videoId == nil, let video = string(dict(dict(play)?["watchEndpoint"])?["videoId"]) { item.videoId = video }
         }
         if item.kind == .unknown, item.playlistId != nil { item.kind = .playlist }
-        guard item.kind != .unknown else { return nil }
+        guard isOpenable(item) else { return nil }
 
         let people = parts.first.map { isCount($0) || isYear($0) ? "" : $0 } ?? ""
         item.artist = item.kind == .artist ? item.title : people
@@ -294,6 +294,17 @@ public enum CatalogParser {
         item.artistId = item.kind == .artist ? item.browseId : links.artist
         if item.isTrack { item.albumId = links.album ?? extraAlbumId }
         return item
+    }
+
+    /// A row nothing could open (a song without its video, an album without its page) is
+    /// skipped like an unreadable one, so a renamed field never shows a dead row.
+    static func isOpenable(_ item: MediaItem) -> Bool {
+        switch item.kind {
+        case .song, .video: return item.videoId != nil
+        case .album, .artist: return item.browseId != nil
+        case .playlist: return item.playlistId != nil || item.browseId != nil
+        case .unknown: return false
+        }
     }
 
     static func classify(_ item: inout MediaItem, endpoint: [String: Any]?) {

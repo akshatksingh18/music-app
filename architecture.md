@@ -80,7 +80,8 @@
   header and the page's own client context (`ytcfg`), so results are the signed-in account's.
   Only those three endpoints, and only on music.youtube.com. Swift receives the JSON text and
   `MusicCore`'s `CatalogParser` turns it into shelves, items, search groups, the queue and moods
-  off the main thread, written fresh after Kaset (Decisions); fixture tests pin the shapes.
+  off the main thread, written fresh after Kaset (Decisions); fixture tests pin the shapes. A
+  shelf or row it cannot read or open (a song without its video) is skipped, never the page.
 - **Starting playback** dispatches `yt-navigate` with a watch endpoint, else loads
   `/watch?v=…&list=…` after 2.5 s.
 - **The app's own up-next.** "Play next", "Add to queue" and lists from the phone (liked songs,
