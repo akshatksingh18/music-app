@@ -45,15 +45,15 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   to 16×, so it needs the app open and online and counts a play; it waits for Wi-Fi (unless
   Settings → Offline allows mobile data) and 1 GB free. Downloaded Liked songs and phone
   playlists stay in step (new songs download; ones removed by hand stay removed). **Smart
-  downloads** (Settings → Offline) keep On repeat on the phone. Songs are kept as CAF
-  (repackaged WebM/Opus) with artwork and lyrics. **Offline mode** (Settings → Offline, banner
-  to undo) plays only downloads and pauses downloading; offline, lists play only their
-  downloaded songs (others dimmed), and history, stats, Resume and the lock screen still work. Keep songs played to the end (off by default) keeps those.
-  Downloads finds, sorts (recent, title, artist, album, most or recently played), plays and
-  shuffles; Storage shows each list's size and free space and removes downloads unplayed in
-  90 days; lists show downloaded songs only. A limit (500 MB–10 GB, 2 GB default) removes
-  unliked, least recently played songs first; Remove download (song menu), Remove all
-  (Settings).
+  downloads** (Settings → Offline) keep On repeat; Keep songs played to the end (off at
+  first) keeps those. Songs are kept as CAF (repackaged WebM/Opus) with artwork and lyrics.
+  **Offline mode** (Settings → Offline, banner to undo) plays only downloads and pauses
+  downloading; offline, lists play only downloaded songs (others dimmed); history, stats,
+  Resume and the lock screen still work. Downloads finds, sorts (recent, title, artist,
+  album, most or recently played), plays and shuffles; Storage shows each list's size and free
+  space and removes downloads unplayed in 90 days. A limit (500 MB–10 GB, 2 GB default)
+  removes unliked, least recently played songs first; Remove download (song menu), Remove
+  all (Settings).
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
   (reorder, remove, clear with Undo, Sort: shuffle, title, artist, length or reverse; Edit
   picks several to play next or remove; a song's menu removes its artist's), then the rest of
@@ -103,8 +103,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Undo), Listen later (cards; See all), Recently played, Your week, Made for you, New from
   artists you follow (about a year of albums and singles), the account's YouTube Music shelves
   (song lists as rows, the rest as cards) and Your playlists (pins first). Settings → Home
-  hides any (Show all). It reloads after 30 minutes or a sign-in change; signed out, a sign-in
-  card shows.
+  hides any (Show all). It reloads after 30 minutes or a sign-in change; signed out, it asks
+  to sign in.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist, Rediscover,
   a time-of-day mix (songs played around this hour in 30 days), Forgotten favourites (liked,
   unplayed in 30 days, not the 20 liked last, reordered daily), A year ago (to 5 years: this
@@ -121,10 +121,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   it, and Save to Library (on the phone only). Its menu (anywhere) also has Play next and Add
   to queue for all its songs (up to 500), Add songs to playlist (or a new one named after it)
   and Like all songs.
-- **Artist pages:** photo, bio (tap for all), Shuffle and Mix, top five songs (All opens the full list), albums,
-  singles, videos, similar artists, your liked songs by them (Download, Shuffle, Show all), You
-  play most, plays since, rank over 30 days, and Follow (followed come first in Library →
-  Artists and feed Home's new releases).
+- **Artist pages:** photo, bio (tap for all), Shuffle and Mix, top five songs (All: the full
+  list), albums, singles, videos, similar artists, your liked songs by them (Download,
+  Shuffle, Show all), You play most, plays since, rank over 30 days, and Follow (first in
+  Library → Artists; feeds Home's new releases).
 - **See all** on shelves (Home, moods, artist and album pages): YouTube Music's "More" page as
   cards or songs with Play all; a song shelf without one shows all its songs.
 - Tapping an album, playlist or artist anywhere opens its page; radios and mixes play. These
@@ -141,7 +141,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Undo** (above the mini player, 6 s): unliking, hiding, snoozing, removing a
   playlist's songs, deleting a playlist.
 - **Phone playlists:** create, rename, reorder, remove, delete (asks; Library → Recently
-  deleted restores it for 30 days, Spotify's), pin, sorted in Library by
+  deleted restores it for 30 days, Spotify's, not its downloads), pin, sorted in Library by
   your order, recently played or changed or name (kept; or downloaded only), duplicate, a
   description (searched, shared), four-artwork covers or a cover photo (More), new songs at the
   end or top, Edit to pick songs (play next, queue, move to top or bottom with Undo, add to
@@ -189,9 +189,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   do earlier years and **All time** (Replay's: every month kept, since when; Year by year:
   each year's minutes, change, top artist and song). It plays or saves its top songs and
   shares a card, or one per top-five artist (Wrapped's trading cards). **Milestones:** round
-  numbers passed (minutes, an artist's or song's plays) and the month each was passed.
-  **Share receipt** (period, month or year menu): top ten songs with plays, then totals, as
-  text (Wrapped's Listening Receipts).
+  numbers of minutes or plays passed, and when. **Share receipt** (period, month or year
+  menu): top ten songs and totals as text (Wrapped's).
 - **Import from Spotify** (Library → +): a data export's `YourLibrary.json` and
   `Playlist…json`; songs are matched on YouTube Music by title and artist into Liked songs and
   a phone playlist each. It runs in the background, shows progress, can stop (keeping finds)

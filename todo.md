@@ -149,13 +149,12 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Plexamp and YouTube Music. Don't suggest <artist>, Listen later, song notes, play a folder,
   Like songs you add to playlists, Move to top or bottom, Settings → Library, busiest day,
   top song month by month, Played from most, artist cards, artwork-tinted pages, artist bio,
-  Recently deleted, 20 pins with Edit pins.
-  Checks: a marked artist leaves Discover; Listen later clears once played; Note shares; long
-  press a folder → Shuffle; an added song is liked; Move to top, then Undo; hide Bookmarks;
-  Months shows busiest days; Your year charts its top song; a playlist played from shows in
-  Your stats; share an artist card; an album page is tinted; an artist's bio opens; delete a playlist,
-  then Restore; reorder pins in Edit pins. Clean-ups 66, 69, 72 and 75 (builds
-  103, 106, 109, 112). **78:** clean-up, staged.
+  Recently deleted, 20 pins with Edit pins. Checks: a marked artist leaves Discover; Listen
+  later clears once played; Note shares; long press a folder → Shuffle; an added song is
+  liked; Move to top, then Undo; hide Bookmarks; Months shows busiest days; Your year charts
+  its top song; a playlist played from shows in Your stats; share an artist card; an album
+  page is tinted; an artist's bio opens; delete a playlist, then Restore; reorder pins.
+  Clean-ups 66, 69, 72, 75 and 78 (builds 103, 106, 109, 112, 115). **79:** next feature.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
