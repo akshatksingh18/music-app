@@ -1,7 +1,6 @@
 import Foundation
 import MusicCore
 import Observation
-import UIKit
 
 /// Songs saved for offline listening, as CAF files with a copy of their artwork in Application
 /// Support (not backed up): songs Akshat downloaded (kept until he removes them) and, when that
@@ -22,7 +21,7 @@ final class Downloads {
     @ObservationIgnored var playingId: () -> String? = { nil }
     @ObservationIgnored var log: ((String) -> Void)?
     /// The saved list could not be read at launch (an early launch can read no settings): it is
-    /// read again later and never saved over while the phone's data is locked.
+    /// read again in front and never saved over before that.
     @ObservationIgnored private var listUnread = false
     @ObservationIgnored private var fetchingArtwork = false
 
@@ -277,8 +276,8 @@ final class Downloads {
     }
 
     private func save() {
-        // Never over a list not read yet while the phone's data is locked.
-        if listUnread, !UIApplication.shared.isProtectedDataAvailable { return }
+        // Never over a list not read yet (`readListAgain` adds what changed meanwhile).
+        if listUnread { return }
         if let data = try? JSONEncoder().encode(library) { UserDefaults.standard.set(data, forKey: Self.key) }
     }
 }

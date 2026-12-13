@@ -97,12 +97,11 @@
 - **Pages and extras:** album and playlist pages (`MPREb_…`/`VL…` browse,
   `CatalogParser.collection`), artist pages (`UC…`, `CatalogParser.artist`), lyrics and
   Related (the `next` response's `MPLYt…` and `MPTRt…` tabs, then their browse pages; Related
-  as shelves, cached per song), radio tunings (queue chips, `RadioTuning`; `retune` replays
-  the song on the chip's list and seeks back, no second play), and suggestions
-  (`music/get_search_suggestions`, the fourth endpoint `api.js` allows). Each new song's
-  `next` response gives the player's menu, lyrics, Related and the song's artist and album
-  links. Stats and Made for you are computed from history (`ListeningStats`, `Mixes`); each
-  tab keeps a navigation path in `AppScreens`, so any menu can open a page.
+  as shelves, cached per song), radio tunings (`RadioTuning`; `retune` replays the song on the
+  chip's list and seeks back), and suggestions (`music/get_search_suggestions`, the fourth
+  endpoint `api.js` allows). Each new song's `next` response gives its menu, lyrics, Related
+  and links. Stats and Made for you are computed from history (`ListeningStats`, `Mixes`);
+  each tab keeps a navigation path in `AppScreens`, so any menu can open a page.
 - **SponsorBlock** (approved): `+Skips` asks `sponsor.ajay.app` by the video ID's SHA-256
   4-character prefix (no cookies); `skips.js` skips its `music_offtopic` parts.
 - **ListenBrainz** (approved): `Scrobbler` queues listens passing `ScrobbleRule`
@@ -143,13 +142,12 @@
   (a private phone list's own songs, or `privateSongs`) keeps a play out of history, skips and
   scrobbles.
 - **Library file compatibility:** every `LocalLibrary` and `LocalPlaylist` field decodes with
-  a default and every list reads entry by entry (`lossyArray`: a damaged entry drops alone; so
-  do the other kept lists, `LossyList` for a bare one), so new fields never break
-  `library.json`. `LibraryFile` moves a file that fails to decode aside, and copies one with
-  dropped entries aside (newest five kept), before anything saves; if that fails, nothing
-  saves that session. A `.locked` one (before the first unlock) waits, unsaved and not backed
-  up, for `readFileAgain`. A failed write (`LibrarySaver`) is kept for the next save or flush;
-  `onFailure` reports it.
+  a default and every list reads entry by entry (`lossyArray`, like the other kept lists;
+  `LossyList` for a bare one), so new fields never break `library.json`. `LibraryFile` moves a
+  file that fails to decode aside, and copies one with dropped entries aside (newest five
+  kept), before anything saves; if that fails, nothing saves that session. A `.locked` one
+  (before the first unlock) waits, unsaved and not backed up, for `readFileAgain`. A failed
+  write (`LibrarySaver`) is kept for the next save or flush; `onFailure` reports it.
 - **Automatic backup:** `AutoBackup` keeps the chosen folder as a security-scoped
   bookmark and, at most once in 20 hours, writes `Music App library.json` there through
   `NSFileCoordinator` when the app goes to the background.
@@ -185,18 +183,18 @@
 - **Downloading:** Download queues songs not on the phone (`MusicService+Downloads`; album
   tracks get its name and artwork). `Downloader` runs the queue (`DownloadQueue`, saved,
   current song first) on a hidden second `WKWebView` (same sign-in; 320×240 behind the main
-  page, as WebKit pauses muted video it thinks invisible), with the main page's scripts plus
-  `offline.js` and `download.js` (`downloader: true`): the first song opens `watch?v=`, later
-  ones use the page's `play`; `download.js` mutes, asks for 16× (stepping down when reset) and
-  reports the end. Its own `OfflineTest` (`DownloadTakes/`; unowned files go on launch) joins
-  the pieces; a kept song goes to Downloads, a failed take is retried once, then listed as
-  failed; a failing page costs no try: the song waits out `PageRecovery`, then the next change
-  of state. The queue moves only in front, online, started, not in offline mode, not on an
-  expensive path unless allowed, and with 1 GB free (else the song returns to the front); it
-  retries after 45 s without progress and empties the page (`about:blank`) when done. A
-  downloaded list records its songs (`DownloadedLists`); each library save downloads new ones.
-  Smart downloads keep On repeat so (`Mixes.onRepeatListId`). Its lyrics (`songLyrics`) are
-  saved beside it as JSON and read first, for offline.
+  page, so WebKit does not pause it), with the main page's scripts plus `offline.js` and
+  `download.js` (`downloader: true`): the first song opens `watch?v=`, later ones use the
+  page's `play`; `download.js` mutes, asks for 16× (stepping down when reset) and reports the
+  end. Its own `OfflineTest` (`DownloadTakes/`; unowned files go on launch) joins the pieces;
+  a kept song goes to Downloads, a failed take is retried once, then listed as failed; a
+  failing page costs no try (it waits out `PageRecovery`). The queue moves only in front,
+  online, started, not in offline mode, not on an expensive path unless allowed, and with 1 GB
+  free (else the song returns to the front); it retries after 45 s without progress and
+  empties the page (`about:blank`) when done. A downloaded list records its songs
+  (`DownloadedLists`); each library save downloads new ones. Smart downloads keep On repeat so
+  (`Mixes.onRepeatListId`). Its lyrics (`songLyrics`) are saved beside it as JSON and read
+  first, for offline.
 - **Offline mode:** `canStream` is false: `MusicService.start` plays downloads from their
   files and `PlayerController.play` refuses the page.
 - **Data saver:** `datasaver.js` asks for `tiny` quality per song (first try logs).
@@ -204,23 +202,22 @@
   window); `video.js` shows only the video at `large` quality while it is on and the app in
   front, or Picture in Picture (WebKit presentation mode, reported as an event) floats it.
 - **Downloads:** a whole song whose CAF plays and is about as long as the song goes from
-  `OfflineTest` to `Downloads` (file moved to Application Support `Downloads/`, not backed up,
-  with the artwork, refetched if missing, `missingArtwork`). `OfflineLibrary` (MusicCore)
-  keeps the list, read entry by entry; downloads asked for stay until removed, and only songs
-  kept from playing count toward the limit (not liked first, least recently played first,
-  never the song playing). On launch an entry without its file drops and a file no entry owns
-  goes (`strayFiles`), but never when the list was not read or over three songs' audio would
-  go. A list unread at launch (settings locked) is read again in front (`recovered`), never
-  saved over while locked.
+  `OfflineTest` to `Downloads` (Application Support `Downloads/`, not backed up, with its
+  artwork, refetched if missing). `OfflineLibrary` (MusicCore) keeps the list, read entry by
+  entry; downloads asked for stay until removed, and only songs kept from playing count toward
+  the limit (not liked first, least recently played first, never the song playing). On launch
+  an entry without its file drops and a file no entry owns goes (`strayFiles`), but never when
+  the list was not read or over three songs' audio would go. A list unread at launch (settings
+  locked) is read again in front (`recovered`), never saved over before.
 - **Saved playback:** `SavedPlayer` plays one file with `AVPlayer` and reports a
-  `PlaybackState` (the address names the song), so screens, history, stats, Resume and the
-  lock screen work unchanged (`PlayerController+Saved.swift`). While active, the page is
-  paused with its own pause command, keep-alive and watchdog stand down, and every command
-  goes to it; a page report of playing more than 4 s in hands back to the page.
-  `MusicService.start` plays the file when Downloads is the list playing or songs cannot
-  stream (offline, or the page did not load), else the page. A saved song's end, Next or a
-  file that will not play asks `MusicService` for the next (offline, the next downloaded one);
-  five failures in a row stop instead (`FailedPlays`).
+  `PlaybackState` (the address names the song), so every screen and the lock screen work
+  unchanged (`PlayerController+Saved.swift`). While active, the page is paused with its own
+  pause command, keep-alive and watchdog stand down, and every command goes to it; a page
+  report of playing more than 4 s in hands back to the page. `MusicService.start` plays the
+  file when Downloads is the list playing or songs cannot stream (offline, or the page did not
+  load), else the page. A saved song's end, Next or a file that will not play asks
+  `MusicService` for the next (offline, the next downloaded one); five failures in a row stop
+  instead (`FailedPlays`).
 - **Controls:** the `MusicControls` WidgetKit extension offers four `ControlWidget` buttons.
   Their `AudioPlaybackIntent`s (`Shared/RemoteIntents.swift`) are compiled into both targets,
   so iOS runs them in the app's process; the extension's copy is built with `MUSIC_CONTROLS`

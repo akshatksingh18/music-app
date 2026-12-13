@@ -15,7 +15,12 @@ struct MusicApp: App {
                 .environment(model.screens)
                 .tint(Color.appAccent)
                 .preferredColorScheme(.dark)
-                .task { QuickActions.refresh(model.library) }
+                .task {
+                    // On screen, so unlocked: what launch could not read is read now.
+                    model.library.readFileAgain()
+                    model.player.downloads.readListAgain()
+                    QuickActions.refresh(model.library)
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             model.player.sceneChanged(to: phase)

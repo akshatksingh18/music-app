@@ -40,16 +40,16 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Downloads:** Download in a song's menu, on album and playlist pages, and in Liked songs
   and phone playlists (the button cancels or removes). Library → Downloads shows progress,
   speed, the queue, why it waits, Cancel all, Try again. A hidden muted page plays each song
-  at up to 16×, so it needs the app open and online and counts a play; it waits for Wi-Fi
-  (unless Settings → Offline allows mobile data) and 1 GB free. Downloaded lists stay in step
-  (new songs download; ones removed by hand stay so). **Smart downloads** (Settings → Offline)
-  keep On repeat; Keep songs played to the end (off at first) keeps those. Songs are kept as
-  CAF (repackaged WebM/Opus) with artwork and lyrics; one that will not play is skipped.
-  **Offline mode** (Settings → Offline, banner to undo) plays only downloads and pauses
-  downloading; offline, lists play only downloaded songs (others dimmed). Downloads finds,
-  sorts, plays and shuffles; Storage shows each list's size, free space, and removes downloads
-  unplayed in 90 days. A limit (500 MB–10 GB, 2 GB default) removes unliked, least recently
-  played songs first; Remove download (song menu) or all (Settings).
+  at up to 16× (app open and online; counts a play); it waits for Wi-Fi (unless Settings →
+  Offline allows mobile data) and 1 GB free. Downloaded lists stay in step (new songs
+  download; ones removed by hand stay so). **Smart downloads** (Settings → Offline) keep On
+  repeat; Keep songs played to the end (off at first) keeps those. Songs are kept as CAF
+  (repackaged WebM/Opus) with artwork and lyrics; one that will not play is skipped. **Offline
+  mode** (Settings → Offline, banner to undo) plays only downloads and pauses downloading;
+  offline, lists play only downloaded songs (others dimmed). Storage shows each list's size,
+  free space, and removes downloads unplayed in 90 days. A limit (500 MB–10 GB, 2 GB default)
+  removes unliked, least recently played songs first; Remove download (song menu) or all
+  (Settings).
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
   (reorder, remove, clear with Undo, Sort: shuffle, title, artist, Albums together, length or
   reverse; Edit picks several to play next or remove; a song's menu → Remove from queue takes
@@ -76,12 +76,16 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Private session** (player menu): songs played and searches stay out of history, stats,
   mixes and scrobbles; it ends six hours after the last song or when turned off. Keep plays
   private does this for a phone playlist's songs played from it (its More) or for one song
-  (its menu; Spotify's taste-profile exclusion; marked in the player and Library → Hidden). ##
-  Lyrics - In the full player, instead of the artwork (until turned off): LRCLIB's time-synced
-  lines (Settings can turn them off), else YouTube Music's plain text (marked not timed), else
-  LRCLIB's; source shown. - Spotify-style: the sung line fills in word by word (word stamps,
-  else paced) in the upper third, sung lines fade above, a tap jumps to a line; expand opens
-  them full screen with play, previous and next (screen kept on).
+  (its menu; marked in the player and Library → Hidden).
+
+## Lyrics
+
+- In the full player, instead of the artwork (until turned off): LRCLIB's time-synced lines
+  (Settings can turn them off), else YouTube Music's plain text (marked not timed), else
+  LRCLIB's; source shown.
+- The sung line fills in word by word (word stamps, else paced) in the upper third, sung lines
+  fade above, a tap jumps to a line; expand opens them full screen with play, previous and
+  next (screen kept on).
 - **Share lyrics** (also full screen): up to five lines in a row (the sung one first) as a
   card with artwork, title and artist on a dark shade of its colour.
 - **Timing nudge** (timed lyrics): earlier or later in quarter seconds, kept per song.
@@ -182,8 +186,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   earlier years and **All time** (every month kept, since when; Year by year: each year's
   minutes, change, top artist and song). It plays or saves its top songs and shares a card, or
   one per top-five artist. **Milestones:** round minutes or plays passed, and when. **Share
-  receipt** (Wrapped's): top ten songs and totals as text. **Quiz** (toolbar; Spotify's Music
-  Quiz): top song, artist and album, which played more, minutes; share the score.
+  receipt:** top ten songs and totals as text. **Quiz** (toolbar): top song, artist and album,
+  which played more, minutes; share the score.
 - **Import from Spotify** (Library → +): a data export's `YourLibrary.json` and
   `Playlist…json`, matched by title and artist into Liked songs and a phone playlist each, in
   the background (progress, Stop keeps finds, a list of misses). **Listening history:**

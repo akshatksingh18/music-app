@@ -136,34 +136,34 @@ Staging) at each clean-up.
   Add songs I like here too, Remove from Jump back in. Checks: All time lists each year; 1.25×
   sounds higher; New picks gives other songs; Ends at matches; sort, then Undo; a liked song
   joins the playlist; Remove, then Undo.
-- **Iterations 55–98 (built, builds 92–135):** benchmarked against Deezer, Amazon Music,
-  SoundCloud, Tripod, Castro, Apple Music, Spotify, Pocket Casts, Tidal, Doppler, Symfonium,
-  Plexamp, Qobuz and YouTube Music. Don't suggest <artist>, Listen later, song notes, play a
-  folder, Like songs you add to playlists, Move to top or bottom, Settings → Library, busiest
-  day, top song month by month, Played from most, artist cards, artwork-tinted pages, artist
-  bio, Recently deleted, 20 pins with Edit pins, listening quiz, Related, radio tuning, Home
-  order, Speed dial, Your month, Remember searches, Grow Discover, Pick of the day, M3U
-  import, a second queue, Undo a skip, private songs, queue albums. Checks: a marked artist
-  leaves Discover; Listen later clears once played; an added song is liked; Months shows
-  busiest days; Your year charts its top song; a playlist played from shows in Your stats; an
-  album page is tinted; delete a playlist, then Restore; reorder pins; take the quiz; open
-  Related; tune a radio to Deep cuts; move Made for you to Home's top; Speed dial leads with
-  this week's songs; Your month shows on the 1st; Remember searches off keeps no recent; Grow
-  Discover names its song first; Pick of the day stays all day; an .m3u8 file imports; set a
-  queue aside, queue others, switch back; skip midway, Undo, it carries on there and is not in
-  Songs you skip; a private song played 30 s+ misses Recently played; queue two albums, Albums
-  together, remove one. Clean-ups every third from 66 to 99 (builds 103–136), the last staged.
-- **Hardening from 100 (builds 137–166):** a damaged library file is kept aside, never saved
-  over; every kept list drops a damaged entry alone; files no download or save owns are
-  removed; the library saves off the main thread; the three files near 500 lines are split;
-  the catalogue skips rows nothing can open; a failed page load retries by itself; a crashing
-  page reloads three times in five minutes at most; download page failures cost songs no try;
-  missing download artwork is fetched again; an unplayable download is skipped; one refused
-  listen no longer loses its batch; a failed library save is kept and shown; waiting listens
-  send on reconnecting; a lost downloads list deletes no downloads; a library locked after a
-  restart is read later; song menus nest hiding and queue removals. Lists stay capped except
-  Akshat's own; no file is past 450 lines. No phone checks. **129:** clean-up; 130 hardening
-  (downloader queue, kept lists and ListenBrainz account read empty before the first unlock).
+- **Iterations 55–98 (built, builds 92–135):** benchmarked against 14 apps. Don't suggest
+  <artist>, Listen later, song notes, play a folder, Like songs you add to playlists, Move to
+  top or bottom, Settings → Library, busiest day, top song month by month, Played from most,
+  artist cards, artwork-tinted pages, artist bio, Recently deleted, 20 pins with Edit pins,
+  listening quiz, Related, radio tuning, Home order, Speed dial, Your month, Remember
+  searches, Grow Discover, Pick of the day, M3U import, a second queue, Undo a skip, private
+  songs, queue albums. Checks: a marked artist leaves Discover; Listen later clears once
+  played; an added song is liked; Months shows busiest days; Your year charts its top song; a
+  playlist played from shows in Your stats; an album page is tinted; delete a playlist, then
+  Restore; reorder pins; take the quiz; open Related; tune a radio to Deep cuts; move Made for
+  you to Home's top; Speed dial leads with this week's songs; Your month shows on the 1st;
+  Remember searches off keeps no recent; Grow Discover names its song first; Pick of the day
+  stays all day; an .m3u8 file imports; set a queue aside, queue others, switch back; skip
+  midway, Undo, it carries on there and is not in Songs you skip; a private song played 30 s+
+  misses Recently played; queue two albums, Albums together, remove one. Clean-ups every third
+  from 66 to 99 (builds 103–136), the last staged.
+- **Hardening from 100 (builds 137–167):** damaged library files and list entries are kept
+  aside or dropped alone; files no download or save owns are removed; the library saves off
+  the main thread; the three files near 500 lines are split; the catalogue skips rows nothing
+  can open; a failed page load retries by itself; a crashing page reloads at most three times
+  in five minutes; download page failures cost songs no try; missing download artwork is
+  fetched again; an unplayable download is skipped; one refused listen no longer loses its
+  batch; a failed library save is kept and shown; waiting listens send on reconnecting; a
+  library or downloads list unreadable before the first unlock is read later, never lost; song
+  menus nest hiding and queue removals. Lists stay capped except Akshat's own; no file is past
+  450 lines. No phone checks. **130:** hardening (downloader queue, kept lists and
+  ListenBrainz account read empty before the first unlock); 131 hardening (survey); 132
+  clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
