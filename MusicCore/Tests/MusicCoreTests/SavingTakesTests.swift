@@ -22,5 +22,6 @@ final class SavingTakesTests: XCTestCase {
         let names = [webm.fileName, webm.playFileName, mp4.fileName, left.fileName, ".hidden"]
         XCTAssertEqual(OfflineTake.strayFiles(names, takes: [webm, mp4]), [left.fileName])
         XCTAssertEqual(OfflineTake.strayFiles(names, takes: []).count, 4)
+        XCTAssertEqual(OfflineTake.strayFiles(names, takes: [], listRead: false), [], "a list not read deletes nothing")
     }
 }

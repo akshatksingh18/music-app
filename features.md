@@ -197,11 +197,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   screen): Exportify's, other players' or this app's Export as CSV become playlists named after
   the file; a `video_id` column or YouTube link picks that exact song.
 - **Backup** (Settings → Your library): the library as a JSON file in Files or iCloud Drive;
-restoring adds what is missing, removing nothing (reads older files). **Automatic backup:** a
-  daily copy in a folder picked once, made when the app goes to the background. A damaged
-  entry drops alone; a damaged library file is kept aside, never just saved over, and one
-  locked after a restart is read once the phone is unlocked; a failed save (phone full) is
-  shown and tried again.
+  restoring adds what is missing, removing nothing (reads older files). **Automatic backup:**
+  a daily copy in a folder picked once, made when the app goes to the background. A damaged
+  entry drops alone; a damaged library file is kept aside, never just saved over, and it,
+  downloads, the download queue and ListenBrainz, locked after a restart, are read once the
+  phone is unlocked; a failed save (phone full) is shown and tried again.
 
 ## Scrobbling
 

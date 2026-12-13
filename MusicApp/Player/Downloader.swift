@@ -23,6 +23,8 @@ final class Downloader {
     let webView: WKWebView
     @ObservationIgnored let capture = OfflineTest(storageKey: "downloadTakes", folderName: "DownloadTakes")
     @ObservationIgnored var log: ((String) -> Void)?
+    /// The saved queue could not be read at launch: never saved over until `readQueueAgain`.
+    @ObservationIgnored private var queueUnread = false
     /// A song was downloaded (MusicService keeps its lyrics with it).
     @ObservationIgnored var onDownloaded: ((MediaItem) -> Void)?
     /// Online, in the foreground, with the page scripts ready: nil, or why not.
@@ -56,6 +58,7 @@ final class Downloader {
         self.downloads = downloads
         let saved = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(LossyList<MediaItem>.self, from: $0).items }
         state = DownloadQueue(saved: saved ?? [])
+        queueUnread = saved == nil
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
@@ -100,6 +103,14 @@ final class Downloader {
 
     /// Queues the songs of `items` not downloaded yet; songs already kept from playing become
     /// downloads Akshat asked for.
+    /// Queues the saved queue launch could not read (an early launch can read no settings).
+    func readQueueAgain() {
+        guard queueUnread else { return }
+        queueUnread = false
+        let saved = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(LossyList<MediaItem>.self, from: $0).items }
+        if let saved, !saved.isEmpty { enqueue(saved) } else { save() }
+    }
+
     func enqueue(_ items: [MediaItem]) {
         for item in items where item.isTrack {
             if let videoId = item.videoId, downloads.contains(videoId) { downloads.markRequested(videoId) }
@@ -346,6 +357,8 @@ final class Downloader {
     }
 
     private func save() {
+        // Never over a queue not read yet (`readQueueAgain` queues it with what came since).
+        guard !queueUnread else { return }
         if let data = try? JSONEncoder().encode(state.saved) { UserDefaults.standard.set(data, forKey: Self.key) }
     }
 }

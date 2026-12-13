@@ -23,6 +23,8 @@ final class Downloads {
     /// The saved list could not be read at launch (an early launch can read no settings): it is
     /// read again in front and never saved over before that.
     @ObservationIgnored private var listUnread = false
+    /// The same for the downloaded lists (`keptLists`).
+    @ObservationIgnored private var keptListsUnread = false
     @ObservationIgnored private var fetchingArtwork = false
 
     private static let key = "downloads"
@@ -42,6 +44,7 @@ final class Downloads {
             keptLists = saved
         } else {
             keptLists = DownloadedLists()
+            keptListsUnread = true
         }
         listUnread = saved == nil
         dropMissingFiles()
@@ -52,6 +55,14 @@ final class Downloads {
     /// Reads the saved list again if launch could not (the app is in front, so the phone is
     /// unlocked): its songs come back alongside any downloaded since.
     func readListAgain() {
+        if keptListsUnread {
+            keptListsUnread = false
+            if let data = UserDefaults.standard.data(forKey: Self.listsKey),
+               let saved = try? JSONDecoder().decode(DownloadedLists.self, from: data) {
+                keptLists = keptLists.recovered(saved)
+                saveLists()
+            }
+        }
         guard listUnread else { return }
         guard let data = UserDefaults.standard.data(forKey: Self.key),
               let saved = try? JSONDecoder().decode(OfflineLibrary.self, from: data) else {
@@ -194,6 +205,7 @@ final class Downloads {
     }
 
     private func saveLists() {
+        guard !keptListsUnread else { return }
         if let data = try? JSONEncoder().encode(keptLists) { UserDefaults.standard.set(data, forKey: Self.listsKey) }
     }
 

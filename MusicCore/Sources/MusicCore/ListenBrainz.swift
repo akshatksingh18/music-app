@@ -95,6 +95,13 @@ public struct ScrobbleQueue: Codable, Equatable, Sendable {
         pending.removeAll()
         singles = 0
     }
+
+    /// The saved queue read late (launch read none) with the listens added since after it.
+    public func recovered(_ saved: ScrobbleQueue) -> ScrobbleQueue {
+        var result = saved
+        for scrobble in pending { result.add(scrobble) }
+        return result
+    }
 }
 
 /// ListenBrainz's API (api.listenbrainz.org): the requests and how to read the answers. The

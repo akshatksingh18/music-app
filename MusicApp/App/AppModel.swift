@@ -18,4 +18,13 @@ final class AppModel {
         // Liked songs are the last downloads deleted to make room.
         player.downloads.likedIds = { [library] in Set(library.library.liked.compactMap(\.videoId)) }
     }
+
+    /// On screen, so unlocked: what launch could not read (before the first unlock after a
+    /// restart, settings and files read empty) is read now, keeping what changed meanwhile.
+    func readWhatLaunchCouldNot() {
+        library.readFileAgain()
+        player.downloads.readListAgain()
+        player.downloader.readQueueAgain()
+        music.scrobbler.readAgain()
+    }
 }

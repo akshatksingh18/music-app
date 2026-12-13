@@ -22,6 +22,14 @@ public struct DownloadedLists: Codable, Equatable, Sendable {
         }
     }
 
+    /// The saved lists read late (launch read none) with any kept since; a list in both keeps
+    /// the saved songs, so songs added meanwhile still download.
+    public func recovered(_ saved: DownloadedLists) -> DownloadedLists {
+        var result = saved
+        for (listId, songs) in known where result.known[listId] == nil { result.known[listId] = songs }
+        return result
+    }
+
     private struct ListKey: CodingKey {
         var stringValue: String
         var intValue: Int? { nil }

@@ -208,7 +208,9 @@
   the limit (not liked first, least recently played first, never the song playing). On launch
   an entry without its file drops and a file no entry owns goes (`strayFiles`), but never when
   the list was not read or over three songs' audio would go. A list unread at launch (settings
-  locked) is read again in front (`recovered`), never saved over before.
+  locked) is read again in front (`recovered`), never saved over before; so are the kept
+  lists, the download queue and ListenBrainz's queue and account
+  (`AppModel.readWhatLaunchCouldNot`), and `DownloadTakes/` keeps its files.
 - **Saved playback:** `SavedPlayer` plays one file with `AVPlayer` and reports a
   `PlaybackState` (the address names the song), so every screen and the lock screen work
   unchanged (`PlayerController+Saved.swift`). While active, the page is paused with its own

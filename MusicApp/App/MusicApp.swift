@@ -16,9 +16,7 @@ struct MusicApp: App {
                 .tint(Color.appAccent)
                 .preferredColorScheme(.dark)
                 .task {
-                    // On screen, so unlocked: what launch could not read is read now.
-                    model.library.readFileAgain()
-                    model.player.downloads.readListAgain()
+                    model.readWhatLaunchCouldNot()
                     QuickActions.refresh(model.library)
                 }
         }
@@ -26,9 +24,8 @@ struct MusicApp: App {
             model.player.sceneChanged(to: phase)
             // Listens that waited (no connection) go when the app comes back.
             if phase == .active {
-                model.library.readFileAgain()
+                model.readWhatLaunchCouldNot()
                 model.music.scrobbler.flush()
-                model.player.downloads.readListAgain()
             }
             if phase == .background {
                 model.library.flushSaves()

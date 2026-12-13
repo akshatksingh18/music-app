@@ -59,6 +59,19 @@ final class ListenBrainzTests: XCTestCase {
         XCTAssertEqual(saved, queue)
     }
 
+    func testAQueueReadLateKeepsItsListensAheadOfNewOnes() {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        var saved = ScrobbleQueue()
+        saved.add(Scrobble(item: song, listenedAt: start))
+        var meanwhile = ScrobbleQueue()
+        meanwhile.add(Scrobble(item: song, listenedAt: start.addingTimeInterval(5)))
+        meanwhile.add(Scrobble(item: song, listenedAt: start.addingTimeInterval(900)))
+        let recovered = meanwhile.recovered(saved)
+        XCTAssertEqual(recovered.pending.map(\.listenedAt), [start, start.addingTimeInterval(900)],
+                       "the same play twice is kept once, the saved one first")
+        XCTAssertEqual(ScrobbleQueue().recovered(saved), saved)
+    }
+
     func testARefusedBatchIsTriedOneAtATimeAndOnlyTheBadListenIsLost() {
         var queue = ScrobbleQueue()
         let start = Date(timeIntervalSince1970: 1_700_000_000)

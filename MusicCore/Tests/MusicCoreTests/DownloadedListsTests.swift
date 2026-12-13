@@ -25,6 +25,18 @@ final class DownloadedListsTests: XCTestCase {
         XCTAssertEqual(lists.added(to: "p", now: ["a", "b"]), ["b"])
     }
 
+    func testListsReadLateKeepTheirSongsAndOnesKeptSince() {
+        var saved = DownloadedLists()
+        saved.keep("p", songs: ["a", "b"])
+        saved.keep("q", songs: ["x"])
+        var meanwhile = DownloadedLists()
+        meanwhile.keep("p", songs: ["a", "b", "c"])
+        meanwhile.keep("r", songs: ["y"])
+        var recovered = meanwhile.recovered(saved)
+        XCTAssertEqual(recovered.listIds, ["p", "q", "r"])
+        XCTAssertEqual(recovered.added(to: "p", now: ["a", "b", "c"]), ["c"], "the saved songs win: c still downloads")
+    }
+
     func testDropAndRemoveAll() {
         var lists = DownloadedLists()
         lists.keep("p", songs: ["a"])

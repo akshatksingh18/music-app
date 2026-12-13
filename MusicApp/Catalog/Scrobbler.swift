@@ -22,7 +22,9 @@ final class Scrobbler {
     }
     /// The ListenBrainz account the token belongs to (shown in Settings only).
     private(set) var userName = UserDefaults.standard.string(forKey: Scrobbler.userKey)
-    private(set) var queue = Scrobbler.loadQueue()
+    private(set) var queue = Scrobbler.loadQueue() ?? ScrobbleQueue()
+    /// Settings launch could not read (an early launch can read none): read again in front.
+    @ObservationIgnored private var queueUnread = Scrobbler.loadQueue() == nil
     /// The last problem, for Settings.
     private(set) var problem: String?
     private(set) var isSending = false
@@ -148,13 +150,26 @@ final class Scrobbler {
         return (response as? HTTPURLResponse)?.statusCode ?? 0
     }
 
-    private static func loadQueue() -> ScrobbleQueue {
-        guard let data = UserDefaults.standard.data(forKey: queueKey),
-              let queue = try? JSONDecoder().decode(ScrobbleQueue.self, from: data) else { return ScrobbleQueue() }
-        return queue
+    private static func loadQueue() -> ScrobbleQueue? {
+        UserDefaults.standard.data(forKey: queueKey).flatMap { try? JSONDecoder().decode(ScrobbleQueue.self, from: $0) }
+    }
+
+    /// Reads what launch could not: the account (so listens count again this session) and the
+    /// waiting listens, ahead of any added since.
+    func readAgain() {
+        if userName == nil, let name = UserDefaults.standard.string(forKey: Self.userKey) {
+            userName = name
+            isEnabled = UserDefaults.standard.bool(forKey: Self.enabledKey)
+        }
+        guard queueUnread else { return }
+        queueUnread = false
+        if let saved = Self.loadQueue() { queue = queue.recovered(saved) }
+        saveQueue()
+        flush()
     }
 
     private func saveQueue() {
+        guard !queueUnread else { return }
         if let data = try? JSONEncoder().encode(queue) { UserDefaults.standard.set(data, forKey: Self.queueKey) }
     }
 }
