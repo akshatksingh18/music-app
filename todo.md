@@ -153,8 +153,9 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Related; tune a radio to Deep cuts; move Made for you to Home's top; Speed dial leads with
   this week's songs; Your month shows on the 1st; Remember searches off keeps no recent; Grow
   Discover names its song first; Pick of the day stays all day; an .m3u8 file imports; set a
-  queue aside, queue others, switch back; skip midway, Undo, it carries on there. Clean-ups
-  every third from 66 to 93 (builds 103–130), the last staged. **96:** clean-up; 97 feature.
+  queue aside, queue others, switch back; skip midway, Undo, it carries on there and is not in
+  Songs you skip. Clean-ups every third from 66 to 96 (builds 103–133), the last staged.
+  **97:** feature; 98 feature; 99 clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

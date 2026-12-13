@@ -148,6 +148,11 @@ final class LibraryStore {
         save()
     }
 
+    func forgetSkip(of videoId: String, since: Date) {
+        library.forgetSkip(of: videoId, since: since)
+        save()
+    }
+
     /// Off in Settings → Your library: searches are neither kept nor shown.
     static let rememberSearchesKey = "rememberSearches"
 

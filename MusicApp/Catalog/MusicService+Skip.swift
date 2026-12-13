@@ -7,16 +7,19 @@ extension MusicService {
     func skipToNext() {
         let state = player.state
         let position = player.position(at: Date())
+        let skippedAt = Date()
         player.control(.next)
         guard let videoId = state.videoId, SkipUndo.offers(position: position, duration: state.duration) else { return }
         library.notify("Skipped \(state.title.isEmpty ? "a song" : state.title)") { [weak self] in
-            self?.undoSkip(videoId: videoId, at: position)
+            self?.undoSkip(videoId: videoId, at: position, skippedAt: skippedAt)
         }
     }
 
-    /// Previous goes back to the skipped song; it moves to where it was once it plays. Previous
-    /// after three seconds only restarts the song playing, so that comes first.
-    private func undoSkip(videoId: String, at position: Double) {
+    /// Previous goes back to the skipped song; it moves to where it was once it plays, and the
+    /// skip leaves Songs you skip. Previous after three seconds only restarts the song playing,
+    /// so that comes first.
+    private func undoSkip(videoId: String, at position: Double, skippedAt: Date) {
+        library.forgetSkip(of: videoId, since: skippedAt)
         guard player.state.videoId != videoId else { return }
         player.pendingSeek = (videoId, SkipUndo.resumePosition(position))
         guard player.position(at: Date()) > 3 else {

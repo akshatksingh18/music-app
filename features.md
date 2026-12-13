@@ -120,16 +120,15 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   first (phone playlists, liked or played songs), then grouped results (top result with Play
   and Radio, songs, albums, playlists, artists, videos) and filters.
 - **Album and playlist pages:** artwork, artist link, year, length and your plays, Play,
-  Shuffle and Download, the whole track list (up to 5,000; tap one to play from it; Find from
-  15 tracks, every word in title, artist or album), the shelves under it, and Save to Library
-  (on the phone only). Its menu anywhere: Play next and Add to queue for all its songs (up to
+  Shuffle, Download, the track list (up to 5,000; Find from 15 tracks), the shelves under it,
+  Save to Library (phone only). Its menu anywhere: Play next and Add to queue for all (up to
   500), Add songs to playlist (or a new one named after it), Like all songs.
 - **Artist pages:** photo, bio (tap for all), Shuffle and Mix, top five songs (All: the full
   list), albums, singles, videos, similar artists, your liked songs by them (Download,
   Shuffle, Show all), You play most, plays since, 30-day rank, and Follow (first in Library →
   Artists; feeds Home's new releases).
-- **See all** on shelves (Home, moods, artist and album pages): YouTube Music's "More" page
-  as cards or songs with Play all; a song shelf without one shows all its songs.
+- **See all** on shelves: YouTube Music's "More" page as cards or songs with Play all; a
+  song shelf without one shows all its songs.
 - An album, playlist or artist opens its page anywhere (radios and mixes play), faded in a
   dark shade of its artwork's colour (Apple Music's; grey stays black).
 
@@ -142,7 +141,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Play until it ends.
 - **Undo** (above the mini player or atop the player, 6 s): unliking, hiding, snoozing,
   removing a playlist's songs, deleting a playlist, and Next 10 s+ into a song not near its
-  end (Overcast's: back to it, where it was).
+  end (Overcast's: back to it, where it was, unskipped).
 - **Phone playlists:** create, rename, reorder, remove, delete (asks; Library → Recently
   deleted restores it for 30 days, Spotify's, without its downloads), pin, sort in Library
   (your order, recently played or changed, name; kept; or downloaded only), duplicate, a
@@ -190,10 +189,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   earlier years and **All time** (Replay's: every month kept, since when; Year by year: each
   year's minutes, change, top artist and song). It plays or saves its top songs and shares a
   card, or one per top-five artist (Wrapped's trading cards). **Milestones:** round minutes or
-  plays passed, and when. **Share receipt** (period, month or year menu): top ten songs and
-  totals as text (Wrapped's). **Quiz** (toolbar; Spotify's Music Quiz from your plays): top
-  song, artist and album, which of two played more, minutes; each answer shows the fact; share
-  the score or play again.
+  plays passed, and when. **Share receipt** (Wrapped's): top ten songs and totals as text.
+  **Quiz** (toolbar; Spotify's Music Quiz): top song, artist and album, which played more,
+  minutes; share the score.
 - **Import from Spotify** (Library → +): a data export's `YourLibrary.json` and
   `Playlist…json`, matched by title and artist into Liked songs and a phone playlist each, in
   the background (progress, Stop keeps finds, a list of misses). **Listening history:**

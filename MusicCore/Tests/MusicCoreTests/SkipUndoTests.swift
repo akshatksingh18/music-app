@@ -14,4 +14,16 @@ final class SkipUndoTests: XCTestCase {
         XCTAssertEqual(SkipUndo.resumePosition(61), 59)
         XCTAssertEqual(SkipUndo.resumePosition(1), 0)
     }
+
+    func testUndoTakesBackOnlyTheNewSkip() {
+        var library = LocalLibrary()
+        let song = MediaItem(kind: .song, title: "A", videoId: "a")
+        let earlier = Date(timeIntervalSince1970: 1_000_000)
+        library.recordSkip(song, at: earlier)
+        library.recordSkip(song, at: earlier.addingTimeInterval(600))
+        library.forgetSkip(of: "a", since: earlier.addingTimeInterval(599))
+        XCTAssertEqual(library.skips.map(\.at), [earlier])
+        library.forgetSkip(of: "a", since: earlier.addingTimeInterval(599))
+        XCTAssertEqual(library.skips.count, 1, "an older skip stays")
+    }
 }

@@ -17,6 +17,12 @@ extension LocalLibrary {
         if skips.count > Self.skipLimit { skips.removeLast(skips.count - Self.skipLimit) }
     }
 
+    /// Undo of a skip: takes back this song's newest skip if it was recorded at or after `since`.
+    public mutating func forgetSkip(of videoId: String, since: Date) {
+        guard let index = skips.firstIndex(where: { $0.item.videoId == videoId }), skips[index].at >= since else { return }
+        skips.remove(at: index)
+    }
+
     /// Songs skipped at least three times in the last `days`, most first (ties: most recent),
     /// leaving out songs that no longer play (hidden, snoozed or by a hidden artist).
     public func mostSkipped(days: Int, now: Date) -> [SongPlays] {
