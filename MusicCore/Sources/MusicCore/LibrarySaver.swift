@@ -9,8 +9,14 @@ public final class LibrarySaver: @unchecked Sendable {
     private let queue = DispatchQueue(label: "library.save", qos: .utility)
     private let lock = NSLock()
     private var pending: LocalLibrary?
+    private var finished = 0
+
     /// Writes finished (for tests).
-    public private(set) var writes = 0
+    public var writes: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return finished
+    }
 
     public init(url: URL, options: Data.WritingOptions = [.atomic]) {
         self.url = url
@@ -39,7 +45,7 @@ public final class LibrarySaver: @unchecked Sendable {
         guard let library, let data = try? JSONEncoder().encode(library) else { return }
         try? data.write(to: url, options: options)
         lock.lock()
-        writes += 1
+        finished += 1
         lock.unlock()
     }
 }

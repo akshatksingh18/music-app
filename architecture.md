@@ -225,7 +225,8 @@
 - **Brave's method, extended.** Brave on iOS (WKWebView) blocks ads with content rules and
   scripts; its `MediaBackgroundingScript.js` makes the page look visible and resumes pauses.
   Serving one site, this app goes further: it hides every visibility signal, swallows the
-  events, undoes unasked-for mutes, and knows the real background state from Swift.
+  events, undoes unasked-for mutes, and knows the real background state from Swift. Wrapped
+  functions keep their native `toString`, so the page cannot spot a wrapper.
 - **Ads in four layers**, each a fallback for the one before: block ad requests, prune
   `adPlacements`, `playerAds` and `adSlots` from player responses (`JSON.parse`,
   `Response.json`, XHR JSON, `ytInitialPlayerResponse`), detect an ad that still plays
@@ -242,8 +243,6 @@
 - **Built with the newest Xcode for the phone's iOS** (Xcode 27.2 for iOS 27), the web view in
   a plain UIKit container, swipe-back off: an Xcode 26.6 build crashed in UIKit's touch
   delivery on the first tap on iOS 27.
-- **Wrapped functions keep their native `toString`**, so the page cannot tell a wrapper by its
-  source text.
 - **Reference:** Kaset (`sozercan/kaset`, MIT), a macOS YouTube Music client with the same
   design; its parser approach and search params are credited.
 
@@ -279,7 +278,7 @@
 | `Shared/RemoteIntents.swift` | Play/pause, next, previous and like actions for Siri, Shortcuts and the controls |
 | `MusicControls/MusicControls.swift` | The Control Center and lock-screen controls |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
-| `MusicCore/` | Swift package of pure logic, tested on Linux: background policy (`PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `AwayResume`…); `Catalog` and `CatalogParser` (every YouTube Music response read, helpers in `+Reading`; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext` (phone-list Previous/Shuffle/Repeat, the other queue, `QueueAlbums`); `ListeningStats` and `Mixes`; `SyncedLyrics` and `LRCLIB`; `SpotifyExport` and `SpotifyHistory`; `LibraryBackup` and `LocalLibrary.merge`; `OfflineTake`, `MediaContainer` and `OfflineLibrary` (downloads, the limit); one file per smaller feature, named for it (`SmartShuffle`, `HomeSection`, `PlaylistCSV`, `PlaylistM3U`, `SpeedDial`…), with its tests in `Tests/MusicCoreTests`; `OpusRepackager` (WebM/Opus to CAF; synthetic fixture `opus-silence.webm`) |
+| `MusicCore/` | Swift package of pure logic, tested on Linux: background policy (`PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `AwayResume`…); `Catalog` and `CatalogParser` (every YouTube Music response read, helpers in `+Reading`; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext` (phone-list Previous/Shuffle/Repeat, the other queue, `QueueAlbums`); the library file (`LibraryFile`, `LossyDecoding`, `LibrarySaver`, `LibraryBackup`); `OfflineTake`, `MediaContainer`, `OfflineLibrary` and `OpusRepackager` (downloads; fixture `opus-silence.webm`); one file per smaller feature, named for it, tests in `Tests/MusicCoreTests` |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |
 | `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |
