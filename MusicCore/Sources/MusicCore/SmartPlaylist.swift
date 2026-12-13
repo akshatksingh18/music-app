@@ -103,45 +103,38 @@ extension LocalLibrary {
         case .played: played
         case .everything: liked + playlists.flatMap(\.items) + played
         }
+        func since(_ days: Int) -> Date { now.addingTimeInterval(-Double(days) * 86_400) }
         var seen = Set<String>()
         let wanted = Self.normalized(smart.artist)
         let picked = playable(candidates).filter { item in
             guard let id = item.videoId, seen.insert(id).inserted else { return false }
             if !wanted.isEmpty, !Self.isBy(item, artist: wanted, id: nil) { return false }
             let entry = plays[id]
-            if let days = smart.playedWithinDays {
-                guard let last = entry?.last, last >= now.addingTimeInterval(-Double(days) * 86_400) else { return false }
-            }
-            if let days = smart.notPlayedForDays, let last = entry?.last,
-               last >= now.addingTimeInterval(-Double(days) * 86_400) { return false }
+            if let days = smart.playedWithinDays, (entry?.last ?? .distantPast) < since(days) { return false }
+            if let days = smart.notPlayedForDays, let last = entry?.last, last >= since(days) { return false }
             return (entry?.count ?? 0) >= smart.minimumPlays
         }
-        let ordered: [MediaItem]
-        switch smart.order {
-        case .newest:
-            ordered = picked
-        case .title:
-            ordered = picked.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-        case .mostPlayed, .recentlyPlayed, .leastRecentlyPlayed:
-            // Stable: ties keep the source's order.
-            let indexed = picked.enumerated().map { (offset: $0.offset, item: $0.element, entry: plays[$0.element.videoId ?? ""]) }
-            ordered = indexed.sorted { a, b in
-                let first: Bool?
-                switch smart.order {
-                case .mostPlayed:
-                    let (x, y) = (a.entry?.count ?? 0, b.entry?.count ?? 0)
-                    first = x == y ? nil : x > y
-                case .recentlyPlayed:
-                    let (x, y) = (a.entry?.last ?? .distantPast, b.entry?.last ?? .distantPast)
-                    first = x == y ? nil : x > y
-                default:
-                    let (x, y) = (a.entry?.last ?? .distantPast, b.entry?.last ?? .distantPast)
-                    first = x == y ? nil : x < y
-                }
-                return first ?? (a.offset < b.offset)
-            }.map(\.item)
+        // Lower keys first; the sort is stable, so ties keep the source's order.
+        let key: ((count: Int, last: Date)?) -> Double? = switch smart.order {
+        case .newest, .title: { _ in nil }
+        case .mostPlayed: { -Double($0?.count ?? 0) }
+        case .recentlyPlayed: { -($0?.last ?? .distantPast).timeIntervalSinceReferenceDate }
+        case .leastRecentlyPlayed: { ($0?.last ?? .distantPast).timeIntervalSinceReferenceDate }
+        }
+        let ordered: [MediaItem] = if smart.order == .title {
+            picked.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+        } else {
+            picked.enumerated()
+                .map { (offset: $0.offset, item: $0.element, key: key(plays[$0.element.videoId ?? ""]) ?? 0) }
+                .sorted { ($0.key, $0.offset) < ($1.key, $1.offset) }
+                .map(\.item)
         }
         return smart.limit.map { Array(ordered.prefix($0)) } ?? ordered
+    }
+
+    /// A smart playlist by id, if it still exists.
+    public func smartPlaylist(_ id: UUID) -> SmartPlaylist? {
+        smartPlaylists.first { $0.id == id }
     }
 
     @discardableResult

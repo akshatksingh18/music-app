@@ -162,17 +162,16 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Saved and account lists:** albums and playlists saved in the app, then the account's own;
   the artists played most and the ones followed.
 - **Your stats:** minutes, plays, streak, artists, a bar per day, the listening clock (plays
-  per hour; busiest weekday over 30 or 90 days), top songs and artists (Show all; top
-  artist's share; long press: top songs), new artists and songs, albums for 7, 30 or 90 days
-  (play, shuffle or save the top 50 songs), **Songs you skip** (left before counting, 3+
-  times, with the skip rate; not in private sessions), and Your week (minutes
-  against last week, top song and artist, new artists and songs, streak; also a Home row). **Months** keep
-  listening past the 90 days: plays leaving the history fold into their month (plays, minutes,
-  top 50 songs, top 20 artists, first song; in backups); each shows its change, top artist's
-  share and first song, and plays it or its top songs. **Your
-  year** adds a year's months up (minutes, plays, first song, top five songs and artists and the top one's share, biggest
-  month; earlier years or **All time** from a menu, Apple Music Replay's all-time view: every
-  month kept, since when), plays or saves its top songs and shares a card image (with the first song).
+  per hour; busiest weekday over 30 or 90 days), top songs and artists (Show all; top artist's
+  share; long press: top songs), new artists and songs, albums for 7, 30 or 90 days (play,
+  shuffle or save the top 50), **Songs you skip** (left before counting, 3+ times, with the
+  skip rate; not in private sessions), and Your week (minutes against last week, top song and
+  artist, new artists and songs, streak; also a Home row). **Months** keep listening past the
+  90 days (plays, minutes, top 50 songs, top 20 artists, first song; in backups), with each
+  month's change and top artist's share, playing it or its top songs. **Your year** adds its
+  months up (minutes, plays, first song, top five songs and artists, biggest month), or earlier
+  years or **All time** (Apple Music Replay's: every month kept, since when); it plays or saves
+  its top songs and shares a card image.
   **Share receipt** (stats period, month or year menu): top ten songs with plays, then
   totals, as text (Wrapped 2026's Listening Receipts).
 - **Import from Spotify** (Library → +): a Spotify data export's `YourLibrary.json` and

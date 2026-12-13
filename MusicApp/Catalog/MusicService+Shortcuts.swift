@@ -79,7 +79,7 @@ extension MusicService {
     @discardableResult
     func playLocalPlaylist(_ id: UUID, shuffled: Bool) -> String? {
         guard let playlist = library.playlist(id) else {
-            guard let smart = library.library.smartPlaylists.first(where: { $0.id == id }) else { return nil }
+            guard let smart = library.library.smartPlaylist(id) else { return nil }
             let items = library.library.songs(of: smart, now: Date())
             guard !items.isEmpty else { return nil }
             if shuffled { shuffle(list: items, name: smart.name) } else { play(list: items, startingAt: 0, name: smart.name) }

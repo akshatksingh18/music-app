@@ -14,7 +14,7 @@ struct SmartPlaylistView: View {
     @State private var duplicating = false
 
     var body: some View {
-        if let smart = library.library.smartPlaylists.first(where: { $0.id == id }) {
+        if let smart = library.library.smartPlaylist(id) {
             let songs = library.library.songs(of: smart, now: Date())
             List {
                 Section {
@@ -117,7 +117,7 @@ struct SmartPlaylistForm: View {
                     Text("Matches now: \(MusicService.songs(library.library.songs(of: smart, now: Date()).count))")
                 }
             }
-            .navigationTitle(library.library.smartPlaylists.contains { $0.id == smart.id } ? "Edit rules" : "New smart playlist")
+            .navigationTitle(library.library.smartPlaylist(smart.id) != nil ? "Edit rules" : "New smart playlist")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

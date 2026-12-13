@@ -133,18 +133,15 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   played or all songs; in search, Siri and long press); iterations 30 and 33 were clean-up.
   Checks: All time card; skip one song three times and find it in Stats; make "Not played in
   30 days" from Liked songs, edit its rules, and say "Play <it> in Music App".
-- **Iteration 34 (built, build 69):** benchmarked against Apple Music in iOS 27 (AI Siri,
-  AutoMix and lyric translation need services or audio access; artist Shuffle is here),
-  YouTube Music's Ask Music (AI) and Pocket Casts 8.x (bookmarks, playlist duplication).
-  Bookmarks: the player's menu keeps a moment; Library → Bookmarks plays from it. Smart
-  playlists: Duplicate. Checks: bookmark a chorus, play it from Bookmarks; duplicate a smart
-  playlist and change its rules.
-- **Iteration 35 (built, build 70):** benchmarked against Qobuz's 2026 player (queue peek,
-  synced lyrics: here), Spotify's weekly stats and Listening Activity (Your week is here; the
-  rest is social) and Deezer's Manage my recommendations (Don't suggest is here). The full
-  player's Next line adds the two songs after it; a song's menu plays from its bookmarks.
-  Checks: queue three songs and read the Next lines; bookmark a song and use Play from.
-- **Iteration 36:** clean-up only. **Iteration 37:** next feature batch.
+- **Iterations 34–36 (built, builds 69–71):** benchmarked against Apple Music in iOS 27
+  (AI Siri, AutoMix and lyric translation need services or audio access), YouTube Music's Ask
+  Music (AI), Pocket Casts 8.x, Qobuz's 2026 player, Spotify's weekly stats and Deezer's
+  recommendation controls (most already here). Bookmarks (player menu; Library → Bookmarks; a
+  song's menu plays from them), smart playlist Duplicate, and the full player's Next line
+  names the two songs after it; iteration 36 was clean-up. Checks: bookmark a chorus and play
+  it from Bookmarks and the song's menu; duplicate a smart playlist; queue three songs and
+  read the Next lines.
+- **Iteration 37:** next feature batch (refresh section 5 first). **Iteration 39:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

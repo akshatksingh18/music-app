@@ -80,7 +80,9 @@ final class SmartPlaylistTests: XCTestCase {
         XCTAssertNotEqual(copy.id, edited.id)
         XCTAssertEqual(copy.name, "Deep cuts copy")
         XCTAssertEqual(copy.order, edited.order)
+        XCTAssertEqual(mine.smartPlaylist(id)?.name, "Deep cuts")
         mine.deleteSmartPlaylist(id)
+        XCTAssertNil(mine.smartPlaylist(id))
         XCTAssertEqual(mine.smartPlaylists.map(\.name), ["Other"])
 
         let data = try JSONEncoder().encode(mine)
