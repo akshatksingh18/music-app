@@ -254,6 +254,8 @@ final class Downloader {
     private func tick() {
         let now = Date()
         if current == nil, let pageRetryAt, pageRetryAt <= now {
+            // Due once: cleared, so an empty or blocked queue is not started every tick.
+            self.pageRetryAt = nil
             startNext()
             return
         }

@@ -64,8 +64,8 @@
   that song and the app's `NowPlayingCenter` takes the lock-screen buttons; page playback
   makes it mixable again.
 - **Akshat's pauses win.** `PlaybackIntent` turns off only on an explicit pause: his tap with
-  data loaded, a lock-screen or AirPods pause, headphones or a speaker disconnecting, or a call
-  that ends without "resume". Any time the page plays turns it back on. `ReconnectResume`
+  data loaded, a lock-screen or AirPods pause, headphones or a speaker disconnecting, or a
+  call that ends without "resume". Any time the page plays turns it back on. `ReconnectResume`
   plays again when headphones, Bluetooth or the car return within the keep-alive grace.
 - **One press, one action.** WebKit publishes its own lock-screen controls for the page's Media
   Session as well as the app's; `bridge.js` drops a second press of the same group (play/pause,
@@ -74,26 +74,26 @@
 ## Phase 1: native screens
 
 - **The page stays, out of sight.** The web view sits in the window behind the tabs (never
-  removed, so playback and background play are unchanged); Settings brings it to the front for
-  signing in, with a Done bar.
+  removed, so playback is unchanged); Settings brings it to the front for signing in, with a
+  Done bar.
 - **Catalogue through the page's own session.** `api.js` calls YouTube Music's InnerTube API
   (`/youtubei/v1/browse|search|next`) from inside the page with its cookies, the `SAPISIDHASH`
   header and the page's own client context (`ytcfg`), so results are the signed-in account's.
-  Only those three endpoints, and only on music.youtube.com. Swift receives the JSON text and
-  `MusicCore`'s `CatalogParser` turns it into shelves, items, search groups, the queue and moods
-  off the main thread, written fresh after Kaset (Decisions); fixture tests pin the shapes. A
-  shelf or row it cannot read or open (a song without its video) is skipped, never the page.
+  Only those (and suggestions, below), only on music.youtube.com. Swift receives the JSON text
+  and `MusicCore`'s `CatalogParser` turns it into shelves, items, search groups, the queue and
+  moods off the main thread (written fresh after Kaset); fixture tests pin the shapes. A shelf
+  or row it cannot read or open (a song without its video) is skipped, never the page.
 - **Starting playback** dispatches `yt-navigate` with a watch endpoint, else loads
   `/watch?v=…&list=…` after 2.5 s.
-- **The app's own up-next.** "Play next", "Add to queue" and lists from the phone (liked songs,
-  history, local playlists, shelves) are kept in Swift (`UpNext`); the first one is handed to the
-  page, which swaps it in during the last 0.8 s of a song or on a next press (app, lock screen or
-  WebKit's control); then the page's own queue carries on.
+- **The app's own up-next.** "Play next", "Add to queue" and lists from the phone (liked
+  songs, history, local playlists, shelves) are kept in Swift (`UpNext`); the first one is
+  handed to the page, which swaps it in during a song's last 0.8 s or on any next press; then
+  the page's own queue carries on.
 - **Library on the phone.** Likes, local playlists, 90 days of history (up to 5,000 plays),
   recent searches and most-played artists are one JSON file in Application Support
-  (`LibraryStore`), written off the main thread with a burst of changes as one write and
-  flushed when the app goes to the background (`LibrarySaver`); nothing is sent to the
-  account, whose saved lists show beside them.
+  (`LibraryStore`), written off the main thread, a burst of changes as one write, flushed on
+  leaving the front (`LibrarySaver`); nothing is sent to the account, whose saved lists show
+  beside them.
 - **Pages and extras:** album and playlist pages (`MPREb_…`/`VL…` browse,
   `CatalogParser.collection`), artist pages (`UC…`, `CatalogParser.artist`), lyrics and
   Related (the `next` response's `MPLYt…` and `MPTRt…` tabs, then their browse pages; Related
@@ -187,15 +187,14 @@
   true`): the first song opens `watch?v=`, later ones use the page's `play`; `download.js`
   mutes, asks for 16× (stepping down when reset) and reports the end. Its own `OfflineTest`
   (`DownloadTakes/`; unowned files go on launch) joins the pieces; a kept song goes to
-  Downloads, a failed take is retried once, then listed as failed; a page that fails to load
-  or is ended costs no try: the song waits and the page loads again (`PageRecovery`'s waits;
-  when none are left, at the next change of connection or app state). The queue moves only in
-  front, online, started, not in offline mode, not on an expensive path unless allowed, and
-  with 1 GB free (else the song returns to the front); it retries after 45 s without progress
-  and empties the page (`about:blank`) when done. A downloaded list records its songs
-  (`DownloadedLists`); each library save downloads new ones. Smart downloads keep On repeat
-  the same way (`Mixes.onRepeatListId`, recomputed from history). Its lyrics (`songLyrics`)
-  are saved beside it as JSON and read first, for offline.
+  Downloads, a failed take is retried once, then listed as failed; a failing page costs no
+  try: the song waits out `PageRecovery` (then the next change of connection or app state).
+  The queue moves only in front, online, started, not in offline mode, not on an expensive
+  path unless allowed, and with 1 GB free (else the song returns to the front); it retries
+  after 45 s without progress and empties the page (`about:blank`) when done. A downloaded
+  list records its songs (`DownloadedLists`); each library save downloads new ones. Smart
+  downloads keep On repeat the same way (`Mixes.onRepeatListId`, recomputed from history). Its
+  lyrics (`songLyrics`) are saved beside it as JSON and read first, for offline.
 - **Offline mode:** `canStream` is false: `MusicService.start` plays downloads from their
   files and `PlayerController.play` refuses the page.
 - **Data saver:** `datasaver.js` asks for `tiny` quality per song (first try logs).
@@ -204,12 +203,12 @@
   front, or Picture in Picture (WebKit presentation mode, reported as an event) floats it.
 - **Downloads:** a whole song whose CAF plays and is about as long as the song goes from
   `OfflineTest` to `Downloads` (file moved to Application Support `Downloads/`, not backed up,
-  with a copy of the artwork the page named, fetched again at launch or back online if it
-  failed, `missingArtwork`; WebM copy deleted). Songs already downloaded are not copied again.
-  `OfflineLibrary` (MusicCore) keeps the list, read entry by entry; downloads asked for stay
-  until removed, and only songs kept from playing count toward the limit (not liked first,
-  least recently played first, never the song playing). On launch an entry without its file
-  drops and a file no entry owns goes (`strayFiles`), unless the list was unreadable.
+  with a copy of the page's artwork, refetched if it failed, `missingArtwork`; WebM copy
+  deleted). Songs already downloaded are not copied again. `OfflineLibrary` (MusicCore) keeps
+  the list, read entry by entry; downloads asked for stay until removed, and only songs kept
+  from playing count toward the limit (not liked first, least recently played first, never the
+  song playing). On launch an entry without its file drops and a file no entry owns goes
+  (`strayFiles`), unless the list was unreadable.
 - **Saved playback:** `SavedPlayer` plays one file with `AVPlayer` and reports a
   `PlaybackState` (the address names the song), so screens, history, stats, Resume and the
   lock screen work unchanged (`PlayerController+Saved.swift`). While active, the page is
