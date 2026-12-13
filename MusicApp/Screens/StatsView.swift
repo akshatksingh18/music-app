@@ -51,6 +51,7 @@ struct StatsView: View {
                     SkipsSection(days: period.rawValue, period: period.title)
                 }
                 YearSection()
+                MilestonesSection()
                 MonthsSection()
             }
             .padding(.horizontal, 16)

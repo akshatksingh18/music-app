@@ -36,8 +36,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Previous goes back a song (restarts after 3 s in), Shuffle reshuffles the rest, Repeat all
   starts the list again. Their shuffles spread each artist's songs apart (none back to back
   unless one artist has most of the list). **Smart shuffle** (sparkles beside Shuffle on liked
-  songs and phone playlists, kept): a shuffle mixes in a suggested song after every three
-  (from the radios of its first three songs, up to 30, none in the list); the queue marks them, + adds one to the list, and Repeat all plays the list without them.
+  songs and phone playlists, kept): a suggested song after every three (radios of its first
+  three songs, up to 30, none in the list); the queue marks them, + adds one, Repeat all skips
+  them.
 - **Downloads**, Spotify-style: Download in a song's menu, on album and playlist pages, and in
   Liked songs and phone playlists (the button cancels or removes; rows mark downloaded and
   waiting songs). Library → Downloads shows progress, speed, the queue, why it is paused,
@@ -174,11 +175,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   90 days (plays, minutes, top 50 songs, top 20 artists, first song; in backups), with each
   month's change and top artist's share, playing it or its top songs. **Your year** adds its
   months up (minutes, plays, first song, top five songs and artists, biggest month), or earlier
-  years or **All time** (Apple Music Replay's: every month kept, since when; Year by year lists
-  each year's minutes, change and top artist and song, Wrapped's Time Machine); it plays or
-  saves its top songs and shares a card image.
-  **Share receipt** (stats period, month or year menu): top ten songs with plays, then
-  totals, as text (Wrapped 2026's Listening Receipts).
+  years or **All time** (Replay's: every month kept, since when; Year by year: each year's
+  minutes, change, top artist and song); it plays or saves its top songs and shares a card.
+  **Milestones:** minutes, an artist's or a song's plays passing round numbers, with
+  the month (a song's plays it). **Share receipt** (period, month or year menu): top ten songs
+  with plays, then totals, as text (Wrapped's Listening Receipts).
 - **Import from Spotify** (Library → +): a Spotify data export's `YourLibrary.json` and
   `Playlist…json` files; each song is found on YouTube Music by title and artist, liked songs
   join Liked songs, each playlist becomes a phone playlist. It runs on after the screen closes,

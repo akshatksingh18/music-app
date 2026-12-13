@@ -148,17 +148,17 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   a moment (player menu, bookmarks); iteration 39 was clean-up. Checks: a smart playlist of
   downloaded songs with "love" in the title; lyrics stay lit for a whole song; scan a QR code
   with another phone; open a shared bookmark at its time.
-- **Iterations 40–42 (built, builds 76–78):** benchmarked against Amazon Music (Insights
-  recaps, AI playlists), Plexamp, Tidal and YouTube Music's Ask Music (Premium AI); recaps and
-  stats are here. Wake-up alarm (Settings, AlarmKit): rings at a time, once or on chosen
-  weekdays; Play opens the app and plays a chosen playlist, in order or shuffled; iteration 42
-  was clean-up. Checks: allow alarms, set one two minutes ahead, lock the phone, tap Play; a
-  weekday alarm rings the next weekday; Cancel removes it.
+- **Iterations 40–42 (built, builds 76–78):** benchmarked against Amazon Music, Plexamp,
+  Tidal and YouTube Music. Wake-up alarm (Settings, AlarmKit): once or on chosen weekdays; Play
+  opens the app and plays a playlist, shuffled or not. Checks: set one two minutes ahead, lock
+  the phone, tap Play; a weekday alarm rings the next weekday; Cancel removes it.
 - **Iteration 43 (built, build 80):** benchmarked against Apple Music in iOS 27 and Spotify
   Wrapped 2026; built All time's Year by year (Time Machine). Skipped landscape (no visual
   check), widgets, AutoMix, social and Listening Age (no release years). Check: All time lists
   each year; tapping one opens it.
-- **Iteration 44:** next feature batch. **Iteration 45:** clean-up only.
+- **Iteration 44 (built, build 81):** Apple Music's artist-page Shuffle is here already; built
+  Stats → Milestones (Replay's). Check: Milestones lists round numbers with their months.
+- **Iteration 45:** clean-up only. **Iteration 46:** next feature batch.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
