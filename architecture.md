@@ -55,13 +55,13 @@
   times at most), and after three unanswered pings, or when iOS ends the page's process,
   reopens the last song page and seeks back (`BackgroundWatchdog`, `RestorePoint`).
 - **The app's audio session mixes with others** (`.playback` with `.mixWithOthers`). WebKit
-  plays the page in its own process with its own session; on iOS 27 a non-mixable app session
-  starting the silent loop interrupts it, and WebKit pauses each song about 2 s in. A mixable
-  app cannot be iOS's Now Playing app, so the lock screen shows WebKit's controls for the page,
-  which `bridge.js` already handles (up-next, one press per action); the app's own
-  `NowPlayingCenter` stays as the Tests comparison. While a saved song plays (page paused), the
-  session stops mixing so iOS shows that song, and the app's `NowPlayingCenter` takes the
-  lock-screen buttons; playing anything in the page makes it mixable again.
+  plays the page in its own process and session; on iOS 27 a non-mixable app session starting
+  the silent loop interrupts it (WebKit pauses each song about 2 s in). A mixable app cannot
+  be iOS's Now Playing app, so the lock screen shows WebKit's controls for the page, which
+  `bridge.js` already handles (up-next, one press per action); the app's own
+  `NowPlayingCenter` stays as the Tests comparison. While a saved song plays (page paused) the
+  session stops mixing, so iOS shows that song and the app's `NowPlayingCenter` takes the
+  lock-screen buttons; page playback makes it mixable again.
 - **Akshat's pauses win.** `PlaybackIntent` turns off only on an explicit pause: his tap with
   data loaded, a lock-screen or AirPods pause, headphones or a speaker disconnecting, or a call
   that ends without "resume". Any time the page plays turns it back on. `ReconnectResume`
