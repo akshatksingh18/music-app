@@ -100,7 +100,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **Home:** offline, Your downloads first (Play, Shuffle, the latest twelve, See all); then
   Jump back in (six lists played lately, with Liked songs; long press removes one, Undo),
-  Listen later (cards; See all), Recently played, Your week, Made for you, New from artists
+  Speed dial (YouTube Music's: nine songs gone back to lately, recent plays weighing more; tap
+  plays with radio), Listen later (cards; See all), Recently played, Your week, Made for you, New from artists
   you follow (about a year of albums and singles), the account's YouTube Music shelves (song
   lists as rows, the rest as cards) and Your playlists (pins first). Settings → Home hides any
   (Show all) or reorders them (Order of sections, Deezer's). It reloads after 30 minutes or a

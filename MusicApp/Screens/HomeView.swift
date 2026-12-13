@@ -68,6 +68,7 @@ struct HomeView: View {
     private func section(_ section: HomeSection) -> some View {
         switch section {
         case .jumpBackIn: jumpBackIn
+        case .speedDial: speedDial
         case .listenLater: listenLater
         case .recentlyPlayed: recentlyPlayed
         case .yourWeek: yourWeek
@@ -162,6 +163,21 @@ struct HomeView: View {
                 }
             }
             .padding(.top, 14)
+        }
+    }
+
+    /// Speed dial (YouTube Music's): up to nine songs gone back to lately, three to a row; a tap
+    /// plays one with its radio, a long press opens its menu.
+    @ViewBuilder
+    private var speedDial: some View {
+        let songs = library.library.playable(Mixes.speedDial(history: library.library.history, now: Date()))
+        if songs.count >= 3 {
+            SectionHeader("Speed dial")
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), alignment: .leading, spacing: 12) {
+                ForEach(songs) { item in
+                    ItemCard(item: item, size: 104) { music.play(item, from: "Speed dial") }
+                }
+            }
         }
     }
 
