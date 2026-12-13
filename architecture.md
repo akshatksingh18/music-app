@@ -257,6 +257,7 @@
 | `MusicApp/App/MusicApp.swift` | App entry: puts `AppModel`'s objects into the environment; dark, teal tint |
 | `MusicApp/App/AppModel.swift` | The one shared player, library, music service and screen state |
 | `MusicApp/App/MusicIntents.swift`, `MusicIntentEntities.swift` | Siri and Shortcuts actions, phrases, choices |
+| `MusicApp/App/WakeAlarm.swift` | The AlarmKit wake-up alarm, its Play intent and its Settings section |
 | `MusicApp/App/QuickActions.swift` | The icon's quick actions and the app and scene delegates that receive them |
 | `MusicApp/App/RootView.swift` | Tabs (Home, Search, Library) with the mini player, the page behind them, player and settings sheets |
 | `MusicApp/App/TestPanel.swift` | The four phase 0 checks, counters, options and the on-phone log (Settings → Tests and log) |

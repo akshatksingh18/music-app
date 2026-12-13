@@ -14,6 +14,7 @@ struct SettingsView: View {
             Form {
                 account
                 playback
+                WakeAlarmSection()
                 OfflineSection()
                 LibraryBackupSection()
                 ScrobbleSection()

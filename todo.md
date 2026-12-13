@@ -148,7 +148,12 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   a moment (player menu, bookmarks); iteration 39 was clean-up. Checks: a smart playlist of
   downloaded songs with "love" in the title; lyrics stay lit for a whole song; scan a QR code
   with another phone; open a shared bookmark at its time.
-- **Iteration 40:** next feature batch (refresh section 5 first). **Iteration 42:** clean-up only.
+- **Iteration 40 (built, build 76):** benchmarked against Amazon Music (Insights monthly
+  recaps, AI playlists), Plexamp (dropped its AI features) and Pandora; recaps and stats are
+  here. Built section 5's wake-up alarm (Settings, AlarmKit): rings at a time, Play opens the
+  app and plays a chosen playlist. Checks: allow alarms, set one two minutes ahead, lock the
+  phone, tap Play; Cancel removes it.
+- **Iteration 41:** next feature batch (refresh section 5 first). **Iteration 42:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
@@ -158,8 +163,7 @@ From a review of Spotify, Apple Music, YouTube Music and the open-source YouTube
 Music clients against `features.md`.
 
 - **No approval needed** (on the phone, or YouTube Music requests the app already makes):
-  1. Experimental: a wake-up alarm (AlarmKit) whose
-     Open button plays a chosen playlist (the alarm sound itself cannot be a song).
+  None ranked; the next feature batch researches new ones.
 - **Needs Akshat's approval** (a new network request or dependency): Last.fm scrobbling
   (an API key and secret in the app); the phase 3 items in section 7.
 - **Checked and not possible here:** crossfade or AutoMix (one page player), loudness

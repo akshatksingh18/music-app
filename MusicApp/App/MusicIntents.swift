@@ -19,7 +19,7 @@ enum MusicIntentError: Error, CustomLocalizedStringResourceConvertible {
 }
 
 @MainActor
-private func readyModel() async throws -> AppModel {
+func readyModel() async throws -> AppModel {
     let model = AppModel.shared
     guard await model.music.waitUntilReady() else { throw MusicIntentError.notReady }
     return model
