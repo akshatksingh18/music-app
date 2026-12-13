@@ -140,11 +140,22 @@ extension MonthSummary {
     /// Change in minutes against the calendar month before, in percent, from a list of months;
     /// nil when that month is missing or had none.
     public func change(in months: [MonthSummary]) -> Int? {
-        let parts = month.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 2 else { return nil }
-        let earlierKey = parts[1] == 1 ? String(format: "%04d-12", parts[0] - 1) : String(format: "%04d-%02d", parts[0], parts[1] - 1)
+        guard let parts = Self.parts(of: month) else { return nil }
+        let earlierKey = parts.month == 1 ? String(format: "%04d-12", parts.year - 1) : String(format: "%04d-%02d", parts.year, parts.month - 1)
         guard let earlier = months.first(where: { $0.month == earlierKey }), earlier.seconds > 0 else { return nil }
         return Int(((seconds - earlier.seconds) / earlier.seconds * 100).rounded())
+    }
+
+    /// The year and month of a "2026-09" key; nil for anything else.
+    static func parts(of month: String) -> (year: Int, month: Int)? {
+        let parts = month.split(separator: "-").compactMap { Int($0) }
+        return parts.count == 2 ? (parts[0], parts[1]) : nil
+    }
+
+    /// A day of a "2026-09" month at noon (so a time zone change keeps the day); nil for a bad key.
+    public static func date(of month: String, day: Int = 1, calendar: Calendar = .current) -> Date? {
+        guard let parts = parts(of: month) else { return nil }
+        return calendar.date(from: DateComponents(year: parts.year, month: parts.month, day: day, hour: 12))
     }
 }
 
@@ -158,8 +169,6 @@ public struct ListeningDay: Equatable, Sendable {
     public var minutes: Int { Int(seconds / 60) }
 
     public func date(calendar: Calendar = .current) -> Date? {
-        let parts = month.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 2 else { return nil }
-        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: day, hour: 12))
+        MonthSummary.date(of: month, day: day, calendar: calendar)
     }
 }

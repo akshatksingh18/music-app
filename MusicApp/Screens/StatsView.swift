@@ -381,9 +381,5 @@ extension MonthSummary {
     /// "2026-09" as "Sep".
     var shortName: String { firstDay?.formatted(.dateTime.month(.abbreviated)) ?? month }
 
-    private var firstDay: Date? {
-        let parts = month.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 2 else { return nil }
-        return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: 1))
-    }
+    private var firstDay: Date? { MonthSummary.date(of: month) }
 }

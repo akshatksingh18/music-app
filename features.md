@@ -4,8 +4,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Playing
 
-- YouTube Music's mobile site runs in the app, signed in with a spare Google account, behind
-  dark native screens with a teal accent: Home, Search and Library tabs and a mini player
+- YouTube Music's mobile site runs hidden, signed in with a spare Google account, behind
+  dark native screens (teal accent): Home, Search and Library tabs and a mini player
   above the tab bar (progress line; swipe to skip; long-press for the song's menu; with nothing
   playing it resumes the last song where it stopped, from the start if within 8 s of the end).
 - **Ads removed** in four layers (`architecture.md`); switchable to compare.
@@ -33,8 +33,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   swipe to skip, screen kept awake) and private session.
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s), Shuffle reshuffles the rest, Repeat all
-  restarts it. Their shuffles spread each artist's songs apart (none back to back
-  unless one artist has most of the list). **Smart shuffle** (sparkles beside Shuffle on liked
+  restarts it. Shuffles spread each artist's songs apart (none back to back unless
+  one artist has most of the list). **Smart shuffle** (sparkles beside Shuffle on liked
   songs and phone playlists, kept): a suggested song after every three (radios of its first
   three songs, up to 30, none in the list); the queue marks them, + adds one, Repeat all skips
   them.
@@ -44,12 +44,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Cancel all and Try again, and keeps the screen on. A hidden muted page plays each song at up
   to 16×, so it needs the app open and online and counts a play; it waits for Wi-Fi (unless
   Settings → Offline allows mobile data) and 1 GB free. Downloaded Liked songs and phone
-  playlists stay in step (later songs download; one removed by hand stays removed). **Smart
+  playlists stay in step (new songs download; ones removed by hand stay removed). **Smart
   downloads** (Settings → Offline) keep On repeat on the phone. Songs are kept as CAF
   (repackaged WebM/Opus) with artwork and lyrics. **Offline mode** (Settings → Offline, banner
   to undo) plays only downloads and pauses downloading; offline, downloads play from the
   phone, lists play only their downloaded songs (others dimmed), and history, stats, Resume
-  and the lock screen follow. Keep songs played to the end (off by default) keeps those too.
+  and the lock screen follow. Keep songs played to the end (off by default) keeps those.
   Downloads finds, sorts (recent, title, artist, album, most or recently played), plays and
   shuffles; Storage shows each list's size and free space and removes downloads unplayed in
   90 days; lists show downloaded songs only. A limit (500 MB–10 GB, 2 GB default) removes
@@ -179,8 +179,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   shuffle or save the top 50), **Songs you skip** (left before counting, 3+ times, skip rate;
   not private sessions), and Your week (minutes against last week, top song and artist, new
   artists and songs, streak; also on Home). **Months** keep listening past 90 days (plays,
-  minutes, top 50 songs, top 20 artists, first song, busiest day; backed up), with each month's change and
-  top artist's share, playing it or its top songs. **Your year** adds its months up (minutes,
+  minutes, top 50 songs and 20 artists, first song, busiest day; backed up), each with its
+  change and top artist's share, playing it or its top songs. **Your year** adds its months up (minutes,
   plays, first song, top five songs and artists, biggest month, busiest day, top song month by
   month), or earlier years or **All
   time** (Replay's: every month kept, since when; Year by year: each year's minutes, change,

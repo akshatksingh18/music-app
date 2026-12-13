@@ -55,6 +55,7 @@ final class ListeningMonthsTests: XCTestCase {
         XCTAssertTrue(YearSummary(year: 2026, months: [may]).everyDayKnown)
         XCTAssertEqual(MonthSummary.combined([60, 120], [30]), [90, 120])
         XCTAssertNil(MonthSummary.combined(nil, [30]))
+        XCTAssertNil(MonthSummary.date(of: "2026"), "not a month key")
     }
 
     func testTheTopSongsJourneyGoesMonthByMonth() {
