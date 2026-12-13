@@ -11,7 +11,7 @@ final class SkipsTests: XCTestCase {
 
     func testMostSkipped() {
         var library = LocalLibrary()
-        for day in [1.0, 2, 3, 4] { library.recordSkip(song("a"), at: ago(day)) }
+        for day in [1.0, 2, 4, 5] { library.recordSkip(song("a"), at: ago(day)) }
         for day in [5.0, 6, 7] { library.recordSkip(song("b"), at: ago(day)) }
         for day in [0.5, 1.5, 2.5] { library.recordSkip(song("c"), at: ago(day)) }
         for day in [1.0, 2] { library.recordSkip(song("d"), at: ago(day)) }
