@@ -104,6 +104,20 @@ extension LocalLibrary {
         playlists[index].collectsLikes = on
     }
 
+    /// Moves a playlist's songs at `offsets` to its top or bottom, keeping their order (Spotify's
+    /// playlist bulk edit); false when nothing moved.
+    @discardableResult
+    public mutating func movePicked(_ offsets: IndexSet, inPlaylist id: UUID, toTop: Bool) -> Bool {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return false }
+        let items = playlists[index].items
+        let picked = items.indices.filter { offsets.contains($0) }.map { items[$0] }
+        let rest = items.indices.filter { !offsets.contains($0) }.map { items[$0] }
+        let moved = toTop ? picked + rest : rest + picked
+        guard !picked.isEmpty, moved.map(\.id) != items.map(\.id) else { return false }
+        playlists[index].items = moved
+        return true
+    }
+
     /// Adds songs to a playlist and, with `liking` (Apple Music's Add Playlist Songs), likes the
     /// songs not liked yet; how many went in and the newly liked songs (for `collectLikes`).
     @discardableResult

@@ -13,6 +13,21 @@ extension LibraryStore {
         update { $0.setNote(text, forSong: videoId, inPlaylist: id, at: Date()) }
     }
 
+    /// Moves picked songs to the top or bottom of a playlist, with Undo (while its songs stay
+    /// the same ones).
+    func movePicked(_ offsets: IndexSet, inPlaylist id: UUID, toTop: Bool) {
+        guard let before = playlist(id)?.items,
+              update({ $0.movePicked(offsets, inPlaylist: id, toTop: toTop) }) else { return }
+        let count = offsets.count
+        notify("Moved \(count) song\(count == 1 ? "" : "s") to the \(toTop ? "top" : "bottom")") { [weak self] in
+            self?.update { library in
+                guard let index = library.playlists.firstIndex(where: { $0.id == id }),
+                      Set(library.playlists[index].items.map(\.id)) == Set(before.map(\.id)) else { return }
+                library.playlists[index].items = before
+            }
+        }
+    }
+
     func setAddsToTop(_ on: Bool, ofPlaylist id: UUID) {
         update { $0.setAddsToTop(on, ofPlaylist: id) }
     }

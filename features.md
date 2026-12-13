@@ -139,17 +139,17 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   under Play until it ends.
 - **Undo** (above the mini player, 6 s): unliking, hiding, snoozing, removing a
   playlist's songs, deleting a playlist.
-- **Phone playlists:** create, rename, reorder, remove, delete (asks), pin, sorted in Library
-  by your order, recently played or changed or name (kept; or downloaded only), duplicate, a
-  description (searched, shared), four-artwork covers or a cover photo (More), new songs at
-  the end or top, Edit to pick songs (play next, queue, add to another playlist, remove with
-  Undo), length, find, sort (title, artist, most or recently played, your order), song
-  notes (swipe right → Note, Spotify's; shown under it, shared), Combine with another,
-  Suggested songs (radios of three newest songs, none in it or hidden; + adds, Refresh).
-  More → Add songs I like here too (Spotify's Save locations: liked songs join it, not
-  imports; unliking leaves them), Share song list, Remove duplicates (same song, or title
-  and main artist; Undo). Settings → Like songs you add to playlists (Apple Music's; off at
-  first; not Save as playlist).
+- **Phone playlists:** create, rename, reorder, remove, delete (asks), pin, sorted in Library by
+  your order, recently played or changed or name (kept; or downloaded only), duplicate, a
+  description (searched, shared), four-artwork covers or a cover photo (More), new songs at the
+  end or top, Edit to pick songs (play next, queue, move to top or bottom, Spotify's, Undo; add to
+  another playlist, remove with Undo), length, find, sort (title, artist, most or recently
+  played, your order), song notes (swipe right → Note, Spotify's; shown under it, shared),
+  Combine with another, Suggested songs (radios of three newest songs, none in it or hidden; +
+  adds, Refresh). More → Add songs I like here too (Spotify's Save locations: liked songs join
+  it, not imports; unliking leaves them), Share song list, Remove duplicates (same song, or
+  title and main artist; Undo). Settings → Like songs you add to playlists (Apple Music's; off
+  at first; not Save as playlist).
 - **Smart playlists** (Library → +): liked, played or both with playlists, by artist, title
   words, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept
   current. Edit, Save as playlist, Delete; long press plays; in search, Siri and backups.

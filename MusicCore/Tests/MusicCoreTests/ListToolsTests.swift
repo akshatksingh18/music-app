@@ -40,6 +40,22 @@ final class ListToolsTests: XCTestCase {
         XCTAssertTrue(library.add(items, toPlaylist: UUID(), at: Date(), liking: true).liked.isEmpty)
     }
 
+    /// Spotify's playlist bulk edit: picked songs move to the top or bottom in their order.
+    func testPickedSongsMoveToTheTopOrBottom() {
+        var library = LocalLibrary()
+        let id = library.createPlaylist(named: "Run", at: Date(timeIntervalSince1970: 1))
+        library.add(["a", "b", "c", "d", "e"].map { song($0, $0, "X") }, toPlaylist: id, at: Date())
+        let order = { library.playlists[0].items.compactMap { $0.videoId } }
+        XCTAssertTrue(library.movePicked([1, 3], inPlaylist: id, toTop: true))
+        XCTAssertEqual(order(), ["b", "d", "a", "c", "e"])
+        XCTAssertTrue(library.movePicked([0, 2], inPlaylist: id, toTop: false))
+        XCTAssertEqual(order(), ["d", "c", "e", "b", "a"])
+        XCTAssertFalse(library.movePicked([3, 4], inPlaylist: id, toTop: false), "Already at the bottom")
+        XCTAssertFalse(library.movePicked([], inPlaylist: id, toTop: true))
+        XCTAssertFalse(library.movePicked([9], inPlaylist: id, toTop: true))
+        XCTAssertFalse(library.movePicked([0], inPlaylist: UUID(), toTop: true))
+    }
+
     func testShareTextListsTheSongsInOrder() {
         let text = LocalLibrary.shareText(name: "Road trip", items: [
             song("a", "Halo", "Beyoncé"),

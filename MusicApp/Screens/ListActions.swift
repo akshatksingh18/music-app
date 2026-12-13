@@ -2,7 +2,8 @@ import MusicCore
 import SwiftUI
 
 /// The actions for songs picked in a list (a phone playlist's Edit, Liked songs' Select):
-/// play next, add to queue, add to a playlist, and the list's own removal.
+/// play next, add to queue, move to the top or bottom (a playlist in its own order), add to a
+/// playlist, and the list's own removal.
 struct SongPickBar: View {
     let picked: [MediaItem]
     /// The list's name, for the queue.
@@ -10,6 +11,8 @@ struct SongPickBar: View {
     /// The playlist picked from, left out of Add to playlist.
     var playlistId: UUID?
     let removeLabel: String
+    /// Moves the picked songs to the top (true) or bottom; nil hides Move.
+    var move: ((Bool) -> Void)?
     let remove: () -> Void
     @Environment(LibraryStore.self) private var library
 
@@ -20,6 +23,12 @@ struct SongPickBar: View {
             Spacer()
             Group {
                 QueueSongsButtons(songs: picked, name: name)
+                if let move {
+                    Menu("Move", systemImage: "arrow.up.arrow.down") {
+                        Button("Move to top", systemImage: "arrow.up.to.line") { move(true) }
+                        Button("Move to bottom", systemImage: "arrow.down.to.line") { move(false) }
+                    }
+                }
                 Menu("Add to playlist", systemImage: "text.badge.plus") {
                     ForEach(library.library.orderedPlaylists.filter { $0.id != playlistId }) { other in
                         Button(other.name) {

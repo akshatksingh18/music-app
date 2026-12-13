@@ -111,7 +111,7 @@ struct LocalPlaylistView: View {
             .listStyle(.plain)
             .environment(\.editMode, $editMode)
             .safeAreaInset(edge: .top) {
-                if editMode.isEditing { selectionBar(playlist) }
+                if editMode.isEditing { selectionBar(playlist, movable: editable) }
             }
             .onChange(of: editMode.isEditing) { _, editing in if !editing { selection = [] } }
             // A photo from the library (no permission needed), cropped square and kept small.
@@ -295,12 +295,14 @@ struct LocalPlaylistView: View {
         }
     }
 
-    /// While editing: pick songs (tap or the circles), then queue them, add them to another
-    /// playlist or remove them (with Undo).
-    private func selectionBar(_ playlist: LocalPlaylist) -> some View {
-        SongPickBar(picked: playlist.items.filter { selection.contains($0.id) }, name: playlist.name,
-                    playlistId: id, removeLabel: "Remove") {
-            let offsets = IndexSet(playlist.items.indices.filter { selection.contains(playlist.items[$0].id) })
+    /// While editing: pick songs (tap or the circles), then queue them, move them to the top or
+    /// bottom (in the playlist's own order, shown whole), add them to another playlist or remove
+    /// them (with Undo).
+    private func selectionBar(_ playlist: LocalPlaylist, movable: Bool) -> some View {
+        let offsets = IndexSet(playlist.items.indices.filter { selection.contains(playlist.items[$0].id) })
+        return SongPickBar(picked: playlist.items.filter { selection.contains($0.id) }, name: playlist.name,
+                           playlistId: id, removeLabel: "Remove",
+                           move: movable ? { toTop in library.movePicked(offsets, inPlaylist: id, toTop: toTop) } : nil) {
             library.removeItems(at: offsets, fromPlaylist: id)
             selection = []
         }

@@ -153,7 +153,10 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   folder; Like songs you add to playlists. Checks: a marked artist's songs leave Discover;
   a Listen later song leaves once played; swipe right → Note shows and shares; long press a
   folder → Shuffle; with the switch on, an added song shows in Liked songs. Clean-up 63
-  (build 100): an empty folder's Play says so; `features.md` condensed. **64:** next batch.
+  (build 100): an empty folder's Play says so; `features.md` condensed.
+- **Iteration 64 (build 101):** benchmarked against Spotify, Apple Music and YouTube Music.
+  Edit → Move to top or bottom for picked playlist songs. Checks: pick two → Move to top,
+  then Undo. **65:** next; **66:** clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
