@@ -49,6 +49,14 @@ final class SmartPlaylistTests: XCTestCase {
         XCTAssertEqual(ids(SmartPlaylist(name: "x", order: .newest), hidden), ["b", "c", "d"])
     }
 
+    func testFoundByLibrarySearch() {
+        var library = library()
+        library.addSmartPlaylist(SmartPlaylist(name: "Deep cuts"))
+        XCTAssertEqual(library.search("deep").smartPlaylists.map(\.name), ["Deep cuts"])
+        XCTAssertFalse(library.search("deep").isEmpty)
+        XCTAssertTrue(library.search("zzz").smartPlaylists.isEmpty)
+    }
+
     func testSummary() {
         let smart = SmartPlaylist(name: "x", artist: "Amy", notPlayedForDays: 30, minimumPlays: 2, order: .mostPlayed, limit: 50)
         XCTAssertEqual(smart.summary, "Liked songs · by Amy · not played in 30 days · 2+ plays · most played · up to 50")

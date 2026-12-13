@@ -151,10 +151,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   your order), Combine with another (new playlist), Suggested songs (radios of three of its newest songs, none in it or hidden; + adds one, Refresh).
   More → Share song list, Remove duplicates
   (later copies: the same song, or the same title by the same main artist; with Undo).
-- **Smart playlists** (Library → +; Apple Music's and Marvis's): songs from Liked songs, songs
-  played lately, or both with playlists; rules for artist, played or not played in 7/30/90
-  days and least plays; an order and a limit. They update as you listen; Edit rules, Save as
-  playlist, Delete; in backups.
+- **Smart playlists** (Library → +): Liked songs, played songs or both with playlists, by
+  artist, played or not in 7/30/90 days, least plays, order and limit; kept current. Edit
+  rules, Save as playlist, Delete; long press plays; in search, Siri and backups.
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
   lately), playlists and folders, saved albums and followed artists; a playlist's long press
   files it in a folder (rename or remove it; its playlists stay); up to six albums, playlists
@@ -203,7 +202,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Siri, Shortcuts and controls
 
-- **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (by name), Play a
+- **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (smart too), Play a
   mix (Home's), Play my top songs (30 days, this month, year or all time), Play my <artist> songs (liked;
   the 50 most liked artists), Play my downloads (also offline), Resume, Search and play, Like
   this song, Play or pause, Next song, Previous song and Set sleep timer. Those that start music

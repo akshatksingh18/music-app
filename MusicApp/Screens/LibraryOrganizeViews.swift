@@ -184,6 +184,15 @@ struct LibrarySearchView: View {
                     }
                 }
             }
+            if !results.smartPlaylists.isEmpty {
+                Section("Smart playlists") {
+                    ForEach(results.smartPlaylists) { smart in
+                        NavigationLink(value: Route.smartPlaylist(smart.id)) {
+                            LibraryRow(title: smart.name, subtitle: smart.summary) { IconTile(systemName: "wand.and.stars") }
+                        }
+                    }
+                }
+            }
             if !results.lists.isEmpty {
                 Section("Albums, playlists and artists") {
                     ForEach(results.lists) { item in

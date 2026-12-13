@@ -2,7 +2,7 @@ import AppIntents
 import Foundation
 import MusicCore
 
-// What Siri and Shortcuts actions pick from (`MusicIntents`): phone playlists and liked artists
+// What Siri and Shortcuts actions pick from (`MusicIntents`): phone and smart playlists, liked artists
 // read from the saved library file, and the mixes and top-songs periods.
 
 struct PlaylistEntity: AppEntity {
@@ -22,12 +22,20 @@ struct PlaylistEntity: AppEntity {
         name = playlist.name
         songs = playlist.items.count
     }
+
+    init(_ smart: SmartPlaylist, in library: LocalLibrary) {
+        id = smart.id
+        name = smart.name
+        songs = library.songs(of: smart, now: Date()).count
+    }
 }
 
 /// Reads the saved library file, so listing playlists never starts the player.
 struct PlaylistQuery: EntityStringQuery {
+    /// Phone playlists, then smart playlists.
     private var all: [PlaylistEntity] {
-        (LibraryStore.saved()?.playlists ?? []).map(PlaylistEntity.init)
+        guard let library = LibraryStore.saved() else { return [] }
+        return library.playlists.map(PlaylistEntity.init) + library.smartPlaylists.map { PlaylistEntity($0, in: library) }
     }
 
     func entities(for identifiers: [UUID]) async throws -> [PlaylistEntity] {

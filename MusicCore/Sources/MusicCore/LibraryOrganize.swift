@@ -33,10 +33,12 @@ public struct LibrarySearchResults: Equatable, Sendable {
     public var songs: [MediaItem] = []
     /// Phone playlists whose name, folder or description matches.
     public var playlists: [LocalPlaylist] = []
+    /// Smart playlists whose name matches.
+    public var smartPlaylists: [SmartPlaylist] = []
     /// Albums and playlists saved or pinned, and artists followed.
     public var lists: [MediaItem] = []
 
-    public var isEmpty: Bool { songs.isEmpty && playlists.isEmpty && lists.isEmpty }
+    public var isEmpty: Bool { songs.isEmpty && playlists.isEmpty && smartPlaylists.isEmpty && lists.isEmpty }
 }
 
 extension LocalLibrary {
@@ -111,6 +113,7 @@ extension LocalLibrary {
         }
 
         results.playlists = orderedPlaylists.filter { matches($0.name) || ($0.folder.map(matches) ?? false) || ($0.about.map(matches) ?? false) }
+        results.smartPlaylists = smartPlaylists.filter { matches($0.name) }
 
         var seenLists = Set<String>()
         for item in pins + saved + followed {

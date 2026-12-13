@@ -152,6 +152,10 @@ struct LibraryView: View {
                 LibraryRow(title: smart.name, subtitle: "Smart playlist · " + smart.summary) { IconTile(systemName: "wand.and.stars") }
             }
             .buttonStyle(.plain)
+            .contextMenu {
+                Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(smart.id, shuffled: false) }
+                Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(smart.id, shuffled: true) }
+            }
         }
         ForEach(library.library.saved.filter { $0.kind != .album }) { item in
             Button { screens.openOrPlay(item, music) } label: {

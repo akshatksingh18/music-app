@@ -146,7 +146,10 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   or not played lately, least plays, order, limit), kept current; Edit rules, Save as playlist,
   Delete; merged from backups. Checks: make "Not played in 30 days" from Liked songs and play
   it; edit its rules and see the count change.
-- **Iteration 32:** next feature batch (refresh section 5 first). **Iteration 33:** clean-up only.
+- **Iteration 32 (built, build 67):** smart playlists reach further: Library search lists
+  them, Siri's Play Playlist plays them (current songs), and a long press plays or shuffles.
+  Checks: say "Play <smart playlist> in Music App"; search one by name.
+- **Iteration 33:** clean-up only. **Iteration 34:** next feature batch (refresh section 5 first).
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
