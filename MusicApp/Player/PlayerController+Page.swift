@@ -62,9 +62,17 @@ extension PlayerController {
         return (sources, rules)
     }
 
+    /// The app's own page file, or a newer tested one kept from GitHub (`PageScripts`).
     private static func webFile(_ name: String, ext: String) -> String? {
-        guard let url = Bundle.main.url(forResource: name, withExtension: ext, subdirectory: "Web") else { return nil }
-        return try? String(contentsOf: url, encoding: .utf8)
+        PageScripts.text("\(name).\(ext)")
+    }
+
+    /// In front: fetches newer tested page scripts if it is time (used from the next launch).
+    func checkPageScripts() {
+        guard settings.updatePageScripts else { return }
+        Task {
+            if let line = await PageScripts.checkForUpdate() { record(line) }
+        }
     }
 
     /// Reloads the page iOS ended, unless it keeps ending (`PageRecovery`): then Try again.

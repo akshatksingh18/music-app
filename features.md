@@ -245,9 +245,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   skips, ListenBrainz scrobbling (each approved; what they send: `CLAUDE.md`), stats, App
   Intents, quick actions, Control Center controls (built), and an Apple Watch remote (not
   built: `todo.md` section 6).
-- **Phase 3, hardening:** page scripts updated from Akshat's own GitHub without a reinstall,
-  checked by a pinned hash (a network request to approve); a scheduled CI check that ads and
-  playback still work.
+- **Phase 3, hardening:** (built, approved) page scripts updated from Akshat's own GitHub
+  without a reinstall, checked by hash (Settings → Tests and log → Update page scripts); a
+  daily CI check that ads stay removed and a song plays.
 
 ## Out
 

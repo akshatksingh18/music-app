@@ -37,8 +37,14 @@ songs, cover photos and the Next line await the checks in `todo.md`.
     MusicApp's frames in a crash report), `SHA256SUMS` and `build-info.txt` (with the dSYM UUID) as the draft release `build-<build number>` (a rerun
     replaces its files and clears its passed line). Releases always stay drafts, which only the
     owner sees, so the IPAs stay private in the public repository; a last Linux job adds
-    "Checks and build passed." to the notes once the checks and the build both pass. Not an
-    Actions artifact: the account's artifact storage quota is shared and was full.
+    "Checks and build passed." to the notes once the checks and the build both pass, and
+    publishes `Web/` with its hashes on the `web-scripts` branch (never an older build), which
+    phones on older builds fetch (`architecture.md` → Decisions). Not an Actions artifact: the
+    account's artifact storage quota is shared and was full.
+- `.github/workflows/live-check.yml` runs daily (and on demand) on Linux: pinned Playwright
+  1.66.0 opens YouTube Music in WebKit as an iPhone, signed out, with the page scripts and
+  blocklist, and plays one song (`scripts/live-check.mjs`). An ad or no playback fails it
+  (GitHub emails the owner); a sign-in or bot wall is a warning.
 - **Staging, only when Akshat will install** (he asks, or a batch ends): every build is tested
   in CI, but only the one he installs is downloaded.
   `../final-ipas/stage-music-app.ps1 [-Build <n>]` takes the newest passed build (or that

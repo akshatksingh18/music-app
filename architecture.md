@@ -58,12 +58,9 @@
   `RestorePoint`).
 - **The app's audio session mixes with others** (`.playback` with `.mixWithOthers`). WebKit
   plays the page in its own process and session; on iOS 27 a non-mixable app session starting
-  the silent loop interrupts it (WebKit pauses each song about 2 s in). A mixable app cannot
-  be iOS's Now Playing app, so the lock screen shows WebKit's controls, which `bridge.js`
-  handles (up-next, one press per action); the app's own `NowPlayingCenter` stays as the Tests
-  comparison. While a saved song plays (page paused) the session stops mixing, so iOS shows
-  that song and the app's `NowPlayingCenter` takes the lock-screen buttons; page playback
-  makes it mixable again.
+  the silent loop interrupts it (WebKit pauses each song about 2 s in). So the lock screen
+  shows WebKit's controls, which `bridge.js` handles. While a saved song plays the session
+  stops mixing and the app's `NowPlayingCenter` takes the lock screen.
 - **Akshat's pauses win.** `PlaybackIntent` turns off only on an explicit pause: his tap with
   data loaded, a lock-screen or AirPods pause, headphones or a speaker disconnecting, or a
   call that ends without "resume". Any time the page plays turns it back on. `ReconnectResume`
@@ -83,8 +80,8 @@
   header and the page's own client context (`ytcfg`), so results are the signed-in account's.
   Only those (and suggestions, below), only on music.youtube.com. Swift receives the JSON text
   and `MusicCore`'s `CatalogParser` turns it into shelves, items, search groups, the queue and
-  moods off the main thread (written fresh after Kaset); fixture tests pin the shapes. A shelf
-  or row it cannot read or open (a song without its video) is skipped, never the page.
+  moods off the main thread; fixture tests pin the shapes. A shelf or row it cannot read or
+  open (a song without its video) is skipped, never the page.
 - **Starting playback** dispatches `yt-navigate` with a watch endpoint, else loads
   `/watch?v=…&list=…` after 2.5 s.
 - **The app's own up-next.** "Play next", "Add to queue" and lists from the phone (liked
@@ -99,11 +96,10 @@
 - **Pages and extras:** album and playlist pages (`MPREb_…`/`VL…` browse,
   `CatalogParser.collection`), artist pages (`UC…`, `CatalogParser.artist`), lyrics and
   Related (the `next` response's `MPLYt…` and `MPTRt…` tabs, then their browse pages; Related
-  as shelves, cached per song), radio tunings (`RadioTuning`; `retune` replays the song on the
-  chip's list and seeks back), and suggestions (`music/get_search_suggestions`, the fourth
-  endpoint `api.js` allows). Each new song's `next` response gives its menu, lyrics, Related
-  and links. Stats and mixes come from history (`ListeningStats`, `Mixes`); `AppScreens` keeps
-  each tab's path.
+  as shelves, cached per song), radio tunings (`RadioTuning`, `retune`), and suggestions
+  (`music/get_search_suggestions`, the fourth endpoint `api.js` allows). Each new song's
+  `next` response gives its menu, lyrics, Related and links. Stats and mixes come from history
+  (`ListeningStats`, `Mixes`); `AppScreens` keeps each tab's path.
 - **SponsorBlock** (approved): `+Skips` asks `sponsor.ajay.app` by the video ID's SHA-256
   4-character prefix (no cookies); `skips.js` skips its `music_offtopic` parts.
 - **ListenBrainz** (approved): `Scrobbler` queues listens passing `ScrobbleRule`
@@ -114,10 +110,9 @@
 - **LRCLIB, approved for synced lyrics:** `LRCLIBClient` asks `lrclib.net/api/get` (title,
   artist, album, length), then `/api/search`, over an ephemeral session with no cookies;
   `MusicCore`'s `LRCLIB` builds the requests, cleans video titles and picks the best match
-  (timed first, length within 4 s), and `SyncedLyrics` reads LRC. Settings' `syncedLyrics`
-  switch (on by default) turns it off. Lyrics' second lines (`LyricsExtras.swift`):
-  `IndicRomanizer` (MusicCore) for Hindi and Punjabi, else iOS transforms; translation through
-  `TranslationSession`, on the phone, kept per song per run.
+  (timed first, length within 4 s), and `SyncedLyrics` reads LRC. A Settings switch turns it
+  off. Lyrics' second lines (`LyricsExtras.swift`): `IndicRomanizer` (MusicCore) for Hindi and
+  Punjabi, else iOS transforms; translation on the phone (`TranslationSession`).
 - **Spotify import** reads the export files on the phone (`SpotifyExport`), then runs one
   YouTube Music search per song through the page (no Spotify request), 0.25 s apart, in a
   `MusicService` task that outlives the import screen. History files become
@@ -129,11 +124,10 @@
   characters, refreshing ten times a second.
 - **Siri, Shortcuts and quick actions:** App Intents in the app target itself (no extension to
   sign). One shared `AppModel` owns the player, library, music service and screen state, so
-  intents and quick actions act on the same objects even before the window; music-starting
-  ones open the app and wait in `MusicService.waitUntilReady()` for the page (loaded plus 1.5
-  s, 25 s at most). Shortcuts' playlist lists read `library.json` directly, never starting the
-  player. Quick actions arrive through an `AppDelegate` (cold launch) and a scene delegate
-  (running).
+  intents act on the same objects before the window; music-starting ones open the app and wait
+  in `MusicService.waitUntilReady()` for the page (loaded plus 1.5 s, 25 s at most).
+  Shortcuts' playlist lists read `library.json` directly, never starting the player. Quick
+  actions arrive through the app and scene delegates.
 - **Library backup:** `LibraryBackup` (MusicCore) writes the library as versioned JSON with
   ISO 8601 dates and reads either a backup or the app's own `library.json`;
   `LocalLibrary.merge` adds a backup without removing anything (likes appended, playlists by
@@ -143,13 +137,12 @@
   (`playAnyway`); lists from the phone pass through `playable`. `MusicService.playsPrivately`
   (a private phone list's own songs, or `privateSongs`) keeps a play out of history, skips and
   scrobbles.
-- **Library file compatibility:** every `LocalLibrary` and `LocalPlaylist` field decodes with
-  a default and every list reads entry by entry (`lossyArray`, like the other kept lists;
-  `LossyList` for a bare one), so new fields never break `library.json`. `LibraryFile` moves a
-  file that fails to decode aside, and copies one with dropped entries aside (newest five
-  kept), before anything saves; if that fails, nothing saves that session. A `.locked` one
-  (before the first unlock) waits, unsaved and not backed up, for `readFileAgain`. A failed
-  write (`LibrarySaver`) is kept for the next save or flush; `onFailure` reports it.
+- **Library file compatibility:** every field decodes with a default and every list entry by
+  entry (`lossyArray`, `LossyList`), so new fields never break `library.json`. `LibraryFile`
+  moves a file that fails to decode aside, and copies one with dropped entries aside (newest
+  five kept), before anything saves; if that fails, nothing saves that session. A `.locked`
+  one (before the first unlock) waits, unsaved and not backed up, for `readFileAgain`. A
+  failed write (`LibrarySaver`) is kept for the next save or flush; `onFailure` reports it.
 - **Automatic backup:** `AutoBackup` keeps the chosen folder as a security-scoped
   bookmark and, at most once in 20 hours, writes `Music App library.json` there through
   `NSFileCoordinator` when the app goes to the background.
@@ -170,18 +163,18 @@
   watches the connection (`NWPathMonitor`) and reloads the page when it returns after a load
   error; a load failing online retries three times (`PageRecovery`).
 - **Saving songs:** `offline.js` (on the download page, and on the main page while Also keep
-  songs played to the end is on) wraps `addSourceBuffer` to note each buffer's MIME type and
-  `appendBuffer` to copy audio pieces (base64, tagged with song, buffer and piece number) to
-  Swift before passing them on; no ad pieces. On iPhone (`ManagedMediaSource`) each method is
-  wrapped once on the unnamed parent prototype that defines it. `OfflineTest` appends the
-  pieces to one file per buffer (Application Support, not backed up, newest six kept), and
-  `OfflineTake` (MusicCore) judges a whole song (one header, no lost pieces or jumps, the end).
-- **WebM to CAF:** on iPhone the page receives WebM with Opus audio, which iOS decodes but cannot
-  play from a WebM file. `OpusRepackager` (MusicCore) reads the WebM (unknown sizes, a cut-off
-  last piece, repeated clusters and all lacing kinds handled) and writes the Opus packets
-  unchanged into CAF (`desc`, `pakt` with the OpusHead pre-skip as priming, `data`);
-  AVFoundation says whether it plays. CI's macOS job runs `scripts/check-opus.swift`: Apple's
-  decoder plays a synthetic fixture (`scripts/make-opus-fixture.py`) before each build.
+  songs played to the end is on) wraps `addSourceBuffer` and `appendBuffer` to copy each audio
+  piece (tagged with song, buffer and number) to Swift; no ad pieces. On iPhone
+  (`ManagedMediaSource`) each method is wrapped once on the unnamed parent prototype that
+  defines it. `OfflineTest` appends the pieces to one file per buffer (Application Support,
+  not backed up, newest six kept), and `OfflineTake` (MusicCore) judges a whole song (one
+  header, no lost pieces or jumps, the end).
+- **WebM to CAF:** on iPhone the page receives WebM with Opus audio, which iOS decodes but
+  cannot play from a WebM file. `OpusRepackager` (MusicCore) reads the WebM (unknown sizes,
+  cut-off pieces, every lacing) and writes the Opus packets unchanged into CAF (`desc`, `pakt`
+  with the OpusHead pre-skip as priming, `data`); AVFoundation says whether it plays. CI's
+  macOS job runs `scripts/check-opus.swift`: Apple's decoder plays a synthetic fixture
+  (`scripts/make-opus-fixture.py`) before each build.
 - **Downloading:** Download queues songs not on the phone (`MusicService+Downloads`).
   `Downloader` runs the queue (`DownloadQueue`, saved, current song first) on a hidden second
   `WKWebView` (same sign-in; 320×240 behind the main page, so WebKit does not pause it), with
@@ -216,9 +209,8 @@
   unchanged (`PlayerController+Saved.swift`). While active, the page is paused with its own
   pause command, keep-alive and watchdog stand down, and every command goes to it; a page
   report of playing more than 4 s in hands back to the page. `MusicService.start` plays the
-  file when Downloads is the list playing or songs cannot stream (offline, or the page did not
-  load), else the page. A saved song's end, Next or a file that will not play asks for the
-  next; five failures in a row stop (`FailedPlays`).
+  file when Downloads is playing or songs cannot stream. A saved song's end, Next or a file
+  that will not play asks for the next; five failures in a row stop (`FailedPlays`).
 - **Controls:** the `MusicControls` WidgetKit extension offers four `ControlWidget` buttons.
   Their `AudioPlaybackIntent`s (`Shared/RemoteIntents.swift`) are compiled into both targets,
   so iOS runs them in the app's process; the extension's copy is built with `MUSIC_CONTROLS`
@@ -251,8 +243,15 @@
 - **Built with the newest Xcode for the phone's iOS** (Xcode 27.2 for iOS 27), the web view in
   a plain UIKit container, swipe-back off: an Xcode 26.6 build crashed in UIKit's touch
   delivery on the first tap on iOS 27.
+- **Page scripts update without a reinstall.** After a passing build, CI publishes `Web/` with
+  each file's SHA-256 on the `web-scripts` branch. `PageScripts` fetches it in front at most
+  every six hours (raw.githubusercontent.com, no cookies) and keeps it only for the same format
+  (`Web/scripts-api.txt`: bump it when scripts need new app code), a newer build and exactly
+  the app's files; it runs from the next launch while every file matches (`ScriptUpdates`).
+  Tests → Update page scripts off returns to the app's own. Daily, `live-check.yml` plays a
+  song signed out in WebKit with the same scripts and blocklist; an ad or no playback fails it.
 - **Reference:** Kaset (`sozercan/kaset`, MIT), a macOS YouTube Music client with the same
-  design; its parser approach and search params are credited.
+  design; its parser approach and search params are credited (the parser is written fresh).
 
 ## Rejected
 
@@ -286,6 +285,7 @@
 | `Shared/RemoteIntents.swift` | Play/pause, next, previous and like actions for Siri, Shortcuts and the controls |
 | `MusicControls/MusicControls.swift` | The Control Center and lock-screen controls |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
+| `MusicApp/Player/PageScripts.swift` | Page files: the app's own or newer tested ones from GitHub |
 | `MusicCore/` | Swift package of pure logic, tested on Linux: background policy (`PlaybackIntent`, `KeepAlivePolicy`, `BackgroundWatchdog`, `AwayResume`…); `Catalog` and `CatalogParser` (every YouTube Music response read, helpers in `+Reading`; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext` (phone-list Previous/Shuffle/Repeat, the other queue, `QueueAlbums`); the library file (`LibraryFile`, `LossyDecoding`, `LibrarySaver`, `LibraryBackup`); `OfflineTake`, `MediaContainer`, `OfflineLibrary` and `OpusRepackager` (downloads; fixture `opus-silence.webm`); one file per smaller feature, named for it, tests in `Tests/MusicCoreTests` |
 | `MusicApp/Player/WebEventProxy.swift` | WebKit delegate and message handler, forwarded as closures |
 | `MusicApp/Player/WebViewContainer.swift` | Puts the web view into SwiftUI inside a plain UIKit container |

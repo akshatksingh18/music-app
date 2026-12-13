@@ -42,12 +42,15 @@ in `todo.md`. What is built: `features.md`.
 - `scripts/check-app.py` — bundle and IPA check (`--controls` for the IPA with the extension); runs in CI.
 - `scripts/check-docs.py` — fails on history in the standard docs, warns about source files over
   500 lines; runs on every push (`.github/workflows/docs.yml`).
+- `scripts/live-check.mjs` — the daily live check (`.github/workflows/live-check.yml`): YouTube
+  Music in WebKit with the page scripts, signed out; fails on an ad or no playback. CI only.
+- `scripts/write-script-manifest.py` — writes the page-script hashes CI publishes for updates.
 - `scripts/check-opus.swift` — on the macOS runner, proves Apple's decoder plays the repackaged
   Opus fixture; `scripts/make-opus-fixture.py` writes that synthetic fixture.
 - `tests/web.test.mjs` — Node tests for the page scripts; runs in CI on Linux.
 - `.github/workflows/ios.yml` — workflow lint and tests on Linux beside the macOS build; its IPA
-  and dSYM release stays a draft, marked passed once both pass; `.github/actionlint.yaml` declares
-  its runner label.
+  and dSYM release stays a draft, marked passed once both pass, which also publishes the page
+  scripts; `.github/actionlint.yaml` declares its runner label.
 
 ## Working agreement
 
@@ -63,8 +66,9 @@ in `todo.md`. What is built: `features.md`.
 - **Ask first** before adding a dependency or a new network request beyond YouTube Music's own
   page, the artwork it names, LRCLIB lyrics (approved; title, artist, album and length only)
   SponsorBlock (approved; a 4-character hash prefix of the video ID only) and ListenBrainz
-  scrobbling (approved; finished songs, with Akshat's token, once he connects it).
-  Remote script updates and similar are each a decision.
+  scrobbling (approved; finished songs, with Akshat's token, once he connects it) and page-script
+  updates (approved; the public `web-scripts` branch of this repository, no cookies).
+  Similar requests are each a decision.
 - Page-script changes keep `tests/web.test.mjs` passing and add tests for new logic. Every
   wrapper of a page function is tested by calling through it in the fake page there; a named
   function expression sees its own name, so a wrapper never shares the original's name.

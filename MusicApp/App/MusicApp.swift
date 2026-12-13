@@ -26,6 +26,7 @@ struct MusicApp: App {
             if phase == .active {
                 model.readWhatLaunchCouldNot()
                 model.music.scrobbler.flush()
+                model.player.checkPageScripts()
             }
             if phase == .background {
                 model.library.flushSaves()

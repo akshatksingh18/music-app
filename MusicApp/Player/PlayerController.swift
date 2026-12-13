@@ -289,6 +289,10 @@ final class PlayerController {
         if old.ownLockScreen != newValue.ownLockScreen { applyLockScreenSetting() }
         if old.keepAlive != newValue.keepAlive { tick() }
         if old.skipNonMusic != newValue.skipNonMusic { skipSettingChanged() }
+        if old.updatePageScripts != newValue.updatePageScripts, !newValue.updatePageScripts {
+            PageScripts.removeKept()
+            record("Page script updates off; the app's own scripts run from the next launch")
+        }
         if old.downloadOnMobileData != newValue.downloadOnMobileData || old.offlineMode != newValue.offlineMode {
             downloader.conditionsChanged()
         }

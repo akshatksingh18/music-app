@@ -1,0 +1,35 @@
+name: Live check
+
+# Daily: do ads stay removed and does a song start on YouTube Music's live page, with the app's
+# page scripts and blocklist in WebKit as an iPhone, signed out? A failed run emails the owner.
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: "1.66.0"
+
+jobs:
+  live:
+    name: Ads removed and a song starts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install pinned Playwright with WebKit
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock --ignore-scripts "playwright@${PLAYWRIGHT_VERSION}"
+          npx --no-install playwright install --with-deps webkit
+      - name: Play a song with the app's page scripts
+        run: node scripts/live-check.mjs

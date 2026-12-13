@@ -125,10 +125,21 @@ struct TestPanel: View {
                     player.updateSettings(settings)
                 }
             ))
+            Toggle(isOn: Binding(
+                get: { player.settings.updatePageScripts },
+                set: { value in
+                    var settings = player.settings
+                    settings.updatePageScripts = value
+                    player.updateSettings(settings)
+                }
+            )) {
+                Text("Update page scripts")
+                Text(PageScripts.summary)
+            }
         } header: {
             Text("Compare")
         } footer: {
-            Text("Ad removal off shows what YouTube normally plays; changing it reloads the page. Lock-screen off leaves the controls to WebKit. Keep-alive off shows whether background play holds without it.")
+            Text("Ad removal off shows what YouTube normally plays; changing it reloads the page. Lock-screen off leaves the controls to WebKit. Keep-alive off shows whether background play holds without it. Page scripts come from the app or, once CI has passed newer ones, your GitHub (checked by hash, used from the next launch); off goes back to the app's own.")
         }
     }
 

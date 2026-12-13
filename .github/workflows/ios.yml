@@ -207,3 +207,38 @@ jobs:
           body=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body -q .body)
           gh release edit "$TAG" --draft=true --repo "$GITHUB_REPOSITORY" \
             --notes "$(printf '%s\n\n%s' "$body" 'Checks and build passed.')"
+
+      - name: Check out the page scripts
+        uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+
+      # Phones on an older build take newer tested page scripts without a reinstall
+      # (PageScripts.swift): the files and their SHA-256 replace the web-scripts branch, never
+      # going back to an older build. Only files already in Web/, which this repository shows.
+      - name: Publish the tested page scripts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          build=$(sed -n 's/^ *CURRENT_PROJECT_VERSION: "\([0-9]*\)".*/\1/p' project.yml | head -n 1)
+          api=$(tr -d '[:space:]' < Web/scripts-api.txt)
+          test -n "$build"
+          test -n "$api"
+          published=$( (curl --silent --fail "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/web-scripts/manifest.json" \
+            | python3 -c 'import json, sys; print(json.load(sys.stdin)["build"])') 2> /dev/null || echo 0)
+          if [ "$published" -ge "$build" ]; then
+            echo "Build $published is already published"
+            exit 0
+          fi
+          out="$RUNNER_TEMP/web-scripts"
+          mkdir -p "$out"
+          cp Web/*.js Web/blocklist.json "$out/"
+          python3 scripts/write-script-manifest.py "$out" "$api" "$build" "$GITHUB_SHA"
+          cd "$out"
+          git init -q -b web-scripts
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Page scripts from build $build (${GITHUB_SHA:0:7})"
+          git push --force -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" web-scripts
+          echo "Published the page scripts of build $build"

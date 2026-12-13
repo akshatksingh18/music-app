@@ -141,6 +141,8 @@ struct TestSettings: Codable, Equatable {
     var rememberLongPlaces = true
     /// Music videos skip their intros and other non-music parts (SponsorBlock).
     var skipNonMusic = true
+    /// Newer tested page scripts from Akshat's GitHub are fetched and used (`PageScripts`).
+    var updatePageScripts = true
 
     private static let key = "testSettings"
 
@@ -158,6 +160,7 @@ struct TestSettings: Codable, Equatable {
         resumeOnReconnect = try values.decodeIfPresent(Bool.self, forKey: .resumeOnReconnect) ?? true
         rememberLongPlaces = try values.decodeIfPresent(Bool.self, forKey: .rememberLongPlaces) ?? true
         skipNonMusic = try values.decodeIfPresent(Bool.self, forKey: .skipNonMusic) ?? true
+        updatePageScripts = try values.decodeIfPresent(Bool.self, forKey: .updatePageScripts) ?? true
     }
 
     static func load(from defaults: UserDefaults = .standard) -> TestSettings {
