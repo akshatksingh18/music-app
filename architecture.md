@@ -187,7 +187,9 @@
   true`): the first song opens `watch?v=`, later ones use the page's `play`; `download.js`
   mutes, asks for 16× (stepping down when reset) and reports the end. Its own `OfflineTest`
   (`DownloadTakes/`; unowned files go on launch) joins the pieces; a kept song goes to
-  Downloads, a failed take is retried once, then listed as failed. The queue moves only in
+  Downloads, a failed take is retried once, then listed as failed; a page that fails to load
+  or is ended costs no try: the song waits and the page loads again (`PageRecovery`'s waits;
+  when none are left, at the next change of connection or app state). The queue moves only in
   front, online, started, not in offline mode, not on an expensive path unless allowed, and
   with 1 GB free (else the song returns to the front); it retries after 45 s without progress
   and empties the page (`about:blank`) when done. A downloaded list records its songs

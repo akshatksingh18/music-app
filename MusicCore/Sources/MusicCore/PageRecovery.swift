@@ -37,6 +37,13 @@ public struct PageRecovery: Equatable, Sendable {
         return true
     }
 
+    /// The hidden download page failed to load (`crashed` false) or iOS ended it: the wait before
+    /// loading it again, or nil to wait for the connection or the app to change. Never the song's
+    /// fault, so it costs the song no try.
+    public mutating func downloadPageFailed(crashed: Bool, online: Bool, at now: Date) -> TimeInterval? {
+        crashed ? (self.crashed(at: now) ? 0 : nil) : loadFailed(online: online)
+    }
+
     /// Try again pressed, or the connection came back: both counts start over (a failed load
     /// tried again by itself keeps them).
     public mutating func triedAgain() {

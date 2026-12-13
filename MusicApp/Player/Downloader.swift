@@ -40,6 +40,10 @@ final class Downloader {
     @ObservationIgnored private var lastProgressAt = Date.distantPast
     @ObservationIgnored private var nudgedAt = Date.distantPast
     @ObservationIgnored private var timer: Timer?
+    /// Page failures (load errors, iOS ending it) wait here instead of costing the song a try.
+    @ObservationIgnored private var pageRecovery = PageRecovery()
+    /// When the page may load again after a failure; `.distantFuture` waits for a change.
+    @ObservationIgnored private var pageRetryAt: Date?
 
     private static let key = "downloadQueue"
     /// No progress this long and the song is tried again.
@@ -64,14 +68,16 @@ final class Downloader {
 
         proxy.onMessage = { [weak self] body in self?.handle(body) }
         // Only YouTube Music counts as ready (the page is emptied to about:blank when idle).
-        proxy.onFinish = { [weak self] in self?.pageReady = self?.webView.url?.host == "music.youtube.com" }
+        proxy.onFinish = { [weak self] in
+            guard let self else { return }
+            pageReady = webView.url?.host == "music.youtube.com"
+            if pageReady { pageRecovery.loaded() }
+        }
         proxy.onFail = { [weak self] error in
-            self?.pageReady = false
-            self?.retryCurrent(because: "the page did not load (\(error.localizedDescription))")
+            self?.pageFailed(crashed: false, because: "the page did not load (\(error.localizedDescription))")
         }
         proxy.onCrash = { [weak self] in
-            self?.pageReady = false
-            self?.retryCurrent(because: "iOS ended the download page")
+            self?.pageFailed(crashed: true, because: "iOS ended the download page")
         }
         capture.log = { [weak self] text in self?.log?("Download: \(text)") }
         capture.isSaved = { [weak downloads] videoId in downloads?.contains(videoId) ?? false }
@@ -102,6 +108,7 @@ final class Downloader {
         guard !new.isEmpty else { return }
         save()
         log?("Downloads: \(new.count) song\(new.count == 1 ? "" : "s") queued")
+        pageTriedAgain()
         startNext()
     }
 
@@ -138,8 +145,9 @@ final class Downloader {
     }
 
     /// The connection or the app's state changed: pause (the song goes back to the front of the
-    /// queue) or carry on.
+    /// queue) or carry on; page failures start over.
     func conditionsChanged() {
+        pageTriedAgain()
         if let reason = blocker() {
             waitingReason = isActive ? reason : nil
             if let item = state.pause() {
@@ -165,6 +173,11 @@ final class Downloader {
             waitingReason = reason
             return
         }
+        if let pageRetryAt, pageRetryAt > Date() {
+            waitingReason = pageRetryAt == .distantFuture ? "the download page keeps failing" : "the download page failed; trying again shortly"
+            return
+        }
+        pageRetryAt = nil
         waitingReason = nil
         // Songs already on the phone (kept from playing, or a try that finished while it looked
         // stalled) are passed over.
@@ -239,8 +252,12 @@ final class Downloader {
 
     /// Presses play when the song has not started, and tries again when it stopped moving.
     private func tick() {
-        guard current != nil else { return }
         let now = Date()
+        if current == nil, let pageRetryAt, pageRetryAt <= now {
+            startNext()
+            return
+        }
+        guard current != nil else { return }
         if now.timeIntervalSince(lastProgressAt) > Self.stallLimit {
             pageReady = false
             retryCurrent(because: "it stopped moving")
@@ -279,6 +296,25 @@ final class Downloader {
             retryCurrent(because: take.verdict)
         }
         // A broken take from before this try (cut off by a pause) is not this try's result.
+    }
+
+    /// The page failed, not the song: the song goes back to the front without counting a try, and
+    /// the page loads again after `PageRecovery`'s wait (none left: after the next change).
+    private func pageFailed(crashed: Bool, because reason: String) {
+        pageReady = false
+        guard let item = state.pause() else { return }
+        stopPage()
+        save()
+        let wait = pageRecovery.downloadPageFailed(crashed: crashed, online: blocker() == nil, at: Date())
+        pageRetryAt = wait.map { Date().addingTimeInterval($0) } ?? .distantFuture
+        log?("Downloads: \(item.title) waits; \(reason)" + (wait.map { ", loading again in \(Int($0)) s" } ?? ", waiting for a change"))
+        startNext()
+    }
+
+    /// Something changed (the connection, the app's state, new songs): page failures start over.
+    private func pageTriedAgain() {
+        pageRecovery.triedAgain()
+        pageRetryAt = nil
     }
 
     private func retryCurrent(because reason: String) {

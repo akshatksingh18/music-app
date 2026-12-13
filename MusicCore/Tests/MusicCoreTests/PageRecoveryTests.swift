@@ -38,6 +38,36 @@ final class PageRecoveryTests: XCTestCase {
         XCTAssertFalse(recovery.crashed(at: start.addingTimeInterval(310)))
     }
 
+    func testTheDownloadPageWaitsThenWaitsForAChange() {
+        var recovery = PageRecovery()
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        XCTAssertEqual(recovery.downloadPageFailed(crashed: false, online: true, at: start), 5)
+        XCTAssertEqual(recovery.downloadPageFailed(crashed: false, online: true, at: start), 30)
+        XCTAssertEqual(recovery.downloadPageFailed(crashed: false, online: true, at: start), 120)
+        XCTAssertNil(recovery.downloadPageFailed(crashed: false, online: true, at: start))
+        XCTAssertNil(recovery.downloadPageFailed(crashed: false, online: false, at: start))
+        // A crash loads again at once, three times in five minutes.
+        for second in 0..<3 { XCTAssertEqual(recovery.downloadPageFailed(crashed: true, online: true, at: start.addingTimeInterval(Double(second))), 0) }
+        XCTAssertNil(recovery.downloadPageFailed(crashed: true, online: true, at: start.addingTimeInterval(4)))
+        recovery.triedAgain()
+        XCTAssertEqual(recovery.downloadPageFailed(crashed: true, online: true, at: start.addingTimeInterval(5)), 0)
+        XCTAssertEqual(recovery.downloadPageFailed(crashed: false, online: true, at: start), 5)
+    }
+
+    func testAPageFailureCostsTheSongNoTry() {
+        let song = MediaItem(kind: .song, title: "A", videoId: "a")
+        var queue = DownloadQueue()
+        queue.add([song])
+        _ = queue.start { _ in false }
+        queue.pause()
+        _ = queue.start { _ in false }
+        XCTAssertEqual(queue.failCurrent(), .retrying)
+        _ = queue.start { _ in false }
+        queue.pause()
+        _ = queue.start { _ in false }
+        XCTAssertEqual(queue.failCurrent(), .failed)
+    }
+
     func testTryAgainAndSpacedCrashesStartOver() {
         var recovery = PageRecovery()
         let start = Date(timeIntervalSince1970: 1_000_000)
