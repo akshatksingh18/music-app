@@ -144,6 +144,13 @@ extension Array where Element == MediaItem {
 }
 
 extension Array where Element == MediaItem {
+    /// When the song playing and these songs after it end (Pocket Casts' and Plexamp's finish
+    /// time): what is left of the song plus their known lengths; nil when that adds up to nothing.
+    public func endTime(leftOfSong: Double, now: Date) -> Date? {
+        let seconds = Swift.max(0, leftOfSong) + reduce(0) { $0 + Swift.max(0, $1.duration ?? 0) }
+        return seconds > 0 ? now.addingTimeInterval(seconds) : nil
+    }
+
     /// "12 songs · 48 min" (or "1 h 5 min"), from the songs' known lengths.
     public var lengthSummary: String {
         let seconds = reduce(0) { $0 + ($1.duration ?? 0) }

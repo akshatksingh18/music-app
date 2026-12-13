@@ -153,7 +153,9 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   need an App Group). Pitch follows speed (player → Speed; saved songs too); Discover's long
   press names its songs and offers New picks. Checks: 1.25× sounds higher with it on, 0.75×
   lower; New picks twice gives other songs each time.
-- **Iteration 49:** next feature batch. **Iteration 51:** clean-up only.
+- **Iteration 49 (built, build 86):** benchmarked against Plexamp, YouTube Music and Pocket
+  Casts. The queue's Ends at for a phone list. Check: it matches when the list ends.
+- **Iteration 50:** next feature batch. **Iteration 51:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

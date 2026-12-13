@@ -70,13 +70,32 @@ struct QueueView: View {
 
     @ViewBuilder
     private var nowPlaying: some View {
-        Section("Now playing") {
+        Section {
             if let item = player.state.item {
                 ItemRow(item: item, isCurrent: true) {}
             } else {
                 Text(player.state.adShowing ? "Skipping an ad…" : "Nothing playing").foregroundStyle(.secondary)
             }
+        } header: {
+            Text("Now playing")
+        } footer: {
+            if let end = endTime {
+                Text("Ends at \(end.formatted(date: .omitted, time: .shortened))")
+            }
         }
+    }
+
+    /// When the queue and the phone list run out: only for lists that end (not YouTube Music's
+    /// endless queue or Repeat all), with a known length for the song playing.
+    private var endTime: Date? {
+        let state = player.state
+        let upcoming = music.upNext.queued + music.upNext.context
+        guard state.item != nil, state.duration > 0, !upcoming.isEmpty, music.upNext.isPhoneList,
+              state.repeatMode != "all" else { return nil }
+        let now = Date()
+        guard let end = upcoming.endTime(leftOfSong: state.duration - player.position(at: now), now: now) else { return nil }
+        // A faster speed ends everything sooner.
+        return now.addingTimeInterval(end.timeIntervalSince(now) / max(player.speed, 0.25))
     }
 
     /// The last songs played before this one (Spotify's Recently played in the queue): tap one to

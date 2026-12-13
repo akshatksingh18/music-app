@@ -59,14 +59,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
   (reorder, remove, clear with Undo, shuffle; Edit picks several to play next or remove; a
   song's menu removes its artist's), then the rest of the phone list or YouTube Music's queue
-  (tap to jump), with lengths; Save as playlist. Queued songs and the phone list playing
+  (tap to jump), with lengths and, for a list that ends, Ends at (its finish time); Save as
+  playlist. Queued songs and the phone list playing
   survive the app closing (Resume carries on with them, not the song's radio).
 - **Every song's menu:** its plays here and when last (90 days), play, play next, add to
   queue, start radio, like, add to playlist (New playlist; a checkmark marks playlists that
   have it; tap to take it out), go to album or artist, share (a YouTube Music link) or its QR
   code (made on the phone, shareable), Never play, Snooze, Don't suggest and Don't play its
-  artist. Swipe right on a playlist or queue song: Play next or
-  Add to queue.
+  artist. Swipe right on a playlist or queue song: Play next or Add to queue.
 - **Never play this song / Don't play an artist** (song or artist menu): skipped whenever it
   starts (radio, YouTube Music's queue, mixes), left out of lists from the phone, history and
   playlist suggestions; tapping a song directly still plays it once. An artist matches by page or

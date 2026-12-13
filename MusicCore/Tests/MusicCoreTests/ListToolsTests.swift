@@ -74,4 +74,14 @@ final class LengthSummaryTests: XCTestCase {
         XCTAssertEqual(songs.lengthSummary, "3 songs · 1 h 5 min")
         XCTAssertEqual(Array(songs.prefix(1)).lengthSummary, "1 song · 40 min")
     }
+
+    func testEndTime() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let songs = [MediaItem(kind: .song, title: "A", videoId: "a", duration: 200),
+                     MediaItem(kind: .song, title: "B", videoId: "b")]
+        XCTAssertEqual(songs.endTime(leftOfSong: 100, now: now), now.addingTimeInterval(300),
+                       "the rest of the song and the known lengths")
+        XCTAssertEqual([MediaItem]().endTime(leftOfSong: -5, now: now), nil, "nothing left")
+        XCTAssertEqual([MediaItem]().endTime(leftOfSong: 60, now: now), now.addingTimeInterval(60))
+    }
 }
