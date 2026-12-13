@@ -139,7 +139,13 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
 - **Iteration 27 (clean-up, built, build 61):** one row view for the Hidden page's songs;
   Don't suggest's toggle named as one; iterations 22–24 condensed here; `features.md` trimmed
   back under its limit.
-- **Iteration 28:** next feature batch (refresh section 5 first). **Iteration 30:** clean-up only.
+- **Iteration 28 (built, build 62):** benchmarked against Apple Music Replay '26 (all-time
+  view; the highlight reel is video), iOS 27's Music, YouTube Music's Ask Music and Podcast
+  Lineup (AI), Symfonium 15 and Plexamp (audio engines: no audio access here). Your year's menu
+  has All time (every month kept: minutes, plays, top songs and artists, biggest month, since
+  when; card, receipt, play and save); Siri's Play my top songs takes all time. Checks: pick All
+  time and share its card; "Play my top songs all time".
+- **Iteration 29:** next feature batch (refresh section 5 first). **Iteration 30:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

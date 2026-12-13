@@ -126,6 +126,9 @@ extension MusicService {
             let year = Calendar.current.component(.year, from: now)
             name = "Top songs \(String(year))"
             songs = YearSummary(year: year, months: library.library.listeningMonths()).songs.map(\.item)
+        case .allTime:
+            name = "Top songs, all time"
+            songs = YearSummary(year: nil, months: library.library.listeningMonths()).songs.map(\.item)
         }
         let items = library.library.playable(songs.filter { $0.videoId != nil })
         guard !items.isEmpty else { return nil }

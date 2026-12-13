@@ -171,7 +171,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   top 50 songs, top 20 artists, first song; in backups); each shows its change, top artist's
   share and first song, and plays it or its top songs. **Your
   year** adds a year's months up (minutes, plays, first song, top five songs and artists and the top one's share, biggest
-  month; earlier years from a menu), plays or saves its top songs and shares a card image (with the first song).
+  month; earlier years or **All time** from a menu, Apple Music Replay's all-time view: every
+  month kept, since when), plays or saves its top songs and shares a card image (with the first song).
   **Share receipt** (stats period, month or year menu): top ten songs with plays, then
   totals, as text (Wrapped 2026's Listening Receipts).
 - **Import from Spotify** (Library → +): pick `YourLibrary.json` and the `Playlist…json` files
@@ -201,7 +202,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Siri, Shortcuts and controls
 
 - **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (by name), Play a
-  mix (Home's), Play my top songs (30 days, this month or year), Play my <artist> songs (liked;
+  mix (Home's), Play my top songs (30 days, this month, year or all time), Play my <artist> songs (liked;
   the 50 most liked artists), Play my downloads (also offline), Resume, Search and play, Like
   this song, Play or pause, Next song, Previous song and Set sleep timer. Those that start music
   open the app and wait for the page; the others work in the background. **Recognize and play:** a Shortcut recipe (`setup.md`) passes Shazam's match to

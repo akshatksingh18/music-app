@@ -42,6 +42,31 @@ final class YearSummaryTests: XCTestCase {
         XCTAssertFalse(year.isEmpty)
     }
 
+    func testAllTimeAddsUpEveryMonth() {
+        let a = song("a", "Alpha")
+        let c = song("c", "Gamma")
+        let months = [
+            month("2026-11", [(a, 3)]),
+            month("2025-12", [(c, 9)]),
+            month("2024-02", [(a, 1)]),
+            MonthSummary(month: "2023-05"),
+        ]
+        let all = YearSummary(year: nil, months: months)
+        XCTAssertTrue(all.isAllTime)
+        XCTAssertEqual(all.plays, 13)
+        XCTAssertEqual(all.monthsListened, 3)
+        XCTAssertEqual(all.yearsListened, 3)
+        XCTAssertEqual(all.since, "2024-02", "an empty month is not where listening began")
+        XCTAssertEqual(all.topMonth, "2025-12")
+        XCTAssertEqual(all.songs.map { $0.item.videoId }, ["c", "a"])
+        XCTAssertEqual(all.songs.map { $0.plays }, [9, 4])
+        let one = YearSummary(year: 2026, months: months)
+        XCTAssertFalse(one.isAllTime)
+        XCTAssertEqual(one.yearsListened, 1)
+        XCTAssertEqual(one.since, "2026-11")
+        XCTAssertTrue(YearSummary(year: nil, months: []).isEmpty)
+    }
+
     func testEmptyYearsAndTheYearList() {
         let months = [month("2026-01", [(song("a", "Alpha"), 1)]), month("2024-05", [(song("b", "Beta"), 2)]), MonthSummary(month: "2023-02")]
         XCTAssertTrue(YearSummary(year: 2025, months: months).isEmpty)

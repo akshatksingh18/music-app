@@ -1,10 +1,11 @@
 import Foundation
 
-/// A year of listening from its months (`LocalLibrary.listeningMonths`): plays, minutes, the
-/// songs and artists played most, the biggest month and how many months had music. Stats →
-/// Your year shows it and shares it as a card.
+/// A year of listening, or all of it (Apple Music Replay's all-time view), from its months
+/// (`LocalLibrary.listeningMonths`): plays, minutes, the songs and artists played most, the
+/// biggest month and how many months had music. Stats → Your year shows it and shares it as a card.
 public struct YearSummary: Equatable, Sendable {
-    public let year: Int
+    /// Nil for all time.
+    public let year: Int?
     public private(set) var plays = 0
     public private(set) var seconds: Double = 0
     /// Most played first.
@@ -13,22 +14,29 @@ public struct YearSummary: Equatable, Sendable {
     /// The month with the most minutes ("2026-09").
     public private(set) var topMonth: String?
     public private(set) var monthsListened = 0
+    /// The years with music; 1 for a single year.
+    public private(set) var yearsListened = 0
+    /// The earliest month with music ("2024-03").
+    public private(set) var since: String?
     /// The year's first play (Spotify Wrapped's Intro Track): the earliest month's own first,
     /// nil when that month has none (a month from a Spotify import).
     public private(set) var first: Play?
 
     public var minutes: Int { Int(seconds / 60) }
     public var isEmpty: Bool { plays == 0 }
+    public var isAllTime: Bool { year == nil }
     /// The top artist's share of the plays, in percent, from 10 plays up.
     public var topArtistShare: Int? { MonthSummary.share(of: artists.first?.plays, in: plays) }
 
-    /// Sums the year's months. Each month keeps only its top songs and artists, so a song's
-    /// count here is what its months' tops recorded.
-    public init(year: Int, months: [MonthSummary]) {
+    /// Sums the year's months (every month when `year` is nil). Each month keeps only its top
+    /// songs and artists, so a song's count here is what its months' tops recorded.
+    public init(year: Int?, months: [MonthSummary]) {
         self.year = year
-        let prefix = "\(year)-"
+        let prefix = year.map { "\($0)-" } ?? ""
         let mine = months.filter { $0.month.hasPrefix(prefix) && $0.plays > 0 }
         monthsListened = Set(mine.map(\.month)).count
+        yearsListened = Set(mine.map { $0.month.prefix(4) }).count
+        since = mine.map(\.month).min()
         plays = mine.reduce(0) { $0 + $1.plays }
         seconds = mine.reduce(0) { $0 + $1.seconds }
         first = mine.min { $0.month < $1.month }?.first

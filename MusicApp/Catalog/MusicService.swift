@@ -9,7 +9,7 @@ enum MusicMix: String, CaseIterable, Sendable {
 
 /// The stretch "Play my top songs" covers (Apple Music's Replay, Spotify's top songs).
 enum TopSongsPeriod: String, CaseIterable, Sendable {
-    case lastMonth, thisMonth, thisYear
+    case lastMonth, thisMonth, thisYear, allTime
 }
 
 /// What the screens use: YouTube Music's catalogue through the page, what to play, and the

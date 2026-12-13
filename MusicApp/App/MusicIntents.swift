@@ -97,10 +97,10 @@ struct PlayPlaylistIntent: AppIntent {
     }
 }
 
-/// Plays the songs played most over the last 30 days, this month or this year.
+/// Plays the songs played most over the last 30 days, this month, this year or all time.
 struct PlayTopSongsIntent: AppIntent {
     static let title: LocalizedStringResource = "Play My Top Songs"
-    static let description = IntentDescription("Plays the songs you played most over the last 30 days, this month or this year.")
+    static let description = IntentDescription("Plays the songs you played most over the last 30 days, this month, this year or all time.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Period", default: .lastMonth)

@@ -2,34 +2,40 @@ import MusicCore
 import SwiftUI
 
 /// Stats → Your year: the year's minutes, plays, top songs and artists and biggest month, from
-/// the months kept on the phone (`YearSummary`). Plays or saves the top songs and shares a card.
+/// the months kept on the phone (`YearSummary`), or All time from the year menu (Apple Music
+/// Replay's all-time view). Plays or saves the top songs and shares a card.
 struct YearSection: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
     @State private var picked: Int?
+    @State private var allTime = false
     /// The share card, drawn once per year and play count.
     @State private var card: UIImage?
 
     var body: some View {
         let months = library.library.listeningMonths()
         let years = YearSummary.years(in: months)
-        if let year = picked.flatMap({ years.contains($0) ? $0 : nil }) ?? years.first {
+        if let newest = years.first {
+            let year = allTime ? nil : picked.flatMap { years.contains($0) ? $0 : nil } ?? newest
             let summary = YearSummary(year: year, months: months)
+            let name = year.map { String($0) } ?? "all time"
             // Spotify history songs not found on YouTube Music cannot play.
             let songs = library.library.playable(summary.songs.map { $0.item }.filter { $0.videoId != nil })
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("Your \(String(year))").font(.title3.bold())
+                    Text(year.map { "Your \(String($0))" } ?? "All time").font(.title3.bold())
                     Spacer()
                     if years.count > 1 {
                         Menu {
-                            Picker("Year", selection: Binding(get: { year }, set: { picked = $0 })) {
+                            // 0 stands for All time.
+                            Picker("Year", selection: Binding(get: { year ?? 0 }, set: { allTime = $0 == 0; if $0 != 0 { picked = $0 } })) {
+                                Text("All time").tag(0)
                                 ForEach(years, id: \.self) { Text(String($0)).tag($0) }
                             }
                         } label: {
                             Label("Year", systemImage: "calendar").labelStyle(.iconOnly).frame(width: 36, height: 36)
                         }
-                        .accessibilityLabel("Pick a year")
+                        .accessibilityLabel("Pick a year or all time")
                     }
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -39,11 +45,10 @@ struct YearSection: View {
                 if let month = summary.topMonth {
                     Label("Biggest month: \(MonthSummary(month: month).name)", systemImage: "chart.bar").font(.subheadline)
                 }
-                Label("Music in \(summary.monthsListened) month\(summary.monthsListened == 1 ? "" : "s")", systemImage: "calendar")
-                    .font(.subheadline)
+                Label(monthsLine(summary), systemImage: "calendar").font(.subheadline)
                 if let first = summary.first, first.item.videoId != nil {
                     // Spotify Wrapped's Intro Track.
-                    Button { music.play(first.item, from: "Your first song of \(String(year))") } label: {
+                    Button { music.play(first.item, from: year.map { "Your first song of \(String($0))" } ?? "Your first song here") } label: {
                         Label("First song: \(first.item.title) · \(first.item.artist), \(first.at.formatted(.dateTime.month(.abbreviated).day()))",
                               systemImage: "play.circle")
                             .font(.subheadline).lineLimit(1)
@@ -54,30 +59,30 @@ struct YearSection: View {
                 ranked("Top songs", summary.songs.prefix(5).map { "\($0.item.title) · \($0.item.artist)" })
                 ranked("Top artists", summary.artists.prefix(5).map(\.name))
                 if let share = summary.topArtistShare, let top = summary.artists.first {
-                    Text("\(top.name) is \(share)% of your plays this year.").font(.footnote).foregroundStyle(.secondary)
+                    Text("\(top.name) is \(share)% of your plays \(year == nil ? "of all time" : "this year").").font(.footnote).foregroundStyle(.secondary)
                 }
                 HStack(spacing: 10) {
                     Button("Play top songs", systemImage: "play.fill") {
-                        music.play(list: songs, startingAt: 0, name: "Top songs \(String(year))")
+                        music.play(list: songs, startingAt: 0, name: "Top songs, \(name)")
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(songs.isEmpty)
                     Menu {
                         Button("Save top songs as playlist", systemImage: "text.badge.plus") {
-                            library.createPlaylist(named: "Top songs \(String(year))", items: songs)
-                            library.notify("Saved \(MusicService.songs(songs.count)) as Top songs \(String(year))")
+                            library.createPlaylist(named: "Top songs, \(name)", items: songs)
+                            library.notify("Saved \(MusicService.songs(songs.count)) as Top songs, \(name)")
                         }
                         .disabled(songs.isEmpty)
                         if let image = card {
-                            ShareLink(item: Image(uiImage: image), preview: SharePreview("My \(String(year)) in music", image: Image(uiImage: image))) {
+                            ShareLink(item: Image(uiImage: image), preview: SharePreview(YearCard.title(of: summary), image: Image(uiImage: image))) {
                                 Label("Share card", systemImage: "square.and.arrow.up")
                             }
                         }
-                        ReceiptShareLink(period: String(year), lines: ListeningReceipt.lines(summary.songs), plays: summary.plays, minutes: summary.minutes)
+                        ReceiptShareLink(period: name, lines: ListeningReceipt.lines(summary.songs), plays: summary.plays, minutes: summary.minutes)
                     } label: {
                         Label("More", systemImage: "ellipsis.circle").labelStyle(.iconOnly).frame(width: 36, height: 36)
                     }
-                    .accessibilityLabel("Save or share your year")
+                    .accessibilityLabel(year == nil ? "Save or share all time" : "Save or share your year")
                 }
                 .padding(.top, 4)
             }
@@ -85,8 +90,16 @@ struct YearSection: View {
             .padding(16)
             .background(Color.surface, in: RoundedRectangle(cornerRadius: 12))
             .padding(.vertical, 14)
-            .task(id: "\(year)-\(summary.plays)") { card = YearCard(summary: summary).rendered() }
+            .task(id: "\(name)-\(summary.plays)") { card = YearCard(summary: summary).rendered() }
         }
+    }
+
+    /// "Music in 9 months", or for all time "Music in 26 months over 3 years, since March 2024".
+    private func monthsLine(_ summary: YearSummary) -> String {
+        let months = "Music in \(summary.monthsListened) month\(summary.monthsListened == 1 ? "" : "s")"
+        guard summary.isAllTime, let since = summary.since else { return months }
+        let years = summary.yearsListened > 1 ? " over \(summary.yearsListened) years" : ""
+        return months + years + ", since " + MonthSummary(month: since).title
     }
 
     private func ranked(_ title: String, _ names: [String]) -> some View {
@@ -107,9 +120,13 @@ struct YearCard: View {
 
     static let size = CGSize(width: 360, height: 530)
 
+    static func title(of summary: YearSummary) -> String {
+        summary.year.map { "My \(String($0)) in music" } ?? "My music, all time"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("My \(String(summary.year)) in music").font(.headline).foregroundStyle(Color.appAccent)
+            Text(Self.title(of: summary)).font(.headline).foregroundStyle(Color.appAccent)
             VStack(alignment: .leading, spacing: 0) {
                 Text(summary.minutes.formatted()).font(.system(size: 44, weight: .bold).monospacedDigit())
                 Text("minutes listened").font(.subheadline).opacity(0.75)

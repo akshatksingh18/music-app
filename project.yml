@@ -21,8 +21,8 @@ settings:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     # Shared by the app and its controls extension, which must match.
-    MARKETING_VERSION: "0.44.1"
-    CURRENT_PROJECT_VERSION: "61"
+    MARKETING_VERSION: "0.45.0"
+    CURRENT_PROJECT_VERSION: "62"
 
 targets:
   MusicApp:

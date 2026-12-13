@@ -97,5 +97,6 @@ extension TopSongsPeriod: AppEnum {
         .lastMonth: "the last 30 days",
         .thisMonth: "this month",
         .thisYear: "this year",
+        .allTime: "all time",
     ]
 }
