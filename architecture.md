@@ -178,17 +178,17 @@
   goes to Downloads, a failed take is tried once more, then listed as failed. The queue moves
   only in front, online, started, not in offline mode, not on an expensive path unless allowed,
   and with 1 GB free; otherwise the song goes back to the front. It retries after 45 s without
-  progress and empties the page to `about:blank` when done.
+  progress and empties the page (`about:blank`) when done.
   A downloaded phone list records its songs
   (`DownloadedLists`); each library save downloads songs added since. Smart downloads keep On
   repeat the same way (`Mixes.onRepeatListId`, recomputed from history). A
   download's lyrics (`songLyrics`) are saved beside it as JSON and read first, for offline.
 - **Offline mode:** `canStream` is false: `MusicService.start` plays downloads from their
   files and `PlayerController.play` refuses the page.
-- **Data saver:** `datasaver.js` asks YouTube's player for `tiny` quality on each song, if it
-  offers the calls; the first try logs if it does. The Video view moves the web view into
-  the player's artwork square (given back before the square leaves the window); `video.js`
-  shows only the video at `large` quality while it is on and the app is in front.
+- **Data saver:** `datasaver.js` asks for `tiny` quality per song (first try logs).
+  The Video view moves the web view into the artwork square (given back before it leaves the
+  window); `video.js` shows only the video at `large` quality while it is on and the app in
+  front, or Picture in Picture (WebKit presentation mode, reported as an event) floats it.
 - **Downloads:** a whole song whose CAF plays and is about as long as the song goes from
   `OfflineTest` to `Downloads` (file moved to Application Support `Downloads/`, not backed up,
   with a copy of the artwork the page named; WebM copy deleted). Songs already downloaded are

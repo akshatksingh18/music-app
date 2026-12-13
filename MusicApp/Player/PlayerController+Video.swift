@@ -14,13 +14,27 @@ extension PlayerController {
         record(on ? "Video view on" : "Video view off")
     }
 
-    /// Tells the page whether to show the video: only while the view is on and the app is in front.
+    /// Tells the page whether to show the video: only while the view is on and the app is in
+    /// front, or the video floats in Picture in Picture.
     func applyVideoMode() {
-        let on = videoShown && !pageAway
+        let on = videoShown && (!pageAway || pictureInPicture)
         run("window.__musicApp && window.__musicApp.setVideoMode && window.__musicApp.setVideoMode(\(on))")
     }
 
     func videoLeftFront() { if videoShown { applyVideoMode() } }
+
+    /// Floats the video over other apps, or brings it back (experimental: WebKit's presentation
+    /// mode on the page's video; the page reports the result as a `pictureInPicture` event).
+    func togglePictureInPicture() {
+        run("window.__musicApp && window.__musicApp.togglePictureInPicture && window.__musicApp.togglePictureInPicture()")
+        record("Picture in Picture asked")
+    }
+
+    func pictureInPictureChanged(_ on: Bool) {
+        guard on != pictureInPicture else { return }
+        pictureInPicture = on
+        applyVideoMode()
+    }
     func videoBackInFront() { if videoShown { applyVideoMode() } }
 }
 

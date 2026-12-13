@@ -30,8 +30,8 @@ const MusicAppDataSaver = (() => {
     const doc = win.document;
     let logged = false;
     const apply = () => {
-      // The player's Video view (video.js) wants a watchable picture while it is on.
-      if (api.videoMode) return;
+      // The player's Video view and Picture in Picture (video.js) want a watchable picture.
+      if (api.videoMode || api.pictureInPicture) return;
       const done = lowerQuality(doc.querySelector('#movie_player'));
       if (!logged) {
         logged = true;

@@ -65,6 +65,19 @@ struct PlayerView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
             .onTapGesture(count: 2) { likeFromArtwork() }
+            .overlay(alignment: .bottomTrailing) {
+                // Experimental: WebKit may refuse it for the page's video.
+                Button(player.pictureInPicture ? "Back from Picture in Picture" : "Picture in Picture",
+                       systemImage: player.pictureInPicture ? "pip.exit" : "pip.enter") {
+                    player.togglePictureInPicture()
+                }
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(.black.opacity(0.45), in: Circle())
+                .padding(8)
+            }
             .overlay {
                 Image(systemName: "heart.fill")
                     .font(.system(size: 90))

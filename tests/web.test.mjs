@@ -551,6 +551,53 @@ test('setVideoMode shows only the video at a watchable quality, then puts the pa
   assert.deepEqual(logs, ['Video shown', 'Video shown', 'Video hidden']);
 });
 
+test('Picture in Picture toggles the presentation mode and keeps the quality up while it floats', () => {
+  const { result: video } = load(['video.js'], 'MusicAppVideo');
+  const { html, media } = fakeTree();
+  const quality = [];
+  const listeners = {};
+  const player = { setPlaybackQualityRange: (low) => quality.push(low) };
+  const doc = {
+    documentElement: html,
+    head: { appendChild: () => {} },
+    getElementById: () => null,
+    createElement: () => ({}),
+    querySelector: (selector) => (selector === '#movie_player' ? player : selector.includes('video') ? media : null),
+    addEventListener: (type, fn) => { listeners[type] = fn; },
+  };
+  const logs = [];
+  const events = [];
+  let lowered = 0;
+  const api = {
+    log: (text) => logs.push(text),
+    event: (name, detail) => events.push(`${name}:${detail}`),
+    lowerQuality: () => { lowered += 1; },
+  };
+  video.install({ document: doc }, api);
+
+  assert.equal(api.togglePictureInPicture(), 'unsupported', 'no presentation mode on this video');
+  media.webkitPresentationMode = 'inline';
+  media.webkitSupportsPresentationMode = (mode) => mode === 'picture-in-picture';
+  media.webkitSetPresentationMode = (mode) => { media.webkitPresentationMode = mode; };
+  assert.equal(api.togglePictureInPicture(), 'picture-in-picture');
+  listeners.webkitpresentationmodechanged({ target: media });
+  listeners.webkitpresentationmodechanged({ target: media });
+  assert.equal(api.pictureInPicture, true);
+  assert.deepEqual(quality, [video.QUALITY], 'raised once');
+  api.setVideoMode(false);
+  assert.equal(lowered, 0, 'the floating video keeps its quality');
+
+  assert.equal(api.togglePictureInPicture(), 'inline');
+  listeners.webkitpresentationmodechanged({ target: media });
+  assert.equal(api.pictureInPicture, false);
+  assert.equal(lowered, 1, 'the data saver quality comes back');
+  media.webkitSetPresentationMode = () => { throw new Error('no gesture'); };
+  assert.equal(api.togglePictureInPicture(), 'refused');
+  assert.deepEqual(events, ['pictureInPicture:true', 'pictureInPicture:false']);
+  assert.deepEqual(logs, ['Picture in Picture: not offered', 'Picture in Picture on', 'Video hidden',
+    'Picture in Picture off', 'Picture in Picture: refused']);
+});
+
 test('the data saver leaves the quality alone while the video shows', () => {
   const result = loadPage(['core.js', 'datasaver.js'], `
     const player = { calls: 0, setPlaybackQualityRange() { this.calls += 1; } };

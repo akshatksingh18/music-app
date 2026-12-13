@@ -74,6 +74,8 @@ final class PlayerController {
     @ObservationIgnored var pageAway = false
     /// The player's Video view is on (PlayerController+Video.swift).
     var videoShown = false
+    /// The video floats in Picture in Picture (experimental; the page reports it).
+    var pictureInPicture = false
     @ObservationIgnored var awayAt: Date?
     @ObservationIgnored var pageStoppedAt: Date?
     @ObservationIgnored var lastRecordedVideoId: String?

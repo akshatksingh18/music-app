@@ -1,6 +1,8 @@
 // The player's Video view: while it is on, only the song's <video> shows, filling the web view
 // (which the app moves into the player's artwork square), at a watchable quality. Off, the page
 // is as it was and the data saver's lowest quality comes back. Swift calls setVideoMode().
+// Picture in Picture (experimental): togglePictureInPicture() floats the video over other apps
+// with WebKit's presentation mode; the quality stays up while it floats.
 const MusicAppVideo = (() => {
   'use strict';
   const CLASS = 'musicapp-video';
@@ -9,6 +11,7 @@ const MusicAppVideo = (() => {
   const STYLE_ID = 'musicapp-video-style';
   // About 480p: sharp in the artwork square, far less data than HD.
   const QUALITY = 'large';
+  const PIP = 'picture-in-picture';
 
   // Everything hidden but the video and the elements around it; those lose anything that would
   // trap a fixed element (transforms, filters, containment) or hide it (display: none).
@@ -83,9 +86,39 @@ const MusicAppVideo = (() => {
       const was = Boolean(api.videoMode);
       api.videoMode = Boolean(on);
       apply();
-      if (was && !api.videoMode && typeof api.lowerQuality === 'function') api.lowerQuality();
+      if (was && !api.videoMode && !api.pictureInPicture && typeof api.lowerQuality === 'function') api.lowerQuality();
       api.log(api.videoMode ? (marked ? 'Video shown' : 'Video on; waiting for the video') : 'Video hidden');
     };
+
+    // Returns what it did: 'picture-in-picture', 'inline', 'unsupported' or 'refused'.
+    api.togglePictureInPicture = () => {
+      const video = findVideo(doc);
+      const offered = video && typeof video.webkitSetPresentationMode === 'function'
+        && (typeof video.webkitSupportsPresentationMode !== 'function'
+          || video.webkitSupportsPresentationMode('picture-in-picture'));
+      if (!offered) {
+        api.log('Picture in Picture: not offered');
+        return 'unsupported';
+      }
+      const next = video.webkitPresentationMode === PIP ? 'inline' : PIP;
+      try {
+        video.webkitSetPresentationMode(next);
+      } catch (_) {
+        api.log('Picture in Picture: refused');
+        return 'refused';
+      }
+      return next;
+    };
+
+    doc.addEventListener('webkitpresentationmodechanged', (event) => {
+      const on = Boolean(event && event.target && event.target.webkitPresentationMode === PIP);
+      if (on === Boolean(api.pictureInPicture)) return;
+      api.pictureInPicture = on;
+      if (on) setQuality(doc.querySelector('#movie_player'), QUALITY);
+      else if (!api.videoMode && typeof api.lowerQuality === 'function') api.lowerQuality();
+      if (typeof api.event === 'function') api.event('pictureInPicture', on);
+      api.log(on ? 'Picture in Picture on' : 'Picture in Picture off');
+    }, true);
 
     // A new song can bring a new video element: keep the one playing marked.
     for (const type of ['loadedmetadata', 'playing']) {

@@ -9,16 +9,15 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   the tab bar (progress line; swipe to skip; long-press for the song's menu; with nothing
   playing it resumes the last song where it stopped, from the start if within 8 s of the end).
 - **Ads removed** in four layers (`architecture.md`), switchable for comparison.
-- **Data saver:** the page's player is asked for its lowest video quality while the video is
-  not shown.
+- **Data saver:** the page's player is asked for its lowest video quality while no video shows.
 - **Speed** (player menu): 0.75–2×, kept.
 - **Video view:** the player's Video button shows the song's video in place of the artwork
-  (about 480p; remembered; not over lyrics or for a download).
+  (about 480p; remembered; not over lyrics or downloads); a corner button tries Picture in
+  Picture (experimental).
 - **Plays locked, in other apps or through a quick app switch:** undoes pauses and
   mutes the page did not ask for, keeps the app running with a silent loop, presses play when
-  music stops on its own, and reopens the last song if iOS ends the page. Pauses for headphones out, calls
-  that do not resume, and his own pauses. **Resume on
-  reconnect** (Settings, on by default): music paused by headphones, Bluetooth or the car going
+  music stops on its own, and reopens the last song if iOS ends the page (not his own pauses,
+  calls or headphones out). **Resume on reconnect** (Settings, on by default): music paused by headphones, Bluetooth or the car going
   away plays again when they come back within 10 minutes, unless he pressed play or pause
   between; the phone speaker or AirPlay never resumes it. **Long mixes carry on** (Settings, on
   by default): a track of 20 minutes or more starts again where it was left (the last 30 kept;
@@ -27,11 +26,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   talking and other parts SponsorBlock users marked as non-music (`music_offtopic`), as play
   runs into them; seeking into one plays it. Downloads are not skipped.
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
-  scrubbing (WebKit's controls for the page; the app's own stay as a Tests comparison).
+  scrubbing (WebKit's for the page; the app's own stay as a Tests comparison).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
   haptic), like, scrubber, shuffle, previous, play/pause, next, repeat (off, all, one), output
-  picker, queue, the next song (opens the queue), today's
-  removed-ad count, sleep timer (15–90 minutes, end of the song, after 3 or 5 songs, or the end of the phone
+  picker, queue, next song (opens the queue), today's removed-ad count, sleep timer (15–90 minutes, end of the song, after 3 or 5 songs, or the end of the phone
   list playing; while it runs, Add 10 minutes or One more song), car
   mode (large type, three big buttons, swipe to skip, screen kept awake) and private session.
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:

@@ -155,7 +155,10 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 19 (built, build 52):** new songs, as Spotify Wrapped counts discoveries:
   New songs per Stats period (play, shuffle, save), Your week's count, a New finds card on
   Home and in Siri's mixes.
-- **Iteration 20:** next feature batch. **Iteration 21:** clean-up only.
+- **Iteration 20 (building, build 53):** section 5's first candidate: Picture in Picture from
+  the Video view (experimental; the quality stays up while it floats). Spotify's 2026 additions
+  (Messages, Jams, Mixing, Studio) are social, AI or need audio access the page does not give.
+- **Iteration 21:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
@@ -165,7 +168,7 @@ From a review of Spotify, Apple Music, YouTube Music and the open-source YouTube
 Music clients against `features.md`.
 
 - **No approval needed** (on the phone, or YouTube Music requests the app already makes):
-  1. Experimental: Picture in Picture from the Video view; a wake-up alarm (AlarmKit) whose
+  1. Experimental: a wake-up alarm (AlarmKit) whose
      Open button plays a chosen playlist (the alarm sound itself cannot be a song).
 - **Needs Akshat's approval** (a new network request or dependency): Last.fm scrobbling
   (an API key and secret in the app); the phase 3 items in section 7.
