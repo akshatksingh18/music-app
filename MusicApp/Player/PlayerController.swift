@@ -55,6 +55,8 @@ final class PlayerController {
     var playsSavedFile = false
     /// Next pressed, or a saved song ended, while saved songs play: MusicService picks the next.
     @ObservationIgnored var onSavedNext: (() -> Void)?
+    /// The connection came back (waiting listens go to ListenBrainz).
+    @ObservationIgnored var onBackOnline: (() -> Void)?
     @ObservationIgnored let saved = SavedPlayer()
     /// Failed loads tried again by themselves (`PageRecovery`), and the wait running.
     @ObservationIgnored var pageRecovery = PageRecovery()
@@ -181,7 +183,10 @@ final class PlayerController {
         isOnline = online
         record(online ? "Back online" : "Offline")
         downloader.conditionsChanged()
-        if online { downloads.fetchMissingArtwork() }
+        if online {
+            downloads.fetchMissingArtwork()
+            onBackOnline?()
+        }
         if online, loadError != nil {
             record("Reloading the page after the connection came back")
             reload()

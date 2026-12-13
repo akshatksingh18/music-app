@@ -120,6 +120,7 @@ final class MusicService {
         player.onPrevious = { [weak self] in self?.previousInPhoneList() ?? false }
         player.onUpNextStarted = { [weak self] videoId in self?.upNextStarted(videoId) }
         player.onSavedNext = { [weak self] in self?.nextAfterSaved() }
+        player.onBackOnline = { [weak self] in self?.scrobbler.flush() }
         wireDownloads()
         player.onPageReady = { [weak self] in
             self?.readySince = Date()
