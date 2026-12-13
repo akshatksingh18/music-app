@@ -141,7 +141,7 @@ each benchmarked against leading music apps. This section is the roadmap.
 - **Iteration 20 (built, build 53):** section 5's first candidate: Picture in Picture from
   the Video view (experimental; the quality stays up while it floats). Spotify's 2026 additions
   (Messages, Jams, Mixing, Studio) are social, AI or need audio access the page does not give.
-- **Iteration 21 (clean-up, building, build 54):** MiniPlayer gets its own file; one heart-flash view
+- **Iteration 21 (clean-up, built, build 54):** MiniPlayer gets its own file; one heart-flash view
   for artwork and video; VoiceOver reaches Picture in Picture (the video square's action).
 - **Iteration 22:** next feature batch (refresh section 5 first). **Iteration 24:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
