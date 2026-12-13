@@ -108,9 +108,8 @@
 - **ListenBrainz** (approved): `Scrobbler` queues listens passing `ScrobbleRule`
   (`ScrobbleQueue`, UserDefaults) and posts them to `submit-listens` with the token from the
   keychain (`TokenStore`); `ListenBrainz` (MusicCore) builds the bodies and reads the answers.
-  The queue sends on each listen, on opening the app and when the connection returns
-  (`onBackOnline`). A refused batch (400, 413) is resent one listen at a time
-  (`ScrobbleQueue.refused`): one bad listen fails a whole request.
+  It sends on each listen, app activation and reconnecting (`onBackOnline`). A refused batch
+  (400, 413) is resent singly (`ScrobbleQueue.refused`): one bad listen fails a whole request.
 - **LRCLIB, approved for synced lyrics:** `LRCLIBClient` asks `lrclib.net/api/get` (title,
   artist, album, length), then `/api/search`, over an ephemeral session with no cookies;
   `MusicCore`'s `LRCLIB` builds the requests, cleans video titles and picks the best match
@@ -148,8 +147,8 @@
   do the other kept lists, `LossyList` for a bare one), so new fields never break
   `library.json`; restore checks for its keys first. `LibraryFile` moves a file that fails to
   decode aside, and copies one with dropped entries aside (newest five kept), before anything
-  saves; if that fails, nothing saves that session. A failed write (`LibrarySaver`) keeps its
-  library for the next save or flush and reports it once, and its recovery (`onFailure`).
+  saves; if that fails, nothing saves that session. A failed write (`LibrarySaver`) is kept
+  for the next save or flush; `onFailure` reports it and the recovery.
 - **Automatic backup:** `AutoBackup` keeps the chosen folder as a security-scoped
   bookmark and, at most once in 20 hours, writes `Music App library.json` there through
   `NSFileCoordinator` when the app goes to the background.

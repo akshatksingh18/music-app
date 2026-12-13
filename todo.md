@@ -153,7 +153,7 @@ Staging) at each clean-up.
   queue aside, queue others, switch back; skip midway, Undo, it carries on there and is not in
   Songs you skip; a private song played 30 s+ misses Recently played; queue two albums, Albums
   together, remove one. Clean-ups every third from 66 to 99 (builds 103–136), the last staged.
-- **Hardening from 100 (builds 137–163):** a damaged library file is kept aside, never saved
+- **Hardening from 100 (builds 137–164):** a damaged library file is kept aside, never saved
   over; every kept list drops a damaged entry alone; files no download or save owns are
   removed; the library saves off the main thread; the three files near 500 lines are split;
   the catalogue skips rows nothing can open; a failed page load retries by itself; a crashing
@@ -161,7 +161,8 @@ Staging) at each clean-up.
   missing download artwork is fetched again; an unplayable download is skipped; one refused
   listen no longer loses its batch; a failed library save is kept and shown; waiting listens
   send on reconnecting; song menus nest hiding and queue removals. Lists stay capped except
-  Akshat's own; no file is past 450 lines. No phone checks. **126:** clean-up.
+  Akshat's own; no file is past 450 lines. No phone checks. **127:** hardening (missing
+  downloads list); 128 hardening (from a survey); 129 clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
@@ -195,3 +196,4 @@ In order; the first two need Akshat's approval (a new network request or CI serv
 
 - Remote page-script updates from Akshat's GitHub with a pinned hash (approve the request).
 - Scheduled CI check that ads stay removed and playback starts.
+- A missing downloads list deletes all downloads as strays (early launch: empty defaults).

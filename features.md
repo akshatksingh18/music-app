@@ -94,14 +94,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **Home:** offline, Your downloads first (Play, Shuffle, the latest twelve, See all); then
   Jump back in (six lists played lately, with Liked songs; long press removes one, Undo),
-  Speed dial (YouTube Music's: nine songs gone back to lately, recent plays weigh more; tap
-  plays with radio), Pick of the day (Marvis Pro's: a liked song a day, ones unplayed for 14
-  days first), Listen later (cards; See all), Recently played, Your week, Your month (My
-  Deezer Month's: in a month's first week, last month's minutes, top artist and song; long
-  press plays or shares), Made for you, New from artists you follow (about a year of albums
-  and singles), the account's shelves (song lists as rows, else cards) and Your playlists
-  (pins first). Settings → Home hides any (Show all) or reorders them (Order of sections,
-  Deezer's). It reloads after 30 minutes or a sign-in change; signed out, asks to sign in.
+  Speed dial (nine songs gone back to lately, recent plays weighing more; tap plays with
+  radio), Pick of the day (a liked song a day, ones unplayed for 14 days first), Listen later
+  (cards; See all), Recently played, Your week, Your month (in a month's first week, last
+  month's minutes, top artist and song; long press plays or shares), Made for you, New from
+  artists you follow (about a year of albums and singles), the account's shelves (song lists
+  as rows, else cards) and Your playlists (pins first). Settings → Home hides any (Show all)
+  or reorders them. It reloads after 30 minutes or a sign-in change; signed out, asks to sign
+  in.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist,
   Rediscover, a time-of-day mix (songs played around this hour in 30 days), Forgotten
   favourites (liked, unplayed in 30 days, not the 20 liked last, reordered daily), A year ago
@@ -137,17 +137,16 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   removing a playlist's songs, deleting a playlist, and Next 10 s+ into a song not near its
   end (Overcast's: back to it, where it was, unskipped).
 - **Phone playlists:** create, rename, reorder, remove, delete (asks; Library → Recently
-  deleted restores it for 30 days, Spotify's, without its downloads), pin, sort in Library
-  (your order, recently played or changed, name; kept; or downloaded only), duplicate, a
-  description (searched, shared), four-artwork covers or a cover photo (More), new songs at
-  the end or top, Edit to pick songs (play next, queue, move to top or bottom, add to another
-  playlist, remove; Undo), length, find, sort (title, artist, most or recently played, your
-  order), song notes (swipe right → Note, Spotify's; shown under it, shared), Combine with
-  another, Suggested songs (radios of its three newest songs, none in it or hidden; + adds,
-  Refresh). More → Add songs I like here too (Spotify's Save locations: liked songs join it,
-  not imports; unliking leaves them), Share song list, Remove duplicates (same song, or title
-  and main artist; Undo). Settings → Like songs you add to playlists (Apple Music's; off at
-  first; not Save as playlist).
+  deleted restores it for 30 days, without its downloads), pin, sort in Library (your order,
+  recently played or changed, name; kept; or downloaded only), duplicate, a description
+  (searched, shared), four-artwork covers or a cover photo (More), new songs at the end or
+  top, Edit to pick songs (play next, queue, move to top or bottom, add to another playlist,
+  remove; Undo), length, find, sort (title, artist, most or recently played, your order), song
+  notes (swipe right → Note; shown under it, shared), Combine with another, Suggested songs
+  (radios of its three newest songs, none in it or hidden; + adds, Refresh). More → Add songs
+  I like here too (liked songs join it, not imports; unliking leaves them), Share song list,
+  Remove duplicates (same song, or title and main artist; Undo). Settings → Like songs you add
+  to playlists (off at first; not Save as playlist).
 - **Smart playlists** (Library → +): liked, played or both with playlists, by artist, title
   words, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept
   current. Edit, Duplicate, Save as playlist, Delete; long press plays; in search, Siri,
