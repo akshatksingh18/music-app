@@ -101,7 +101,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **Home:** offline, Your downloads comes first (Play, Shuffle, the latest twelve, See all);
   then Jump back in (six lists played lately, with Liked songs; long press removes one, with
-  Undo), Recently played, Your week, Made for you, New from artists you follow (about a year of albums and singles), the
+  Undo), Listen later (cards; See all), Recently played, Your week, Made for you, New from artists you follow (about a year of albums and singles), the
   account's YouTube Music shelves (song lists as rows, the rest as cards) and Your playlists
   (pins first). Settings → Home hides any (Show all). It reloads after 30 minutes or a sign-in
   change; a sign-in card shows when signed out.

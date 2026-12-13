@@ -152,7 +152,9 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Don't suggest <artist>; Listen later. Checks: mark a Discover song's artist, see its songs
   leave while it still plays from search; add an album and a song to Listen later, play the
   song, see it leave. Clean-up 57 (build 94) shares the Hidden list's Suggest again button.
-  **Iteration 58:** next feature batch; **60:** clean-up only.
+- **Iteration 58 (build 95):** benchmarked against Apple Music and Apple Podcasts in iOS 27.2
+  and Tidal. Home's Listen later shelf (Settings → Home hides it). Checks: add an album to
+  Listen later, see it on Home; See all opens the list. **59:** next; **60:** clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

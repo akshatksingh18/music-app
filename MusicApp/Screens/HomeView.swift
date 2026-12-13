@@ -31,6 +31,7 @@ struct HomeView: View {
                 }
                 signInCard
                 if !hidden.contains(.jumpBackIn) { jumpBackIn }
+                if !hidden.contains(.listenLater) { listenLater }
                 if !hidden.contains(.recentlyPlayed) { recentlyPlayed }
                 if !hidden.contains(.yourWeek) { yourWeek }
                 if !hidden.contains(.madeForYou) { MadeForYouShelf() }
@@ -151,6 +152,25 @@ struct HomeView: View {
                 }
             }
             .padding(.top, 14)
+        }
+    }
+
+    /// Listen later's first twelve as cards (Apple Podcasts' Home keeps what is waiting apart from
+    /// what was started); See all opens the whole list.
+    @ViewBuilder
+    private var listenLater: some View {
+        let items = library.library.later
+        if !items.isEmpty {
+            SectionHeader(title: "Listen later") {
+                Button("See all") { screens.open(.later) }
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(items.prefix(12)) { item in
+                        ItemCard(item: item, size: 140) { screens.openOrPlay(item, music) }
+                    }
+                }
+            }
         }
     }
 

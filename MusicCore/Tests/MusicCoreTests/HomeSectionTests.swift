@@ -14,6 +14,9 @@ final class HomeSectionTests: XCTestCase {
         XCTAssertEqual(stored, "yourPlaylists")
         XCTAssertEqual(HomeSection.hidden(in: "madeForYou,someLaterSection,"), [.madeForYou])
         XCTAssertTrue(HomeSection.hidden(in: "").isEmpty)
+        stored = HomeSection.storing(.listenLater, shown: false, in: "recentlyPlayed,jumpBackIn")
+        XCTAssertEqual(stored, "jumpBackIn,listenLater,recentlyPlayed", "Listen later sits after Jump back in")
+        XCTAssertEqual(HomeSection.listenLater.title, "Listen later")
     }
 
     /// Jump back in: a removed list leaves, Undo puts it back at its place, and Undo after the
