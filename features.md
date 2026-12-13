@@ -83,7 +83,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Lyrics
 
-- In the full player, in place of the artwork: time-synced lines from LRCLIB, else YouTube
+- In the full player, in place of the artwork (stays open until turned off): time-synced lines from LRCLIB, else YouTube
   Music's plain text (marked as not timed), else LRCLIB's plain text, with the source shown.
   Settings can turn LRCLIB off.
 - Spotify-style: the line being sung fills in word by word (word stamps when present, else paced
@@ -178,6 +178,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   history's `Streaming_History_Audio…json`) fill Stats → Months and Your year with the years
   before the app (plays of 30 s or more, no podcasts; a second import replaces the months it
   covers); each month's ten most played songs are found on YouTube Music so its lists play.
+  **CSV playlists** (same screen): Exportify's, another app's or this app's Export as CSV
+  (Liked songs' sort menu, a playlist's More) each become a playlist named after the file; a
+  `video_id` column picks that exact song.
 - **Backup** (Settings → Your library): save likes, playlists, history and searches as a JSON
   file in Files or iCloud Drive, and restore one by adding what is missing (nothing is removed).
   **Automatic backup:** pick a folder once; a copy is saved there each day when the app goes to

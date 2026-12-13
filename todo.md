@@ -132,7 +132,12 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
 - **Iteration 24 (clean-up, built, build 58):** one Share receipt link for Stats, months and
   Your year; Home reads its hidden sections once; docs trimmed back under their limits with
   room to grow (iterations 7–21 condensed here; the MusicCore code-map row points to its files).
-- **Iteration 25:** next feature batch (refresh section 5 first). **Iteration 27:** clean-up only.
+- **Iteration 25 (built, build 59):** benchmarked against ArchiveTune 14–16 (playlist CSV
+  export and import, lyrics Auto/Show), Apple Music iOS 26.2 and 27 and Namida 6 (nothing new
+  that works here). CSV playlist import (Exportify, other apps, this app's own; `video_id` picks
+  the exact song), Export as CSV for phone playlists and Liked songs, lyrics stay open across
+  songs. Checks: export a playlist and import it back; import an Exportify CSV.
+- **Iteration 26:** next feature batch (refresh section 5 first). **Iteration 27:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

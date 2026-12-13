@@ -152,7 +152,7 @@ struct LibraryBackupSection: View {
             Button("Restore from a backup") { picking = .restore }
             LabeledContent("Last backup", value: Self.when(lastBackup))
             if !library.library.history.isEmpty {
-                ShareLink(item: HistoryCSV(history: library.library.history),
+                ShareLink(item: CSVFile(name: "listening-history", content: .history(library.library.history)),
                           preview: SharePreview("Listening history (\(library.library.history.count) plays)")) {
                     Text("Export listening history")
                 }
@@ -252,13 +252,26 @@ struct LibraryBackupSection: View {
 }
 
 /// The plays kept on the phone as a CSV file for Share (written only when shared).
-struct HistoryCSV: Transferable {
-    let history: [Play]
+/// A CSV file to share, written when shared: the listening history (Settings) or a song list
+/// (a phone playlist's or Liked songs' Export as CSV).
+struct CSVFile: Transferable {
+    enum Content {
+        case history([Play])
+        case songs([MediaItem])
+    }
+
+    let name: String
+    let content: Content
 
     static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .commaSeparatedText) { export in
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("listening-history.csv")
-            try Data(HistoryExport.csv(export.history).utf8).write(to: url, options: .atomic)
+        FileRepresentation(exportedContentType: .commaSeparatedText) { file in
+            let safe = file.name.map { "/:\\".contains($0) ? "-" : $0 }
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(String(safe) + ".csv")
+            let text = switch file.content {
+            case .history(let plays): HistoryExport.csv(plays)
+            case .songs(let items): PlaylistCSV.csv(items)
+            }
+            try Data(text.utf8).write(to: url, options: .atomic)
             return SentTransferredFile(url)
         }
     }

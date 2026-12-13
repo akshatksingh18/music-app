@@ -10,7 +10,8 @@ struct PlayerView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var scrubbing: Double?
-    @State private var showLyrics = false
+    /// Lyrics stay open across songs and player openings, as the Video view does.
+    @AppStorage("playerLyrics") private var showLyrics = false
     /// The Video view, remembered between openings of the player.
     @AppStorage("playerVideo") private var wantsVideo = false
     @State private var carMode = false

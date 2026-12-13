@@ -167,6 +167,9 @@ struct LocalPlaylistView: View {
                         ShareLink(item: LocalLibrary.shareText(name: playlist.name, about: playlist.about, items: playlist.items)) {
                             Label("Share song list", systemImage: "square.and.arrow.up")
                         }
+                        ShareLink(item: CSVFile(name: playlist.name, content: .songs(playlist.items)), preview: SharePreview(playlist.name + ".csv")) {
+                            Label("Export as CSV", systemImage: "tablecells")
+                        }
                         let copies = library.duplicateCount(inPlaylist: id)
                         if copies > 0 {
                             Button("Remove \(copies) duplicate\(copies == 1 ? "" : "s")", systemImage: "square.on.square.dashed") {

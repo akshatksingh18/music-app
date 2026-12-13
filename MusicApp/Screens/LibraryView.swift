@@ -51,7 +51,7 @@ struct LibraryView: View {
                         newName = ""
                         naming = true
                     }
-                    Button("Import from Spotify", systemImage: "square.and.arrow.down") { importing = true }
+                    Button("Import from Spotify or CSV", systemImage: "square.and.arrow.down") { importing = true }
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {

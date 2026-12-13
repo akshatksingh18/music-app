@@ -5,11 +5,14 @@ public struct SpotifyTrack: Hashable, Sendable {
     public var title: String
     public var artist: String
     public var album: String
+    /// The YouTube Music song a CSV names (this app's Export as CSV): that search result wins.
+    public var videoId: String?
 
-    public init(title: String, artist: String, album: String = "") {
+    public init(title: String, artist: String, album: String = "", videoId: String? = nil) {
         self.title = title
         self.artist = artist
         self.album = album
+        self.videoId = videoId
     }
 
     /// What to search YouTube Music for.
@@ -77,6 +80,16 @@ public struct SpotifyExport: Hashable, Sendable {
         }
     }
 
+    /// A CSV playlist (`PlaylistCSV.tracks`) named after its file; returns the songs found.
+    @discardableResult
+    public mutating func add(csv text: String, name: String) -> Int {
+        let tracks = PlaylistCSV.tracks(text)
+        guard !tracks.isEmpty else { return 0 }
+        let name = name.trimmingCharacters(in: .whitespaces)
+        playlists.append(SpotifyPlaylist(name: name.isEmpty ? "Imported playlist" : name, tracks: tracks))
+        return tracks.count
+    }
+
     static func track(title: Any?, artist: Any?, album: Any?) -> SpotifyTrack? {
         guard let title = (title as? String)?.trimmingCharacters(in: .whitespaces), !title.isEmpty else { return nil }
         let artist = (artist as? String)?.trimmingCharacters(in: .whitespaces) ?? ""
@@ -89,6 +102,9 @@ public struct SpotifyExport: Hashable, Sendable {
         let title = normalized(track.title)
         let artist = normalized(track.artist)
         let candidates = results.filter { $0.isTrack && $0.videoId != nil }
+        if let videoId = track.videoId, let exact = candidates.first(where: { $0.videoId == videoId }) {
+            return exact
+        }
         let titled = candidates.filter { candidate in
             let other = normalized(candidate.title)
             return other == title || other.hasPrefix(title + " ") || title.hasPrefix(other + " ")
