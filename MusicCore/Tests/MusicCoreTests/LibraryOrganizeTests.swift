@@ -57,11 +57,11 @@ final class LibraryOrganizeTests: XCTestCase {
         XCTAssertTrue(library.songs(inFolder: "Nothing").isEmpty)
     }
 
-    func testSixPinsAtMostAndNoSongs() {
+    func testPinsAtMostTheLimitAndNoSongs() {
         var library = LocalLibrary()
         library.togglePinned(song("s1", "A song"))
         XCTAssertTrue(library.pins.isEmpty, "songs are not pinned")
-        for index in 1...7 { library.togglePinned(album("MPREb_\(index)", "Album \(index)", subtitle: "")) }
+        for index in 1...(LocalLibrary.pinLimit + 1) { library.togglePinned(album("MPREb_\(index)", "Album \(index)", subtitle: "")) }
         XCTAssertEqual(library.pins.count, LocalLibrary.pinLimit)
         XCTAssertFalse(library.canPin)
         XCTAssertTrue(library.isPinned(album("MPREb_3", "Renamed", subtitle: "")), "matched by page")
@@ -70,9 +70,9 @@ final class LibraryOrganizeTests: XCTestCase {
         XCTAssertTrue(library.canPin)
 
         var other = LocalLibrary()
-        other.pins = [album("MPREb_9", "Album 9", subtitle: ""), album("MPREb_1", "Album 1", subtitle: "")]
+        other.pins = [album("MPREb_99", "Album 99", subtitle: ""), album("MPREb_1", "Album 1", subtitle: "")]
         _ = library.merge(other, now: Date())
-        XCTAssertEqual(library.pins.count, 6, "a restore adds new pins only, up to the limit")
+        XCTAssertEqual(library.pins.count, LocalLibrary.pinLimit, "a restore adds new pins only, up to the limit")
     }
 
     func testAlbumsSortByTitleOrArtist() {
@@ -111,4 +111,16 @@ final class LibraryOrganizeTests: XCTestCase {
         upNext.moveQueuedToFront(IndexSet([3, 1, 9]))
         XCTAssertEqual(upNext.queued.compactMap(\.videoId), ["b", "d", "a", "c"])
     }
+
+    func testEditPinsReordersAndUnpins() {
+        var library = LocalLibrary()
+        for index in 1...4 { library.togglePinned(album("MPREb_\(index)", "Album \(index)", subtitle: "")) }
+        library.movePins(from: IndexSet(integer: 0), to: 3)
+        XCTAssertEqual(library.pins.map(\.title), ["Album 2", "Album 3", "Album 1", "Album 4"])
+        library.movePins(from: IndexSet([2, 3]), to: 0)
+        XCTAssertEqual(library.pins.map(\.title), ["Album 1", "Album 4", "Album 2", "Album 3"])
+        library.unpin(at: IndexSet([0, 2]))
+        XCTAssertEqual(library.pins.map(\.title), ["Album 4", "Album 3"])
+    }
 }
+

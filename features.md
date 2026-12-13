@@ -165,8 +165,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
   lately), playlists and folders, saved albums and followed artists; a playlist's long press
   files it in a folder (rename or remove it, its playlists stay; Play, Shuffle or Download its
-  songs as one list, also on a long press, leaving out private playlists); up to six albums,
-  playlists or artists pin as cards at the top (Pin to Library); saved albums sort by title or
+  songs as one list, also on a long press, leaving out private playlists); up to 20 albums,
+  playlists or artists pin as cards at the top (Pin to Library; a card's long press → Edit
+  pins reorders or unpins, Spotify's); saved albums sort by title or
   artist, followed artists by name or follow; a played-most artist's long press plays your
   top songs. **Settings → Library** hides Downloads, Your stats, Listen later or Bookmarks
   (as Doppler does).

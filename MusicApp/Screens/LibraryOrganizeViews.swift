@@ -1,7 +1,7 @@
 import MusicCore
 import SwiftUI
 
-/// Pin to Library or Unpin, for an album, playlist or artist (up to six pins).
+/// Pin to Library or Unpin, for an album, playlist or artist (up to 20 pins, as Spotify allows).
 struct PinButton: View {
     let item: MediaItem
     @Environment(LibraryStore.self) private var library
@@ -15,11 +15,13 @@ struct PinButton: View {
     }
 }
 
-/// The pinned albums, playlists and artists: a row of cards at the top of Library.
+/// The pinned albums, playlists and artists: a row of cards at the top of Library; a long press
+/// opens Edit pins to reorder or unpin them.
 struct PinnedRow: View {
     @Environment(LibraryStore.self) private var library
     @Environment(MusicService.self) private var music
     @Environment(AppScreens.self) private var screens
+    @State private var editing = false
 
     var body: some View {
         let pins = library.library.pins
@@ -35,12 +37,47 @@ struct PinnedRow: View {
                             .frame(width: 96)
                         }
                         .buttonStyle(.plain)
-                        .contextMenu { ItemActions(item: item) }
+                        .contextMenu {
+                            ItemActions(item: item)
+                            Button("Edit pins", systemImage: "pin.circle") { editing = true }
+                        }
                         .accessibilityLabel("\(item.title), pinned")
+                        .accessibilityAction(named: "Edit pins") { editing = true }
                     }
                 }
             }
             .padding(.bottom, 12)
+            .sheet(isPresented: $editing) { EditPinsView() }
+        }
+    }
+}
+
+/// Edit pins: drag to reorder the cards at the top of Library, or delete to unpin.
+private struct EditPinsView: View {
+    @Environment(LibraryStore.self) private var library
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(library.library.pins) { item in
+                        HStack(spacing: 12) {
+                            Artwork(url: item.thumbnail, size: 44, corner: 6, circle: item.kind == .artist)
+                            Text(item.title).lineLimit(1)
+                        }
+                    }
+                    .onMove { library.movePins(from: $0, to: $1) }
+                    .onDelete { library.unpin(at: $0) }
+                } footer: {
+                    Text("\(library.library.pins.count) of \(LocalLibrary.pinLimit) pins. Drag to reorder; delete to unpin.")
+                }
+            }
+            .environment(\.editMode, .constant(.active))
+            .navigationTitle("Edit pins")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Done") { dismiss() }.fontWeight(.bold) }
+            .onChange(of: library.library.pins.isEmpty) { _, empty in if empty { dismiss() } }
         }
     }
 }

@@ -69,6 +69,14 @@ extension LibraryStore {
         update { $0.togglePinned(item) }
     }
 
+    func movePins(from source: IndexSet, to destination: Int) {
+        update { $0.movePins(from: source, to: destination) }
+    }
+
+    func unpin(at offsets: IndexSet) {
+        update { $0.unpin(at: offsets) }
+    }
+
     @discardableResult
     func combinePlaylists(_ first: UUID, with second: UUID) -> UUID? {
         update { $0.combinePlaylists(first, with: second, at: Date()) }

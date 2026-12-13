@@ -42,8 +42,8 @@ public struct LibrarySearchResults: Equatable, Sendable {
 }
 
 extension LocalLibrary {
-    /// At most this many pins at the top of Library, as Apple Music allows.
-    public static let pinLimit = 6
+    /// At most this many pins at the top of Library, as Spotify allows.
+    public static let pinLimit = 20
 
     // MARK: Folders
 
@@ -92,7 +92,7 @@ extension LocalLibrary {
     public var canPin: Bool { pins.count < Self.pinLimit }
 
     /// Pins an album, playlist or artist at the top of Library, or unpins it. Songs are not
-    /// pinned, nor a seventh item.
+    /// pinned, nor one past the limit.
     public mutating func togglePinned(_ item: MediaItem) {
         let key = Self.listKey(item)
         if let index = pins.firstIndex(where: { Self.listKey($0) == key }) {
@@ -100,6 +100,20 @@ extension LocalLibrary {
         } else if !item.isTrack, canPin {
             pins.append(item)
         }
+    }
+
+    /// Reorders the pins (Edit pins), as a list's drag does.
+    public mutating func movePins(from source: IndexSet, to destination: Int) {
+        let picked = source.filter { pins.indices.contains($0) }.sorted()
+        let moving = picked.map { pins[$0] }
+        let above = picked.filter { $0 < destination }.count
+        for index in picked.reversed() { pins.remove(at: index) }
+        pins.insert(contentsOf: moving, at: Swift.min(Swift.max(0, destination - above), pins.count))
+    }
+
+    /// Unpins the pins at `offsets` (Edit pins).
+    public mutating func unpin(at offsets: IndexSet) {
+        for index in offsets.sorted(by: >) where pins.indices.contains(index) { pins.remove(at: index) }
     }
 
     // MARK: Search
