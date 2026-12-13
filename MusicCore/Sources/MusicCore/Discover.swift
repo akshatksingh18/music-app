@@ -13,13 +13,18 @@ extension Mixes {
     }
 
     /// Three seeds from the top ten songs of 30 days, moving on by three each week; each round of
-    /// New picks (Deezer's Flow Tuner) moves on by three more.
-    public static func discoverSeeds(history: [Play], now: Date, round: Int = 0, calendar: Calendar = .current) -> [MediaItem] {
-        let top = ListeningStats(history: history, days: 30, now: now, calendar: calendar).topSongs.prefix(10).map(\.item)
-        guard top.count >= 3 else { return [] }
+    /// New picks (Deezer's Flow Tuner) moves on by three more. A `leading` song (Grow Discover
+    /// from this, Spotify's Discover Weekly controls) comes first, before two of those.
+    public static func discoverSeeds(history: [Play], now: Date, round: Int = 0, leading: MediaItem? = nil,
+                                     calendar: Calendar = .current) -> [MediaItem] {
+        var top = ListeningStats(history: history, days: 30, now: now, calendar: calendar).topSongs.prefix(10).map { $0.item }
+        if let leading, let id = leading.videoId { top.removeAll { $0.videoId == id } }
+        guard top.count >= 3 || (leading?.videoId != nil && !top.isEmpty) else { return [] }
         let week = calendar.component(.weekOfYear, from: now)
-        let start = ((week + max(0, round)) * 3) % top.count
-        return (0..<3).map { top[(start + $0) % top.count] }
+        let start = ((week + Swift.max(0, round)) * 3) % top.count
+        let rotation = (0..<Swift.min(3, top.count)).map { top[(start + $0) % top.count] }
+        guard let leading, leading.videoId != nil else { return rotation }
+        return [leading] + rotation.prefix(2)
     }
 
     /// "Based on A, B and C": the songs a Discover mix grew from.

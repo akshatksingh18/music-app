@@ -36,6 +36,24 @@ final class DiscoverTests: XCTestCase {
                        "one round on is next week's seeds")
     }
 
+    func testALeadingSongComesFirst() {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = Date(timeIntervalSince1970: 1_796_000_000)
+        let history = (0..<5).flatMap { n in
+            (0...n).map { k in Play(item: song("s\(n)"), at: now.addingTimeInterval(-Double(n * 20 + k + 1) * 3_600)) }
+        }
+        let seeds = Mixes.discoverSeeds(history: history, now: now, leading: song("new"), calendar: calendar)
+        XCTAssertEqual(seeds.count, 3)
+        XCTAssertEqual(seeds.first?.videoId, "new")
+        let topOne = Mixes.discoverSeeds(history: history, now: now, leading: song("s4"), calendar: calendar)
+        XCTAssertEqual(topOne.first?.videoId, "s4")
+        XCTAssertEqual(Set(topOne.compactMap { $0.videoId }).count, 3, "a top song leads without repeating")
+        let little = Array(history.prefix(1))
+        XCTAssertEqual(Mixes.discoverSeeds(history: little, now: now, leading: song("new"), calendar: calendar).count, 2,
+                       "one played song is enough with a leading song")
+        XCTAssertTrue(Mixes.discoverSeeds(history: [], now: now, leading: song("new"), calendar: calendar).isEmpty)
+    }
+
     func testBasisNamesTheSeeds() {
         XCTAssertEqual(Mixes.discoverBasis([song("a"), song("b"), song("c")]), "Based on Song a, Song b and Song c")
         XCTAssertEqual(Mixes.discoverBasis([song("a")]), "Based on Song a")

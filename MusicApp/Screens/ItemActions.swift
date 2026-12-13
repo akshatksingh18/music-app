@@ -85,6 +85,11 @@ struct ItemActions: View {
                 let unsuggested = library.library.isUnsuggested(item.videoId)
                 Button(unsuggested ? "Suggest this song again" : "Don't suggest this song",
                        systemImage: unsuggested ? "hand.thumbsup" : "hand.thumbsdown") { music.toggleDontSuggest(item) }
+                if !unsuggested, music.player.canStream {
+                    Button("Grow Discover from this", systemImage: "sparkles") {
+                        Task { await music.loadDiscover(fresh: true, from: item) }
+                    }
+                }
             }
             hideArtistButton
             if let videoId = item.videoId {

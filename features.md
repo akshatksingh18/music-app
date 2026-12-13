@@ -108,11 +108,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (Show all) or reorders them (Order of sections, Deezer's). It reloads after 30 minutes or a
   sign-in change; signed out, it asks to sign in.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist,
-  Rediscover, a time-of-day mix (songs played around this hour in 30 days), Forgotten favourites (liked,
-  unplayed in 30 days, not the 20 liked last, reordered daily), A year ago (to 5 years: this
-  month's top songs then), Recently liked (newest 25), Discover (weekly: radios of three top
-  songs, none played or liked; long press names them and offers New picks), New finds (first
-  heard in 30 days). Long press: shuffle, queue or save.
+  Rediscover, a time-of-day mix (songs played around this hour in 30 days), Forgotten
+  favourites (liked, unplayed in 30 days, not the 20 liked last, reordered daily), A year ago
+  (to 5 years: this month's top songs then), Recently liked (newest 25), Discover (weekly:
+  radios of three top songs, none played or liked; long press names them and offers New picks;
+  a song's menu → Grow Discover from this leads with it), New finds (first heard in 30 days).
+  Long press: shuffle, queue or save.
 - **Search:** suggestions while typing (searches, songs, artists, lists), recent searches
   (long press removes one; Settings → Remember searches), moods and genres, "In your library"
   first (phone playlists, liked or played songs), then grouped results (top result with Play
@@ -185,19 +186,19 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   top five songs and artists, biggest month, busiest day, top song month by month), as do
   earlier years and **All time** (Replay's: every month kept, since when; Year by year: each
   year's minutes, change, top artist and song). It plays or saves its top songs and shares a
-  card, or one per top-five artist (Wrapped's trading cards). **Milestones:** round numbers of
-  minutes or plays passed, and when. **Share receipt** (period, month or year menu): top ten
-  songs and totals as text (Wrapped's). **Quiz** (toolbar; Spotify's Music Quiz from your
-  plays): top song, artist and album, which of two played more, minutes; each answer shows the
-  fact; share the score or play again.
+  card, or one per top-five artist (Wrapped's trading cards). **Milestones:** round minutes or
+  plays passed, and when. **Share receipt** (period, month or year menu): top ten songs and
+  totals as text (Wrapped's). **Quiz** (toolbar; Spotify's Music Quiz from your plays): top
+  song, artist and album, which of two played more, minutes; each answer shows the fact; share
+  the score or play again.
 - **Import from Spotify** (Library → +): a data export's `YourLibrary.json` and
-  `Playlist…json`, matched by title and artist into Liked songs and a phone playlist each, in the background (progress, Stop keeping finds, a list of misses).
-  **Listening history:** `StreamingHistory…json` (or extended `Streaming_History_Audio…json`)
-  files fill Stats → Months and Your year before the app (plays of 30 s+, no podcasts; a
-  second import replaces its months); each month's top ten songs are found to play.
-  **CSV playlists** (same screen): Exportify's, another app's or this app's Export as CSV
-  (Liked songs' sort menu, a playlist's More) become playlists named after the file; a
-  `video_id` column picks that exact song.
+  `Playlist…json`, matched by title and artist into Liked songs and a phone playlist each, in
+  the background (progress, Stop keeps finds, a list of misses). **Listening history:**
+  `StreamingHistory…json` (or extended `Streaming_History_Audio…json`) files fill Stats →
+  Months and Your year before the app (plays of 30 s+, no podcasts; a second import replaces
+  its months); each month's top ten songs are found to play. **CSV playlists** (same screen):
+  Exportify's, another app's or this app's Export as CSV (Liked songs' sort menu, a playlist's
+  More) become playlists named after the file; a `video_id` column picks that exact song.
 - **Backup** (Settings → Your library): the library as a JSON file in Files or iCloud Drive;
   restoring adds what is missing, removing nothing (older files read). **Automatic backup:** a
   daily copy in a folder picked once, made when the app goes to the background.

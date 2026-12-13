@@ -48,17 +48,19 @@ extension MusicService {
 
     /// Makes this week's Discover mix once (three radio requests): new songs only, none heard
     /// or liked on the phone before. Kept for the week while the app runs. `fresh` (New picks)
-    /// makes it again from the next three top songs, leaving out the songs it had.
-    func loadDiscover(fresh: Bool = false) async {
+    /// makes it again from the next three top songs, leaving out the songs it had; `leading`
+    /// (Grow Discover from this) puts that song first.
+    func loadDiscover(fresh: Bool = false, from leading: MediaItem? = nil) async {
         let now = Date()
         let week = Mixes.discoverWeek(now: now)
         guard fresh || discover?.week != week, player.canStream, !discoverBusy else { return }
         discoverBusy = true
         defer { discoverBusy = false }
         let round = fresh && discover?.week == week ? (discover?.round ?? 0) + 1 : 0
-        let seeds = Mixes.discoverSeeds(history: library.library.history, now: now, round: round)
+        let seeds = Mixes.discoverSeeds(history: library.library.history, now: now, round: round, leading: leading)
         var excluded = library.library.knownSongIds
         if fresh { excluded.formUnion((discover?.items ?? []).compactMap { $0.videoId }) }
+        if let id = leading?.videoId { excluded.insert(id) }
         guard !seeds.isEmpty,
               let found = try? await radioSuggestions(seeds: seeds, excluding: excluded, limit: Mixes.discoverSize),
               !found.isEmpty
