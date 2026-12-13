@@ -149,7 +149,10 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   songs; Ends at matches; sort, then Undo; a liked song joins the playlist; Remove, then Undo.
 - **Iteration 55 (build 92):** benchmarked against Deezer, Amazon Music Insights, SoundCloud
   Playback, Symfonium and Poweramp. Don't suggest <artist>. Checks: mark a Discover song's
-  artist, see its songs leave; it still plays from search. **56:** next; **57:** clean-up.
+  artist, see its songs leave; it still plays from search.
+- **Iteration 56 (build 93):** benchmarked against Tripod, Castro, Apple Music in iOS 27,
+  Spotify Wrapped 2026 and YouTube Music. Listen later. Checks: add an album and a song, see
+  both in Library; play the song, see it leave. **57:** clean-up only; it ends the batch.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

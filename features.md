@@ -103,8 +103,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **Home:** offline, Your downloads comes first (Play, Shuffle, the latest twelve, See all);
   then Jump back in (six lists played lately, with Liked songs; long press removes one, with
-  Undo, as Spotify's Remove from Recents), Recently played, Your
-  week, Made for you, New from artists you follow (about a year of albums and singles), the
+  Undo), Recently played, Your week, Made for you, New from artists you follow (about a year of albums and singles), the
   account's YouTube Music shelves (song lists as rows, the rest as cards) and Your playlists
   (pins first). Settings → Home hides any (Show all). It reloads after 30 minutes or a sign-in
   change; a sign-in card shows when signed out.
@@ -113,8 +112,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   unplayed in 30 days, not the 20 liked last, reordered daily), A year ago (to 5 years: this
   month's top songs then), Recently liked (newest 25), Discover (weekly: radios of three top
   songs, none played or liked; long press names them and offers New picks), New finds (first
-  heard in 30 days). Long press: shuffle, queue
-  or save.
+  heard in 30 days). Long press: shuffle, queue or save.
 - **Search:** suggestions while typing (searches, then songs, artists and lists), recent
   searches, moods and genres pages, "In your library" first (matching phone playlists and liked
   or played songs), then grouped results (top result with Play and Radio, songs, albums,
@@ -124,7 +122,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   play from it; Find from 15 tracks, every word in title, artist or album), the shelves under
   it, and Save to Library (on the phone only). Its menu (anywhere) also has Play next and Add
   to queue for all its songs (up to 500), Add songs to playlist (or a new one named after it)
-  and Like all songs; a notice confirms each.
+  and Like all songs.
 - **Artist pages:** photo, Shuffle and Mix, top five songs (All opens the full list), albums,
   singles, videos, similar artists, your liked songs by them (Download, Shuffle, Show all), You
   play most, plays since, rank over 30 days, and Follow (followed come first in Library →
@@ -159,6 +157,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   within 5 s replaces it; 200 kept); Library → Bookmarks plays each from there, swipe deletes
   with Undo, a long press shares a link from the moment; a song's menu plays from its
   bookmarks; in backups. The player's menu shares a link from now. Smart playlists duplicate.
+- **Listen later** (Tripod's Someday list): a song's, album's or playlist's menu saves it
+  (300 kept); Library → Listen later, oldest first; a song leaves once played, a list once
+  started; swipe removes; Play the songs; in backups.
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
   lately), playlists and folders, saved albums and followed artists; a playlist's long press
   files it in a folder (rename or remove it; its playlists stay); up to six albums, playlists

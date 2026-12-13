@@ -141,6 +141,8 @@ extension LocalLibrary {
         for artist in other.unsuggestedArtists where !isArtistUnsuggested(name: artist.title, id: artist.browseId) {
             unsuggestedArtists.append(artist)
         }
+        for item in other.later where !isLater(item) { later.append(item) }
+        if later.count > Self.laterLimit { later.removeFirst(later.count - Self.laterLimit) }
         for item in other.pins where !isPinned(item) && pins.count < Self.pinLimit { pins.append(item) }
         return summary
     }

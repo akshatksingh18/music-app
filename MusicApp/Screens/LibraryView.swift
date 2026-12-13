@@ -122,6 +122,15 @@ struct LibraryView: View {
             LibraryRow(title: "Your stats", subtitle: statsLine) { IconTile(systemName: "chart.bar") }
         }
         .buttonStyle(.plain)
+        if !library.library.later.isEmpty {
+            NavigationLink(value: Route.later) {
+                let count = library.library.later.count
+                LibraryRow(title: "Listen later", subtitle: count == 1 ? "1 to get to" : "\(count) to get to") {
+                    IconTile(systemName: "clock")
+                }
+            }
+            .buttonStyle(.plain)
+        }
         if !library.library.bookmarks.isEmpty {
             NavigationLink(value: Route.bookmarks) {
                 let count = library.library.bookmarks.count

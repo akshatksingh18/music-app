@@ -119,6 +119,7 @@ private extension View {
             case .localPlaylist(let id): LocalPlaylistView(id: id)
             case .smartPlaylist(let id): SmartPlaylistView(id: id)
             case .bookmarks: BookmarksView()
+            case .later: ListenLaterView()
             case .qrCode(let item): QRCodeView(item: item)
             case .stats: StatsView()
             case .hidden: HiddenSongsView()

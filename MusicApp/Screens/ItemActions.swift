@@ -107,6 +107,11 @@ struct ItemActions: View {
         if !item.isTrack, item.browseId != nil {
             PinButton(item: item)
         }
+        if item.kind != .artist, !item.isTrack || item.videoId != nil {
+            let later = library.library.isLater(item)
+            Button(later ? "Remove from Listen later" : "Listen later",
+                   systemImage: later ? "clock.badge.xmark" : "clock.badge.plus") { library.toggleLater(item) }
+        }
         if let link = item.shareLink {
             ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }
             Button("QR code", systemImage: "qrcode") { screens.open(.qrCode(item)) }

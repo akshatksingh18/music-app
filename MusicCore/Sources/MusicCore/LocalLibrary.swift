@@ -74,6 +74,8 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     public var unsuggested: [MediaItem] = []
     /// Artists never to suggest (Don't suggest this artist), newest first; they still play.
     public var unsuggestedArtists: [MediaItem] = []
+    /// Listen later: songs, albums and playlists to get to, oldest first; each leaves once played.
+    public var later: [MediaItem] = []
     /// Songs left before they counted as a play, newest first, for 90 days (`Skips.swift`).
     public var skips: [Play] = []
     /// Playlists made from rules (`SmartPlaylist.swift`), in the order made.
@@ -107,6 +109,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         snoozed = try container.decodeIfPresent([Snooze].self, forKey: .snoozed) ?? []
         unsuggested = try container.decodeIfPresent([MediaItem].self, forKey: .unsuggested) ?? []
         unsuggestedArtists = try container.decodeIfPresent([MediaItem].self, forKey: .unsuggestedArtists) ?? []
+        later = try container.decodeIfPresent([MediaItem].self, forKey: .later) ?? []
         skips = try container.decodeIfPresent([Play].self, forKey: .skips) ?? []
         smartPlaylists = try container.decodeIfPresent([SmartPlaylist].self, forKey: .smartPlaylists) ?? []
         bookmarks = try container.decodeIfPresent([Bookmark].self, forKey: .bookmarks) ?? []
@@ -138,6 +141,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         let key = Self.listKey(item)
         recentLists.removeAll { Self.listKey($0) == key }
         recentLists.insert(item, at: 0)
+        if !later.isEmpty { later.removeAll { !$0.isTrack && Self.listKey($0) == key } }
         if recentLists.count > Self.recentListLimit { recentLists.removeLast(recentLists.count - Self.recentListLimit) }
     }
 
@@ -276,6 +280,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     /// Records a play unless it repeats the newest one; keeps 90 days and at most 5,000 plays.
     public mutating func recordPlay(_ item: MediaItem, at date: Date) {
         guard item.videoId != nil else { return }
+        if !later.isEmpty { later.removeAll { $0.isTrack && $0.videoId == item.videoId } }
         if let newest = history.first, newest.item.videoId == item.videoId,
            date.timeIntervalSince(newest.at) < Self.repeatWindow { return }
         history.insert(Play(item: item, at: date), at: 0)

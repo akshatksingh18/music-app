@@ -293,6 +293,12 @@ final class LibraryStore {
         save()
     }
 
+    /// Adds to Listen later or takes out, saying which.
+    func toggleLater(_ item: MediaItem) {
+        let added = update { $0.toggleLater(item) }
+        notify(added ? "Added \(item.title) to Listen later" : "Removed \(item.title) from Listen later")
+    }
+
     func toggleUnsuggestedArtist(_ name: String, id: String?, thumbnail: URL? = nil) {
         library.toggleUnsuggestedArtist(name: name, id: id, thumbnail: thumbnail)
         save()
