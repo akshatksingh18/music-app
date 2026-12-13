@@ -22,6 +22,25 @@ final class QueueListTests: XCTestCase {
         XCTAssertEqual(upNext.playNext(songs(["late"])), 0)
         XCTAssertEqual(upNext.queued.count, UpNext.queueLimit)
     }
+
+    func testSortingTheWholeQueue() {
+        var upNext = UpNext()
+        upNext.add(MediaItem(kind: .song, title: "beta", artist: "Zed", videoId: "1", duration: 300))
+        upNext.add(MediaItem(kind: .song, title: "Alpha", artist: "Amy", videoId: "2"))
+        upNext.add(MediaItem(kind: .song, title: "Gamma", artist: "Amy", videoId: "3", duration: 100))
+        upNext.add(MediaItem(kind: .song, title: "Alpha", artist: "Bo", videoId: "4", duration: 200))
+        let ids = { upNext.queued.compactMap { $0.videoId } }
+        upNext.sortQueued(.title)
+        XCTAssertEqual(ids(), ["2", "4", "1", "3"], "case ignored; equal titles keep their places")
+        upNext.sortQueued(.artist)
+        XCTAssertEqual(ids(), ["2", "3", "4", "1"], "by artist, then title")
+        upNext.sortQueued(.shortest)
+        XCTAssertEqual(ids(), ["3", "4", "1", "2"], "unknown lengths last")
+        upNext.sortQueued(.longest)
+        XCTAssertEqual(ids(), ["1", "4", "3", "2"])
+        upNext.sortQueued(.reversed)
+        XCTAssertEqual(ids(), ["2", "3", "4", "1"])
+    }
 }
 
 /// Taking an artist out of the queue, and Undo for that and Clear.

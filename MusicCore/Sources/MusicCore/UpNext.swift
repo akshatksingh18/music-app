@@ -95,6 +95,43 @@ public struct UpNext: Codable, Equatable, Sendable {
         queued.shuffle(using: &generator)
     }
 
+    /// Orders for the whole queue at once (Pocket Casts' Up Next sort).
+    public enum QueueOrder: String, CaseIterable, Sendable {
+        case title = "Title", artist = "Artist", shortest = "Shortest first", longest = "Longest first", reversed = "Reverse"
+    }
+
+    /// Puts the queued songs in an order; ties keep their places, songs of unknown length go last.
+    public mutating func sortQueued(_ order: QueueOrder) {
+        let indexed = Array(queued.enumerated())
+        // Each key in turn, ignoring case; full ties keep their places.
+        func byText(_ keys: [(MediaItem) -> String]) -> [MediaItem] {
+            indexed.sorted { first, second in
+                for key in keys {
+                    let compared = key(first.element).localizedCaseInsensitiveCompare(key(second.element))
+                    if compared != .orderedSame { return compared == .orderedAscending }
+                }
+                return first.offset < second.offset
+            }.map { $0.element }
+        }
+        func byLength(longest: Bool) -> [MediaItem] {
+            indexed.sorted {
+                switch ($0.element.duration, $1.element.duration) {
+                case let (a?, b?) where a != b: return longest ? a > b : a < b
+                case (nil, _?): return false
+                case (_?, nil): return true
+                default: return $0.offset < $1.offset
+                }
+            }.map { $0.element }
+        }
+        switch order {
+        case .title: queued = byText([{ $0.title }])
+        case .artist: queued = byText([{ $0.artist }, { $0.title }])
+        case .shortest: queued = byLength(longest: false)
+        case .longest: queued = byLength(longest: true)
+        case .reversed: queued.reverse()
+        }
+    }
+
     /// Starts a phone list: the songs after the one starting now play next.
     public mutating func startContext(_ items: [MediaItem], name: String, first: MediaItem? = nil) {
         suggestedIds = nil

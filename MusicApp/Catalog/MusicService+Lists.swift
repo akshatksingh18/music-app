@@ -16,6 +16,16 @@ extension MusicService {
         syncUpNext()
     }
 
+    /// Puts the queued songs in an order, with Undo.
+    func sortQueued(_ order: UpNext.QueueOrder) {
+        let earlier = upNext.queued
+        upNext.sortQueued(order)
+        syncUpNext()
+        library.notify("Queue sorted: \(order.rawValue)") { [weak self] in
+            self?.restoreQueued(earlier)
+        }
+    }
+
     /// Takes the artist's songs out of the queued songs, with a note of how many.
     func removeQueued(byArtist artist: String) {
         let earlier = upNext.queued

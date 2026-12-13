@@ -140,6 +140,15 @@ struct QueueView: View {
                     if items.count > 2 {
                         Button("Shuffle") { music.shuffleQueued() }.font(.footnote).padding(.trailing, 8)
                     }
+                    if items.count > 1 {
+                        Menu("Sort") {
+                            ForEach(UpNext.QueueOrder.allCases, id: \.self) { order in
+                                Button(order.rawValue) { music.sortQueued(order) }
+                            }
+                        }
+                        .font(.footnote)
+                        .padding(.trailing, 8)
+                    }
                     Button("Clear") { music.clearQueued() }.font(.footnote)
                 }
             }

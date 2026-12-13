@@ -155,7 +155,9 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   lower; New picks twice gives other songs each time.
 - **Iteration 49 (built, build 86):** benchmarked against Plexamp, YouTube Music and Pocket
   Casts. The queue's Ends at for a phone list. Check: it matches when the list ends.
-- **Iteration 50:** next feature batch. **Iteration 51:** clean-up only.
+- **Iteration 50 (built, build 87):** benchmarked against Pocket Casts, Apple Podcasts,
+  Spotify and Qobuz. The queue's Sort menu. Check: sort queued songs each way, then Undo.
+- **Iteration 51:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

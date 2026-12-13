@@ -57,8 +57,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   follow. A limit (500 MB to 10 GB, 2 GB default) removes unliked, least recently played songs
   first; Remove download (song menu) and Remove all (Settings).
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
-  (reorder, remove, clear with Undo, shuffle; Edit picks several to play next or remove; a
-  song's menu removes its artist's), then the rest of the phone list or YouTube Music's queue
+  (reorder, remove, clear with Undo, shuffle, Sort by title, artist or length or reverse; Edit
+  picks several to play next or remove; a song's menu removes its artist's), then the rest of the phone list or YouTube Music's queue
   (tap to jump), with lengths and, for a list that ends, Ends at (its finish time); Save as
   playlist. Queued songs and the phone list playing
   survive the app closing (Resume carries on with them, not the song's radio).
@@ -184,10 +184,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Import from Spotify** (Library → +): a Spotify data export's `YourLibrary.json` and
   `Playlist…json` files; each song is found on YouTube Music by title and artist, liked songs
   join Liked songs, each playlist becomes a phone playlist. It runs on after the screen closes,
-  shows progress, can stop (keeping what was found) and lists songs not found. **Listening history:** the export's `StreamingHistory…json` files (or the extended
-  history's `Streaming_History_Audio…json`) fill Stats → Months and Your year with the years
-  before the app (plays of 30 s or more, no podcasts; a second import replaces the months it
-  covers); each month's ten most played songs are found on YouTube Music so its lists play.
+  shows progress, can stop (keeping what was found) and lists songs not found. **Listening
+  history:** `StreamingHistory…json` (or extended `Streaming_History_Audio…json`) files fill
+  Stats → Months and Your year before the app (plays of 30 s+, no podcasts; a second import
+  replaces its months); each month's top ten songs are found on YouTube Music to play.
   **CSV playlists** (same screen): Exportify's, another app's or this app's Export as CSV
   (Liked songs' sort menu, a playlist's More) each become a playlist named after the file; a
   `video_id` column picks that exact song.
@@ -228,10 +228,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   not load" with Try again.
 - **Settings:** account, the page (to sign in), ad removal, keep-alive and lock-screen
   switches, non-music skips, Offline, library backup, Scrobbling, Home, LRCLIB, Tests and log.
-- **Tests panel:** counters (songs started, ad data removed, ads and how they ended, longest
-  background play, keep-alive, resumes, unmute fixes, watchdog presses, page reloads and
-  reopenings, lock-screen presses), switches for ad removal, own lock-screen controls and
-  keep-alive, and a log kept on the phone.
+- **Tests panel:** counters (songs, ads and how they ended, background play, keep-alive,
+  resumes, unmute fixes, watchdog presses, page reloads, lock-screen presses), switches for ad
+  removal, own lock-screen controls and keep-alive, and a log kept on the phone.
 - **Offline test** (Tests → Offline test): each try at saving a song (newest six), whether the
   file is the whole song and plays in iOS, and Play saved file.
 
