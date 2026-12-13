@@ -11,6 +11,7 @@ struct SmartPlaylistView: View {
     let id: UUID
     @State private var editing = false
     @State private var confirmingDelete = false
+    @State private var duplicating = false
 
     var body: some View {
         if let smart = library.library.smartPlaylists.first(where: { $0.id == id }) {
@@ -40,12 +41,14 @@ struct SmartPlaylistView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("More", systemImage: "ellipsis.circle") {
                         Button("Edit rules", systemImage: "slider.horizontal.3") { editing = true }
+                        Button("Duplicate", systemImage: "plus.square.on.square") { duplicating = true }
                         SaveAsPlaylistButton(name: smart.name, items: songs)
                         Button("Delete smart playlist", systemImage: "trash", role: .destructive) { confirmingDelete = true }
                     }
                 }
             }
             .sheet(isPresented: $editing) { SmartPlaylistForm(smart: smart) }
+            .sheet(isPresented: $duplicating) { SmartPlaylistForm(smart: smart.copy()) }
             .confirmationDialog("Delete \(smart.name)?", isPresented: $confirmingDelete, titleVisibility: .visible) {
                 Button("Delete", role: .destructive) {
                     library.deleteSmartPlaylist(id)

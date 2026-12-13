@@ -76,6 +76,8 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     public var skips: [Play] = []
     /// Playlists made from rules (`SmartPlaylist.swift`), in the order made.
     public var smartPlaylists: [SmartPlaylist] = []
+    /// Moments in songs kept to play from (`Bookmarks.swift`), newest first.
+    public var bookmarks: [Bookmark] = []
 
     public static let recentListLimit = 12
     /// `browseId` of the entries in `recentLists` that stand for lists on the phone.
@@ -104,6 +106,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         unsuggested = try container.decodeIfPresent([MediaItem].self, forKey: .unsuggested) ?? []
         skips = try container.decodeIfPresent([Play].self, forKey: .skips) ?? []
         smartPlaylists = try container.decodeIfPresent([SmartPlaylist].self, forKey: .smartPlaylists) ?? []
+        bookmarks = try container.decodeIfPresent([Bookmark].self, forKey: .bookmarks) ?? []
     }
 
     static func listKey(_ item: MediaItem) -> String {

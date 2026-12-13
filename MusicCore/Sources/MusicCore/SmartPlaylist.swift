@@ -78,6 +78,16 @@ public struct SmartPlaylist: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
+extension SmartPlaylist {
+    /// The same rules under a new id, named "<name> copy", to save as another smart playlist.
+    public func copy() -> SmartPlaylist {
+        var copy = self
+        copy.id = UUID()
+        copy.name = name + " copy"
+        return copy
+    }
+}
+
 extension LocalLibrary {
     /// The songs a smart playlist's rules pick now, playable ones only.
     public func songs(of smart: SmartPlaylist, now: Date) -> [MediaItem] {

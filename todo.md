@@ -133,7 +133,13 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   played or all songs; in search, Siri and long press); iterations 30 and 33 were clean-up.
   Checks: All time card; skip one song three times and find it in Stats; make "Not played in
   30 days" from Liked songs, edit its rules, and say "Play <it> in Music App".
-- **Iteration 34:** next feature batch (refresh section 5 first). **Iteration 36:** clean-up only.
+- **Iteration 34 (built, build 69):** benchmarked against Apple Music in iOS 27 (AI Siri,
+  AutoMix and lyric translation need services or audio access; artist Shuffle is here),
+  YouTube Music's Ask Music (AI) and Pocket Casts 8.x (bookmarks, playlist duplication).
+  Bookmarks: the player's menu keeps a moment; Library → Bookmarks plays from it. Smart
+  playlists: Duplicate. Checks: bookmark a chorus, play it from Bookmarks; duplicate a smart
+  playlist and change its rules.
+- **Iteration 35:** next feature batch (refresh section 5 first). **Iteration 36:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

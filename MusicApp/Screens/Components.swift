@@ -82,6 +82,7 @@ enum Route: Hashable {
     case history
     case localPlaylist(UUID)
     case smartPlaylist(UUID)
+    case bookmarks
     case stats
     case hidden
     case liked

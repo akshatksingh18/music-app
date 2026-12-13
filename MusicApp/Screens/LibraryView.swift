@@ -122,6 +122,13 @@ struct LibraryView: View {
             LibraryRow(title: "Your stats", subtitle: statsLine) { IconTile(systemName: "chart.bar") }
         }
         .buttonStyle(.plain)
+        if !library.library.bookmarks.isEmpty {
+            NavigationLink(value: Route.bookmarks) {
+                let count = library.library.bookmarks.count
+                LibraryRow(title: "Bookmarks", subtitle: count == 1 ? "1 moment" : "\(count) moments") { IconTile(systemName: "bookmark") }
+            }
+            .buttonStyle(.plain)
+        }
         if library.library.playlists.count > 1 {
             HStack {
                 Text("Your playlists").font(.subheadline.bold())

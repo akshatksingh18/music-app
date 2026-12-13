@@ -76,6 +76,10 @@ final class SmartPlaylistTests: XCTestCase {
         other.addSmartPlaylist(SmartPlaylist(name: "Other"))
         _ = mine.merge(other, now: now)
         XCTAssertEqual(mine.smartPlaylists.map(\.name), ["Deep cuts", "Other"])
+        let copy = edited.copy()
+        XCTAssertNotEqual(copy.id, edited.id)
+        XCTAssertEqual(copy.name, "Deep cuts copy")
+        XCTAssertEqual(copy.order, edited.order)
         mine.deleteSmartPlaylist(id)
         XCTAssertEqual(mine.smartPlaylists.map(\.name), ["Other"])
 

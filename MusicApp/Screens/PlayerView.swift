@@ -121,6 +121,11 @@ struct PlayerView: View {
             Spacer()
             Menu {
                 if let item = nowPlaying { ItemActions(item: item) }
+                if let item = nowPlaying, item.videoId != nil {
+                    Button("Bookmark \(formatTime(player.state.position))", systemImage: "bookmark") {
+                        library.addBookmark(item, at: player.state.position)
+                    }
+                }
                 sleepMenu
                 Menu("Speed: \(PlaybackSpeed.label(player.speed))", systemImage: "gauge.with.dots.needle.67percent") {
                     Picker("Speed", selection: Binding(get: { player.speed }, set: { player.setSpeed($0) })) {

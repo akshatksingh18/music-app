@@ -115,6 +115,23 @@ final class LibraryStore {
         return id
     }
 
+    /// Keeps the moment a song is at, with a notice.
+    func addBookmark(_ item: MediaItem, at position: Double) {
+        guard let bookmark = library.addBookmark(item, at: position, now: Date()) else { return }
+        save()
+        notify("Bookmarked \(formatTime(bookmark.position)) of \(item.title)")
+    }
+
+    /// Deletes a bookmark, with Undo.
+    func deleteBookmark(_ bookmark: Bookmark) {
+        library.deleteBookmark(bookmark.id)
+        save()
+        notify("Deleted the bookmark") { [weak self] in
+            self?.library.restoreBookmark(bookmark)
+            self?.save()
+        }
+    }
+
     func deleteSmartPlaylist(_ id: UUID) {
         library.deleteSmartPlaylist(id)
         save()

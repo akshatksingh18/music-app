@@ -60,6 +60,20 @@ extension MusicService {
         return true
     }
 
+    /// Plays a bookmarked song from its moment, with the song's radio after it.
+    func play(bookmark: Bookmark) {
+        guard let videoId = bookmark.item.videoId else { return }
+        guard player.canStream else {
+            play(bookmark.item)
+            return
+        }
+        upNext.endContext()
+        playAnyway = videoId
+        player.play(videoId: videoId, playlistId: bookmark.item.radioPlaylistId, startAt: bookmark.position)
+        playingFrom = "Bookmark at \(formatTime(bookmark.position))"
+        syncUpNext()
+    }
+
     /// Plays a playlist on the phone (or a smart playlist's songs now); its name, or nil when it
     /// is missing or empty.
     @discardableResult
