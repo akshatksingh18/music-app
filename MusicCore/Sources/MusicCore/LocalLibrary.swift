@@ -4,10 +4,14 @@ import Foundation
 public struct Play: Codable, Hashable, Sendable {
     public var item: MediaItem
     public var at: Date
+    /// What it played from (the player's playing-from: a playlist, album, radio or Liked songs);
+    /// nil for plays kept before it was recorded.
+    public var from: String?
 
-    public init(item: MediaItem, at: Date) {
+    public init(item: MediaItem, at: Date, from: String? = nil) {
         self.item = item
         self.at = at
+        self.from = from
     }
 }
 
@@ -279,12 +283,12 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     }
 
     /// Records a play unless it repeats the newest one; keeps 90 days and at most 5,000 plays.
-    public mutating func recordPlay(_ item: MediaItem, at date: Date) {
+    public mutating func recordPlay(_ item: MediaItem, at date: Date, from: String? = nil) {
         guard item.videoId != nil else { return }
         if !later.isEmpty { later.removeAll { $0.isTrack && $0.videoId == item.videoId } }
         if let newest = history.first, newest.item.videoId == item.videoId,
            date.timeIntervalSince(newest.at) < Self.repeatWindow { return }
-        history.insert(Play(item: item, at: date), at: 0)
+        history.insert(Play(item: item, at: date, from: from), at: 0)
         let cutoff = date.addingTimeInterval(-Double(Self.historyDays) * 86_400)
         archive(history.filter { $0.at < cutoff })
         history.removeAll { $0.at < cutoff }

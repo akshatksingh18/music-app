@@ -50,6 +50,7 @@ struct StatsView: View {
                     newArtists
                     newSongs
                     topAlbums(stats)
+                    topSources(stats)
                     SkipsSection(days: period.rawValue, period: period.title)
                 }
                 YearSection(months: months)
@@ -283,6 +284,30 @@ struct StatsView: View {
                         .buttonStyle(.plain)
                     }
                 }
+            }
+        }
+    }
+
+    /// The lists played from most (Wrapped's Top Playlists); a phone playlist's row plays it.
+    @ViewBuilder
+    private func topSources(_ stats: ListeningStats) -> some View {
+        if !stats.topSources.isEmpty {
+            SectionHeader("Played from most")
+            ForEach(stats.topSources) { source in
+                let playlist = library.library.playlists.first { $0.name == source.name }
+                Button {
+                    if let playlist { music.play(list: library.library.playable(playlist.items), startingAt: 0, name: playlist.name) }
+                } label: {
+                    HStack {
+                        Label(source.name, systemImage: playlist == nil ? "music.note.list" : "play.circle").lineLimit(1)
+                        Spacer()
+                        Text("\(source.plays) plays").foregroundStyle(.secondary).monospacedDigit()
+                    }
+                    .font(.subheadline)
+                    .padding(.vertical, 4)
+                }
+                .buttonStyle(.plain)
+                .disabled(playlist == nil)
             }
         }
     }

@@ -175,10 +175,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   the artists played most and the ones followed.
 - **Your stats:** minutes, plays, streak, artists, a bar per day, the listening clock (plays
   per hour; busiest weekday over 30 or 90 days), top songs and artists (Show all; top artist's
-  share; long press: top songs), new artists and songs, albums for 7, 30 or 90 days (play,
-  shuffle or save the top 50), **Songs you skip** (left before counting, 3+ times, skip rate;
+  share; long press: top songs), new artists and songs, albums and the five lists played from
+  most (a phone playlist's row plays it) for 7, 30 or 90 days (play, shuffle or save the
+  top 50), **Songs you skip** (left before counting, 3+ times, skip rate;
   not private sessions), and Your week (minutes against last week, top song and artist, new
-  artists and songs, streak; also on Home). **Months** keep listening past 90 days (plays,
+  artists and songs, streak; on Home too). **Months** keep listening past 90 days (plays,
   minutes, top 50 songs and 20 artists, first song, busiest day; backed up), each with its
   change and top artist's share, playing it or its top songs. **Your year** adds its months up (minutes,
   plays, first song, top five songs and artists, biggest month, busiest day, top song month by

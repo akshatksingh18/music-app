@@ -108,8 +108,8 @@ final class LibraryStore {
         return "Removed \(MusicService.songs(placed.count)) from \(name)"
     }
 
-    func recordPlay(_ item: MediaItem) {
-        library.recordPlay(item, at: Date())
+    func recordPlay(_ item: MediaItem, from: String? = nil) {
+        library.recordPlay(item, at: Date(), from: from)
         save()
     }
 

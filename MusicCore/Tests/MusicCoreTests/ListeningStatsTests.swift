@@ -39,6 +39,21 @@ final class ListeningStatsTests: XCTestCase {
         XCTAssertEqual(stats.busiestHour, 18, "two plays at 18:00 on earlier days")
     }
 
+    func testTopSourcesCountWhereSongsPlayedFrom() {
+        var library = LocalLibrary()
+        library.recordPlay(song("f", "Oren"), at: now.addingTimeInterval(-40 * day), from: "Old mix")
+        library.recordPlay(song("a", "Mira"), at: now.addingTimeInterval(-5 * day), from: "Road trip")
+        library.recordPlay(song("b", "Mira"), at: now.addingTimeInterval(-4 * day), from: "Liked songs")
+        library.recordPlay(song("c", "Oren"), at: now.addingTimeInterval(-3 * day), from: "Road trip")
+        library.recordPlay(song("d", "Oren"), at: now.addingTimeInterval(-2 * day), from: " Liked songs ")
+        library.recordPlay(song("e", "Oren"), at: now.addingTimeInterval(-day))
+        let stats = ListeningStats(history: library.history, days: 7, now: now, calendar: calendar)
+        XCTAssertEqual(stats.topSources, [SourcePlays(name: "Liked songs", plays: 2), SourcePlays(name: "Road trip", plays: 2)],
+                       "a tie goes to the more recent; no source and older plays left out")
+        XCTAssertNil(library.history.first?.from)
+        XCTAssertEqual(library.history.last?.from, "Old mix")
+    }
+
     func testStreakCountsDaysInARowUpToTodayOrYesterday() {
         let streakNow = history([(song("a", "M"), 60), (song("a", "M"), day), (song("a", "M"), 2 * day), (song("a", "M"), 4 * day)])
         XCTAssertEqual(ListeningStats(history: streakNow, days: 7, now: now, calendar: calendar).streak, 3)

@@ -17,6 +17,29 @@ public struct DayPlays: Hashable, Sendable, Identifiable {
     public var id: Date { day }
 }
 
+/// A list songs played from, with how many plays it gave (Wrapped's Top Playlists).
+public struct SourcePlays: Hashable, Sendable, Identifiable {
+    public var name: String
+    public var plays: Int
+
+    public var id: String { name }
+
+    /// The five lists played from most, most first; a tie goes to the one played more recently.
+    static func top(of period: [Play], limit: Int = 5) -> [SourcePlays] {
+        var order: [String] = []
+        var counts: [String: Int] = [:]
+        for play in period {
+            guard let name = play.from?.trimmingCharacters(in: .whitespaces), !name.isEmpty else { continue }
+            if counts[name] == nil { order.append(name) }
+            counts[name, default: 0] += 1
+        }
+        return order.enumerated()
+            .sorted { counts[$0.element]! != counts[$1.element]! ? counts[$0.element]! > counts[$1.element]! : $0.offset < $1.offset }
+            .prefix(limit)
+            .map { SourcePlays(name: $0.element, plays: counts[$0.element]!) }
+    }
+}
+
 /// Listening numbers worked out from the history kept on the phone.
 public struct ListeningStats: Hashable, Sendable {
     /// A song with no known length counts as this many seconds.
@@ -30,6 +53,8 @@ public struct ListeningStats: Hashable, Sendable {
     public var topArtists: [ArtistPlays] = []
     /// Albums played most (songs with an album name), most first.
     public var topAlbums: [AlbumPlays] = []
+    /// The lists played from most (`Play.from`), most first.
+    public var topSources: [SourcePlays] = []
     /// One entry per day of the period, oldest first, days without plays included.
     public var days: [DayPlays] = []
     /// Days in a row with at least one play, ending today (or yesterday, before today's first play).
@@ -80,6 +105,7 @@ public struct ListeningStats: Hashable, Sendable {
             .map { SongPlays(item: songCounts[$0.element]!.1, plays: songCounts[$0.element]!.0) }
 
         topAlbums = AlbumPlays.top(of: period)
+        topSources = SourcePlays.top(of: period)
 
         var periodLibrary = LocalLibrary()
         periodLibrary.history = period

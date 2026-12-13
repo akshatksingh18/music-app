@@ -288,7 +288,7 @@ extension MusicService {
     func listened(_ item: MediaItem) {
         if lastStarted?.item.videoId == item.videoId { lastStarted?.counted = true }
         guard !isPrivate, !library.isBlocked(item), !playsPrivately(item) else { return }
-        library.recordPlay(item)
+        library.recordPlay(item, from: playingFrom)
     }
 
     /// A new song started: the one before it, left before it counted, was skipped (not in a
