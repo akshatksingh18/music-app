@@ -40,6 +40,8 @@ final class LibraryStore {
     @ObservationIgnored private let saver: LibrarySaver
     /// The saved file could not be read or moved aside: nothing saves over it this session.
     @ObservationIgnored private var keepsFileAsIs = false
+    /// A save failed and Akshat was told; cleared when one succeeds.
+    @ObservationIgnored private var toldSaveFailed = false
 
     init() {
         fileURL = Self.fileURL
@@ -62,6 +64,22 @@ final class LibraryStore {
                 : "Your library could not be read; it was kept aside. Restore a backup in Settings → Your library.")
         }
         library.dropEndedSnoozes(now: Date())
+        saver.onFailure = { [weak self] reason in
+            Task { @MainActor in self?.saveFailed(reason) }
+        }
+    }
+
+    /// A write failed (`reason`) or, nil, succeeded again: told once each way. The changes stay
+    /// in memory and are written with the next change or when the app goes to the background.
+    private func saveFailed(_ reason: String?) {
+        if let reason {
+            guard !toldSaveFailed else { return }
+            toldSaveFailed = true
+            notify("Your library could not be saved (\(reason)). Changes are kept and tried again with the next one; free some space.")
+        } else if toldSaveFailed {
+            toldSaveFailed = false
+            notify("Your library is saved again.")
+        }
     }
 
     nonisolated static var fileURL: URL {

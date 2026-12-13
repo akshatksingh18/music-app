@@ -4,6 +4,14 @@ import XCTest
 
 /// The library is written off the main thread, in order, with bursts coalesced.
 final class LibrarySaverTests: XCTestCase {
+    /// What the saver reported, from its queue.
+    private final class Reports: @unchecked Sendable {
+        private let lock = NSLock()
+        private var list: [String?] = []
+        var values: [String?] { lock.lock(); defer { lock.unlock() }; return list }
+        func add(_ value: String?) { lock.lock(); list.append(value); lock.unlock() }
+    }
+
     private var file: URL!
 
     override func setUp() {
@@ -36,6 +44,29 @@ final class LibrarySaverTests: XCTestCase {
         saver.flush()
         XCTAssertEqual(saver.writes, 0)
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+    }
+
+    func testAFailedWriteIsKeptReportedAndWrittenLater() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("saver-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let saver = LibrarySaver(url: folder.appendingPathComponent("library.json"))
+        let reports = Reports()
+        saver.onFailure = { reports.add($0) }
+        var library = LocalLibrary()
+        library.recordSearch("Amy")
+        saver.save(library)
+        saver.flush()
+        XCTAssertTrue(saver.isFailing, "the folder is missing, so the write fails")
+        XCTAssertEqual(saver.writes, 0)
+        XCTAssertEqual(reports.values.count, 1)
+        XCTAssertNotNil(reports.values.first ?? nil)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        saver.flush()
+        XCTAssertFalse(saver.isFailing)
+        XCTAssertEqual(saver.writes, 1, "the kept change is written once it can be")
+        XCTAssertEqual(try JSONDecoder().decode(LocalLibrary.self, from: Data(contentsOf: folder.appendingPathComponent("library.json"))).recentSearches, ["Amy"])
+        XCTAssertEqual(reports.values.count, 2)
+        XCTAssertNil(reports.values.last ?? "x", "recovery is reported as nil")
     }
 
     func testASaveAfterAFlushIsWrittenToo() throws {

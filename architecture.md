@@ -147,7 +147,8 @@
   do the other kept lists, `LossyList` for a bare one), so new fields never break
   `library.json`; restore checks for its keys first. `LibraryFile` moves a file that fails to
   decode aside, and copies one with dropped entries aside (newest five kept), before anything
-  saves; if that fails, nothing saves that session.
+  saves; if that fails, nothing saves that session. A failed write (`LibrarySaver`) keeps its
+  library for the next save or flush and reports it once, and its recovery (`onFailure`).
 - **Automatic backup:** `AutoBackup` keeps the chosen folder as a security-scoped
   bookmark and, at most once in 20 hours, writes `Music App library.json` there through
   `NSFileCoordinator` when the app goes to the background.
