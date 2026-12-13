@@ -133,7 +133,8 @@
   with the newer edit winning, plays combined within the usual limits).
 - **Hidden songs and artists** (`LocalLibrary+Hidden`): `trackStarted` presses next when
   `isBlocked` (song, or artist by page or credited name) unless Akshat chose it (`playAnyway`);
-  lists from the phone pass through `playable`.
+  lists from the phone pass through `playable`. `MusicService.playsPrivately` (a private
+  phone list's own songs, or `privateSongs`) keeps a play out of history, skips and scrobbles.
 - **Library file compatibility:** every `LocalLibrary` and `LocalPlaylist` field decodes with a
   default, so new fields never break `library.json`; restore checks for its keys first.
 - **Automatic backup:** `AutoBackup` keeps the chosen folder as a security-scoped

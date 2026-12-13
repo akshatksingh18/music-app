@@ -299,8 +299,10 @@ extension MusicService {
         lastStarted = (item, false, isPrivate || playsPrivately(item))
     }
 
-    /// The song is one of a private phone list's own, playing from that list (not after it ends).
+    /// The song keeps its plays private, or is one of a private phone list's own, playing from
+    /// that list (not after it ends).
     func playsPrivately(_ item: MediaItem) -> Bool {
+        if library.library.isPrivateSong(item.videoId) { return true }
         guard let list = listPlaying, upNext.contextName == list.name else { return false }
         return library.library.keepsPlayPrivate(item, inList: list.id)
     }

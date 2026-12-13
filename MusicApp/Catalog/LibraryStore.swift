@@ -307,6 +307,15 @@ final class LibraryStore {
         }
     }
 
+    /// Keep plays private for one song, with Undo on marking.
+    func togglePrivateSong(_ item: MediaItem) {
+        let marked = library.togglePrivateSong(item)
+        save()
+        if marked {
+            notify("Plays of \(item.title) stay private") { [weak self] in self?.togglePrivateSong(item) }
+        }
+    }
+
     /// Skips a song for 30 days; notes when it plays again.
     func snooze(_ item: MediaItem) {
         guard let until = library.snooze(item, now: Date()), let videoId = item.videoId else { return }

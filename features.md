@@ -63,31 +63,27 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (Resume carries on).
 - **Every song's menu:** its plays and when last (90 days), play, play next, add to queue,
   start radio, like, add to playlist (New playlist; checkmarks on ones that have it, tap to
-  take it out), go to album or artist, share a link or QR code (made on the phone), Never
-  play, Snooze, Don't suggest and Don't play its artist. Swipe right on a playlist or queue
-  song: Play next or Add to queue.
+  take it out), go to album or artist, share a link or QR code, Never play, Snooze, Don't
+  suggest, Keep its plays private and Don't play its artist. Swipe right on a playlist or
+  queue song: Play next or Add to queue.
 - **Never play this song / Don't play an artist** (song or artist menu): skipped whenever it
   starts (radio, queue, mixes), left out of phone lists, history and playlist suggestions; a
   direct tap still plays it once. An artist matches by page or by name among a song's artists.
   **Snooze for 30 days** skips a song likewise until then. **Don't suggest this song**
   (Spotify's "less of this"; up to 500) or **<artist>** (Deezer's Manage My Recommendations)
   keeps it from Discover, Suggested songs and Smart shuffle; it still plays. Library → Hidden
-  lists all five; swipe to undo.
+  lists these and private songs; swipe to undo.
 - **Plays count after 30 s** (half a song under a minute; Spotify's): skips stay out of
   history, stats and mixes.
 - **Private session** (player menu): songs played and searches stay out of history, stats,
-  mixes and scrobbles; it ends six hours after the last song or when turned off. A phone
-  playlist's More → Keep plays private does this for songs played from it (Spotify's taste
-  profile exclusion; marked in the player, playlist and Library).
-
-## Lyrics
-
-- In the full player, instead of the artwork (until turned off): LRCLIB's time-synced lines
-  (Settings can turn them off), else YouTube Music's plain text (marked not timed), else
-  LRCLIB's; source shown.
-- Spotify-style: the sung line fills in word by word (word stamps, else paced) in the upper
-  third, sung lines fade above, a tap jumps to a line; expand opens them full screen with
-  play, previous and next (screen kept on).
+  mixes and scrobbles; it ends six hours after the last song or when turned off. Keep plays
+  private does this for a phone playlist's songs played from it (its More) or for one song
+  (its menu; Spotify's taste-profile exclusion; marked in the player and Library → Hidden). ##
+  Lyrics - In the full player, instead of the artwork (until turned off): LRCLIB's time-synced
+  lines (Settings can turn them off), else YouTube Music's plain text (marked not timed), else
+  LRCLIB's; source shown. - Spotify-style: the sung line fills in word by word (word stamps,
+  else paced) in the upper third, sung lines fade above, a tap jumps to a line; expand opens
+  them full screen with play, previous and next (screen kept on).
 - **Share lyrics** (also full screen): up to five lines in a row (the sung one first) as a
   card with artwork, title and artist on a dark shade of its colour.
 - **Timing nudge** (timed lyrics): earlier or later in quarter seconds, kept per song.

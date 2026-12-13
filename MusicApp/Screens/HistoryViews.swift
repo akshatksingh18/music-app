@@ -83,6 +83,7 @@ struct HiddenSongsView: View {
         let snoozed = library.library.snoozed.filter { $0.until > Date() }
         let unsuggested = library.library.unsuggested
         let quietArtists = library.library.unsuggestedArtists
+        let privateSongs = library.library.privateSongs
         List {
             if !snoozed.isEmpty {
                 Section("Snoozed") {
@@ -125,7 +126,7 @@ struct HiddenSongsView: View {
                     HiddenSongRow(item: item, action: "Unhide", icon: "eye") { library.toggleHidden(item) }
                 }
             } header: {
-                if !hidden.isEmpty, !artists.isEmpty || !snoozed.isEmpty || !unsuggested.isEmpty || !quietArtists.isEmpty { Text("Songs") }
+                if !hidden.isEmpty, !artists.isEmpty || !snoozed.isEmpty || !unsuggested.isEmpty || !quietArtists.isEmpty || !privateSongs.isEmpty { Text("Songs") }
             }
             if !unsuggested.isEmpty {
                 Section {
@@ -154,11 +155,22 @@ struct HiddenSongsView: View {
                     Text("Their songs stay out of suggestions; they still play when you choose them.")
                 }
             }
+            if !privateSongs.isEmpty {
+                Section {
+                    ForEach(privateSongs) { item in
+                        HiddenSongRow(item: item, action: "Count plays", icon: "eye") { library.togglePrivateSong(item) }
+                    }
+                } header: {
+                    Text("Plays kept private")
+                } footer: {
+                    Text("They play as usual; their plays stay out of history, stats, mixes and scrobbles.")
+                }
+            }
         }
         .listStyle(.plain)
         .overlay {
-            if hidden.isEmpty, artists.isEmpty, snoozed.isEmpty, unsuggested.isEmpty, quietArtists.isEmpty {
-                Text("Songs and artists you choose not to play or suggest, and songs snoozed, appear here.").foregroundStyle(.secondary).padding()
+            if hidden.isEmpty, artists.isEmpty, snoozed.isEmpty, unsuggested.isEmpty, quietArtists.isEmpty, privateSongs.isEmpty {
+                Text("Songs and artists you choose not to play or suggest, songs snoozed and songs kept private appear here.").foregroundStyle(.secondary).padding()
             }
         }
         .navigationTitle("Hidden")

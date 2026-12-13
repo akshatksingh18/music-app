@@ -78,6 +78,8 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     public var unsuggested: [MediaItem] = []
     /// Artists never to suggest (Don't suggest this artist), newest first; they still play.
     public var unsuggestedArtists: [MediaItem] = []
+    /// Songs whose plays stay private, newest first (`LocalLibrary+PrivateSongs.swift`).
+    public var privateSongs: [MediaItem] = []
     /// Listen later: songs, albums and playlists to get to, oldest first; each leaves once played.
     public var later: [MediaItem] = []
     /// Songs left before they counted as a play, newest first, for 90 days (`Skips.swift`).
@@ -115,6 +117,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         snoozed = try container.decodeIfPresent([Snooze].self, forKey: .snoozed) ?? []
         unsuggested = try container.decodeIfPresent([MediaItem].self, forKey: .unsuggested) ?? []
         unsuggestedArtists = try container.decodeIfPresent([MediaItem].self, forKey: .unsuggestedArtists) ?? []
+        privateSongs = try container.decodeIfPresent([MediaItem].self, forKey: .privateSongs) ?? []
         later = try container.decodeIfPresent([MediaItem].self, forKey: .later) ?? []
         skips = try container.decodeIfPresent([Play].self, forKey: .skips) ?? []
         smartPlaylists = try container.decodeIfPresent([SmartPlaylist].self, forKey: .smartPlaylists) ?? []
