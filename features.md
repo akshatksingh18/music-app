@@ -10,7 +10,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   playing it resumes the last song where it stopped, from the start if within 8 s of the end).
 - **Ads removed** in four layers (`architecture.md`), switchable for comparison.
 - **Data saver:** the page's player is asked for its lowest video quality while no video shows.
-- **Speed** (player menu): 0.75–2×.
+- **Speed** (player menu): 0.75–2×; Pitch follows speed gives sped-up or slowed sound (kept).
 - **Video view:** the player's Video button shows the song's video in place of the artwork
   (about 480p; remembered; not over lyrics or downloads); a corner button tries Picture in
   Picture (experimental).

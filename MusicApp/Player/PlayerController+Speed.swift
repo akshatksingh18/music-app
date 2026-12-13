@@ -4,6 +4,10 @@ import Foundation
 enum PlaybackSpeed {
     static let choices: [Double] = [0.75, 1, 1.25, 1.5, 2]
     static let key = "playbackSpeed"
+    /// On: the pitch follows the speed ("sped up" and "slowed" sound); off keeps it.
+    static let pitchKey = "playbackSpeedPitch"
+
+    static var pitchFollows: Bool { UserDefaults.standard.bool(forKey: pitchKey) }
 
     static var current: Double {
         let saved = UserDefaults.standard.double(forKey: key)
@@ -28,13 +32,22 @@ extension PlayerController {
         record("Speed: \(PlaybackSpeed.label(chosen))")
     }
 
-    /// Tells the page the speed (each new song too: the player resets it).
+    /// Lets the pitch follow the speed (Deezer Remix Lab's sped-up and slowed sound) or keeps it.
+    func setPitchFollows(_ on: Bool) {
+        UserDefaults.standard.set(on, forKey: PlaybackSpeed.pitchKey)
+        saved.applySpeed()
+        sendSpeed()
+        record(on ? "Speed: the pitch follows" : "Speed: the pitch is kept")
+    }
+
+    /// Tells the page the speed and pitch (each new song too: the player resets it).
     func sendSpeed() {
         let value = speed
+        let keepPitch = !PlaybackSpeed.pitchFollows
         Task {
             _ = try? await webView.callAsyncJavaScript(
-                "if (window.__musicApp && window.__musicApp.setSpeed) window.__musicApp.setSpeed(speed)",
-                arguments: ["speed": value], in: nil, contentWorld: .page)
+                "if (window.__musicApp && window.__musicApp.setSpeed) window.__musicApp.setSpeed(speed, keepPitch)",
+                arguments: ["speed": value, "keepPitch": keepPitch], in: nil, contentWorld: .page)
         }
     }
 }

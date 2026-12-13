@@ -700,4 +700,38 @@ test('speed: songs play at the speed picked, again after the player resets it, n
 
   api.setSpeed(1);
   assert.equal(media.playbackRate, 1);
+  assert.equal(media.preservesPitch, true, 'the pitch is kept by default');
+});
+
+test('speed: sped up and slowed sound lets the pitch follow the speed, songs only', () => {
+  const { result: speed } = load(['speed.js'], 'MusicAppSpeed');
+  const listeners = {};
+  let adClass = false;
+  const media = { playbackRate: 1, preservesPitch: true, webkitPreservesPitch: true };
+  const doc = {
+    querySelector: () => ({ classList: { contains: (name) => adClass && name === 'ad-showing' } }),
+    querySelectorAll: () => [media],
+    addEventListener: (type, fn) => { listeners[type] = fn; },
+  };
+  const api = { log: () => {} };
+  speed.install({ document: doc }, api);
+
+  api.setSpeed(1.25, false);
+  assert.equal(media.playbackRate, 1.25);
+  assert.equal(media.preservesPitch, false);
+  assert.equal(media.webkitPreservesPitch, false);
+
+  const next = { playbackRate: 1, preservesPitch: true };
+  listeners.loadedmetadata({ target: next });
+  assert.equal(next.preservesPitch, false, 'a new song follows too');
+  assert.equal('webkitPreservesPitch' in next, false, 'no prefixed name is added');
+
+  adClass = true;
+  const ad = { playbackRate: 1, preservesPitch: true };
+  listeners.playing({ target: ad });
+  assert.equal(ad.preservesPitch, true, 'ads are left alone');
+  adClass = false;
+
+  api.setSpeed(1.25);
+  assert.equal(media.preservesPitch, true, 'no pitch argument keeps the pitch');
 });

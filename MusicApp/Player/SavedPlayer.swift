@@ -25,6 +25,7 @@ final class SavedPlayer {
     func load(_ song: SavedSong, url: URL, artwork: URL?) {
         stop()
         let item = AVPlayerItem(url: url)
+        item.audioTimePitchAlgorithm = PlaybackSpeed.pitchFollows ? .varispeed : .timeDomain
         let player = AVPlayer(playerItem: item)
         self.song = song
         self.artwork = artwork
@@ -58,6 +59,8 @@ final class SavedPlayer {
     /// The speed changed: a song playing changes at once.
     func applySpeed() {
         guard let player else { return }
+        // Varispeed lets the pitch rise and fall with the speed, as a record played faster.
+        player.currentItem?.audioTimePitchAlgorithm = PlaybackSpeed.pitchFollows ? .varispeed : .timeDomain
         player.defaultRate = Float(PlaybackSpeed.current)
         if isPlaying { player.rate = player.defaultRate }
     }

@@ -1,7 +1,8 @@
-// Plays the main page's songs at the speed picked in the app's player (1 is normal). The
-// player sets its own speed back for each new song, so the speed is applied again when a song
-// loads, starts or changes speed; ads are left at their own speed. A player that keeps refusing
-// is left alone for that song.
+// Plays the main page's songs at the speed picked in the app's player (1 is normal), keeping
+// the pitch or, for "sped up" and "slowed" sound, letting it follow the speed. The player sets
+// its own speed back for each new song, so the speed is applied again when a song loads, starts
+// or changes speed; ads are left at their own speed. A player that keeps refusing is left alone
+// for that song.
 const MusicAppSpeed = (() => {
   'use strict';
   const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
@@ -16,7 +17,14 @@ const MusicAppSpeed = (() => {
   function install(win, api) {
     const doc = win.document;
     let speed = 1;
+    let keepPitch = true;
     const tries = new WeakMap();
+
+    // WebKit has had both names; setting one it lacks is harmless.
+    const setPitch = (media) => {
+      if (media.preservesPitch !== keepPitch) media.preservesPitch = keepPitch;
+      if ('webkitPreservesPitch' in media && media.webkitPreservesPitch !== keepPitch) media.webkitPreservesPitch = keepPitch;
+    };
 
     const adShowing = () => {
       const player = doc.querySelector('#movie_player, .html5-video-player');
@@ -26,6 +34,7 @@ const MusicAppSpeed = (() => {
 
     const apply = (media) => {
       if (!media || typeof media.playbackRate !== 'number' || adShowing()) return;
+      setPitch(media);
       if (media.playbackRate === speed) return;
       const count = (tries.get(media) || 0) + 1;
       tries.set(media, count);
@@ -34,8 +43,9 @@ const MusicAppSpeed = (() => {
       media.playbackRate = speed;
     };
 
-    api.setSpeed = (value) => {
+    api.setSpeed = (value, pitch) => {
       speed = clean(value);
+      keepPitch = pitch !== false;
       doc.querySelectorAll('video, audio').forEach((media) => {
         tries.delete(media);
         apply(media);

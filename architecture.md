@@ -25,7 +25,7 @@
 │ │ datasaver.js    lowest video quality unless shown         │ │
 │ │ video.js        player Video view: only the video shows   │ │
 │ │ skips.js        seeks past SponsorBlock's non-music parts │ │
-│ │ speed.js        playback speed, set again per song        │ │
+│ │ speed.js        speed and pitch, set again per song       │ │
 │ │ offline.js      copies the audio pieces (Downloads)       │ │
 │ └───────────────────────────────────────────────────────────┘ │
 │ Hidden second WKWebView (same sign-in): downloads, with       │

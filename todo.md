@@ -148,7 +148,11 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   (Replay's). Skipped landscape (no visual check), widgets, AutoMix, social and Listening Age
   (no release years). Checks: All time lists each year and opens one; Milestones shows round
   numbers with their months.
-- **Iteration 46:** next feature batch. **Iteration 48:** clean-up only.
+- **Iteration 46 (built, build 83):** benchmarked against Deezer (Remix Lab's sped-up
+  tracks, Flow Tuner, Quick Access pins), Metrolist (maintenance only) and the OuterTune forks.
+  Built Pitch follows speed (player → Speed; saved songs too). Check: 1.25× with it on sounds
+  higher, 0.75× lower; off keeps the pitch.
+- **Iteration 47:** next feature batch. **Iteration 48:** clean-up only.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

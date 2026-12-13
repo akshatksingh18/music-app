@@ -14,6 +14,7 @@ struct PlayerView: View {
     @AppStorage("playerLyrics") private var showLyrics = false
     /// The Video view, remembered between openings of the player.
     @AppStorage("playerVideo") private var wantsVideo = false
+    @AppStorage(PlaybackSpeed.pitchKey) private var pitchFollows = false
     @State private var carMode = false
     /// Bumped by a like from a double tap, for the haptic and the heart that flashes.
     @State private var likeTaps = 0
@@ -141,6 +142,8 @@ struct PlayerView: View {
                     Picker("Speed", selection: Binding(get: { player.speed }, set: { player.setSpeed($0) })) {
                         ForEach(PlaybackSpeed.choices, id: \.self) { Text(PlaybackSpeed.label($0)).tag($0) }
                     }
+                    Toggle("Pitch follows speed", systemImage: "waveform.path",
+                           isOn: Binding(get: { pitchFollows }, set: { player.setPitchFollows($0) }))
                 }
                 Button("Car mode", systemImage: "car") { carMode = true }
                 Button(music.isPrivate ? "End private session" : "Private session", systemImage: music.isPrivate ? "eye" : "eye.slash") {
