@@ -123,39 +123,37 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   private list's plays miss Recently played; hide Home sections; CSV out and back in; Don't
   suggest a Discover song, then Suggest again.
 - **Iterations 28–33 (built, builds 62–68):** benchmarked against Apple Music Replay,
-  Spotify Wrapped, Metrolist, Marvis and Doppler. Your year's All time view; Songs you skip in
-  Stats; smart playlists (Library → +; in search, Siri and long press). Checks: All time card; skip one song three times and find it in Stats; make "Not played in
+  Spotify Wrapped, Metrolist, Marvis and Doppler. All time, Songs you skip, smart playlists.
+  Checks: All time card; skip one song three times and find it in Stats; make "Not played in
   30 days" from Liked songs, edit its rules, and say "Play <it> in Music App".
 - **Iterations 34–36 (built, builds 69–71):** benchmarked against Apple Music in iOS 27,
-  YouTube Music, Pocket Casts, Qobuz, Spotify and Deezer. Bookmarks (player menu; Library →
-  Bookmarks; a song's menu), smart playlist Duplicate, the Next line's two songs after. Checks: bookmark a chorus and play
-  it from Bookmarks and the song's menu; duplicate a smart playlist; queue three songs and
-  read the Next lines.
+  YouTube Music, Pocket Casts, Qobuz, Spotify and Deezer. Bookmarks, smart playlist
+  Duplicate, the Next line's two songs after. Checks: bookmark a chorus and play it from
+  Bookmarks and the song's menu; duplicate a smart playlist; queue three songs and read the
+  Next lines.
 - **Iterations 37–39 (built, builds 73–75):** benchmarked against Marvis Pro, Doppler,
-  Namida, ArchiveTune, Apple Music wish lists and Spotify's filters. Smart playlist rules Title contains and Downloaded only; full-screen
-  lyrics keep the screen on while playing; QR codes for songs, lists and artists; Share from
-  a moment (player menu, bookmarks). Checks: a smart playlist of
-  downloaded songs with "love" in the title; lyrics stay lit for a whole song; scan a QR code
+  Namida, ArchiveTune, Apple Music wish lists and Spotify's filters. Smart playlist rules
+  Title contains and Downloaded only; full-screen lyrics stay lit; QR codes; Share from a
+  moment. Checks: a smart playlist of downloaded songs with "love" in the title; lyrics stay lit for a whole song; scan a QR code
   with another phone; open a shared bookmark at its time.
 - **Iterations 40–42 (built, builds 76–78):** benchmarked against Amazon Music, Plexamp,
-  Tidal and YouTube Music. Wake-up alarm (Settings, AlarmKit): once or on chosen weekdays; Play
-  opens the app and plays a playlist, shuffled or not. Checks: one set two minutes ahead
+  Tidal and YouTube Music. Wake-up alarm. Checks: one set two minutes ahead
   rings while locked and Play plays; Cancel removes it.
 - **Iterations 43–54 (built, builds 80–91):** benchmarked against Apple Music in iOS 27,
-  Spotify, Deezer, Metrolist, Plexamp,
-  YouTube Music, Pocket Casts, Qobuz and Tidal. Year by year, Milestones, Pitch follows speed,
+  Spotify, Deezer, Metrolist, Plexamp, YouTube Music, Pocket Casts, Qobuz and Tidal. Year by year, Milestones, Pitch follows speed,
   Discover's New picks, the queue's Ends at and Sort, Add songs I like here too, Remove from
   Jump back in. Checks: All time lists each year; 1.25× sounds higher; New picks gives other
   songs; Ends at matches; sort, then Undo; a liked song joins the playlist; Remove, then Undo.
-- **Iterations 55–74 (built, builds 92–111):** benchmarked against Deezer, Amazon Music,
+- **Iterations 55–75 (built, builds 92–112):** benchmarked against Deezer, Amazon Music,
   SoundCloud, Tripod, Castro, Apple Music, Spotify, Pocket Casts, Tidal, Doppler, Symfonium,
   Plexamp and YouTube Music. Don't suggest <artist>, Listen later, song notes, play a folder,
   Like songs you add to playlists, Move to top or bottom, Settings → Library, busiest day,
-  top song month by month, Played from most, artist cards, artwork-tinted pages, artist bio. Checks: a marked artist leaves
-  Discover; Listen later clears once played; Note shares; long press a folder → Shuffle; an
-  added song is liked; Move to top, then Undo; hide Bookmarks; Months shows busiest days;
-  Your year charts its top song; a playlist played from shows in Your stats; share an artist
-  card; an album page is tinted; an artist's bio opens. Clean-ups 66, 69 and 72 (builds 103, 106, 109). **75:** clean-up.
+  top song month by month, Played from most, artist cards, artwork-tinted pages, artist bio.
+  Checks: a marked artist leaves Discover; Listen later clears once played; Note shares; long
+  press a folder → Shuffle; an added song is liked; Move to top, then Undo; hide Bookmarks;
+  Months shows busiest days; Your year charts its top song; a playlist played from shows in
+  Your stats; share an artist card; an album page is tinted; an artist's bio opens. Clean-ups 66, 69, 72 and 75 (builds
+  103, 106, 109, 112). **76:** next feature.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
@@ -181,7 +179,8 @@ Music clients against `features.md`.
   page's own button).
 - Watch remote and home-screen widgets: each extension takes one of the three app slots a free
   Apple ID allows on the phone (a second Apple ID adds none) and Sideloadly may strip Watch apps;
-  a Watch app needs another slot or the paid Developer Program.
+  a Watch app needs another slot or the paid Developer Program. The Watch's Now Playing
+  already works.
 
 ## 7. Hardening
 

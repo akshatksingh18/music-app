@@ -1,4 +1,3 @@
-import CoreImage
 import MusicCore
 import SwiftUI
 import UIKit
@@ -135,18 +134,5 @@ struct LyricsCard: View {
         .padding(24)
         .frame(width: Self.size.width, height: Self.size.height)
         .background(background, in: RoundedRectangle(cornerRadius: 20))
-    }
-}
-
-extension UIImage {
-    /// The image's average colour (0–1 components), from Core Image on the phone.
-    var averageColor: (red: Double, green: Double, blue: Double)? {
-        guard let input = CIImage(image: self),
-              let filter = CIFilter(name: "CIAreaAverage", parameters: [kCIInputImageKey: input, kCIInputExtentKey: CIVector(cgRect: input.extent)]),
-              let output = filter.outputImage else { return nil }
-        var pixel = [UInt8](repeating: 0, count: 4)
-        CIContext(options: [.workingColorSpace: NSNull()]).render(
-            output, toBitmap: &pixel, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1), format: .RGBA8, colorSpace: nil)
-        return (Double(pixel[0]) / 255, Double(pixel[1]) / 255, Double(pixel[2]) / 255)
     }
 }

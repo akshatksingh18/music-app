@@ -47,9 +47,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   playlists stay in step (new songs download; ones removed by hand stay removed). **Smart
   downloads** (Settings → Offline) keep On repeat on the phone. Songs are kept as CAF
   (repackaged WebM/Opus) with artwork and lyrics. **Offline mode** (Settings → Offline, banner
-  to undo) plays only downloads and pauses downloading; offline, downloads play from the
-  phone, lists play only their downloaded songs (others dimmed), and history, stats, Resume
-  and the lock screen follow. Keep songs played to the end (off by default) keeps those.
+  to undo) plays only downloads and pauses downloading; offline, lists play only their
+  downloaded songs (others dimmed), and history, stats, Resume and the lock screen still work. Keep songs played to the end (off by default) keeps those.
   Downloads finds, sorts (recent, title, artist, album, most or recently played), plays and
   shuffles; Storage shows each list's size and free space and removes downloads unplayed in
   90 days; lists show downloaded songs only. A limit (500 MB–10 GB, 2 GB default) removes
@@ -173,32 +172,31 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Plays** are kept 90 days for Recently played, stats, mixes and Resume (History page
   hidden); Settings → Your library exports them as CSV or clears them, the months and skips
   (asks first).
-- **Saved and account lists:** albums and playlists saved in the app, then the account's own;
-  the artists played most and the ones followed.
-- **Your stats:** minutes, plays, streak, artists, a bar per day, the listening clock (plays
-  per hour; busiest weekday over 30 or 90 days), top songs and artists (Show all; top artist's
-  share; long press: top songs), new artists and songs, albums and the five lists played from
-  most (a phone playlist's row plays it) for 7, 30 or 90 days (play, shuffle or save the
-  top 50), **Songs you skip** (left before counting, 3+ times, skip rate;
-  not private sessions), and Your week (minutes against last week, top song and artist, new
-  artists and songs, streak; on Home too). **Months** keep listening past 90 days (plays,
-  minutes, top 50 songs and 20 artists, first song, busiest day; backed up), each with its
-  change and top artist's share, playing it or its top songs. **Your year** adds its months up (minutes,
-  plays, first song, top five songs and artists, biggest month, busiest day, top song month by
-  month), or earlier years or **All
-  time** (Replay's: every month kept, since when; Year by year: each year's minutes, change,
-  top artist and song); it plays or saves its top songs and shares a card, or one per top-five artist (Wrapped's
-  trading cards). **Milestones:**
-  round numbers passed (minutes, an artist's or song's plays) and the month (a song's plays
-  it). **Share receipt** (period, month or year menu): top ten songs with plays, then totals,
-  as text (Wrapped's Listening Receipts).
+- **Saved and account lists:** albums and playlists saved here, then the account's own; the
+  artists played most and followed.
+- **Your stats** (7, 30 or 90 days): minutes, plays, streak, artists, a bar per day, the
+  listening clock (plays per hour; busiest weekday over 30 or 90 days), top songs and artists
+  (Show all; top artist's share; long press: top songs), new artists and songs, albums and the
+  five lists played from most (a phone playlist's row plays it); play, shuffle or save the top
+  50. **Songs you skip:** left before counting, 3+ times, skip rate; not private sessions.
+  **Your week:** minutes against last week, top song and artist, new artists and songs,
+  streak; on Home too. **Months** keep listening past 90 days (plays, minutes, top 50 songs
+  and 20 artists, first song, busiest day; backed up), each with its change and top artist's
+  share, playing it or its top songs. **Your year** adds its months up (minutes, plays, first
+  song, top five songs and artists, biggest month, busiest day, top song month by month), as
+  do earlier years and **All time** (Replay's: every month kept, since when; Year by year:
+  each year's minutes, change, top artist and song). It plays or saves its top songs and
+  shares a card, or one per top-five artist (Wrapped's trading cards). **Milestones:** round
+  numbers passed (minutes, an artist's or song's plays) and the month each was passed.
+  **Share receipt** (period, month or year menu): top ten songs with plays, then totals, as
+  text (Wrapped's Listening Receipts).
 - **Import from Spotify** (Library → +): a data export's `YourLibrary.json` and
   `Playlist…json`; songs are matched on YouTube Music by title and artist into Liked songs and
   a phone playlist each. It runs in the background, shows progress, can stop (keeping finds)
   and lists misses. **Listening history:** `StreamingHistory…json` (or extended
-  `Streaming_History_Audio…json`) files fill
-  Stats → Months and Your year before the app (plays of 30 s+, no podcasts; a second import
-  replaces its months); each month's top ten songs are found on YouTube Music to play.
+  `Streaming_History_Audio…json`) files fill Stats → Months and Your year before the app
+  (plays of 30 s+, no podcasts; a second import replaces its months); each month's top ten
+  songs are found on YouTube Music to play.
   **CSV playlists** (same screen): Exportify's, another app's or this app's Export as CSV
   (Liked songs' sort menu, a playlist's More) each become a playlist named after the file; a
   `video_id` column picks that exact song.
@@ -235,7 +233,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **VoiceOver:** every control has a spoken name (menus, sort, timers, repeat and lyrics state,
   scrubber position); covers and decorative icons are skipped; the mini player opens the player
   (previous and next as actions); the artwork offers Like; unplayable songs say why.
-- Notices for no connection (the page reloads on its return) and "YouTube Music did not load"
+- Notices for no connection (the page reloads once back) and "YouTube Music did not load"
   (Try again).
 - **Settings:** account and sign-in page, ad removal, keep-alive, lock screen, non-music
   skips, Offline, backup, Scrobbling, Home, Library, LRCLIB, Tests and log.
@@ -251,7 +249,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Phase 2, extras Akshat picked:** mixes, Spotify import, LRCLIB lyrics, SponsorBlock
   skips, ListenBrainz scrobbling (each approved; what they send: `CLAUDE.md`), stats, App
   Intents, quick actions, Control Center controls (all built), and an Apple Watch remote (not
-  built: it needs an app slot; the Watch's Now Playing already works).
+  built: `todo.md` section 6).
 - **Phase 3, hardening:** page scripts updated from Akshat's own GitHub without a reinstall,
   checked by a pinned hash (a network request to approve); a scheduled CI check that ads and
   playback still work.
@@ -262,8 +260,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - Downloading in the background or without playing: the web player only streams (Downloads).
 - iCloud sync and push: not open to a free Apple ID.
 - Crossfade: needs two players.
-- Sleep-timer fade and an equalizer: iOS keeps a web page's media volume fixed and gives no
-  audio processing for it.
+- Sleep-timer fade and an equalizer: a web page's media volume is fixed, with no audio
+  processing.
 - A like button on the lock screen: iOS shows it only for some players and not reliably.
-- Playing on another device (Spotify Connect style): the in-app web player has no way to hand
-  its session to another device.
+- Playing on another device (Spotify Connect style): the web player cannot hand its session
+  over.
