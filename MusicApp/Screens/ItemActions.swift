@@ -43,18 +43,25 @@ struct ItemActions: View {
             let queuedByArtist = artist.isEmpty ? 0 : music.upNext.queued.filter {
                 LocalLibrary.mainArtist(of: $0).caseInsensitiveCompare(artist) == .orderedSame
             }.count
-            if queuedByArtist > 0 {
-                Button("Remove \(queuedByArtist) by \(artist) from queue", systemImage: "text.badge.minus") {
-                    music.removeQueued(byArtist: artist)
-                }
-            }
             let queuedFromAlbum = music.upNext.queuedCount(fromAlbumOf: item)
-            if queuedFromAlbum > 1 {
-                Button("Remove \(queuedFromAlbum) from \(item.album.isEmpty ? "its album" : item.album) from queue", systemImage: "square.stack.3d.down.forward") {
-                    music.removeQueued(fromAlbumOf: item)
+            if queuedByArtist > 0 || queuedFromAlbum > 1 {
+                Menu("Remove from queue", systemImage: "text.badge.minus") {
+                    if queuedByArtist > 0 {
+                        Button("\(queuedByArtist) by \(artist)", systemImage: "person") { music.removeQueued(byArtist: artist) }
+                    }
+                    if queuedFromAlbum > 1 {
+                        Button("\(queuedFromAlbum) from \(item.album.isEmpty ? "its album" : item.album)",
+                               systemImage: "square.stack.3d.down.forward") { music.removeQueued(fromAlbumOf: item) }
+                    }
                 }
             }
             Button("Start radio", systemImage: "dot.radiowaves.left.and.right") { music.startRadio(item) }
+            let hidden = library.isHidden(item.videoId)
+            if !hidden, item.videoId != nil, !library.library.isUnsuggested(item.videoId), music.player.canStream {
+                Button("Grow Discover from this", systemImage: "sparkles") {
+                    Task { await music.loadDiscover(fresh: true, from: item) }
+                }
+            }
             let liked = library.isLiked(item.videoId)
             Button(liked ? "Remove from liked songs" : "Like", systemImage: liked ? "heart.slash" : "heart") {
                 library.toggleLike(item)
@@ -74,33 +81,30 @@ struct ItemActions: View {
                     }
                 }
             }
-            let hidden = library.isHidden(item.videoId)
-            Button(hidden ? "Unhide this song" : "Never play this song", systemImage: hidden ? "eye" : "eye.slash") {
-                library.toggleHidden(item)
-                // Hiding the song playing skips it at once.
-                if !hidden, item.videoId == music.player.state.videoId { music.player.control(.next) }
-            }
-            if !hidden {
-                let snoozed = library.library.isSnoozed(item.videoId)
-                Button(snoozed ? "Unsnooze" : "Snooze for 30 days", systemImage: snoozed ? "moon.zzz.fill" : "moon.zzz") {
-                    if snoozed { library.unsnooze(item.videoId) } else { library.snooze(item) }
-                    if !snoozed, item.videoId == music.player.state.videoId { music.player.control(.next) }
+            // Rarely used: hiding, snoozing, suggestions and private plays, one submenu deep.
+            Menu("Hide or snooze", systemImage: "hand.raised") {
+                Button(hidden ? "Unhide this song" : "Never play this song", systemImage: hidden ? "eye" : "eye.slash") {
+                    library.toggleHidden(item)
+                    // Hiding the song playing skips it at once.
+                    if !hidden, item.videoId == music.player.state.videoId { music.player.control(.next) }
                 }
-            }
-            if !hidden, item.videoId != nil {
-                let unsuggested = library.library.isUnsuggested(item.videoId)
-                Button(unsuggested ? "Suggest this song again" : "Don't suggest this song",
-                       systemImage: unsuggested ? "hand.thumbsup" : "hand.thumbsdown") { music.toggleDontSuggest(item) }
-                let kept = library.library.isPrivateSong(item.videoId)
-                Button(kept ? "Count its plays again" : "Keep its plays private",
-                       systemImage: kept ? "eye" : "eye.slash.circle") { library.togglePrivateSong(item) }
-                if !unsuggested, music.player.canStream {
-                    Button("Grow Discover from this", systemImage: "sparkles") {
-                        Task { await music.loadDiscover(fresh: true, from: item) }
+                if !hidden {
+                    let snoozed = library.library.isSnoozed(item.videoId)
+                    Button(snoozed ? "Unsnooze" : "Snooze for 30 days", systemImage: snoozed ? "moon.zzz.fill" : "moon.zzz") {
+                        if snoozed { library.unsnooze(item.videoId) } else { library.snooze(item) }
+                        if !snoozed, item.videoId == music.player.state.videoId { music.player.control(.next) }
                     }
                 }
+                if !hidden, item.videoId != nil {
+                    let unsuggested = library.library.isUnsuggested(item.videoId)
+                    Button(unsuggested ? "Suggest this song again" : "Don't suggest this song",
+                           systemImage: unsuggested ? "hand.thumbsup" : "hand.thumbsdown") { music.toggleDontSuggest(item) }
+                    let kept = library.library.isPrivateSong(item.videoId)
+                    Button(kept ? "Count its plays again" : "Keep its plays private",
+                           systemImage: kept ? "eye" : "eye.slash.circle") { library.togglePrivateSong(item) }
+                }
+                hideArtistButton
             }
-            hideArtistButton
             if let videoId = item.videoId {
                 if music.player.downloads.contains(videoId) {
                     Button("Remove download", systemImage: "arrow.down.circle.dotted", role: .destructive) {

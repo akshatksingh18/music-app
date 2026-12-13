@@ -52,18 +52,18 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   recently played songs first; Remove download (song menu) or all (Settings).
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
   (reorder, remove, clear with Undo, Sort: shuffle, title, artist, Albums together, length or
-  reverse; Edit picks several to play next or remove; a song's menu removes its artist's or
-  album's, Doppler's grouping), then the rest of the phone list or YouTube Music's queue (tap
-  to jump), with lengths and Ends at (a list's finish time); Save as playlist; **Set this
-  queue aside** (Musicolet's two queues: switch back later, Undo). **Tune this radio**
-  (YouTube Music's chips: Popular, Discover, Deep cuts, moods, genres) refills a radio after
-  the song, which carries on in place (not a second play). Queued songs and the phone list
-  playing survive closing the app (Resume carries on).
+  reverse; Edit picks several to play next or remove; a song's menu → Remove from queue takes
+  its artist's or album's, Doppler's grouping), then the rest of the phone list or YouTube
+  Music's queue (tap to jump), with lengths and Ends at (a list's finish time); Save as
+  playlist; **Set this queue aside** (Musicolet's two queues: switch back later, Undo). **Tune
+  this radio** (YouTube Music's chips: Popular, Discover, Deep cuts, moods, genres) refills a
+  radio after the song, which carries on in place (not a second play). Queued songs and the
+  phone list playing survive closing the app (Resume carries on).
 - **Every song's menu:** its plays and when last (90 days), play, play next, add to queue,
   start radio, like, add to playlist (New playlist; checkmarks on ones that have it, tap to
-  take it out), go to album or artist, share a link or QR code, Never play, Snooze, Don't
-  suggest, Keep its plays private and Don't play its artist. Swipe right on a playlist or
-  queue song: Play next or Add to queue.
+  take it out), go to album or artist, share a link or QR code; Hide or snooze holds Never
+  play, Snooze, Don't suggest, Keep its plays private and Don't play its artist. Swipe right
+  on a playlist or queue song: Play next or Add to queue.
 - **Never play this song / Don't play an artist** (song or artist menu): skipped whenever it
   starts (radio, queue, mixes), left out of phone lists, history and playlist suggestions; a
   direct tap still plays it once. An artist matches by page or by name among a song's artists.
