@@ -37,9 +37,10 @@ public struct PageRecovery: Equatable, Sendable {
         return true
     }
 
-    /// A reload asked for (Try again, the connection back, a failed load tried again): the
-    /// crash count starts over.
+    /// Try again pressed, or the connection came back: both counts start over (a failed load
+    /// tried again by itself keeps them).
     public mutating func triedAgain() {
+        failedLoads = 0
         recentCrashes = []
     }
 }

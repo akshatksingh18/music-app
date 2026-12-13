@@ -153,14 +153,13 @@ Staging) at each clean-up.
   queue aside, queue others, switch back; skip midway, Undo, it carries on there and is not in
   Songs you skip; a private song played 30 s+ misses Recently played; queue two albums, Albums
   together, remove one. Clean-ups every third from 66 to 99 (builds 103–136), the last staged.
-- **Hardening from 100 (builds 137–153):** a damaged library file is kept aside, never saved
-  over; every kept list (library, downloads, saves, up-next, queues, scrobbles, long-song
-  places, downloaded lists) drops a damaged entry alone; files no download or save owns are
+- **Hardening from 100 (builds 137–154):** a damaged library file is kept aside, never saved
+  over; every kept list drops a damaged entry alone; files no download or save owns are
   removed; the library saves off the main thread; the three files near 500 lines are split;
   the catalogue skips rows nothing can open; a failed page load retries by itself; a crashing
-  page reloads three times in five minutes at most; song menus keep hiding and queue removals
-  one submenu deep. Lists stay capped except Akshat's own; no file is past 450 lines. No phone
-  checks. **117:** clean-up.
+  page reloads three times in five minutes at most; song menus nest hiding and queue removals.
+  Lists stay capped except Akshat's own; no file is past 450 lines. No phone checks. **118:**
+  hardening (download page failures); 119 hardening (missing artwork); 120 clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
@@ -169,8 +168,7 @@ Staging) at each clean-up.
 From a review of Spotify, Apple Music, YouTube Music and the open-source YouTube
 Music clients against `features.md`.
 
-- **No approval needed** (on the phone, or YouTube Music requests the app already makes):
-  None ranked; the next feature batch researches new ones.
+- **No approval needed:** none ranked while the loop hardens.
 - **Needs Akshat's approval** (a new network request or dependency): Last.fm scrobbling
   (an API key and secret in the app); the phase 3 items in section 7.
 - **Checked and not possible here:** crossfade or AutoMix (one page player), loudness
@@ -195,3 +193,8 @@ In order; the first two need Akshat's approval (a new network request or CI serv
 
 - Remote page-script updates from Akshat's GitHub with a pinned hash (approve the request).
 - Scheduled CI check that ads stay removed and playback starts.
+- A download page that fails to load or is closed by iOS waits and tries again without
+  counting against the song; now each page failure uses one of its two tries, so a short
+  outage can fail a whole album.
+- A downloaded song whose artwork copy failed fetches it again on launch when online; now it
+  stays without artwork.

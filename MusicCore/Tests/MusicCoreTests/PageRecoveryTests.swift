@@ -11,6 +11,12 @@ final class PageRecoveryTests: XCTestCase {
         XCTAssertNil(recovery.loadFailed(online: true))
         recovery.loaded()
         XCTAssertEqual(recovery.loadFailed(online: true), 5)
+        // Try again after the retries ran out gives the next failure its retries back.
+        _ = recovery.loadFailed(online: true)
+        _ = recovery.loadFailed(online: true)
+        XCTAssertNil(recovery.loadFailed(online: true))
+        recovery.triedAgain()
+        XCTAssertEqual(recovery.loadFailed(online: true), 5)
     }
 
     func testAnOfflineFailureWaitsForTheConnection() {

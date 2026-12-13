@@ -237,7 +237,7 @@ final class PlayerController {
         retryTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(wait))
             guard !Task.isCancelled, let self, self.loadError != nil, self.isOnline else { return }
-            self.reload()
+            self.reload(byItself: true)
         }
     }
 
@@ -247,10 +247,15 @@ final class PlayerController {
         loadError = message
     }
 
-    func reload() {
+    /// Reloads the page. Try again and a returning connection start `PageRecovery`'s counts
+    /// over; its own retries keep them, so they still stop.
+    func reload(byItself: Bool = false) {
         isLoading = true
         loadError = nil
-        pageRecovery.triedAgain()
+        if !byItself {
+            retryTask?.cancel()
+            pageRecovery.triedAgain()
+        }
         // A page that never loaded has nothing to reload: load the home page instead.
         if webView.url == nil {
             webView.load(URLRequest(url: Self.homeURL))
