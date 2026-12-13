@@ -22,9 +22,9 @@ final class Scrobbler {
     }
     /// The ListenBrainz account the token belongs to (shown in Settings only).
     private(set) var userName = UserDefaults.standard.string(forKey: Scrobbler.userKey)
-    private(set) var queue = Scrobbler.loadQueue() ?? ScrobbleQueue()
-    /// Settings launch could not read (an early launch can read none): read again in front.
-    @ObservationIgnored private var queueUnread = Scrobbler.loadQueue() == nil
+    private(set) var queue: ScrobbleQueue
+    /// The queue launch could not read (an early launch can read no settings): read again in front.
+    @ObservationIgnored private var queueUnread: Bool
     /// The last problem, for Settings.
     private(set) var problem: String?
     private(set) var isSending = false
@@ -148,6 +148,12 @@ final class Scrobbler {
         request.setValue(ListenBrainz.authorization(token: token), forHTTPHeaderField: "Authorization")
         let (_, response) = try await session.data(for: request)
         return (response as? HTTPURLResponse)?.statusCode ?? 0
+    }
+
+    init() {
+        let saved = Self.loadQueue()
+        queue = saved ?? ScrobbleQueue()
+        queueUnread = saved == nil
     }
 
     private static func loadQueue() -> ScrobbleQueue? {

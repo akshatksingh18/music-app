@@ -101,8 +101,8 @@
   as shelves, cached per song), radio tunings (`RadioTuning`; `retune` replays the song on the
   chip's list and seeks back), and suggestions (`music/get_search_suggestions`, the fourth
   endpoint `api.js` allows). Each new song's `next` response gives its menu, lyrics, Related
-  and links. Stats and Made for you are computed from history (`ListeningStats`, `Mixes`);
-  each tab keeps a navigation path in `AppScreens`, so any menu can open a page.
+  and links. Stats and mixes come from history (`ListeningStats`, `Mixes`); `AppScreens` keeps
+  each tab's path.
 - **SponsorBlock** (approved): `+Skips` asks `sponsor.ajay.app` by the video ID's SHA-256
   4-character prefix (no cookies); `skips.js` skips its `music_offtopic` parts.
 - **ListenBrainz** (approved): `Scrobbler` queues listens passing `ScrobbleRule`
@@ -208,18 +208,16 @@
   the limit (not liked first, least recently played first, never the song playing). On launch
   an entry without its file drops and a file no entry owns goes (`strayFiles`), but never when
   the list was not read or over three songs' audio would go. A list unread at launch (settings
-  locked) is read again in front (`recovered`), never saved over before; so are the kept
-  lists, the download queue and ListenBrainz's queue and account
-  (`AppModel.readWhatLaunchCouldNot`), and `DownloadTakes/` keeps its files.
+  locked) is read again in front and never saved over before; so are the kept lists, download
+  queue and ListenBrainz (`AppModel.readWhatLaunchCouldNot`, `recovered`).
 - **Saved playback:** `SavedPlayer` plays one file with `AVPlayer` and reports a
   `PlaybackState` (the address names the song), so every screen and the lock screen work
   unchanged (`PlayerController+Saved.swift`). While active, the page is paused with its own
   pause command, keep-alive and watchdog stand down, and every command goes to it; a page
   report of playing more than 4 s in hands back to the page. `MusicService.start` plays the
   file when Downloads is the list playing or songs cannot stream (offline, or the page did not
-  load), else the page. A saved song's end, Next or a file that will not play asks
-  `MusicService` for the next (offline, the next downloaded one); five failures in a row stop
-  instead (`FailedPlays`).
+  load), else the page. A saved song's end, Next or a file that will not play asks for the
+  next; five failures in a row stop (`FailedPlays`).
 - **Controls:** the `MusicControls` WidgetKit extension offers four `ControlWidget` buttons.
   Their `AudioPlaybackIntent`s (`Shared/RemoteIntents.swift`) are compiled into both targets,
   so iOS runs them in the app's process; the extension's copy is built with `MUSIC_CONTROLS`

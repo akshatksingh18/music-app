@@ -54,12 +54,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
   (reorder, remove, clear with Undo, Sort: shuffle, title, artist, Albums together, length or
   reverse; Edit picks several to play next or remove; a song's menu → Remove from queue takes
-  its artist's or album's, Doppler's grouping), then the rest of the phone list or YouTube
-  Music's queue (tap to jump), with lengths and Ends at (a list's finish time); Save as
-  playlist; **Set this queue aside** (Musicolet's two queues: switch back later, Undo). **Tune
-  this radio** (YouTube Music's chips: Popular, Discover, Deep cuts, moods, genres) refills a
-  radio after the song, which carries on in place (not a second play). Queued songs and the
-  phone list playing survive closing the app (Resume carries on).
+  its artist's or album's), then the rest of the phone list or YouTube Music's queue (tap to
+  jump), with lengths and Ends at (a list's finish time); Save as playlist; **Set this queue
+  aside** (switch back later, Undo). **Tune this radio** (Popular, Discover, Deep cuts, moods,
+  genres) refills a radio after the song, which carries on in place (not a second play).
+  Queued songs and the phone list playing survive closing the app (Resume carries on).
 - **Every song's menu:** its plays and when last (90 days), play, play next, add to queue,
   start radio, like, add to playlist (New playlist; checkmarks on ones that have it, tap to
   take it out), go to album or artist, share a link or QR code; Hide or snooze holds Never
@@ -148,10 +147,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   top, Edit to pick songs (play next, queue, move to top or bottom, add to another playlist,
   remove; Undo), length, find, sort (title, artist, most or recently played, your order), song
   notes (swipe right → Note; shown under it, shared), Combine with another, Suggested songs
-  (radios of its three newest songs, none in it or hidden; + adds, Refresh). More → Add songs
-  I like here too (liked songs join it, not imports; unliking leaves them), Share song list,
-  Remove duplicates (same song, or title and main artist; Undo). Settings → Like songs you add
-  to playlists (off at first; not Save as playlist).
+  (from its three newest; + adds, Refresh). More → Add songs I like here too (liked songs join
+  it, not imports; unliking leaves them), Share song list, Remove duplicates (same song, or
+  title and main artist; Undo). Settings → Like songs you add to playlists (off at first; not
+  Save as playlist).
 - **Smart playlists** (Library → +): liked, played or both with playlists, by artist, title
   words, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept
   current. Edit, Duplicate, Save as playlist, Delete; long press plays; in search, Siri,
