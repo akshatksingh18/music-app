@@ -19,9 +19,9 @@ check gets a fix build before anything new.
 - The log shows "Data saver: video set to the lowest quality" (or that the player has none).
 - Quick app switch: with music playing, open the app switcher or another app for a second and
   come back; the music never stops (or "Music stopped as the app left; playing again" shows).
-- Video: on a song with a music video, the player's Video button plays the video in place of the
-  artwork in sync with the sound, sharper than before; off, closing the player or leaving the app
-  goes back to artwork and lowest quality, and the music never pauses on any of these.
+- Video: on a song with a music video, the Video button plays the video in place of the artwork
+  in sync with the sound; off, closing the player or leaving the app goes back to artwork and
+  lowest quality, and the music never pauses on any of these.
 - See all on a Home shelf, a mood's shelf and an artist's Albums opens the full list (a grid of
   cards, or songs with Play all); a song shelf with more than four songs shows them all.
 - VoiceOver: the mini player reads the song and opens the player, with next and previous as
@@ -41,8 +41,8 @@ check gets a fix build before anything new.
 - **Playing:** Home and Search load; a tapped song plays with its radio; Play next / Add to
   queue play in order (also from the lock screen's next); in a phone playlist Previous goes back
   a song, Shuffle reshuffles the rest and Repeat all starts again; a song skipped within 30 s
-  stays out of Recently played; closing mid-song and tapping play on the mini player resumes there; the
-  mini player swipes both ways; sleep timer (try End of this song); car mode; double tap likes.
+  stays out of Recently played; closing mid-song, then play on the mini player resumes there;
+  the mini player swipes both ways; sleep timer (try End of this song); car mode; double tap likes.
 - **Pages and menus:** an album, a playlist and an artist page open and play; Go to album /
   artist from a menu and the player; Save to Library on an album shows it in Library → Albums;
   Follow two artists and see their new releases on Home (pull to refresh); Never play this song
@@ -52,9 +52,9 @@ check gets a fix build before anything new.
   playlist and deleting a playlist puts it back in place; Share lyrics makes a card of the lines
   picked (try a bright and a dark cover) and shares it to Photos or Messages; Keep On repeat
   downloaded (Settings → Offline) downloads the On repeat songs on Wi-Fi, and a song played a
-  second time this month downloads too; with AirPods playing, put them in the case (it
-  pauses) and take them out within 10 minutes (it plays again), also with the phone locked; play a phone playlist, queue a song, swipe the app away,
-  reopen and tap Resume: the song carries on, the queued song comes next, then the playlist;
+  second time this month downloads too; AirPods in the case pause and out within 10 minutes
+  play again, also locked; play a phone playlist, queue a song, swipe the app away, reopen and
+  tap Resume: the song carries on, the queued song comes next, then the playlist;
   sleep timer After 3 songs pauses at the end of the third, End of <list> at the list's last
   song; a song's menu starts with its play count; Downloads → Storage lists space per list and
   removes downloads not played in 90 days; "Play my downloads in Music App" in airplane mode;
@@ -67,8 +67,8 @@ check gets a fix build before anything new.
   play a playlist in order, stop part way, reopen it: Continue: <song>; sort Library's
   playlists; an artist's liked songs Download; Stats → Months (after a month changes); a
   playlist's Choose cover photo; Edit in a playlist, pick three songs, Add to queue and Remove
-  (Undo); the player's Next line; Shuffle on a big playlist never plays one artist twice in a row; Stats → Your 2026 (Play top songs,
-  Save, Share card); Liked songs → Not played yet lists songs never played in the app;
+  (Undo); the player's Next line; Shuffle on a big playlist never plays one artist twice in a
+  row; Stats → Your 2026 (Play top songs, Save, Share card); Liked songs → Not played yet lists songs never played in the app;
   lyrics Pronunciation on a Hindi or Punjabi song reads naturally, and Translation asks to
   download a language once, then shows each line in English; import Spotify's StreamingHistory
   files: Stats → Months and Your 2025 fill in, and a month's Play top songs plays; Smart
@@ -86,8 +86,8 @@ check gets a fix build before anything new.
   artist (cards at the top); sort saved albums; in the queue, Edit, pick two and Play next;
   search and sort liked songs; pin, duplicate, sort and search a playlist; Suggested
   songs + adds one; swipe right on a playlist song (Play next); a private session keeps songs
-  out of Recently played; Settings → Your library → Clear listening history; Stats shows Your week and the listening clock; Save as
-  playlist from the queue; import a Spotify export (or one playlist file) and check the
+  out of Recently played; Settings → Your library → Clear listening history; Stats shows Your
+  week and the listening clock; Save as playlist from the queue; import a Spotify export (or one playlist file) and check the
   not-found list.
 - **Siri and backup:** "Play my liked songs in Music App" (also with the app closed); Shortcuts
   lists Music App's actions and Play playlist lists the phone playlists; icon quick actions
@@ -134,28 +134,29 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
 - **Iterations 37–39 (built, builds 73–75):** benchmarked against Marvis Pro, Doppler,
   Namida, ArchiveTune, Apple Music wish lists and Spotify's filters. Smart playlist rules
   Title contains and Downloaded only; full-screen lyrics stay lit; QR codes; Share from a
-  moment. Checks: a smart playlist of downloaded songs with "love" in the title; lyrics stay lit for a whole song; scan a QR code
-  with another phone; open a shared bookmark at its time.
+  moment. Checks: a smart playlist of downloaded songs with "love" in the title; lyrics stay
+  lit for a whole song; scan a QR code with another phone; open a shared bookmark at its time.
 - **Iterations 40–42 (built, builds 76–78):** benchmarked against Amazon Music, Plexamp,
-  Tidal and YouTube Music. Wake-up alarm. Checks: one set two minutes ahead
-  rings while locked and Play plays; Cancel removes it.
+  Tidal and YouTube Music. Wake-up alarm. Checks: one set two minutes ahead rings while locked
+  and Play plays; Cancel removes it.
 - **Iterations 43–54 (built, builds 80–91):** benchmarked against Apple Music in iOS 27,
-  Spotify, Deezer, Metrolist, Plexamp, YouTube Music, Pocket Casts, Qobuz and Tidal. Year by year, Milestones, Pitch follows speed,
-  Discover's New picks, the queue's Ends at and Sort, Add songs I like here too, Remove from
+  Spotify, Deezer, Metrolist, Plexamp, YouTube Music, Pocket Casts, Qobuz and Tidal. Year by
+  year, Milestones, Pitch follows speed, Discover's New picks, the queue's Ends at and Sort, Add songs I like here too, Remove from
   Jump back in. Checks: All time lists each year; 1.25× sounds higher; New picks gives other
   songs; Ends at matches; sort, then Undo; a liked song joins the playlist; Remove, then Undo.
-- **Iterations 55–83 (built, builds 92–120):** benchmarked against Deezer, Amazon Music,
+- **Iterations 55–84 (built, builds 92–121):** benchmarked against Deezer, Amazon Music,
   SoundCloud, Tripod, Castro, Apple Music, Spotify, Pocket Casts, Tidal, Doppler, Symfonium,
-  Plexamp and YouTube Music. Don't suggest <artist>, Listen later, song notes, play a folder,
-  Like songs you add to playlists, Move to top or bottom, Settings → Library, busiest day,
-  top song month by month, Played from most, artist cards, artwork-tinted pages, artist bio,
-  Recently deleted, 20 pins with Edit pins, listening quiz, Related, radio tuning, Home order. Checks: a marked artist
-  leaves Discover; Listen later clears once played; Note shares; long press a folder →
-  Shuffle; an added song is liked; Move to top, then Undo; hide Bookmarks; Months shows
-  busiest days; Your year charts its top song; a playlist played from shows in Your stats;
-  share an artist card; an album page is tinted; an artist's bio opens; delete a playlist,
-  then Restore; reorder pins; take the quiz; open Related; tune a radio to Deep cuts; move Made for you to Home's top. Clean-ups 66–81 every third
-  (builds 103–118), the last staged. **84:** clean-up, staged.
+  Plexamp, Qobuz and YouTube Music. Don't suggest <artist>, Listen later, song notes, play a
+  folder, Like songs you add to playlists, Move to top or bottom, Settings → Library, busiest
+  day, top song month by month, Played from most, artist cards, artwork-tinted pages, artist
+  bio, Recently deleted, 20 pins with Edit pins, listening quiz, Related, radio tuning, Home
+  order. Checks: a marked artist leaves Discover; Listen later clears once played; Note
+  shares; long press a folder → Shuffle; an added song is liked; Move to top, then Undo; hide
+  Bookmarks; Months shows busiest days; Your year charts its top song; a playlist played from
+  shows in Your stats; share an artist card; an album page is tinted; an artist's bio opens;
+  delete a playlist, then Restore; reorder pins; take the quiz; open Related; tune a radio to
+  Deep cuts; move Made for you to Home's top. Clean-ups every third from 66 to 84 (builds
+  103–121), the last staged. **85–86:** features; 87 clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
