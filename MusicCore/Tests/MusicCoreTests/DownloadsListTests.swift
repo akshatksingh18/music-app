@@ -2,7 +2,8 @@ import Foundation
 import MusicCore
 import XCTest
 
-/// The downloads list drops a damaged song alone, and files no song owns are found.
+/// The downloads list drops a damaged song alone, files no song owns are found, and so are
+/// songs whose artwork copy is missing.
 final class DownloadsListTests: XCTestCase {
     private func song(_ id: String) -> SavedSong {
         SavedSong(videoId: id, title: id, artist: "Amy", duration: 200, bytes: 1_000,
@@ -28,5 +29,20 @@ final class DownloadsListTests: XCTestCase {
         let names = ["a.caf", "a.jpg", "a.lyrics.json", "b.caf", "c.caf", "c.jpg", "d.lyrics.json", ".hidden"]
         XCTAssertEqual(library.strayFiles(names), ["c.caf", "c.jpg", "d.lyrics.json"])
         XCTAssertEqual(OfflineLibrary().strayFiles(["x.caf"]), ["x.caf"])
+    }
+
+    func testMissingArtworkIsFetchedOnlyWhenItsAddressIsKnown() {
+        func song(_ id: String, art: String?) -> SavedSong {
+            SavedSong(videoId: id, title: id, artist: "Amy", artworkURL: art.flatMap(URL.init(string:)), duration: 200,
+                      bytes: 1_000, fileName: "\(id).caf", savedAt: Date(timeIntervalSince1970: 1_000))
+        }
+        let library = OfflineLibrary(songs: [
+            song("a", art: "https://lh3.googleusercontent.com/a"), // copy present
+            song("b", art: "https://lh3.googleusercontent.com/b"), // copy missing
+            song("c", art: nil),                                    // no address
+            song("d", art: "http://example.com/d"),                 // not https
+        ])
+        XCTAssertEqual(library.missingArtwork(["a.caf", "a.jpg", "b.caf", "c.caf", "d.caf"]).map(\.videoId), ["b"])
+        XCTAssertEqual(library.missingArtwork(["a.jpg", "b.jpg"]), [])
     }
 }

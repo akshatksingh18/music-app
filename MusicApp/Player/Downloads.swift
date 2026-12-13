@@ -20,6 +20,7 @@ final class Downloads {
     /// The song playing, never deleted to make room.
     @ObservationIgnored var playingId: () -> String? = { nil }
     @ObservationIgnored var log: ((String) -> Void)?
+    @ObservationIgnored private var fetchingArtwork = false
 
     private static let key = "downloads"
     private static let limitKey = "downloadsLimitMB"
@@ -103,12 +104,36 @@ final class Downloads {
 
     /// Fetches the artwork the page named (an approved request) into the downloads folder.
     private func copyArtwork(_ url: URL, for videoId: String) {
-        guard url.scheme == "https" else { return }
-        let target = Self.folder.appendingPathComponent("\(videoId).jpg")
+        Task { await Self.fetchArtwork(url, for: videoId) }
+    }
+
+    @discardableResult
+    private static func fetchArtwork(_ url: URL, for videoId: String) async -> Bool {
+        guard url.scheme == "https" else { return false }
+        let target = folder.appendingPathComponent("\(videoId).jpg")
+        guard let (data, response) = try? await URLSession.shared.data(from: url),
+              (response as? HTTPURLResponse)?.statusCode == 200, !data.isEmpty else { return false }
+        return (try? data.write(to: target, options: .atomic)) != nil
+    }
+
+    /// Online at launch or back online: fetches, one at a time, the artwork copies that failed
+    /// (`OfflineLibrary.missingArtwork`), so downloads show their artwork offline.
+    func fetchMissingArtwork() {
+        guard !fetchingArtwork else { return }
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: Self.folder.path)) ?? []
+        let missing = library.missingArtwork(names)
+        guard !missing.isEmpty else { return }
+        fetchingArtwork = true
         Task {
-            guard let (data, response) = try? await URLSession.shared.data(from: url),
-                  (response as? HTTPURLResponse)?.statusCode == 200, !data.isEmpty else { return }
-            try? data.write(to: target, options: .atomic)
+            var fetched = 0
+            for song in missing {
+                guard let url = song.artworkURL, library.contains(song.videoId) else { continue }
+                // The first failure means no connection or a blocked host: try again next time.
+                guard await Self.fetchArtwork(url, for: song.videoId) else { break }
+                fetched += 1
+            }
+            fetchingArtwork = false
+            if fetched > 0 { log?("Downloads: fetched \(fetched) missing artwork cop\(fetched == 1 ? "y" : "ies")") }
         }
     }
 

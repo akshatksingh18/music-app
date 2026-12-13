@@ -204,12 +204,12 @@
   front, or Picture in Picture (WebKit presentation mode, reported as an event) floats it.
 - **Downloads:** a whole song whose CAF plays and is about as long as the song goes from
   `OfflineTest` to `Downloads` (file moved to Application Support `Downloads/`, not backed up,
-  with a copy of the artwork the page named; WebM copy deleted). Songs already downloaded are
-  not copied again. `OfflineLibrary` (MusicCore) keeps the list, read entry by entry;
-  downloads asked for stay until removed, and only songs kept from playing count toward the
-  limit (not liked first, least recently played first, never the song playing). On launch an
-  entry without its file drops and a file no entry owns goes (`strayFiles`), unless the list
-  was unreadable.
+  with a copy of the artwork the page named, fetched again at launch or back online if it
+  failed, `missingArtwork`; WebM copy deleted). Songs already downloaded are not copied again.
+  `OfflineLibrary` (MusicCore) keeps the list, read entry by entry; downloads asked for stay
+  until removed, and only songs kept from playing count toward the limit (not liked first,
+  least recently played first, never the song playing). On launch an entry without its file
+  drops and a file no entry owns goes (`strayFiles`), unless the list was unreadable.
 - **Saved playback:** `SavedPlayer` plays one file with `AVPlayer` and reports a
   `PlaybackState` (the address names the song), so screens, history, stats, Resume and the
   lock screen work unchanged (`PlayerController+Saved.swift`). While active, the page is

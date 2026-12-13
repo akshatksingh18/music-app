@@ -179,6 +179,7 @@ final class PlayerController {
         isOnline = online
         record(online ? "Back online" : "Offline")
         downloader.conditionsChanged()
+        if online { downloads.fetchMissingArtwork() }
         if online, loadError != nil {
             record("Reloading the page after the connection came back")
             reload()
@@ -196,6 +197,7 @@ final class PlayerController {
         webView.load(URLRequest(url: Self.homeURL))
         startedUp = true
         downloader.conditionsChanged()
+        if isOnline { downloads.fetchMissingArtwork() }
         timer = Timer.scheduledTimer(withTimeInterval: Self.tickInterval, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }

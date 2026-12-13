@@ -72,6 +72,13 @@ public struct OfflineLibrary: Codable, Equatable, Sendable {
         return names.filter { !$0.hasPrefix(".") && !owned.contains($0) }
     }
 
+    /// Songs whose artwork copy is not among the folder's `names` but whose page artwork is known
+    /// (https), newest first: their copy failed and is fetched again.
+    public func missingArtwork(_ names: [String]) -> [SavedSong] {
+        let present = Set(names)
+        return songs.filter { $0.artworkURL?.scheme == "https" && !present.contains("\($0.videoId).jpg") }
+    }
+
     public var totalBytes: Int { songs.reduce(0) { $0 + $1.bytes } }
 
     public func song(_ videoId: String?) -> SavedSong? {
