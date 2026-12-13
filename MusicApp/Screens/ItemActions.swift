@@ -76,6 +76,11 @@ struct ItemActions: View {
                     if !snoozed, item.videoId == music.player.state.videoId { music.player.control(.next) }
                 }
             }
+            if !hidden, item.videoId != nil {
+                let unsuggested = library.library.isUnsuggested(item.videoId)
+                Button(unsuggested ? "Suggest this song again" : "Don't suggest this song",
+                       systemImage: unsuggested ? "hand.thumbsup" : "hand.thumbsdown") { music.dontSuggest(item) }
+            }
             hideArtistButton
             if let videoId = item.videoId {
                 if music.player.downloads.contains(videoId) {

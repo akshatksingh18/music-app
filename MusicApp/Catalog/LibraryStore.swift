@@ -216,6 +216,15 @@ final class LibraryStore {
         save()
     }
 
+    /// Don't suggest: marks or unmarks a song (it still plays when chosen), with Undo on marking.
+    func toggleUnsuggested(_ item: MediaItem) {
+        let marked = library.toggleUnsuggested(item)
+        save()
+        if marked {
+            notify("Won't suggest \(item.title)") { [weak self] in self?.toggleUnsuggested(item) }
+        }
+    }
+
     /// Skips a song for 30 days; notes when it plays again.
     func snooze(_ item: MediaItem) {
         guard let until = library.snooze(item, now: Date()), let videoId = item.videoId else { return }

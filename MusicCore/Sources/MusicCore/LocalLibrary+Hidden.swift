@@ -20,6 +20,32 @@ extension LocalLibrary {
         return true
     }
 
+    public static let unsuggestedLimit = 500
+
+    public func isUnsuggested(_ videoId: String?) -> Bool {
+        guard let videoId else { return false }
+        return unsuggested.contains { $0.videoId == videoId }
+    }
+
+    /// Don't suggest: marks or unmarks a song (the oldest of over 500 go); returns whether it is
+    /// now marked. Suggestions (Discover, Suggested songs, Smart shuffle) leave marked songs out.
+    @discardableResult
+    public mutating func toggleUnsuggested(_ item: MediaItem) -> Bool {
+        guard let videoId = item.videoId else { return false }
+        if let index = unsuggested.firstIndex(where: { $0.videoId == videoId }) {
+            unsuggested.remove(at: index)
+            return false
+        }
+        unsuggested.insert(item, at: 0)
+        if unsuggested.count > Self.unsuggestedLimit { unsuggested.removeLast(unsuggested.count - Self.unsuggestedLimit) }
+        return true
+    }
+
+    /// Songs suggestions must leave out: hidden or marked Don't suggest.
+    public var unsuggestableIds: Set<String> {
+        Set(hidden.compactMap(\.videoId)).union(unsuggested.compactMap(\.videoId))
+    }
+
     /// Never to play: the song is hidden or snoozed, or one of its artists is hidden.
     public func isBlocked(_ item: MediaItem) -> Bool {
         isHidden(item.videoId) || isSnoozed(item.videoId) || hiddenArtist(of: item) != nil

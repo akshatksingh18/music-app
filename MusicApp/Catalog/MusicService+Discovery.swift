@@ -27,8 +27,16 @@ extension MusicService {
             }
         }
         if radios.isEmpty, let lastError { throw lastError }
-        let exclude = excluding.union(library.library.hidden.compactMap(\.videoId))
+        let exclude = excluding.union(library.library.unsuggestableIds)
         return PlaylistSuggestions.pick(from: radios.map(library.library.playable), excluding: exclude, limit: limit)
+    }
+
+    /// Don't suggest: marks a song and takes it out of this week's Discover at once.
+    func dontSuggest(_ item: MediaItem) {
+        library.toggleUnsuggested(item)
+        if library.library.isUnsuggested(item.videoId) {
+            discover?.items.removeAll { $0.videoId == item.videoId }
+        }
     }
 
     /// Makes this week's Discover mix once (three radio requests): new songs only, none heard

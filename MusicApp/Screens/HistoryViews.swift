@@ -74,6 +74,7 @@ struct HiddenSongsView: View {
         let hidden = library.library.hidden
         let artists = library.library.hiddenArtists
         let snoozed = library.library.snoozed.filter { $0.until > Date() }
+        let unsuggested = library.library.unsuggested
         List {
             if !snoozed.isEmpty {
                 Section("Snoozed") {
@@ -128,13 +129,36 @@ struct HiddenSongsView: View {
                     }
                 }
             } header: {
-                if !hidden.isEmpty, !artists.isEmpty || !snoozed.isEmpty { Text("Songs") }
+                if !hidden.isEmpty, !artists.isEmpty || !snoozed.isEmpty || !unsuggested.isEmpty { Text("Songs") }
+            }
+            if !unsuggested.isEmpty {
+                Section {
+                    ForEach(unsuggested) { item in
+                        HStack(spacing: 12) {
+                            Artwork(url: item.thumbnail, size: 44, corner: 5)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.title).lineLimit(1)
+                                Text(item.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                            }
+                        }
+                        .swipeActions {
+                            Button("Suggest again", systemImage: "hand.thumbsup") { library.toggleUnsuggested(item) }.tint(Color.appAccent)
+                        }
+                        .contextMenu {
+                            Button("Suggest again", systemImage: "hand.thumbsup") { library.toggleUnsuggested(item) }
+                        }
+                    }
+                } header: {
+                    Text("Not suggested")
+                } footer: {
+                    Text("Left out of Discover, Suggested songs and Smart shuffle; they still play when you choose them.")
+                }
             }
         }
         .listStyle(.plain)
         .overlay {
-            if hidden.isEmpty, artists.isEmpty, snoozed.isEmpty {
-                Text("Songs and artists you choose not to play, and songs snoozed, appear here.").foregroundStyle(.secondary).padding()
+            if hidden.isEmpty, artists.isEmpty, snoozed.isEmpty, unsuggested.isEmpty {
+                Text("Songs and artists you choose not to play, songs snoozed and songs not to suggest appear here.").foregroundStyle(.secondary).padding()
             }
         }
         .navigationTitle("Hidden")

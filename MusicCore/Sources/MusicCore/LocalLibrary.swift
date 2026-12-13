@@ -69,6 +69,9 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     public var pins: [MediaItem] = []
     /// Songs skipped for a while (Snooze), each until its date (`LocalLibrary+Snooze.swift`).
     public var snoozed: [Snooze] = []
+    /// Songs never to suggest again (Don't suggest; Spotify's "less of this"), newest first.
+    /// They still play when chosen (`LocalLibrary+Hidden.swift`).
+    public var unsuggested: [MediaItem] = []
 
     public static let recentListLimit = 12
     /// `browseId` of the entries in `recentLists` that stand for lists on the phone.
@@ -94,6 +97,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         spotifyMonths = try container.decodeIfPresent([MonthSummary].self, forKey: .spotifyMonths) ?? []
         pins = try container.decodeIfPresent([MediaItem].self, forKey: .pins) ?? []
         snoozed = try container.decodeIfPresent([Snooze].self, forKey: .snoozed) ?? []
+        unsuggested = try container.decodeIfPresent([MediaItem].self, forKey: .unsuggested) ?? []
     }
 
     static func listKey(_ item: MediaItem) -> String {

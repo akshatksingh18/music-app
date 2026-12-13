@@ -137,7 +137,13 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   that works here). CSV playlist import (Exportify, other apps, this app's own; `video_id` picks
   the exact song), Export as CSV for phone playlists and Liked songs, lyrics stay open across
   songs. Checks: export a playlist and import it back; import an Exportify CSV.
-- **Iteration 26:** next feature batch (refresh section 5 first). **Iteration 27:** clean-up only.
+- **Iteration 26 (built, build 60):** benchmarked against Spotify's 2026 additions (Taste
+  Profile's "less of this"; Jam, Listening Activity, Prompted Playlist are social or AI), Qobuz's
+  new player (artwork colours: against the one-accent rule) and Deezer. Don't suggest this song
+  (every song's menu, with Undo): left out of Discover (at once), Suggested songs and Smart
+  shuffle, still playable; Hidden lists them (Suggest again); merged from backups. Checks: mark
+  a Discover song and see it leave; Suggest again from Hidden.
+- **Iteration 27:** clean-up only. **Iteration 28:** next feature batch (refresh section 5 first).
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

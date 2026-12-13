@@ -131,6 +131,9 @@ extension LocalLibrary {
         for entry in other.snoozed where !snoozed.contains(where: { $0.item.videoId == entry.item.videoId }) {
             snoozed.append(entry)
         }
+        var unsuggestedIds = Set(unsuggested.compactMap(\.videoId))
+        unsuggested += other.unsuggested.filter { item in item.videoId.map { unsuggestedIds.insert($0).inserted } ?? false }
+        if unsuggested.count > Self.unsuggestedLimit { unsuggested.removeLast(unsuggested.count - Self.unsuggestedLimit) }
         for item in other.pins where !isPinned(item) && pins.count < Self.pinLimit { pins.append(item) }
         return summary
     }

@@ -166,7 +166,8 @@ struct LibraryView: View {
             .contextMenu { ItemActions(item: item) }
         }
         // Last: the songs and artists kept from playing (the Artists tab has the ones played most).
-        if !library.library.hidden.isEmpty || !library.library.hiddenArtists.isEmpty || !library.library.snoozed.isEmpty {
+        if !library.library.hidden.isEmpty || !library.library.hiddenArtists.isEmpty || !library.library.snoozed.isEmpty
+            || !library.library.unsuggested.isEmpty {
             NavigationLink(value: Route.hidden) {
                 LibraryRow(title: "Hidden", subtitle: library.hiddenSummary) { IconTile(systemName: "eye.slash") }
             }
@@ -303,7 +304,8 @@ extension LibraryStore {
                      artists > 0 ? "\(artists) artist\(artists == 1 ? "" : "s")" : nil]
         let never = parts.compactMap { $0 }.joined(separator: ", ")
         let resting = snoozed > 0 ? "\(snoozed) snoozed" : ""
-        return [never.isEmpty ? "" : never + " never played", resting].filter { !$0.isEmpty }.joined(separator: " · ")
+        let unsuggested = library.unsuggested.isEmpty ? "" : "\(library.unsuggested.count) not suggested"
+        return [never.isEmpty ? "" : never + " never played", resting, unsuggested].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
