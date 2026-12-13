@@ -190,11 +190,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   each year's minutes, change, top artist and song). It plays or saves its top songs and
   shares a card, or one per top-five artist (Wrapped's trading cards). **Milestones:** round
   numbers of minutes or plays passed, and when. **Share receipt** (period, month or year
-  menu): top ten songs and totals as text (Wrapped's).
+  menu): top ten songs and totals as text (Wrapped's). **Quiz** (toolbar; Spotify's Music
+  Quiz from your plays): top song, artist and album, which of two you played more, minutes;
+  each answer shows the fact; share the score or play again.
 - **Import from Spotify** (Library → +): a data export's `YourLibrary.json` and
-  `Playlist…json`; songs are matched on YouTube Music by title and artist into Liked songs and
-  a phone playlist each. It runs in the background, shows progress, can stop (keeping finds)
-  and lists misses. **Listening history:** `StreamingHistory…json` (or extended
+  `Playlist…json`, matched on YouTube Music by title and artist into Liked songs and a phone
+  playlist each, in the background with progress, Stop (finds kept) and a list of misses. **Listening history:** `StreamingHistory…json` (or extended
   `Streaming_History_Audio…json`) files fill Stats → Months and Your year before the app
   (plays of 30 s+, no podcasts; a second import replaces its months); each month's top ten
   songs are found on YouTube Music to play.
@@ -239,7 +240,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Settings:** account and sign-in page, ad removal, keep-alive, lock screen, non-music
   skips, Offline, backup, Scrobbling, Home, Library, LRCLIB, Tests and log.
 - **Tests panel:** counters (songs, ads and how they ended, background play, keep-alive,
-  resumes, unmute fixes, watchdog presses, page reloads, lock-screen presses), switches for ad
+  resumes, unmute fixes, watchdog and lock-screen presses, page reloads), switches for ad
   removal, own lock-screen controls and keep-alive, and a log kept on the phone.
 - **Offline test** (Tests → Offline test): each try at saving a song (newest six), whether the
   file is the whole song and plays in iOS, and Play saved file.

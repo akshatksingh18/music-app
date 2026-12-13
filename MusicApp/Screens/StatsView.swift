@@ -25,6 +25,7 @@ struct StatsView: View {
     @State private var showAllArtists = false
     @State private var showAllNew = false
     @State private var showAllNewSongs = false
+    @State private var quiz: QuizRound?
 
     var body: some View {
         let stats = ListeningStats(history: library.library.history, days: period.rawValue, now: Date())
@@ -61,11 +62,28 @@ struct StatsView: View {
             .padding(.bottom, 24)
         }
         .navigationTitle("Your stats")
+        .sheet(item: $quiz) { round in
+            ListeningQuizView(round: round) { ListeningQuiz.questions(stats: stats, period: round.period) }
+        }
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Quiz", systemImage: "questionmark.bubble") { startQuiz(stats) }
+                    .disabled(stats.plays == 0)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 ReceiptShareLink(period: "Last \(period.title)", lines: ListeningReceipt.lines(stats.topSongs), plays: stats.plays, minutes: stats.minutes)
             }
         }
+    }
+
+    /// Spotify's Music Quiz from your own plays over the period shown; too little listening says so.
+    private func startQuiz(_ stats: ListeningStats) {
+        let questions = ListeningQuiz.questions(stats: stats, period: period.title)
+        guard questions.count >= ListeningQuiz.minimumQuestions else {
+            library.notify("Play more songs for a quiz on the last \(period.title)")
+            return
+        }
+        quiz = QuizRound(questions: questions, period: period.title)
     }
 
     /// This week against last week, top song and artist, artists new this week.
