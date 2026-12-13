@@ -11,6 +11,8 @@ struct YearSection: View {
     @State private var allTime = false
     /// The share card, drawn once per year and play count.
     @State private var card: UIImage?
+    /// The top artists' cards, drawn with it.
+    @State private var artistCards: [RenderedCard] = []
     /// `LocalLibrary.listeningMonths()`, from Stats.
     let months: [MonthSummary]
 
@@ -88,6 +90,15 @@ struct YearSection: View {
                                 Label("Share card", systemImage: "square.and.arrow.up")
                             }
                         }
+                        if !artistCards.isEmpty {
+                            Menu("Share an artist card", systemImage: "person.crop.square") {
+                                ForEach(artistCards) { card in
+                                    ShareLink(item: Image(uiImage: card.image), preview: SharePreview(card.name, image: Image(uiImage: card.image))) {
+                                        Text(card.name)
+                                    }
+                                }
+                            }
+                        }
                         ReceiptShareLink(period: name, lines: ListeningReceipt.lines(summary.songs), plays: summary.plays, minutes: summary.minutes)
                     } label: {
                         Label("More", systemImage: "ellipsis.circle").labelStyle(.iconOnly).frame(width: 36, height: 36)
@@ -100,7 +111,12 @@ struct YearSection: View {
             .padding(16)
             .background(Color.surface, in: RoundedRectangle(cornerRadius: 12))
             .padding(.vertical, 14)
-            .task(id: "\(name)-\(summary.plays)") { card = YearCard(summary: summary).rendered() }
+            .task(id: "\(name)-\(summary.plays)") {
+                card = YearCard(summary: summary).renderedCard()
+                artistCards = summary.artistCards(in: months).compactMap { stats in
+                    ArtistCard(stats: stats, period: name).renderedCard().map { RenderedCard(name: stats.name, image: $0) }
+                }
+            }
         }
     }
 
@@ -210,13 +226,5 @@ struct YearCard: View {
                 Text("\(entry.offset + 1)  \(entry.element)").font(.system(size: 17, weight: .semibold)).lineLimit(1)
             }
         }
-    }
-
-    /// The card as an image at three times its size.
-    @MainActor
-    func rendered() -> UIImage? {
-        let renderer = ImageRenderer(content: environment(\.colorScheme, .dark))
-        renderer.scale = 3
-        return renderer.uiImage
     }
 }

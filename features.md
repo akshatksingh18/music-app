@@ -73,12 +73,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   **Don't suggest this song** (Spotify's "less of this"; up to 500) or **<artist>** (Deezer's
   Manage My Recommendations) keeps it from Discover, Suggested songs and Smart shuffle; it
   still plays. Library → Hidden lists all five; swipe to undo.
-- **Plays count after 30 s** (or half of a song shorter than a minute), as Spotify counts
-  streams, so skips stay out of history, stats and mixes.
+- **Plays count after 30 s** (half a song under a minute), as Spotify's streams do, so
+  skips stay out of history, stats and mixes.
 - **Private session** (player menu): songs played stay out of history, stats, mixes and
   scrobbles; it ends six hours after the last song or when turned off. A phone playlist's
-  More → Keep plays private does this for its own songs played from it (Spotify's taste
-  profile exclusion; the player, the playlist and its Library row say so).
+  More → Keep plays private does this for songs played from it (Spotify's taste profile
+  exclusion; marked in the player, the playlist and Library).
 
 ## Lyrics
 
@@ -103,8 +103,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   then Jump back in (six lists played lately, with Liked songs; long press removes one, with
   Undo), Listen later (cards; See all), Recently played, Your week, Made for you, New from
   artists you follow (about a year of albums and singles), the account's YouTube Music shelves
-  (song lists as rows, the rest as cards) and Your playlists (pins first). Settings → Home hides any (Show all). It reloads after 30 minutes or a sign-in
-  change; a sign-in card shows when signed out.
+  (song lists as rows, the rest as cards) and Your playlists (pins first). Settings → Home
+  hides any (Show all). It reloads after 30 minutes or a sign-in change; signed out, a sign-in
+  card shows.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist, Rediscover,
   a time-of-day mix (songs played around this hour in 30 days), Forgotten favourites (liked,
   unplayed in 30 days, not the 20 liked last, reordered daily), A year ago (to 5 years: this
@@ -185,7 +186,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   plays, first song, top five songs and artists, biggest month, busiest day, top song month by
   month), or earlier years or **All
   time** (Replay's: every month kept, since when; Year by year: each year's minutes, change,
-  top artist and song); it plays or saves its top songs and shares a card. **Milestones:**
+  top artist and song); it plays or saves its top songs and shares a card, or one per top-five artist (Wrapped's
+  trading cards). **Milestones:**
   round numbers passed (minutes, an artist's or song's plays) and the month (a song's plays
   it). **Share receipt** (period, month or year menu): top ten songs with plays, then totals,
   as text (Wrapped's Listening Receipts).

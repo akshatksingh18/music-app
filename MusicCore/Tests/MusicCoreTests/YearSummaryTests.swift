@@ -21,6 +21,22 @@ final class YearSummaryTests: XCTestCase {
         return summary
     }
 
+    func testArtistCardsCountRankSongsAndMonthsOnTop() {
+        let months = [
+            month("2026-02", [(song("a", "Alpha"), 5), (song("b", "Alpha & Co"), 2), (song("c", "Beta"), 3)]),
+            month("2026-01", [(song("c", "Beta"), 4), (song("a", "Alpha"), 1)]),
+            month("2025-06", [(song("c", "Beta"), 1)]),
+        ]
+        let cards = YearSummary(year: 2026, months: months).artistCards(in: months)
+        XCTAssertEqual(cards.map(\.name), ["Alpha", "Beta"])
+        XCTAssertEqual(cards[0], ArtistCardStats(name: "Alpha", rank: 1, plays: 8, share: 53, songs: ["a", "b"],
+                                                 monthsOnTop: 1, since: "2026-01"), "8 of the year's 15 plays")
+        XCTAssertEqual(cards[1].songs, ["c"])
+        XCTAssertEqual(cards[1].monthsOnTop, 1)
+        XCTAssertEqual(cards[1].since, "2025-06", "from every month kept, not only the year's")
+        XCTAssertEqual(YearSummary(year: 2026, months: months).artistCards(in: months, limit: 1).count, 1)
+    }
+
     func testAYearAddsUpItsMonthsOnly() {
         let a = song("a", "Alpha")
         let b = song("b", "Beta feat. Alpha")

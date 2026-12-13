@@ -108,3 +108,37 @@ extension YearSummary {
         return plays.map { MonthPlays(month: $0.key, plays: $0.value) }.sorted { $0.month < $1.month }
     }
 }
+
+/// A top artist's numbers for a share card (Spotify Wrapped's Top Artist Trading Cards).
+public struct ArtistCardStats: Equatable, Sendable {
+    public var name: String
+    /// 1 for the period's top artist.
+    public var rank: Int
+    public var plays: Int
+    /// Their share of the period's plays, in percent.
+    public var share: Int
+    /// Their songs played most in the period, up to three.
+    public var songs: [String]
+    /// The period's months with them as the top artist.
+    public var monthsOnTop: Int
+    /// The earliest month kept with them among its top artists ("2024-03").
+    public var since: String?
+}
+
+extension YearSummary {
+    /// Cards for the period's top artists, most played first; `months` is every month kept.
+    public func artistCards(in months: [MonthSummary], limit: Int = 5) -> [ArtistCardStats] {
+        let prefix = year.map { "\($0)-" } ?? ""
+        let mine = months.filter { $0.month.hasPrefix(prefix) && $0.plays > 0 }
+        return artists.prefix(limit).enumerated().map { index, artist in
+            let key = LocalLibrary.normalized(artist.name)
+            let theirs = songs.filter { LocalLibrary.normalized(LocalLibrary.mainArtist(of: $0.item)) == key }
+            return ArtistCardStats(
+                name: artist.name, rank: index + 1, plays: artist.plays,
+                share: plays > 0 ? Int((Double(artist.plays) / Double(plays) * 100).rounded()) : 0,
+                songs: theirs.prefix(3).map(\.item.title),
+                monthsOnTop: mine.filter { $0.artists.first.map { LocalLibrary.normalized($0.name) } == key }.count,
+                since: months.filter { $0.artists.contains { LocalLibrary.normalized($0.name) == key } }.map(\.month).min())
+        }
+    }
+}
