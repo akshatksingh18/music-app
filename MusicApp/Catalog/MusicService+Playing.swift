@@ -133,9 +133,8 @@ extension MusicService {
         if let playing = current ?? player.state.item { songs.append(playing) }
         songs += upNext.queued
         songs += upNext.context.isEmpty ? (queuePage?.upcoming.map(\.item) ?? []) : upNext.context
-        let id = library.createPlaylist(named: name)
-        library.add(songs, toPlaylist: id)
-        return id
+        // A copy of the queue, like the other Save as playlist actions (it likes nothing).
+        return library.createPlaylist(named: name, items: songs)
     }
 
     // MARK: Sleep timer

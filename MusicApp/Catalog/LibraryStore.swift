@@ -185,15 +185,21 @@ final class LibraryStore {
         return id
     }
 
+    /// The Settings switch "Like songs you add to playlists" (Apple Music's Add Playlist Songs).
+    static let likeAddsKey = "likePlaylistAdds"
+
     func add(_ item: MediaItem, toPlaylist id: UUID) {
-        library.add(item, toPlaylist: id, at: Date())
-        save()
+        add([item], toPlaylist: id)
     }
 
-    /// Adds songs to a playlist, leaving out ones already in it; returns how many went in.
+    /// Adds songs to a playlist, leaving out ones already in it; returns how many went in. With
+    /// the switch on, songs not liked yet are liked too (and go to playlists that collect likes).
     @discardableResult
     func add(_ items: [MediaItem], toPlaylist id: UUID) -> Int {
-        let added = library.add(items, toPlaylist: id, at: Date())
+        let now = Date()
+        let (added, liked) = library.add(items, toPlaylist: id, at: now,
+                                         liking: UserDefaults.standard.bool(forKey: Self.likeAddsKey))
+        if !liked.isEmpty { library.collectLikes(liked, at: now) }
         save()
         return added
     }

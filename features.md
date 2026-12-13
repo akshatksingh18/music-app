@@ -8,8 +8,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   dark native screens with a teal accent: Home, Search and Library tabs and a mini player
   above the tab bar (progress line; swipe to skip; long-press for the song's menu; with nothing
   playing it resumes the last song where it stopped, from the start if within 8 s of the end).
-- **Ads removed** in four layers (`architecture.md`), switchable for comparison.
-- **Data saver:** the page's player is asked for its lowest video quality while no video shows.
+- **Ads removed** in four layers (`architecture.md`); switchable to compare.
+- **Data saver:** the page's player uses its lowest video quality while no video shows.
 - **Speed** (player menu): 0.75–2×; Pitch follows speed gives sped-up or slowed sound (kept).
 - **Video view:** the player's Video button shows the song's video in place of the artwork
   (about 480p; remembered; not over lyrics or downloads); a corner button tries Picture in
@@ -25,7 +25,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   into; not downloads).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing (WebKit's; the app's own remain in Tests for comparison).
-- **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
+- **Full player:** playing-from, big artwork (double tap likes: a heart flash and a light
   haptic), like, scrubber, shuffle, previous, play/pause, next, repeat (off, all, one), output
   picker, queue, next song and the two after (opens the queue), today's removed-ad count,
   sleep timer (15–90 minutes, end of the song, after 3 or 5 songs or the phone list playing;
@@ -137,18 +137,19 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   month, such as Spotify imports).
 - **Continue:** liked songs or a phone playlist played part way shows Continue: <song>
   under Play until it ends.
-- **Undo** (above the mini player, six seconds): unliking, hiding, snoozing, taking songs out of
-  a playlist, deleting one.
+- **Undo** (above the mini player, 6 s): unliking, hiding, snoozing, removing a
+  playlist's songs, deleting a playlist.
 - **Phone playlists:** create, rename, reorder, remove, delete (asks), pin, sorted in Library
   by your order, recently played or changed or name (kept; or downloaded only), duplicate, a
   description (searched, shared), four-artwork covers or a cover photo (More), new songs at
   the end or top, Edit to pick songs (play next, queue, add to another playlist, remove with
-  Undo), length, find and sort (title, artist, most or recently played, your order), song
-  notes (swipe right → Note; Spotify's Playlist Notes; shown under it, shared), Combine with
-  another, Suggested songs (radios of three newest songs, none in it or hidden; + adds,
-  Refresh). More → Add songs I like here too (Spotify's Save locations: songs liked join it,
-  not imports; unliking leaves them), Share song list, Remove duplicates (the same song,
-  or title and main artist; Undo).
+  Undo), length, find, sort (title, artist, most or recently played, your order), song
+  notes (swipe right → Note, Spotify's; shown under it, shared), Combine with another,
+  Suggested songs (radios of three newest songs, none in it or hidden; + adds, Refresh).
+  More → Add songs I like here too (Spotify's Save locations: liked songs join it, not
+  imports; unliking leaves them), Share song list, Remove duplicates (same song, or title
+  and main artist; Undo). Settings → Like songs you add to playlists (Apple Music's; off at
+  first; not Save as playlist).
 - **Smart playlists** (Library → +): liked, played or both with playlists, by artist, title
   words, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept
   current. Edit, Save as playlist, Delete; long press plays; in search, Siri and backups.
@@ -211,11 +212,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Siri and Shortcuts:** Play liked songs (shuffled or not), Play a playlist (smart too), Play
   a mix, Play my top songs (30 days, month, year, all time), Play my <artist> songs (50 most
   liked artists), Play my downloads (offline too), Resume, Search and play, Like this song,
-  Play or pause, Next song, Previous song and Set sleep timer. Those that start music
-  open the app and wait for the page; the others work in the background. **Recognize and
+  Play or pause, Next or Previous song, Set sleep timer. Those starting music open the
+  app and wait for the page; the rest work in the background. **Recognize and
   play:** a Shortcut recipe (`setup.md`) passes Shazam's match to Search and play.
-- **Wake-up alarm** (Settings, experimental, AlarmKit): rings with the phone's alarm sound at a
-  time, once or on chosen weekdays; Play opens the app and plays a phone or smart playlist
+- **Wake-up alarm** (Settings, experimental, AlarmKit): rings with the phone's alarm sound,
+  once or on chosen weekdays; Play opens the app and plays a phone or smart playlist
   (Shuffle optional).
 - **Icon quick actions:** Search, Resume, Shuffle liked songs, Mix for now.
 - **Control Center and lock-screen controls:** play/pause, next, previous and like, in a small

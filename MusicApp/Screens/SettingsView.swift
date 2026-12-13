@@ -139,6 +139,7 @@ struct LibraryBackupSection: View {
     @State private var file: LibraryBackupFile?
     @State private var message: String?
     @State private var confirmingClear = false
+    @AppStorage(LibraryStore.likeAddsKey) private var likeAdds = false
 
     var body: some View {
         Section {
@@ -158,6 +159,7 @@ struct LibraryBackupSection: View {
                     Text("Export listening history")
                 }
             }
+            Toggle("Like songs you add to playlists", isOn: $likeAdds)
             // The History page is hidden (Home's Recently played shows the same); clearing stays here.
             Button("Clear listening history", role: .destructive) { confirmingClear = true }
                 .disabled(library.library.history.isEmpty)

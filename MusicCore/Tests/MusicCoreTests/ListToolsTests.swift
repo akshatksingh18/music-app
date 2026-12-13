@@ -21,6 +21,25 @@ final class ListToolsTests: XCTestCase {
         XCTAssertTrue(LocalLibrary.duplicateOffsets([]).isEmpty)
     }
 
+    /// Apple Music's Add Playlist Songs: adding to a playlist likes the songs not liked yet, once
+    /// each, never an album; switched off, likes stay as they were.
+    func testAddingToAPlaylistCanLikeTheSongs() {
+        var library = LocalLibrary()
+        let id = library.createPlaylist(named: "Run", at: Date(timeIntervalSince1970: 1))
+        library.like([song("a", "A", "X")])
+        let album = MediaItem(kind: .album, title: "LP", browseId: "MPREb_1")
+        let items = [song("a", "A", "X"), song("b", "B", "Y"), song("b", "B", "Y"), album, song("c", "C", "Z")]
+        let first = library.add(Array(items.prefix(3)), toPlaylist: id, at: Date(), liking: false)
+        XCTAssertEqual(first.added, 2)
+        XCTAssertTrue(first.liked.isEmpty)
+        XCTAssertEqual(library.liked.compactMap { $0.videoId }, ["a"])
+        let second = library.add(items, toPlaylist: id, at: Date(), liking: true)
+        XCTAssertEqual(second.added, 1)
+        XCTAssertEqual(second.liked.compactMap { $0.videoId }, ["b", "c"])
+        XCTAssertEqual(library.liked.compactMap { $0.videoId }, ["b", "c", "a"])
+        XCTAssertTrue(library.add(items, toPlaylist: UUID(), at: Date(), liking: true).liked.isEmpty)
+    }
+
     func testShareTextListsTheSongsInOrder() {
         let text = LocalLibrary.shareText(name: "Road trip", items: [
             song("a", "Halo", "Beyoncé"),

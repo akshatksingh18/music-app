@@ -104,6 +104,19 @@ extension LocalLibrary {
         playlists[index].collectsLikes = on
     }
 
+    /// Adds songs to a playlist and, with `liking` (Apple Music's Add Playlist Songs), likes the
+    /// songs not liked yet; how many went in and the newly liked songs (for `collectLikes`).
+    @discardableResult
+    public mutating func add(_ items: [MediaItem], toPlaylist id: UUID, at date: Date,
+                             liking: Bool) -> (added: Int, liked: [MediaItem]) {
+        let added = add(items, toPlaylist: id, at: date)
+        guard liking, playlists.contains(where: { $0.id == id }) else { return (added, []) }
+        var known = Set(liked.compactMap(\.videoId))
+        let fresh = items.filter { item in item.isTrack && (item.videoId.map { known.insert($0).inserted } ?? false) }
+        like(fresh)
+        return (added, fresh)
+    }
+
     /// Adds newly liked songs to each playlist that collects likes (leaving out songs already in
     /// it); the names of the playlists that got any, in Library order.
     @discardableResult
