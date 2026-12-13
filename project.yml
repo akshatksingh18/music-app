@@ -22,7 +22,7 @@ settings:
     TARGETED_DEVICE_FAMILY: "1"
     # Shared by the app and its controls extension, which must match.
     MARKETING_VERSION: "0.109.0"
-    CURRENT_PROJECT_VERSION: "161"
+    CURRENT_PROJECT_VERSION: "162"
 
 targets:
   MusicApp:

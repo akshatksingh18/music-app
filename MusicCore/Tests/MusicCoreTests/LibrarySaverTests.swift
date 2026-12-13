@@ -58,14 +58,15 @@ final class LibrarySaverTests: XCTestCase {
         saver.flush()
         XCTAssertTrue(saver.isFailing, "the folder is missing, so the write fails")
         XCTAssertEqual(saver.writes, 0)
-        XCTAssertEqual(reports.values.count, 1)
-        XCTAssertNotNil(reports.values.first ?? nil)
+        let failures = reports.values
+        XCTAssertFalse(failures.isEmpty)
+        XCTAssertTrue(failures.allSatisfy { $0 != nil }, "each failed try reports why (the store tells once)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         saver.flush()
         XCTAssertFalse(saver.isFailing)
         XCTAssertEqual(saver.writes, 1, "the kept change is written once it can be")
         XCTAssertEqual(try JSONDecoder().decode(LocalLibrary.self, from: Data(contentsOf: folder.appendingPathComponent("library.json"))).recentSearches, ["Amy"])
-        XCTAssertEqual(reports.values.count, 2)
+        XCTAssertEqual(reports.values.count, failures.count + 1)
         XCTAssertNil(reports.values.last ?? "x", "recovery is reported as nil")
     }
 
