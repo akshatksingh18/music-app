@@ -88,21 +88,29 @@ struct PlayerView: View {
             }
     }
 
-    /// The app's next song (queued or the phone list's), when it knows it; opens the queue.
+    /// The app's next song (queued or the phone list's), when it knows it, and the two after it
+    /// (Qobuz's queue peek); opens the queue.
     @ViewBuilder
     private var nextUp: some View {
-        if let next = music.upNext.next {
+        let upcoming = music.upNext.upcoming(3)
+        if let next = upcoming.first {
+            let then = upcoming.dropFirst().map(\.title).joined(separator: ", ")
             Button { screens.showQueue = true } label: {
-                HStack(spacing: 6) {
-                    Text("Next").font(.caption.bold()).foregroundStyle(Color.appAccent)
-                    Text(next.artist.isEmpty ? next.title : "\(next.title) · \(next.artist)")
-                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                VStack(spacing: 1) {
+                    HStack(spacing: 6) {
+                        Text("Next").font(.caption.bold()).foregroundStyle(Color.appAccent)
+                        Text(next.artist.isEmpty ? next.title : "\(next.title) · \(next.artist)")
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    if !then.isEmpty {
+                        Text("Then \(then)").font(.caption2).foregroundStyle(.tertiary).lineLimit(1)
+                    }
                 }
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.plain)
             .padding(.top, 2)
-            .accessibilityLabel("Next: \(next.title)\(next.artist.isEmpty ? "" : " by \(next.artist)")")
+            .accessibilityLabel("Next: \(next.title)\(next.artist.isEmpty ? "" : " by \(next.artist)")\(then.isEmpty ? "" : ", then \(then)")")
             .accessibilityHint("Opens the queue")
         }
     }

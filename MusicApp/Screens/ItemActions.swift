@@ -16,6 +16,11 @@ struct ItemActions: View {
         if item.kind != .artist {
             Button("Play", systemImage: "play.fill") { music.play(item) }
         }
+        if item.isTrack {
+            ForEach(library.library.bookmarks(of: item.videoId).prefix(3)) { bookmark in
+                Button("Play from \(formatTime(bookmark.position))", systemImage: "bookmark") { music.play(bookmark: bookmark) }
+            }
+        }
         if !item.isTrack, item.kind != .artist {
             Button("Shuffle", systemImage: "shuffle") { music.shufflePlay(item) }
         }

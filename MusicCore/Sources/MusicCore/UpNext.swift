@@ -27,6 +27,11 @@ public struct UpNext: Codable, Equatable, Sendable {
     /// The song to play instead of the page's next one, if any.
     public var next: MediaItem? { queued.first ?? context.first }
 
+    /// The next few songs the app knows of (queued, then the phone list's), in play order.
+    public func upcoming(_ count: Int) -> [MediaItem] {
+        Array((queued + context.prefix(max(count, 0))).prefix(max(count, 0)))
+    }
+
     public mutating func playNext(_ item: MediaItem) { queued.insert(item, at: 0) }
     public mutating func add(_ item: MediaItem) { queued.append(item) }
 

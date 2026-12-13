@@ -28,7 +28,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   scrubbing (WebKit's for the page; the app's own stay as a Tests comparison).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
   haptic), like, scrubber, shuffle, previous, play/pause, next, repeat (off, all, one), output
-  picker, queue, next song (opens the queue), today's removed-ad count, sleep timer (15–90 minutes, end of the song, after 3 or 5 songs, or the end of the phone
+  picker, queue, next song and the two after (opens the queue), today's removed-ad count, sleep timer (15–90 minutes, end of the song, after 3 or 5 songs, or the end of the phone
   list playing; while it runs, Add 10 minutes or One more song), car
   mode (large type, three big buttons, swipe to skip, screen kept awake) and private session.
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
@@ -150,7 +150,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   rules, Save as playlist, Delete; long press plays; in search, Siri and backups.
 - **Bookmarks** (Pocket Casts'): the player's menu bookmarks the moment a song is at (one
   within 5 s replaces it; 200 kept); Library → Bookmarks plays each from there, swipe deletes
-  with Undo; in backups. Smart playlists can be duplicated.
+  with Undo; a song's menu plays from its bookmarks; in backups. Smart playlists duplicate.
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
   lately), playlists and folders, saved albums and followed artists; a playlist's long press
   files it in a folder (rename or remove it; its playlists stay); up to six albums, playlists

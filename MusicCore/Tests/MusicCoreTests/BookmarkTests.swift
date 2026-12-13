@@ -15,6 +15,8 @@ final class BookmarkTests: XCTestCase {
         library.addBookmark(song("b"), at: 84, now: now.addingTimeInterval(2))
         library.addBookmark(song("a"), at: 120, now: now.addingTimeInterval(3))
         XCTAssertEqual(library.bookmarks.map(\.position), [120, 84, 86], "83 was replaced by 86; newest first")
+        XCTAssertEqual(library.bookmarks(of: "a").map(\.position), [86, 120], "earliest first")
+        XCTAssertEqual(library.bookmarks(of: nil), [])
         XCTAssertNil(library.addBookmark(song(nil), at: 10, now: now))
         XCTAssertEqual(library.addBookmark(song("c"), at: -3, now: now)?.position, 0)
     }

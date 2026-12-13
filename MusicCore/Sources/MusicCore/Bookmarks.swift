@@ -36,6 +36,12 @@ extension LocalLibrary {
         return bookmark
     }
 
+    /// A song's bookmarks, earliest moment first.
+    public func bookmarks(of videoId: String?) -> [Bookmark] {
+        guard let videoId else { return [] }
+        return bookmarks.filter { $0.item.videoId == videoId }.sorted { $0.position < $1.position }
+    }
+
     public mutating func deleteBookmark(_ id: UUID) {
         bookmarks.removeAll { $0.id == id }
     }

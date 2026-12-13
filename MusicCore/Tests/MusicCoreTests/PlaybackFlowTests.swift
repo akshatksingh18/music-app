@@ -101,4 +101,15 @@ final class PlaybackFlowTests: XCTestCase {
         XCTAssertEqual(library.songs(matching: "  "), [])
         XCTAssertEqual(library.playlists(matching: "RUN").map(\.name), ["Morning runs"])
     }
+
+    /// The full player's peek: queued songs, then the phone list's, three at most.
+    func testUpcomingPeek() {
+        var upNext = UpNext()
+        XCTAssertEqual(upNext.upcoming(3), [])
+        upNext.startContext([song("c1"), song("c2"), song("c3")], name: "Liked songs")
+        upNext.add(song("q1"))
+        XCTAssertEqual(upNext.upcoming(3).compactMap(\.videoId), ["q1", "c1", "c2"])
+        XCTAssertEqual(upNext.upcoming(1).compactMap(\.videoId), ["q1"])
+        XCTAssertEqual(upNext.upcoming(0), [])
+    }
 }

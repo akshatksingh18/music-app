@@ -139,7 +139,12 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Bookmarks: the player's menu keeps a moment; Library → Bookmarks plays from it. Smart
   playlists: Duplicate. Checks: bookmark a chorus, play it from Bookmarks; duplicate a smart
   playlist and change its rules.
-- **Iteration 35:** next feature batch (refresh section 5 first). **Iteration 36:** clean-up only.
+- **Iteration 35 (built, build 70):** benchmarked against Qobuz's 2026 player (queue peek,
+  synced lyrics: here), Spotify's weekly stats and Listening Activity (Your week is here; the
+  rest is social) and Deezer's Manage my recommendations (Don't suggest is here). The full
+  player's Next line adds the two songs after it; a song's menu plays from its bookmarks.
+  Checks: queue three songs and read the Next lines; bookmark a song and use Play from.
+- **Iteration 36:** clean-up only. **Iteration 37:** next feature batch.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
