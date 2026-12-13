@@ -60,6 +60,8 @@ final class PlayerController {
     @ObservationIgnored var pageRecovery = PageRecovery()
     @ObservationIgnored private var retryTask: Task<Void, Never>?
     @ObservationIgnored var savedStartedAt = Date.distantPast
+    /// Downloads that would not play, in a row (`FailedPlays`).
+    @ObservationIgnored var failedPlays = FailedPlays()
 
     @ObservationIgnored let proxy: WebEventProxy
     @ObservationIgnored let nowPlaying = NowPlayingCenter()

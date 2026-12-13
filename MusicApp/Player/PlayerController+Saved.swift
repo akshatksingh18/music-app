@@ -11,6 +11,7 @@ extension PlayerController {
     func wireSaved() {
         saved.onState = { [weak self] state in self?.savedStateChanged(state) }
         saved.onEnded = { [weak self] in self?.onSavedNext?() }
+        saved.onFailed = { [weak self] reason in self?.savedFailed(reason) }
         downloads.log = { [weak self] text in self?.record(text) }
         downloads.playingId = { [weak self] in self?.state.videoId }
         offline.isSaved = { [weak self] videoId in self?.downloads.contains(videoId) ?? false }
@@ -65,6 +66,18 @@ extension PlayerController {
         applyLockScreenSetting()
     }
 
+    /// The saved song's file would not play: on to the next, unless several in a row failed
+    /// (`FailedPlays`), when playback stops rather than skip through the whole list.
+    private func savedFailed(_ reason: String) {
+        record("\(saved.song?.title ?? "A download") would not play from the phone (\(reason))")
+        guard failedPlays.failed() else {
+            record("Several downloads in a row would not play; stopped")
+            saved.pause()
+            return
+        }
+        onSavedNext?()
+    }
+
     func sendSaved(_ command: NowPlayingCenter.Command) {
         switch command {
         case .play: saved.resume()
@@ -94,6 +107,7 @@ extension PlayerController {
             lastRecordedTrackKey = new.trackKey
             onTrackStarted?(item)
         }
+        if new.isPlaying { failedPlays.playing(at: new.position) }
         trackListening(new, now: now)
         nowPlaying.update(new)
     }

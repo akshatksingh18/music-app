@@ -12,11 +12,16 @@ final class SavedPlayer {
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
     private var rateObserver: NSKeyValueObservation?
+    private var statusObserver: NSKeyValueObservation?
+    private var failObserver: NSObjectProtocol?
+    private var failureReported = false
 
     /// Every second while it plays, and on each change.
     var onState: ((PlaybackState) -> Void)?
     /// The song played to its end.
     var onEnded: (() -> Void)?
+    /// The file would not play (unreadable, or failing part way), once per song, with why.
+    var onFailed: ((String) -> Void)?
 
     var isActive: Bool { song != nil }
     var isPlaying: Bool { player?.timeControlStatus == .playing || (player?.rate ?? 0) > 0 }
@@ -38,6 +43,16 @@ final class SavedPlayer {
                 self?.publish()
                 self?.onEnded?()
             }
+        }
+        let itemId = ObjectIdentifier(item)
+        statusObserver = item.observe(\.status) { [weak self] item, _ in
+            guard item.status == .failed else { return }
+            let reason = item.error?.localizedDescription ?? "unreadable file"
+            Task { @MainActor in self?.reportFailure(reason, of: itemId) }
+        }
+        failObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.failedToPlayToEndTimeNotification, object: item, queue: .main) { [weak self] note in
+            let reason = (note.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error)?.localizedDescription ?? "stopped part way"
+            MainActor.assumeIsolated { self?.reportFailure(reason, of: itemId) }
         }
         // Pauses from iOS itself (a call, Siri) show at once.
         rateObserver = player.observe(\.rate) { [weak self] _, _ in
@@ -80,14 +95,26 @@ final class SavedPlayer {
         }
     }
 
+    /// Reports a failure of the song loaded now, once.
+    private func reportFailure(_ reason: String, of itemId: ObjectIdentifier) {
+        guard !failureReported, player?.currentItem.map(ObjectIdentifier.init) == itemId else { return }
+        failureReported = true
+        onFailed?(reason)
+    }
+
     func stop() {
         player?.pause()
         if let timeObserver { player?.removeTimeObserver(timeObserver) }
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
+        if let failObserver { NotificationCenter.default.removeObserver(failObserver) }
         rateObserver?.invalidate()
+        statusObserver?.invalidate()
         timeObserver = nil
         endObserver = nil
+        failObserver = nil
         rateObserver = nil
+        statusObserver = nil
+        failureReported = false
         player = nil
         song = nil
         artwork = nil

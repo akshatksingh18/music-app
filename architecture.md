@@ -216,7 +216,8 @@
   watchdog stand down, and every command goes to it; a page report of playing more than 4 s in
   hands back to the page. `MusicService.start` plays the file when Downloads is the list
   playing or songs cannot stream (offline, or the page did not load), else the page. A saved
-  song's end or Next asks `MusicService` for the next (offline, the next downloaded one).
+  song's end, Next or a file that will not play asks `MusicService` for the next (offline, the
+  next downloaded one); five failures in a row stop instead (`FailedPlays`).
 - **Controls:** the `MusicControls` WidgetKit extension offers four `ControlWidget` buttons.
   Their `AudioPlaybackIntent`s (`Shared/RemoteIntents.swift`) are compiled into both targets,
   so iOS runs them in the app's process; the extension's copy is built with `MUSIC_CONTROLS`
