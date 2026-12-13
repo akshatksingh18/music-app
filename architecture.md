@@ -89,7 +89,9 @@
   WebKit's control); then the page's own queue carries on.
 - **Library on the phone.** Likes, local playlists, 90 days of history (up to 5,000 plays),
   recent searches and most-played artists are one JSON file in Application Support
-  (`LibraryStore`); nothing is sent to the account, whose saved lists show beside them.
+  (`LibraryStore`), written off the main thread with a burst of changes as one write and
+  flushed when the app goes to the background (`LibrarySaver`); nothing is sent to the
+  account, whose saved lists show beside them.
 - **Pages and extras:** album and playlist pages (`MPREb_…`/`VL…` browse,
   `CatalogParser.collection`), artist pages (`UC…`, `CatalogParser.artist`), lyrics and
   Related (the `next` response's `MPLYt…` and `MPTRt…` tabs, then their browse pages; Related

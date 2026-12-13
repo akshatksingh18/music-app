@@ -36,11 +36,14 @@ final class LibraryStore {
     }
 
     @ObservationIgnored private let fileURL: URL
+    /// Writes the file off the main thread, a burst of changes as one write (`LibrarySaver`).
+    @ObservationIgnored private let saver: LibrarySaver
     /// The saved file could not be read or moved aside: nothing saves over it this session.
     @ObservationIgnored private var keepsFileAsIs = false
 
     init() {
         fileURL = Self.fileURL
+        saver = LibrarySaver(url: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         // A file that cannot be read is moved aside (`LibraryFile`), never saved over.
         switch LibraryFile.load(from: fileURL, now: Date()) {
         case .library(let saved):
@@ -473,7 +476,12 @@ final class LibraryStore {
 
     private func save() {
         defer { onChange?() }
-        guard !keepsFileAsIs, let data = try? JSONEncoder().encode(library) else { return }
-        try? data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        guard !keepsFileAsIs else { return }
+        saver.save(library)
+    }
+
+    /// Puts every change on disk now (the app is going to the background).
+    func flushSaves() {
+        saver.flush()
     }
 }

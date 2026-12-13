@@ -22,6 +22,7 @@ struct MusicApp: App {
             // Listens that waited (no connection) go when the app comes back.
             if phase == .active { model.music.scrobbler.flush() }
             if phase == .background {
+                model.library.flushSaves()
                 QuickActions.refresh(model.library)
                 AutoBackup.runIfDue(model.library)
             }
