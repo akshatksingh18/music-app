@@ -73,6 +73,7 @@ public enum SpotifyHistory {
             var summary = MonthSummary(month: month)
             summary.plays = plays.count
             summary.seconds = plays.reduce(0) { $0 + $1.seconds }
+            summary.days = MonthSummary.adding(plays.map { (at: $0.at, seconds: $0.seconds) }, to: [], calendar: calendar)
             var songs: [String: MonthSummary.Song] = [:]
             var artists: [String: MonthSummary.Artist] = [:]
             for play in plays {
@@ -133,6 +134,7 @@ extension MonthSummary {
     /// Adds another summary of the same month (the app's plays and Spotify's).
     mutating func merge(_ other: MonthSummary) {
         if plays == 0 { first = other.first } else if other.plays > 0 { first = Self.earlier(first, other.first) }
+        if plays == 0 { days = other.days } else if other.plays > 0 { days = Self.combined(days, other.days) }
         plays += other.plays
         seconds += other.seconds
         var songTotals = Dictionary(songs.map { ($0.item.videoId ?? $0.item.id, $0) }, uniquingKeysWith: { a, _ in a })

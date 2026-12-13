@@ -46,6 +46,9 @@ struct YearSection: View {
                 if let month = summary.topMonth {
                     Label("Biggest month: \(MonthSummary(month: month).name)", systemImage: "chart.bar").font(.subheadline)
                 }
+                if let line = busiestDayLine(summary) {
+                    Label(line, systemImage: "calendar.badge.clock").font(.subheadline)
+                }
                 Label(monthsLine(summary), systemImage: "calendar").font(.subheadline)
                 if let first = summary.first, first.item.videoId != nil {
                     // Spotify Wrapped's Intro Track.
@@ -96,6 +99,14 @@ struct YearSection: View {
             .padding(.vertical, 14)
             .task(id: "\(name)-\(summary.plays)") { card = YearCard(summary: summary).rendered() }
         }
+    }
+
+    /// "Busiest day: Sep 14 · 212 min" (My Deezer Year's calendar); "recorded" while some
+    /// months were kept before their days were.
+    private func busiestDayLine(_ summary: YearSummary) -> String? {
+        guard let day = summary.busiestDay, let date = day.date() else { return nil }
+        let style: Date.FormatStyle = summary.isAllTime ? .dateTime.month(.abbreviated).day().year() : .dateTime.month(.abbreviated).day()
+        return "\(summary.everyDayKnown ? "Busiest day" : "Busiest recorded day"): \(date.formatted(style)) · \(day.minutes.formatted()) min"
     }
 
     /// "Music in 9 months", or for all time "Music in 26 months over 3 years, since March 2024".

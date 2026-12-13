@@ -34,6 +34,29 @@ final class ListeningMonthsTests: XCTestCase {
         XCTAssertEqual(may.artists.first?.plays, 3)
     }
 
+    func testMonthsAndYearsKeepTheirBusiestDay() throws {
+        var library = LocalLibrary()
+        library.archive([play("a", "Adele", date(2026, 5, 3)), play("b", "Adele", date(2026, 5, 9), seconds: 240)], calendar: calendar)
+        library.archive([play("c", "Adele", date(2026, 5, 3))], calendar: calendar)
+        let may = library.months[0]
+        XCTAssertEqual(may.busiestDay, ListeningDay(month: "2026-05", day: 3, seconds: 360), "the 3rd's plays from both batches")
+        XCTAssertEqual(may.busiestDay?.date(calendar: calendar), date(2026, 5, 3))
+        XCTAssertEqual(may.days?.count, 9)
+
+        let kept = #"{"month":"2026-04","plays":1,"seconds":180,"songs":[],"artists":[]}"#
+        var april = try JSONDecoder().decode(MonthSummary.self, from: Data(kept.utf8))
+        XCTAssertNil(april.days, "a month kept before days were recorded")
+        april.add([play("d", "Adele", date(2026, 4, 30), seconds: 900)], calendar: calendar)
+        XCTAssertNil(april.busiestDay, "part of the month has no days")
+
+        let year = YearSummary(year: 2026, months: [may, april])
+        XCTAssertEqual(year.busiestDay?.day, 3, "only the months that know their days")
+        XCTAssertFalse(year.everyDayKnown)
+        XCTAssertTrue(YearSummary(year: 2026, months: [may]).everyDayKnown)
+        XCTAssertEqual(MonthSummary.combined([60, 120], [30]), [90, 120])
+        XCTAssertNil(MonthSummary.combined(nil, [30]))
+    }
+
     func testListeningMonthsJoinTheArchiveAndTheHistory() {
         var library = LocalLibrary()
         library.archive([play("a", "Adele", date(2026, 9, 2))], calendar: calendar)

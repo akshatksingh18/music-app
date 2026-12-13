@@ -358,6 +358,10 @@ private struct MonthsSection: View {
                         if let first = month.first {
                             Text("First song: \(first.item.title)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
+                        if let day = month.busiestDay, let date = day.date() {
+                            Text("Busiest day: \(date.formatted(.dateTime.month(.abbreviated).day())) · \(day.minutes) min")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 8)

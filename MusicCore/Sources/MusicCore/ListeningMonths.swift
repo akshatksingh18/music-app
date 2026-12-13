@@ -23,6 +23,9 @@ public struct MonthSummary: Codable, Equatable, Sendable, Identifiable {
     /// The month's first play (Spotify Wrapped's Intro Track); nil when any part of the month
     /// has none (Spotify's imported months, months kept before it was recorded).
     public var first: Play?
+    /// Seconds listened on each day of the month, the 1st first (My Deezer Year's calendar); nil
+    /// when any part of the month has none (months kept before it was recorded).
+    public var days: [Double]? = []
 
     public static let songLimit = 50
     public static let artistLimit = 20
@@ -35,10 +38,11 @@ public struct MonthSummary: Codable, Equatable, Sendable, Identifiable {
     }
 
     /// Adds plays (all of this month) to the totals and tops.
-    public mutating func add(_ newPlays: [Play]) {
+    public mutating func add(_ newPlays: [Play], calendar: Calendar = .current) {
         guard !newPlays.isEmpty else { return }
         let earliest = newPlays.min { $0.at < $1.at }
         first = plays == 0 ? earliest : Self.earlier(first, earliest)
+        days = days.map { Self.adding(newPlays.map { (at: $0.at, seconds: $0.item.duration ?? ListeningStats.assumedSeconds) }, to: $0, calendar: calendar) }
         plays += newPlays.count
         seconds += newPlays.reduce(0) { $0 + ($1.item.duration ?? ListeningStats.assumedSeconds) }
         var songCounts = Dictionary(songs.map { ($0.item.videoId ?? $0.item.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -70,10 +74,10 @@ extension LocalLibrary {
         let byMonth = Dictionary(grouping: leaving) { MonthSummary.key(of: $0.at, calendar: calendar) }
         for (month, plays) in byMonth {
             if let index = months.firstIndex(where: { $0.month == month }) {
-                months[index].add(plays)
+                months[index].add(plays, calendar: calendar)
             } else {
                 var summary = MonthSummary(month: month)
-                summary.add(plays)
+                summary.add(plays, calendar: calendar)
                 months.append(summary)
             }
         }
@@ -88,7 +92,7 @@ extension LocalLibrary {
             combined[month.month, default: MonthSummary(month: month.month)].merge(month)
         }
         for (month, plays) in Dictionary(grouping: history, by: { MonthSummary.key(of: $0.at, calendar: calendar) }) {
-            combined[month, default: MonthSummary(month: month)].add(plays)
+            combined[month, default: MonthSummary(month: month)].add(plays, calendar: calendar)
         }
         return combined.values.sorted { $0.month > $1.month }
     }
@@ -97,6 +101,30 @@ extension LocalLibrary {
 extension MonthSummary {
     /// The top artist's share of the plays, in percent, from 10 plays up.
     public var topArtistShare: Int? { Self.share(of: artists.first?.plays, in: plays) }
+
+    /// The day listened to most, the earliest on a tie; nil when the days are unknown.
+    public var busiestDay: ListeningDay? {
+        guard let days, let best = days.indices.max(by: { days[$0] != days[$1] ? days[$0] < days[$1] : $0 > $1 }),
+              days[best] > 0 else { return nil }
+        return ListeningDay(month: month, day: best + 1, seconds: days[best])
+    }
+
+    /// Adds each listen's seconds to its day of the month.
+    static func adding(_ listens: [(at: Date, seconds: Double)], to days: [Double], calendar: Calendar) -> [Double] {
+        var days = days
+        for listen in listens {
+            let day = calendar.component(.day, from: listen.at)
+            if days.count < day { days += Array(repeating: 0, count: day - days.count) }
+            days[day - 1] += listen.seconds
+        }
+        return days
+    }
+
+    /// Two months' days added together; nil when either is unknown.
+    static func combined(_ a: [Double]?, _ b: [Double]?) -> [Double]? {
+        guard let a, let b else { return nil }
+        return (0..<Swift.max(a.count, b.count)).map { (a.indices.contains($0) ? a[$0] : 0) + (b.indices.contains($0) ? b[$0] : 0) }
+    }
 
     /// The earlier of two first plays; nil when either is unknown.
     static func earlier(_ a: Play?, _ b: Play?) -> Play? {
@@ -117,5 +145,21 @@ extension MonthSummary {
         let earlierKey = parts[1] == 1 ? String(format: "%04d-12", parts[0] - 1) : String(format: "%04d-%02d", parts[0], parts[1] - 1)
         guard let earlier = months.first(where: { $0.month == earlierKey }), earlier.seconds > 0 else { return nil }
         return Int(((seconds - earlier.seconds) / earlier.seconds * 100).rounded())
+    }
+}
+
+/// A day of listening: the busiest day of a month or a year.
+public struct ListeningDay: Equatable, Sendable {
+    /// "2026-09".
+    public var month: String
+    public var day: Int
+    public var seconds: Double
+
+    public var minutes: Int { Int(seconds / 60) }
+
+    public func date(calendar: Calendar = .current) -> Date? {
+        let parts = month.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 2 else { return nil }
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: day, hour: 12))
     }
 }

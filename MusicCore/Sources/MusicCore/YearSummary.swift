@@ -21,6 +21,10 @@ public struct YearSummary: Equatable, Sendable {
     /// The year's first play (Spotify Wrapped's Intro Track): the earliest month's own first,
     /// nil when that month has none (a month from a Spotify import).
     public private(set) var first: Play?
+    /// The busiest day of the months that recorded their days.
+    public private(set) var busiestDay: ListeningDay?
+    /// Whether every month recorded its days, so `busiestDay` is the period's own.
+    public private(set) var everyDayKnown = false
 
     public var minutes: Int { Int(seconds / 60) }
     public var isEmpty: Bool { plays == 0 }
@@ -40,6 +44,10 @@ public struct YearSummary: Equatable, Sendable {
         plays = mine.reduce(0) { $0 + $1.plays }
         seconds = mine.reduce(0) { $0 + $1.seconds }
         first = mine.min { $0.month < $1.month }?.first
+        busiestDay = mine.compactMap(\.busiestDay).max {
+            $0.seconds != $1.seconds ? $0.seconds < $1.seconds : ($0.month, $0.day) > ($1.month, $1.day)
+        }
+        everyDayKnown = !mine.isEmpty && mine.allSatisfy { $0.days != nil }
         topMonth = mine.max { $0.seconds != $1.seconds ? $0.seconds < $1.seconds : $0.month > $1.month }?.month
 
         var songTotals: [String: MonthSummary.Song] = [:]
