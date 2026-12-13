@@ -166,12 +166,16 @@ public struct QueuePage: Hashable, Sendable {
     public var lyricsBrowseId: String?
     /// The song's Related page (the player's Related tab), when it has one.
     public var relatedBrowseId: String?
+    /// A radio's tunings (Popular, Discover, Deep cuts…); empty for other lists.
+    public var tunings: [RadioTuning]
 
-    public init(playlistId: String?, entries: [QueueEntry], lyricsBrowseId: String? = nil, relatedBrowseId: String? = nil) {
+    public init(playlistId: String?, entries: [QueueEntry], lyricsBrowseId: String? = nil,
+                relatedBrowseId: String? = nil, tunings: [RadioTuning] = []) {
         self.playlistId = playlistId
         self.entries = entries
         self.lyricsBrowseId = lyricsBrowseId
         self.relatedBrowseId = relatedBrowseId
+        self.tunings = tunings
     }
 
     /// The entry playing, as a library item with its artist and album links.

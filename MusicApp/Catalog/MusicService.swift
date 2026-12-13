@@ -302,6 +302,17 @@ final class MusicService {
     }
 
     /// Loads the page's queue for the song playing, and with it the song's artist and album links.
+    /// Retunes the radio playing (Popular, Discover, Deep cuts…): the song carries on from its
+    /// place with that list after it, then the queue reloads.
+    func tune(_ tuning: RadioTuning) {
+        guard player.canStream, !tuning.isSelected else { return }
+        player.retune(playlistId: tuning.playlistId, params: tuning.params)
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            await loadQueue()
+        }
+    }
+
     func loadQueue() async {
         guard let videoId = player.state.videoId else {
             queuePage = nil

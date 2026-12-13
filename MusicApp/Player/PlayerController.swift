@@ -89,6 +89,8 @@ final class PlayerController {
     /// Where long mixes were left (`LongPlaces`), to carry on there.
     @ObservationIgnored var longPlaces = LongPlaces.load()
     @ObservationIgnored var listenedVideoId: String?
+    /// A song restarted to retune its radio: its start is not a new play (`trackListening`).
+    @ObservationIgnored var retunedVideoId: String?
     /// The song last scrobbled (`ScrobbleRule`), and the callback with when it started.
     @ObservationIgnored var scrobbledVideoId: String?
     /// The speed songs play at (`PlayerController+Speed.swift`).
@@ -382,8 +384,17 @@ final class PlayerController {
         play(videoId: videoId, playlistId: playlistId)
     }
 
+    /// Starts the song playing again with a tuning of its radio, back at the same place and
+    /// without counting a second play.
+    func retune(playlistId: String, params: String?) {
+        guard let videoId = state.videoId else { return }
+        retunedVideoId = videoId
+        pendingSeek = state.position > 3 ? (videoId, state.position) : nil
+        play(videoId: videoId, playlistId: playlistId, params: params)
+    }
+
     /// Starts a song (with its list or radio) or a list in the page; a saved song playing stops.
-    func play(videoId: String?, playlistId: String?) {
+    func play(videoId: String?, playlistId: String?, params: String? = nil) {
         // Offline mode streams nothing: a downloaded song plays from the phone, others not at all.
         if settings.offlineMode {
             pendingSeek = nil
@@ -398,6 +409,7 @@ final class PlayerController {
         var target: [String: Any] = [:]
         if let videoId { target["videoId"] = videoId }
         if let playlistId { target["playlistId"] = playlistId }
+        if let params { target["params"] = params }
         guard !target.isEmpty else { return }
         intent.userPlayed(now: Date())
         Task {

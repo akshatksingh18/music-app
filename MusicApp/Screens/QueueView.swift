@@ -188,6 +188,7 @@ struct QueueView: View {
                 }
             }
         } else if let page = music.queuePage, !page.upcoming.isEmpty {
+            if page.tunings.count > 1, player.canStream { tunings(page.tunings) }
             Section("Next from \(music.playingFrom ?? "YouTube Music")") {
                 ForEach(page.upcoming) { entry in
                     ItemRow(item: entry.item, showsDuration: true) { music.play(entry: entry) }
@@ -198,6 +199,30 @@ struct QueueView: View {
             Section {
                 LoadProblem(message: "The queue did not load: \(error)") { Task { await music.loadQueue() } }
             }
+        }
+    }
+
+    /// YouTube Music's radio tunings: a chip refills what plays after the song with that leaning.
+    private func tunings(_ tunings: [RadioTuning]) -> some View {
+        Section {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(tunings) { tuning in
+                        Button(tuning.title) { music.tune(tuning) }
+                            .font(.subheadline.weight(tuning.isSelected ? .bold : .regular))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(tuning.isSelected ? Color.appAccent : Color.white.opacity(0.08), in: Capsule())
+                            .foregroundStyle(tuning.isSelected ? Color.black : Color.primary)
+                            .accessibilityAddTraits(tuning.isSelected ? .isSelected : [])
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+            .buttonStyle(.plain)
+            .listRowSeparator(.hidden)
+        } header: {
+            Text("Tune this radio")
         }
     }
 

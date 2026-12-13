@@ -45,8 +45,8 @@
   `check-app.py` confirms the key in every build.
 - **The real risk is WebKit's process.** The music plays in WebKit's own web-content and media
   processes, which iOS can suspend in the background, most often between songs; standalone web
-  apps (PWAs) are known for it. Akshat's Brave, also a WKWebView app, keeps playing, so the
-  method works on his phone; the layers below add margin.
+  apps (PWAs) are known for it. Akshat's Brave (also WKWebView) keeps playing, so the method
+  works on his phone; the layers below add margin.
 - **Layers, from the page out:** the page always looks visible and its own pauses and mutes are
   undone (`background.js`; once the app leaves the front, a pause up to 3 s before is undone
   too; back in front, `AwayResume` plays music that stopped as it left); a silent native loop
@@ -81,7 +81,7 @@
   Only those three endpoints, and only on music.youtube.com. Swift receives the JSON text and
   `MusicCore`'s `CatalogParser` turns it into shelves, items, search groups, the queue and moods
   off the main thread, written fresh after Kaset (Decisions); fixture tests pin the shapes.
-- **Starting playback** dispatches the page's `yt-navigate` with a watch endpoint, else loads
+- **Starting playback** dispatches `yt-navigate` with a watch endpoint, else loads
   `/watch?v=…&list=…` after 2.5 s.
 - **The app's own up-next.** "Play next", "Add to queue" and lists from the phone (liked songs,
   history, local playlists, shelves) are kept in Swift (`UpNext`); the first one is handed to the
@@ -93,7 +93,8 @@
 - **Pages and extras:** album and playlist pages (`MPREb_…`/`VL…` browse,
   `CatalogParser.collection`), artist pages (`UC…`, `CatalogParser.artist`), lyrics and
   Related (the `next` response's `MPLYt…` and `MPTRt…` tabs, then their browse pages; Related
-  as shelves, cached per song), and suggestions (`music/get_search_suggestions`, the fourth
+  as shelves, cached per song), radio tunings (queue chips, `RadioTuning`; `retune` replays the
+  song on the chip's list and seeks back, no second play), and suggestions (`music/get_search_suggestions`, the fourth
   endpoint `api.js` allows). Songs carry their artist and album page IDs when YouTube Music
   links them; the app loads the `next` response for each new song so the player's menu, lyrics
   and Related have them, and copies the links into the phone library. Stats and Made for you are computed on the phone from history
@@ -222,9 +223,8 @@
   `Response.json`, XHR JSON, `ytInitialPlayerResponse`), detect an ad that still plays
   (`ad-showing` / `ad-interrupting` on the player), then mute it, press skip or seek to its end.
   Ads stitched into the content stream would defeat the first two layers, as they would Brave.
-- **Own lock-screen controls.** WebKit's automatic Now Playing inside an app is unreliable, so
-  the app publishes `MPNowPlayingInfoCenter` itself and sends lock-screen presses to the page.
-  Phase 0 keeps a toggle to compare against WebKit's own.
+- **Lock-screen controls:** WebKit's for the page (the session mixes, above); the app's own
+  `MPNowPlayingInfoCenter` serves saved songs and the Tests comparison.
 - **Commands go through YouTube's own Media Session handlers** (captured by wrapping
   `setActionHandler`, as Kaset does), with player-bar buttons and the media element as fallbacks.
 - **Safari's user agent suffix** (`Version/26.0 Mobile/15E148 Safari/604.1`), so Google treats the

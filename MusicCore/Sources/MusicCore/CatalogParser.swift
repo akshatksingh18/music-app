@@ -81,7 +81,8 @@ public enum CatalogParser {
             entries.append(QueueEntry(item: entry, isCurrent: bool(video["selected"]) ?? false, index: index))
         }
         return QueuePage(playlistId: string(panel["playlistId"]), entries: entries,
-                         lyricsBrowseId: lyricsBrowseId(in: root), relatedBrowseId: relatedBrowseId(in: root))
+                         lyricsBrowseId: lyricsBrowseId(in: root), relatedBrowseId: relatedBrowseId(in: root),
+                         tunings: radioTunings(in: root))
     }
 
     /// Moods and genres, grouped as on YouTube Music's page.

@@ -152,12 +152,16 @@ extension PlayerController {
     /// repeat one), and keeps where the song is for Resume after the app restarts.
     func trackListening(_ new: PlaybackState, now: Date) {
         guard let item = new.item, let videoId = item.videoId else { return }
-        if listenedVideoId == videoId, new.position < 3 { listenedVideoId = nil }
+        if let retuned = retunedVideoId, retuned != videoId || (new.position >= 3 && pendingSeek == nil) {
+            retunedVideoId = nil
+        }
+        let restarted = new.position < 3 && retunedVideoId != videoId
+        if listenedVideoId == videoId, restarted { listenedVideoId = nil }
         if listenedVideoId != videoId, ListenRule.counts(position: new.position, duration: new.duration) {
             listenedVideoId = videoId
             onListened?(item)
         }
-        if scrobbledVideoId == videoId, new.position < 3 { scrobbledVideoId = nil }
+        if scrobbledVideoId == videoId, restarted { scrobbledVideoId = nil }
         if scrobbledVideoId != videoId, ScrobbleRule.counts(position: new.position, duration: new.duration) {
             scrobbledVideoId = videoId
             onScrobble?(item, now.addingTimeInterval(-new.position))

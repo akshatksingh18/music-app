@@ -52,13 +52,15 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Resume and the lock screen still work. Downloads finds, sorts (recent, title, artist,
   album, most or recently played), plays and shuffles; Storage shows each list's size and free
   space and removes downloads unplayed in 90 days. A limit (500 MB–10 GB, 2 GB default)
-  removes unliked, least recently played songs first; Remove download (song menu), Remove
-  all (Settings).
+  removes unliked, least recently played songs first; Remove download (song menu), Remove all
+  (Settings).
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
   (reorder, remove, clear with Undo, Sort: shuffle, title, artist, length or reverse; Edit
   picks several to play next or remove; a song's menu removes its artist's), then the rest of
   the phone list or YouTube Music's queue (tap to jump), with lengths and, for a list that
-  ends, Ends at (its finish time); Save as playlist. Queued songs and the phone list playing
+  ends, Ends at (its finish time); Save as playlist. **Tune this radio** (YouTube Music's
+  chips: Popular, Discover, Deep cuts, moods, genres) refills a radio after the song, which
+  carries on in place (not a second play). Queued songs and the phone list playing
   survive closing the app (Resume carries on with them, not a radio).
 - **Every song's menu:** its plays here and when last (90 days), play, play next, add to
   queue, start radio, like, add to playlist (New playlist; a checkmark marks ones that have it,
@@ -170,7 +172,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Plays** are kept 90 days for Recently played, stats, mixes and Resume (History page
   hidden); Settings → Your library exports them as CSV or clears them, the months and skips
   (asks first).
-- **Saved and account lists:** albums and playlists saved here, then the account's own; the
+- **Saved and account lists:** albums and playlists saved here, then the account's; the
   artists played most and followed.
 - **Your stats** (7, 30 or 90 days): minutes, plays, streak, artists, a bar per day, the
   listening clock (plays per hour; busiest weekday over 30 or 90 days), top songs and artists

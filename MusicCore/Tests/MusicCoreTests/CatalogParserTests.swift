@@ -66,6 +66,20 @@ final class CatalogParserTests: XCTestCase {
         XCTAssertTrue(queue.upcoming.allSatisfy { $0.item.videoId != nil })
     }
 
+    func testARadioQueueHasItsTunings() throws {
+        let tunings = try XCTUnwrap(CatalogParser.queue(in: try fixture("next"))).tunings
+        XCTAssertEqual(Array(tunings.prefix(4).map(\.title)), ["All", "Popular", "Discover", "Deep cuts"])
+        XCTAssertEqual(tunings.filter(\.isSelected).map(\.title), ["All"])
+        XCTAssertEqual(tunings[0].playlistId, "RDAMVMdQw4w9WgXcQ")
+        XCTAssertEqual(tunings[3].playlistId, "RDATpXvdQw4w9WgXcQ")
+        XCTAssertEqual(tunings[3].params?.hasPrefix("ggU0"), true)
+        XCTAssertTrue(tunings.contains { $0.title == "Rock" })
+        XCTAssertEqual(Set(tunings.map(\.title)).count, tunings.count)
+        let header: [String: Any] = ["chipCloudChipRenderer": [
+            "text": ["runs": [["text": "Sign in"]]], "navigationEndpoint": ["signInEndpoint": [:]]]]
+        XCTAssertTrue(CatalogParser.radioTunings(in: ["chips": [header]]).isEmpty)
+    }
+
     func testMoodsComeInTwoGroupsWithPagesAndColours() throws {
         let groups = CatalogParser.moodGroups(in: try fixture("moods"))
         XCTAssertEqual(groups.map(\.title), ["Moods & moments", "Genres"])
