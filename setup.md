@@ -34,20 +34,21 @@ songs, cover photos and the Next line await the checks in `todo.md`.
     build the Release device app unsigned, ad-hoc sign it and its controls extension without
     entitlements, check both IPAs (with and without the extension) with `scripts/check-app.py`,
     and on pushes to `main` upload both IPAs, dSYM zip (to read
-    MusicApp's frames in a crash report), `SHA256SUMS` and `build-info.txt` (with the dSYM UUID) as the private prerelease `build-<build number>` (a rerun replaces its
-    files). It stays a draft until a last Linux job sees the checks and the build both pass,
-    then publishes it; a failed check leaves only a draft. Not an Actions artifact: the account's artifact storage quota is shared with the
-    other private repositories and was full.
+    MusicApp's frames in a crash report), `SHA256SUMS` and `build-info.txt` (with the dSYM UUID) as the draft release `build-<build number>` (a rerun
+    replaces its files and clears its passed line). Releases always stay drafts, which only the
+    owner sees, so the IPAs stay private in the public repository; a last Linux job adds
+    "Checks and build passed." to the notes once the checks and the build both pass. Not an
+    Actions artifact: the account's artifact storage quota is shared and was full.
 - **Staging, only when Akshat will install** (he asks, or a batch ends): every build is tested
   in CI, but only the one he installs is downloaded.
-  `../final-ipas/stage-music-app.ps1 [-Build <n>]` takes the newest published build (or that
-  one; it refuses a draft), checks `SHA256SUMS`, puts the plain IPA in Downloads, recycles the
+  `../final-ipas/stage-music-app.ps1 [-Build <n>]` takes the newest passed build (or that
+  one; it refuses one without the passed line, and any published release), checks `SHA256SUMS`, puts the plain IPA in Downloads, recycles the
   older testing folder, updates the Current line below, `final-ipas/README.md` and
   `.handoff.md`, commits this file, pushes it after the privacy gate (left local while code
   commits wait) and refreshes the vault. Run it with the PowerShell tool.
-- `origin` is the private `akshatksingh18/music-app`. Private macOS minutes count ten times
-  against the free monthly allowance; a build takes a few minutes, so avoid pushes that only
-  trigger rebuilds. GitHub sometimes gives no macOS runner ("not acquired by Runner"); rerun the
+- `origin` is the public `akshatksingh18/music-app` (public for free Actions minutes; standard
+  runners cost nothing there). A build takes a few minutes, so avoid pushes that only trigger
+  rebuilds. GitHub sometimes gives no macOS runner ("not acquired by Runner"); rerun the
   failed job (`gh run rerun <id> --failed`), which costs nothing until it starts. Commits use the GitHub noreply address, set in this repo's local Git config.
 - `.github/workflows/docs.yml` runs `scripts/check-docs.py` on every push, docs-only ones
   included (so never mark a push `[skip ci]`): it fails on history in the standard docs and warns

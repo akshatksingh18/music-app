@@ -162,11 +162,12 @@ jobs:
             xcodebuild -version
           } > "$out/build-info.txt"
 
-      # A release of this private repository, not an Actions artifact: the account's artifact
-      # storage quota is shared with other private repositories and can be full. Pushes to main
-      # only; the tag is build-<CFBundleVersion>, so a rerun replaces that build's files. It is a
-      # draft (an earlier one goes back to draft) until the publish job sees the checks pass.
-      - name: Upload the IPA as a draft private release
+      # A draft release, not an Actions artifact (the account's artifact storage quota is shared
+      # and can be full). The repository is public but a draft is seen only by its owner, so the
+      # IPAs stay private: never publish one. Pushes to main only; the tag is
+      # build-<CFBundleVersion>, so a rerun replaces that build's files and clears its passed line
+      # until the last job sees the checks pass again.
+      - name: Upload the IPA as a draft release
         id: release
         if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         env:
@@ -176,18 +177,18 @@ jobs:
           build=$(plutil -extract CFBundleVersion raw "$APP_PATH/Info.plist")
           version=$(plutil -extract CFBundleShortVersionString raw "$APP_PATH/Info.plist")
           tag="build-$build"
+          notes="Unsigned test build from ${GITHUB_SHA:0:7}. Sideload with Sideloadly; see setup.md."
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release edit "$tag" --draft=true --repo "$GITHUB_REPOSITORY"
+            gh release edit "$tag" --draft=true --notes "$notes" --repo "$GITHUB_REPOSITORY"
             gh release upload "$tag" dist/* --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              --draft --prerelease --title "Music App $version (build $build)" \
-              --notes "Unsigned test build from ${GITHUB_SHA:0:7}. Sideload with Sideloadly; see setup.md."
+              --draft --prerelease --title "Music App $version (build $build)" --notes "$notes"
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   publish:
-    name: Publish the release
+    name: Mark the build passed
     needs: [checks, build]
     if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
@@ -195,11 +196,14 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Publish the draft release
+      # The release stays a draft (private); a last notes line tells the staging script it passed.
+      - name: Add the passed line to the draft release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.build.outputs.tag }}
         run: |
           set -euo pipefail
           test -n "$TAG"
-          gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"
+          body=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body -q .body)
+          gh release edit "$TAG" --draft=true --repo "$GITHUB_REPOSITORY" \
+            --notes "$(printf '%s\n\n%s' "$body" 'Checks and build passed.')"

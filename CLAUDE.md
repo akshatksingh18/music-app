@@ -46,16 +46,18 @@ in `todo.md`. What is built: `features.md`.
   Opus fixture; `scripts/make-opus-fixture.py` writes that synthetic fixture.
 - `tests/web.test.mjs` — Node tests for the page scripts; runs in CI on Linux.
 - `.github/workflows/ios.yml` — workflow lint and tests on Linux beside the macOS build; its IPA
-  and dSYM release is published only once both pass; `.github/actionlint.yaml` declares its runner label.
+  and dSYM release stays a draft, marked passed once both pass; `.github/actionlint.yaml` declares
+  its runner label.
 
 ## Working agreement
 
-- **Personal use only:** this goes against YouTube's terms. Never publish the app, its IPA or
-  the repository; the repository stays private.
+- **Personal use only:** this goes against YouTube's terms. The repository is public (Akshat's
+  choice, for free CI minutes); the app and its IPAs are never published: every release stays a
+  draft, which only the owner sees. Never publish a release or share an IPA.
 - **Spare Google account only:** never sign Akshat's main Google account into the app. Cookies,
   account names and the on-phone test log never go into the repository, docs or chat.
-- **Cloud builds:** there is no local Mac. Builds run on GitHub Actions macOS; the repository is
-  private, so keep macOS jobs short (minutes count ten times).
+- **Cloud builds:** there is no local Mac. Builds run on GitHub Actions macOS, free on standard
+  runners for a public repository; still keep macOS jobs short.
 - **Mockups before UI:** phase 1 screens and every later screen change are shown as full-page
   mockups with synthetic data first; build only after Akshat picks.
 - **Ask first** before adding a dependency or a new network request beyond YouTube Music's own
