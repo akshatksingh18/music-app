@@ -33,7 +33,7 @@ struct SpotifyImportView: View {
                     }
                 }
             }
-            .fileImporter(isPresented: $picking, allowedContentTypes: [.json, .commaSeparatedText], allowsMultipleSelection: true) { result in
+            .fileImporter(isPresented: $picking, allowedContentTypes: [.json, .commaSeparatedText, .m3uPlaylist] + [UTType(filenameExtension: "m3u8")].compactMap { $0 }, allowsMultipleSelection: true) { result in
                 read(result)
             }
         }
@@ -44,11 +44,11 @@ struct SpotifyImportView: View {
             Text("1. On spotify.com, open Account → Privacy settings and request **Account data**.")
             Text("2. Spotify emails a link in a few days. Download the zip on this phone and open it in Files.")
             Text("3. Choose **YourLibrary.json** (liked songs), the **Playlist** files and, for your listening history, every **StreamingHistory** file (or the extended history's **Streaming_History_Audio** files) at once.")
-            Text("Or choose **CSV** playlists: Exportify's Spotify playlists, another app's export or this app's Export as CSV (a Title or Track Name column, and Artist if there is one).")
+            Text("Or choose **CSV** playlists (Exportify's Spotify playlists, another app's export or this app's Export as CSV: a Title or Track Name column, and Artist if there is one) or **M3U** playlists from another player.")
         } header: {
             Text("Get your Spotify data")
         } footer: {
-            Text("The files are read on this phone. Each song is looked up on YouTube Music by its title and artist; nothing is sent to Spotify. A CSV file becomes a playlist named after it.")
+            Text("The files are read on this phone. Each song is looked up on YouTube Music by its title and artist; nothing is sent to Spotify. A CSV or M3U file becomes a playlist named after it.")
         }
     }
 
@@ -133,9 +133,14 @@ struct SpotifyImportView: View {
                 do {
                     let before = export.trackCount + export.listens.count
                     let data = try Data(contentsOf: url)
-                    if url.pathExtension.lowercased() == "csv" {
-                        export.add(csv: String(decoding: data, as: UTF8.self), name: url.deletingPathExtension().lastPathComponent)
-                    } else {
+                    let name = url.deletingPathExtension().lastPathComponent
+                    switch url.pathExtension.lowercased() {
+                    case "csv":
+                        export.add(csv: String(decoding: data, as: UTF8.self), name: name)
+                    case "m3u", "m3u8":
+                        // Older .m3u files are often Latin-1 rather than UTF-8.
+                        export.add(m3u: String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) ?? "", name: name)
+                    default:
                         try export.add(json: data)
                     }
                     if !files.contains(url.lastPathComponent) {

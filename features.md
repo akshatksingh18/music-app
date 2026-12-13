@@ -197,9 +197,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   the background (progress, Stop keeps finds, a list of misses). **Listening history:**
   `StreamingHistory…json` (or extended `Streaming_History_Audio…json`) files fill Stats →
   Months and Your year before the app (plays of 30 s+, no podcasts; a second import replaces
-  its months); each month's top ten songs are found to play. **CSV playlists** (same screen):
-  Exportify's, another app's or this app's Export as CSV (Liked songs' sort menu, a playlist's
-  More) become playlists named after the file; a `video_id` column picks that exact song.
+  its months); each month's top ten songs are found to play. **CSV and M3U playlists** (same
+  screen): Exportify's, other players' or this app's Export as CSV become playlists named after
+  the file; a `video_id` column or YouTube link picks that exact song.
 - **Backup** (Settings → Your library): the library as a JSON file in Files or iCloud Drive;
   restoring adds what is missing, removing nothing (reads older files). **Automatic backup:**
   a daily copy in a folder picked once, made when the app goes to the background.

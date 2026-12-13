@@ -83,7 +83,16 @@ public struct SpotifyExport: Hashable, Sendable {
     /// A CSV playlist (`PlaylistCSV.tracks`) named after its file; returns the songs found.
     @discardableResult
     public mutating func add(csv text: String, name: String) -> Int {
-        let tracks = PlaylistCSV.tracks(text)
+        add(PlaylistCSV.tracks(text), name: name)
+    }
+
+    /// An M3U or M3U8 playlist (`PlaylistM3U.tracks`) named after its file; returns the songs found.
+    @discardableResult
+    public mutating func add(m3u text: String, name: String) -> Int {
+        add(PlaylistM3U.tracks(text), name: name)
+    }
+
+    private mutating func add(_ tracks: [SpotifyTrack], name: String) -> Int {
         guard !tracks.isEmpty else { return 0 }
         let name = name.trimmingCharacters(in: .whitespaces)
         playlists.append(SpotifyPlaylist(name: name.isEmpty ? "Imported playlist" : name, tracks: tracks))
