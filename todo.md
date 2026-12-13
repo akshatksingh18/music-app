@@ -147,14 +147,14 @@ in CI; it is staged (`setup.md` → Staging) only when Akshat asks or a batch en
   Discover's New picks, the queue's Ends at and Sort, Add songs I like here too, Remove from
   Jump back in. Checks: All time lists each year; 1.25× sounds higher; New picks gives other
   songs; Ends at matches; sort, then Undo; a liked song joins the playlist; Remove, then Undo.
-- **Iterations 55–57 (built, builds 92–94):** benchmarked against Deezer, Amazon Music
-  Insights, SoundCloud Playback, Tripod, Castro, Apple Music in iOS 27 and YouTube Music.
-  Don't suggest <artist>; Listen later. Checks: mark a Discover song's artist, see its songs
-  leave while it still plays from search; add an album and a song to Listen later, play the
-  song, see it leave. Clean-up 57 (build 94) shares the Hidden list's Suggest again button.
-- **Iteration 58 (build 95):** benchmarked against Apple Music and Apple Podcasts in iOS 27.2
-  and Tidal. Home's Listen later shelf (Settings → Home hides it). Checks: add an album to
-  Listen later, see it on Home; See all opens the list. **59:** next; **60:** clean-up.
+- **Iterations 55–58 (built, builds 92–95):** benchmarked against Deezer, Amazon Music
+  Insights, SoundCloud Playback, Tripod, Castro, Apple Music and Apple Podcasts in iOS 27,
+  Tidal and YouTube Music. Don't suggest <artist>; Listen later, in Library and on Home.
+  Checks: mark a Discover song's artist, see its songs leave while it still plays from search;
+  add an album and a song to Listen later, see them on Home, play the song, see it leave.
+- **Iteration 59 (build 96):** benchmarked against Spotify (Playlist Notes, Prompted
+  Playlist), Plexamp and Tidal. A phone playlist's song notes. Checks: swipe right → Note,
+  see it under the song and in Share song list. **60:** clean-up only; it ends the batch.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

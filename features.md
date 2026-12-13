@@ -5,8 +5,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Playing
 
 - YouTube Music's mobile site runs in the app, signed in with a spare Google account, behind
-  dark native screens with a teal accent: Home, Search and Library tabs and a mini player above
-  the tab bar (progress line; swipe to skip; long-press for the song's menu; with nothing
+  dark native screens with a teal accent: Home, Search and Library tabs and a mini player
+  above the tab bar (progress line; swipe to skip; long-press for the song's menu; with nothing
   playing it resumes the last song where it stopped, from the start if within 8 s of the end).
 - **Ads removed** in four layers (`architecture.md`), switchable for comparison.
 - **Data saver:** the page's player is asked for its lowest video quality while no video shows.
@@ -24,7 +24,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   videos skip SponsorBlock's `music_offtopic` parts as play reaches them, not when seeked
   into; not downloads).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
-  scrubbing (WebKit's for the page; the app's own stay as a Tests comparison).
+  scrubbing (WebKit's; the app's own remain in Tests for comparison).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and a light
   haptic), like, scrubber, shuffle, previous, play/pause, next, repeat (off, all, one), output
   picker, queue, next song and the two after (opens the queue), today's removed-ad count,
@@ -32,8 +32,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   while it runs, Add 10 minutes or One more song), car mode (large type, three big buttons,
   swipe to skip, screen kept awake) and private session.
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
-  Previous goes back a song (restarts after 3 s in), Shuffle reshuffles the rest, Repeat all
-  starts the list again. Their shuffles spread each artist's songs apart (none back to back
+  Previous goes back a song (restarts after 3 s), Shuffle reshuffles the rest, Repeat all
+  restarts it. Their shuffles spread each artist's songs apart (none back to back
   unless one artist has most of the list). **Smart shuffle** (sparkles beside Shuffle on liked
   songs and phone playlists, kept): a suggested song after every three (radios of its first
   three songs, up to 30, none in the list); the queue marks them, + adds one, Repeat all skips
@@ -143,10 +143,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   by your order, recently played or changed or name (kept; or downloaded only), duplicate, a
   description (searched, shared), four-artwork covers or a cover photo (More), new songs at
   the end or top, Edit to pick songs (play next, queue, add to another playlist, remove with
-  Undo), length, find and sort (title, artist, most or recently played, your order), Combine
-  with another, Suggested songs (radios of three newest songs, none in it or hidden; + adds,
-  Refresh). More → Add songs I like here too (Spotify's Save locations: each song liked joins
-  it, imports don't, unliking leaves it), Share song list, Remove duplicates (the same song,
+  Undo), length, find and sort (title, artist, most or recently played, your order), song
+  notes (swipe right → Note; Spotify's Playlist Notes; shown under it, shared), Combine with
+  another, Suggested songs (radios of three newest songs, none in it or hidden; + adds,
+  Refresh). More → Add songs I like here too (Spotify's Save locations: songs liked join it,
+  not imports; unliking leaves them), Share song list, Remove duplicates (the same song,
   or title and main artist; Undo).
 - **Smart playlists** (Library → +): liked, played or both with playlists, by artist, title
   words, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept
@@ -179,8 +180,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   months up (minutes, plays, first song, top five songs and artists, biggest month), or earlier
   years or **All time** (Replay's: every month kept, since when; Year by year: each year's
   minutes, change, top artist and song); it plays or saves its top songs and shares a card.
-  **Milestones:** minutes, an artist's or a song's plays passing round numbers, with
-  the month (a song's plays it). **Share receipt** (period, month or year menu): top ten songs
+  **Milestones:** round numbers passed (minutes, an artist's or song's plays) and the
+  month (a song's plays it). **Share receipt** (period, month or year menu): top ten songs
   with plays, then totals, as text (Wrapped's Listening Receipts).
 - **Import from Spotify** (Library → +): a Spotify data export's `YourLibrary.json` and
   `Playlist…json` files; each song is found on YouTube Music by title and artist, liked songs

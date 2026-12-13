@@ -169,6 +169,8 @@ struct ItemRow: View {
     let item: MediaItem
     var isCurrent = false
     var showsDuration = false
+    /// A note shown under the song (a phone playlist's Playlist Notes).
+    var note: String?
     let action: () -> Void
     @Environment(PlayerController.self) private var player
 
@@ -182,6 +184,9 @@ struct ItemRow: View {
                         HStack(spacing: 4) {
                             if item.isTrack { DownloadMark(videoId: item.videoId) }
                             Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        if let note {
+                            Text(note).font(.caption).foregroundStyle(Color.appAccent).lineLimit(2)
                         }
                     }
                     Spacer(minLength: 0)
@@ -269,13 +274,17 @@ struct LoadProblem: View {
 
 extension View {
     /// Swipe right on a song in a list: Play next (full swipe) or Add to queue.
-    func queueSwipes(_ item: MediaItem, _ music: MusicService) -> some View {
+    /// Play next and Add to queue on a right swipe, and Note when `note` is given (phone playlists).
+    func queueSwipes(_ item: MediaItem, _ music: MusicService, note: (() -> Void)? = nil) -> some View {
         swipeActions(edge: .leading, allowsFullSwipe: true) {
             if item.isTrack {
                 Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") { music.playNext(item) }
                     .tint(Color.appAccent)
                 Button("Add to queue", systemImage: "text.append") { music.addToQueue(item) }
                     .tint(.gray)
+                if let note {
+                    Button("Note", systemImage: "note.text") { note() }.tint(.indigo)
+                }
             }
         }
     }

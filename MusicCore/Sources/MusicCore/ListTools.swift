@@ -19,12 +19,15 @@ extension LocalLibrary {
         return offsets
     }
 
-    /// A list as text to share: its name and song count, then "1. Title – Artist" lines.
-    public static func shareText(name: String, about: String? = nil, items: [MediaItem]) -> String {
+    /// A list as text to share: its name and song count, then "1. Title – Artist" lines, each
+    /// song's note (if any) indented under it.
+    public static func shareText(name: String, about: String? = nil, items: [MediaItem],
+                                 notes: [String: String] = [:]) -> String {
         let songs = items.filter(\.isTrack)
         let lines = songs.enumerated().map { index, item in
             let artist = item.artist.isEmpty ? mainArtist(of: item) : item.artist
-            return "\(index + 1). \(item.title)" + (artist.isEmpty ? "" : " – \(artist)")
+            let note = item.videoId.flatMap { notes[$0] }.map { "\n   " + $0 } ?? ""
+            return "\(index + 1). \(item.title)" + (artist.isEmpty ? "" : " – \(artist)") + note
         }
         let heading = [name + " (\(songs.count) song\(songs.count == 1 ? "" : "s"))"] + (about.map { [$0] } ?? [])
         return (heading + lines).joined(separator: "\n")
@@ -69,6 +72,19 @@ extension LocalLibrary {
         guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
         let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.aboutLimit))
         playlists[index].about = trimmed.isEmpty ? nil : trimmed
+        playlists[index].updated = date
+    }
+
+    public static let noteLimit = 200
+
+    /// Sets a song's note in a playlist, trimmed and cut to `noteLimit`; empty removes it. Notes
+    /// of songs no longer in the playlist go at the same time.
+    public mutating func setNote(_ text: String, forSong videoId: String, inPlaylist id: UUID, at date: Date) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.noteLimit))
+        playlists[index].notes[videoId] = trimmed.isEmpty ? nil : trimmed
+        let present = Set(playlists[index].items.compactMap(\.videoId))
+        playlists[index].notes = playlists[index].notes.filter { present.contains($0.key) }
         playlists[index].updated = date
     }
 

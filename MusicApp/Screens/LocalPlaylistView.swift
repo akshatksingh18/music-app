@@ -19,6 +19,9 @@ struct LocalPlaylistView: View {
     @State private var newName = ""
     @State private var editingAbout = false
     @State private var newAbout = ""
+    /// The song whose note is being written, and the text.
+    @State private var noting: String?
+    @State private var newNote = ""
     @State private var filter = ""
     @State private var order: Order = .custom
     @State private var downloadedOnly = false
@@ -31,6 +34,15 @@ struct LocalPlaylistView: View {
     @State private var selection = Set<String>()
     @State private var pickingCover = false
     @State private var coverPick: PhotosPickerItem?
+
+    /// The Note swipe for a song: opens its note to write or change.
+    private func noteAction(_ item: MediaItem, in playlist: LocalPlaylist) -> (() -> Void)? {
+        guard let videoId = item.videoId else { return nil }
+        return {
+            newNote = playlist.notes[videoId] ?? ""
+            noting = videoId
+        }
+    }
 
     var body: some View {
         if let playlist = library.playlist(id) {
@@ -76,7 +88,8 @@ struct LocalPlaylistView: View {
                     .listRowSeparator(.hidden)
                 }
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
-                    ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
+                    ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true,
+                            note: item.videoId.flatMap { playlist.notes[$0] }) {
                         // While editing, a tap picks the row (the list's own selection).
                         if !editMode.isEditing {
                             music.play(list: shown, startingAt: index, name: playlist.name, source: .phoneList(playlist))
@@ -84,7 +97,7 @@ struct LocalPlaylistView: View {
                     }
                     .tag(item.id)
                     .opacity(library.isBlocked(item) ? 0.45 : 1)
-                    .queueSwipes(item, music)
+                    .queueSwipes(item, music, note: noteAction(item, in: playlist))
                 }
                 // Removing and moving use the saved order, so they work only while it is shown whole.
                 .onDelete(perform: editable ? { (offsets: IndexSet) in library.removeItems(at: offsets, fromPlaylist: id) } : nil)
@@ -170,7 +183,7 @@ struct LocalPlaylistView: View {
                         if playlist.cover != nil {
                             Button("Remove cover photo", systemImage: "photo.badge.minus") { library.setCover(nil, ofPlaylist: id) }
                         }
-                        ShareLink(item: LocalLibrary.shareText(name: playlist.name, about: playlist.about, items: playlist.items)) {
+                        ShareLink(item: LocalLibrary.shareText(name: playlist.name, about: playlist.about, items: playlist.items, notes: playlist.notes)) {
                             Label("Share song list", systemImage: "square.and.arrow.up")
                         }
                         ShareLink(item: CSVFile(name: playlist.name, content: .songs(playlist.items)), preview: SharePreview(playlist.name + ".csv")) {
@@ -197,6 +210,13 @@ struct LocalPlaylistView: View {
                 Button("Save") { library.setAbout(newAbout, ofPlaylist: id) }
             } message: {
                 Text("Shown under the name and in Share song list. Leave it empty to remove it.")
+            }
+            .alert("Song note", isPresented: Binding(get: { noting != nil }, set: { if !$0 { noting = nil } })) {
+                TextField("Note", text: $newNote, axis: .vertical)
+                Button("Cancel", role: .cancel) {}
+                Button("Save") { if let noting { library.setNote(newNote, forSong: noting, inPlaylist: id) } }
+            } message: {
+                Text("Shown under the song and in Share song list. Leave it empty to remove it.")
             }
             .confirmationDialog("Delete \(playlist.name)?", isPresented: $confirmingDelete, titleVisibility: .visible) {
                 Button("Delete playlist", role: .destructive) {

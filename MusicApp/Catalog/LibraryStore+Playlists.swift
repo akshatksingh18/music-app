@@ -8,6 +8,11 @@ extension LibraryStore {
         update { $0.setAbout(text, ofPlaylist: id, at: Date()) }
     }
 
+    /// Sets a song's note in a playlist (empty removes it).
+    func setNote(_ text: String, forSong videoId: String, inPlaylist id: UUID) {
+        update { $0.setNote(text, forSong: videoId, inPlaylist: id, at: Date()) }
+    }
+
     func setAddsToTop(_ on: Bool, ofPlaylist id: UUID) {
         update { $0.setAddsToTop(on, ofPlaylist: id) }
     }

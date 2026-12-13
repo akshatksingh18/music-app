@@ -246,6 +246,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         copy.about = playlists[index].about
         copy.addsToTop = playlists[index].addsToTop
         copy.playsPrivate = playlists[index].playsPrivate
+        copy.notes = playlists[index].notes
         playlists.insert(copy, at: index + 1)
         return copy.id
     }
