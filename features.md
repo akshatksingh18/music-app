@@ -14,24 +14,23 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Video view:** the player's Video button shows the song's video instead of the artwork
   (about 480p; remembered; not over lyrics or downloads); a corner button tries Picture in
   Picture (experimental).
-- **Plays locked, in other apps or across app switches:** undoes pauses and mutes the page did
-  not ask for, keeps the app running with a silent loop, presses play when music stops on its
-  own, reopens the last song if iOS ends the page (not Akshat's pauses, calls or unplugging);
-  after a call only music that was playing resumes. Settings, each on by default: **Resume on
-  reconnect** (headphones, Bluetooth or the car back within 10 minutes, nothing pressed, plays
-  again; never the speaker or AirPlay); **Long mixes carry on** (tracks of 20+ minutes resume
-  where left, the last 30 kept, starting over in the last minute; back 15 s, forward 30 s);
-  **Skip non-music parts** (music videos skip SponsorBlock's `music_offtopic` parts as play
-  reaches them, not seeked into; not downloads).
+- **Plays locked, in other apps or across app switches:** music stopped by the page or iOS
+  plays again by itself (how: `architecture.md`); Akshat's pauses, calls and unplugging stay
+  paused, and after a call only music that was playing resumes. Settings, each on by default:
+  **Resume on reconnect** (headphones, Bluetooth or the car back within 10 minutes, nothing
+  pressed, plays again; never the speaker or AirPlay); **Long mixes carry on** (tracks of 20+
+  minutes resume where left, the last 30 kept, starting over in the last minute; back 15 s,
+  forward 30 s); **Skip non-music parts** (music videos skip SponsorBlock's `music_offtopic`
+  parts as play reaches them, not seeked into; not downloads).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
-  scrubbing (WebKit's; the app's own in Tests, to compare).
+  scrubbing (WebKit's; the app's own is a Tests switch).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and
   haptic), like, scrubber, shuffle, previous, play/pause, next, repeat (off, all, one), output
   picker, queue, next song and the two after (opens the queue), today's removed-ad count,
   sleep timer (15–90 minutes, end of the song, after 3 or 5 songs or the phone list; while it
   runs, Add 10 minutes or One more song), car mode (large type, three big buttons, swipe to
-  skip, screen kept awake), private session and **Related** (Qobuz's Explore: YouTube Music's
-  Related tab of similar songs, its artist's, playlists, similar artists).
+  skip, screen kept awake), private session and **Related** (YouTube Music's Related tab:
+  similar songs, its artist's, playlists, similar artists).
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s), Shuffle reshuffles the rest, Repeat all
   restarts it. Shuffles spread each artist's songs apart (none back to back unless one artist
@@ -67,12 +66,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Never play this song / Don't play an artist** (song or artist menu): skipped whenever it
   starts (radio, queue, mixes), left out of phone lists, history and playlist suggestions; a
   direct tap still plays it once. An artist matches by page or by name among a song's artists.
-  **Snooze for 30 days** skips a song likewise until then. **Don't suggest this song**
-  (Spotify's "less of this"; up to 500) or **<artist>** (Deezer's Manage My Recommendations)
-  keeps it from Discover, Suggested songs and Smart shuffle; it still plays. Library → Hidden
-  lists these and private songs; swipe to undo.
-- **Plays count after 30 s** (half a song under a minute; Spotify's): skips stay out of
-  history, stats and mixes.
+  **Snooze for 30 days** skips a song likewise until then. **Don't suggest this song** (up to
+  500) or **<artist>** keeps it from Discover, Suggested songs and Smart shuffle; it still
+  plays. Library → Hidden lists these and private songs; swipe to undo.
+- **Plays count after 30 s** (half a song under a minute): skips stay out of history, stats
+  and mixes.
 - **Private session** (player menu): songs played and searches stay out of history, stats,
   mixes and scrobbles; it ends six hours after the last song or when turned off. Keep plays
   private does this for a phone playlist's songs played from it (its More) or for one song
@@ -128,7 +126,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **See all** on shelves: YouTube Music's "More" page as cards or songs with Play all; a
   song shelf without one shows all its songs.
 - An album, playlist or artist opens its page anywhere (radios and mixes play), faded in a
-  dark shade of its artwork's colour (Apple Music's; grey stays black).
+  dark shade of its artwork's colour (grey stays black).
 
 ## Library (on the phone)
 
@@ -139,7 +137,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Play until it ends.
 - **Undo** (above the mini player or atop the player, 6 s): unliking, hiding, snoozing,
   removing a playlist's songs, deleting a playlist, and Next 10 s+ into a song not near its
-  end (Overcast's: back to it, where it was, unskipped).
+  end (back to it, where it was, unskipped).
 - **Phone playlists:** create, rename, reorder, remove, delete (asks; Library → Recently
   deleted restores it for 30 days, without its downloads), pin, sort in Library (your order,
   recently played or changed, name; kept; or downloaded only), duplicate, a description
@@ -155,20 +153,20 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   words, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept
   current. Edit, Duplicate, Save as playlist, Delete; long press plays; in search, Siri,
   backups.
-- **Bookmarks** (Pocket Casts'): the player's menu bookmarks the moment (one within 5 s
-  replaces it; 200 kept) or shares a link from it; Library → Bookmarks plays each from there
-  (swipe deletes, Undo; long press shares); a song's menu plays its bookmarks; backed up.
-- **Listen later** (Tripod's Someday list): a song's, album's or playlist's menu saves it (300
-  kept); Library → Listen later, oldest first; a song leaves once played, a list once started;
-  swipe removes; Play the songs; backed up.
+- **Bookmarks**: the player's menu bookmarks the moment (one within 5 s replaces it; 200 kept)
+  or shares a link from it; Library → Bookmarks plays each from there (swipe deletes, Undo;
+  long press shares); a song's menu plays its bookmarks; backed up.
+- **Listen later**: a song's, album's or playlist's menu saves it (300 kept); Library → Listen
+  later, oldest first; a song leaves once played, a list once started; swipe removes; Play the
+  songs; backed up.
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
   lately), playlists, folders, saved albums and followed artists. A playlist's long press
   files it in a folder (rename or remove; its playlists stay; Play, Shuffle or Download its
   songs as one list, also on a long press, without private playlists). Up to 20 albums,
   playlists or artists pin as cards at the top (Pin to Library; a card's long press → Edit
-  pins reorders or unpins, Spotify's). Saved albums sort by title or artist, followed artists
-  by name or follow date; a played-most artist's long press plays your top songs by them.
-  **Settings → Library** hides Downloads, Your stats, Listen later or Bookmarks (Doppler's).
+  pins reorders or unpins). Saved albums sort by title or artist, followed artists by name or
+  follow date; a played-most artist's long press plays your top songs by them. **Settings →
+  Library** hides Downloads, Your stats, Listen later or Bookmarks.
 - **Plays** are kept 90 days for Recently played, stats, mixes and Resume (no History page);
   Settings → Your library exports them as CSV or clears them, the months and skips (asks).
 - **Saved and account lists:** albums and playlists saved here, then the account's; artists
@@ -199,9 +197,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Backup** (Settings → Your library): the library as a JSON file in Files or iCloud Drive;
   restoring adds what is missing, removing nothing (reads older files). **Automatic backup:**
   a daily copy in a folder picked once, made when the app goes to the background. A damaged
-  entry drops alone; a damaged library file is kept aside, never just saved over, and it,
-  downloads, the download queue and ListenBrainz, locked after a restart, are read once the
-  phone is unlocked; a failed save (phone full) is shown and tried again.
+  entry drops alone; a damaged library file is kept aside, never just saved over; anything
+  saved that is locked after a restart is read once the phone is unlocked; a failed save
+  (phone full) is shown and tried again.
 
 ## Scrobbling
 
@@ -232,11 +230,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   unplayable songs say why.
 - Notices: no connection (reloads once back), "YouTube Music did not load" (tried again by
   itself three times, then Try again; also after the page closes three times in five minutes).
-- **Settings:** account and sign-in, ad removal, keep-alive, lock screen, non-music skips,
-  Offline, backup, Scrobbling, Home, Library, LRCLIB, Tests and log.
+- **Settings:** account and sign-in, playback switches, Offline, Your library, Scrobbling,
+  Home, Library, lyrics, Tests and log.
 - **Tests panel:** counters (songs, ads, background play, keep-alive, resumes, unmute fixes,
-  watchdog, lock-screen presses, reloads), switches for ad removal, lock-screen controls and
-  keep-alive, a phone-only log, and **Offline test** (the last six saves: whole, plays, Play).
+  watchdog, lock-screen presses, reloads), switches for ad removal, lock-screen controls,
+  keep-alive and page-script updates, a phone-only log, and **Offline test** (the last six
+  saves: whole, plays, Play).
 
 ## Accepted scope
 
@@ -246,8 +245,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Intents, quick actions, Control Center controls (built), and an Apple Watch remote (not
   built: `todo.md` section 6).
 - **Phase 3, hardening:** (built, approved) page scripts updated from Akshat's own GitHub
-  without a reinstall, checked by hash (Settings → Tests and log → Update page scripts); a
-  daily CI check that ads stay removed and a song plays.
+  without a reinstall, checked by hash (Tests and log → Update page scripts), and a daily CI
+  check that ads stay removed and a song plays.
 
 ## Out
 

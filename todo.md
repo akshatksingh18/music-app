@@ -105,53 +105,46 @@ check gets a fix build before anything new.
 
 ## 4. Build loop
 
-Akshat's standing loop, every third iteration clean-up only, now hardening rather than
-features (Akshat's choice): section 7's items. New features wait for what Akshat finds using
-the app. This section is the roadmap; builds are tested in CI and staged (`setup.md` →
-Staging) at each clean-up.
+What the build loop has done; it is stopped after build 174 (Akshat's choice) while he tests
+on the phone. New features wait for what he finds using the app; this section is the roadmap.
+Builds are tested in CI and staged (`setup.md` → Staging). Each bullet's checks are for the
+phone.
 
-- **Iterations 1–21 (built, builds 34–54):** benchmarked against Spotify, Apple Music and
-  Metrolist: folders, queue picking, bulk editing, pins, play counts, Replay, speed, history
-  CSV export, Recently played sorts, month changes, Your week on Home, Discover, Recently
-  liked and New finds, queue Undo, artist ranks, playlist descriptions, Siri's mixes, Picture
-  in Picture; clean-ups split files out. Rejected: landscape player, Audio Twin, Prompted
-  Playlist, Your Year as a Book, Listening Place, Friends playlist, widgets, Spotify's
-  Messages, Jams, Mixing and Studio (no visual check, social, AI, location, app slots or no
-  audio access).
-- **Iterations 22–27 (built, builds 56–61):** benchmarked against Spotify, Metrolist,
-  ArchiveTune, Apple Music and Qobuz. Keep plays private, Home section hiding, Share receipt,
-  CSV playlist import and export, lyrics staying open, Don't suggest this song. Checks: a
-  private list's plays miss Recently played; hide Home sections; CSV out and back in; Don't
-  suggest a Discover song, then Suggest again.
-- **Iterations 28–42 (built, builds 62–78):** benchmarked against Apple Music, Spotify,
-  YouTube Music, Marvis, Doppler, Metrolist, Namida, ArchiveTune, Pocket Casts, Qobuz, Deezer,
-  Amazon Music, Plexamp and Tidal. All time, Songs you skip, smart playlists (Title contains,
-  Downloaded only, Duplicate), Bookmarks, the Next line, lit lyrics, QR codes, Share from a
-  moment, Wake-up alarm. Checks: skip a song three times and find it in Stats; a smart
+- **Iterations 1–21 (built, builds 34–54):** folders, queue picking, bulk editing, pins, play
+  counts, Replay, speed, history CSV export, Recently played sorts, month changes, Your week
+  on Home, Discover, Recently liked and New finds, queue Undo, artist ranks, playlist
+  descriptions, Siri's mixes, Picture in Picture; clean-ups split files out. Rejected:
+  landscape player, Audio Twin, Prompted Playlist, Your Year as a Book, Listening Place,
+  Friends playlist, widgets, Spotify's Messages, Jams, Mixing and Studio (no visual check,
+  social, AI, location, app slots or no audio access).
+- **Iterations 22–27 (built, builds 56–61):** Keep plays private, Home section hiding, Share
+  receipt, CSV playlist import and export, lyrics staying open, Don't suggest this song.
+  Checks: a private list's plays miss Recently played; hide Home sections; CSV out and back
+  in; Don't suggest a Discover song, then Suggest again.
+- **Iterations 28–42 (built, builds 62–78):** All time, Songs you skip, smart playlists (Title
+  contains, Downloaded only, Duplicate), Bookmarks, the Next line, lit lyrics, QR codes, Share
+  from a moment, Wake-up alarm. Checks: skip a song three times and find it in Stats; a smart
   playlist plays by Siri; bookmark a chorus and play it; lyrics stay lit; scan a QR code; an
   alarm two minutes ahead rings while locked.
-- **Iterations 43–54 (built, builds 80–91):** benchmarked against Apple Music in iOS 27,
-  Spotify, Deezer, Metrolist, Plexamp, YouTube Music, Pocket Casts, Qobuz and Tidal. Year by
-  year, Milestones, Pitch follows speed, Discover's New picks, the queue's Ends at and Sort,
-  Add songs I like here too, Remove from Jump back in. Checks: All time lists each year; 1.25×
-  sounds higher; New picks gives other songs; Ends at matches; sort, then Undo; a liked song
-  joins the playlist; Remove, then Undo.
-- **Iterations 55–98 (built, builds 92–135):** benchmarked against 14 apps. Don't suggest
-  <artist>, Listen later, song notes, play a folder, Like songs you add to playlists, Move to
-  top or bottom, Settings → Library, busiest day, top song month by month, Played from most,
-  artist cards, artwork-tinted pages, artist bio, Recently deleted, 20 pins with Edit pins,
-  listening quiz, Related, radio tuning, Home order, Speed dial, Your month, Remember
-  searches, Grow Discover, Pick of the day, M3U import, a second queue, Undo a skip, private
-  songs, queue albums. Checks: a marked artist leaves Discover; Listen later clears once
-  played; an added song is liked; Months shows busiest days; Your year charts its top song; a
-  playlist played from shows in Your stats; an album page is tinted; delete a playlist, then
-  Restore; reorder pins; take the quiz; open Related; tune a radio to Deep cuts; move Made for
-  you to Home's top; Speed dial leads with this week's songs; Your month shows on the 1st;
-  Remember searches off keeps no recent; Grow Discover names its song first; Pick of the day
-  stays all day; an .m3u8 file imports; set a queue aside, queue others, switch back; skip
-  midway, Undo, it carries on there and is not in Songs you skip; a private song played 30 s+
-  misses Recently played; queue two albums, Albums together, remove one. Clean-ups every third
-  from 66 to 99 (builds 103–136), the last staged.
+- **Iterations 43–54 (built, builds 80–91):** Year by year, Milestones, Pitch follows speed,
+  Discover's New picks, the queue's Ends at and Sort, Add songs I like here too, Remove from
+  Jump back in. Checks: All time lists each year; 1.25× sounds higher; New picks gives other
+  songs; Ends at matches; sort, then Undo; a liked song joins the playlist; Remove, then Undo.
+- **Iterations 55–98 (built, builds 92–135):** Don't suggest <artist>, Listen later, song
+  notes, play a folder, Like songs you add to playlists, Move to top or bottom, Settings →
+  Library, busiest day, top song month by month, Played from most, artist cards,
+  artwork-tinted pages, artist bio, Recently deleted, 20 pins with Edit pins, listening quiz,
+  Related, radio tuning, Home order, Speed dial, Your month, Remember searches, Grow Discover,
+  Pick of the day, M3U import, a second queue, Undo a skip, private songs, queue albums.
+  Checks: a marked artist leaves Discover; Listen later clears once played; an added song is
+  liked; Months shows busiest days; Your year charts its top song; a playlist played from
+  shows in Your stats; an album page is tinted; delete a playlist, then Restore; reorder pins;
+  take the quiz; open Related; tune a radio to Deep cuts; move Made for you to Home's top;
+  Speed dial leads with this week's songs; Your month shows on the 1st; Remember searches off
+  keeps no recent; Grow Discover names its song first; Pick of the day stays all day; an .m3u8
+  file imports; set a queue aside, queue others, switch back; skip midway, Undo, it carries on
+  there and is not in Songs you skip; a private song played 30 s+ misses Recently played;
+  queue two albums, Albums together, remove one. Clean-ups every third iteration.
 - **Hardening from 100 (builds 137–174):** damaged library files and list entries are kept
   aside or dropped alone; files no download or save owns are removed; the library saves off
   the main thread; the catalogue skips rows nothing can open; a failed page load retries by
@@ -159,12 +152,12 @@ Staging) at each clean-up.
   cost songs no try; missing download artwork is fetched again; an unplayable download is
   skipped; one refused listen no longer loses its batch; a failed library save is kept and
   shown; waiting listens send on reconnecting; whatever the app saves, unreadable before the
-  first unlock, is read later, never lost (switches, long-mix places and list progress too); a
-  song downloaded again keeps its old file if the swap fails; a song paused before a call
-  stays paused; an audio services reset rebuilds the silent loop and a saved song; page
-  scripts update from GitHub and a daily CI check plays a song; song menus nest hiding and
-  queue removals. Lists stay capped except Akshat's own; no file passes 500 lines. No phone
-  checks. Next hardening comes from a survey.
+  first unlock, is read later, never lost; a song downloaded again keeps its old file if the
+  swap fails; a song paused before a call stays paused; an audio services reset rebuilds the
+  silent loop and a saved song; page scripts update from Akshat's GitHub, checked by hash, and
+  a daily CI check plays a song (both approved); song menus nest hiding and queue removals.
+  Lists stay capped except Akshat's own; no file passes 500 lines. No phone checks; next items
+  would come from a survey.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 
@@ -173,12 +166,12 @@ Staging) at each clean-up.
 From a review of Spotify, Apple Music, YouTube Music and the open-source YouTube
 Music clients against `features.md`.
 
-- **No approval needed:** none ranked while the loop hardens.
-- **Needs Akshat's approval** (a new network request or dependency): Last.fm scrobbling
-  (an API key and secret in the app); the phase 3 items in section 7.
-- **Checked and not possible here:** crossfade or AutoMix (one page player), loudness
-  normalisation and EQ (fixed page volume), widgets, Live Activities and Watch (app slots),
-  ShazamKit (its entitlement is not available to a free team, as far as reports show).
+- **No approval needed:** none ranked; new ones wait for Akshat's phone testing.
+- **Needs Akshat's approval** (a new network request or dependency): Last.fm scrobbling (an
+  API key and secret in the app).
+- **Checked and not possible here:** crossfade, loudness and EQ (`features.md` → Out),
+  widgets, Live Activities and Watch (app slots), ShazamKit (its entitlement is not available
+  to a free team, as far as reports show).
 
 ## 6. Not built (each blocked or waiting on a decision)
 
@@ -191,8 +184,3 @@ Music clients against `features.md`.
   Apple ID allows on the phone (a second Apple ID adds none) and Sideloadly may strip Watch
   apps; a Watch app needs another slot or the paid Developer Program. The Watch's Now Playing
   already works.
-
-## 7. Hardening
-
-Both approved items are built (build 172): page scripts updated from Akshat's GitHub, checked
-by hash, and the daily live check (`live-check.yml`). Further items come from surveys.
