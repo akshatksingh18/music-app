@@ -152,7 +152,7 @@ Staging) at each clean-up.
   midway, Undo, it carries on there and is not in Songs you skip; a private song played 30 s+
   misses Recently played; queue two albums, Albums together, remove one. Clean-ups every third
   from 66 to 99 (builds 103–136), the last staged.
-- **Hardening from 100 (builds 137–172):** damaged library files and list entries are kept
+- **Hardening from 100 (builds 137–173):** damaged library files and list entries are kept
   aside or dropped alone; files no download or save owns are removed; the library saves off
   the main thread; the catalogue skips rows nothing can open; a failed page load retries by
   itself; a crashing page reloads at most three times in five minutes; download page failures
@@ -162,7 +162,8 @@ Staging) at each clean-up.
   first unlock, is read later, never lost; a song paused before a call stays paused; an audio
   services reset rebuilds the silent loop and a saved song; page scripts update from GitHub
   and a daily CI check plays a song; song menus nest hiding and queue removals. Lists stay
-  capped except Akshat's own; no file passes 500 lines. No phone checks. **135:** clean-up.
+  capped except Akshat's own; no file passes 500 lines. No phone checks. **136:** hardening
+  (survey); 137 hardening; 138 clean-up.
 - **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
   service without approval; the items under "Checked and not possible here".
 

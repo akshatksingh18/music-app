@@ -48,13 +48,13 @@
   apps (PWAs) are known for it. Akshat's Brave (also WKWebView) keeps playing, so the method
   works on his phone; the layers below add margin.
 - **Layers, from the page out:** the page always looks visible and its own pauses and mutes
-  are undone (`background.js`; once the app leaves the front, a pause up to 3 s before is
-  undone too; back in front, `AwayResume` plays music that stopped as it left); a silent
-  native loop keeps the app running (`KeepAlive`) from first play until ten minutes after the
-  last (made again, with a saved song, when iOS resets its audio services); a watchdog asks a
-  quiet page for its state, presses play after 6 s of an unwanted pause (three times at most),
-  and after three unanswered pings, or when iOS ends the page's process (at most three in five
-  minutes: `PageRecovery`), reopens the last song page and seeks back (`BackgroundWatchdog`,
+  are undone (`background.js`; a pause up to 3 s before leaving the front too; back in front,
+  `AwayResume` plays music that stopped as it left); a silent native loop keeps the app
+  running (`KeepAlive`) from first play until ten minutes after the last (made again, with a
+  saved song, when iOS resets its audio services); a watchdog asks a quiet page for its state,
+  presses play after 6 s of an unwanted pause (three times at most), and after three
+  unanswered pings, or when iOS ends the page's process (at most three in five minutes:
+  `PageRecovery`), reopens the last song page and seeks back (`BackgroundWatchdog`,
   `RestorePoint`).
 - **The app's audio session mixes with others** (`.playback` with `.mixWithOthers`). WebKit
   plays the page in its own process and session; on iOS 27 a non-mixable app session starting
@@ -245,11 +245,12 @@
   delivery on the first tap on iOS 27.
 - **Page scripts update without a reinstall.** After a passing build, CI publishes `Web/` with
   each file's SHA-256 on the `web-scripts` branch. `PageScripts` fetches it in front at most
-  every six hours (raw.githubusercontent.com, no cookies) and keeps it only for the same format
-  (`Web/scripts-api.txt`: bump it when scripts need new app code), a newer build and exactly
-  the app's files; it runs from the next launch while every file matches (`ScriptUpdates`).
-  Tests → Update page scripts off returns to the app's own. Daily, `live-check.yml` plays a
-  song signed out in WebKit with the same scripts and blocklist; an ad or no playback fails it.
+  every six hours (raw.githubusercontent.com, no cookies) and keeps it only for the same
+  format (`Web/scripts-api.txt`: bump it when scripts need new app code), a newer build and
+  exactly the app's files; it runs from the next launch while every file matches
+  (`ScriptUpdates`), and goes once the app is as new. Tests → Update page scripts off returns
+  to the app's own. Daily, `live-check.yml` plays a song signed out in WebKit with the same
+  scripts and blocklist; an ad or no playback fails it.
 - **Reference:** Kaset (`sozercan/kaset`, MIT), a macOS YouTube Music client with the same
   design; its parser approach and search params are credited (the parser is written fresh).
 

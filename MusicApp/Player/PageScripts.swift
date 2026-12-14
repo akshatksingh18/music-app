@@ -63,6 +63,11 @@ enum PageScripts {
         guard TestSettings.load().updatePageScripts,
               let data = try? Data(contentsOf: manifestURL),
               let manifest = try? JSONDecoder().decode(ScriptManifest.self, from: data) else { return nil }
+        // An app installed since is as new: its own files win, so the kept ones go.
+        if manifest.build <= appBuild {
+            try? FileManager.default.removeItem(at: folder)
+            return nil
+        }
         var stored: [String: String] = [:]
         var texts: [String: String] = [:]
         for (name, wanted) in manifest.files where bundledHashes[name] != wanted {

@@ -55,10 +55,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (reorder, remove, clear with Undo, Sort: shuffle, title, artist, Albums together, length or
   reverse; Edit picks several to play next or remove; a song's menu → Remove from queue takes
   its artist's or album's), then the rest of the phone list or YouTube Music's queue (tap to
-  jump), with lengths and Ends at (a list's finish time); Save as playlist; **Set this queue
-  aside** (switch back later, Undo). **Tune this radio** (Popular, Discover, Deep cuts, moods,
-  genres) refills a radio after the song, which carries on in place (not a second play).
-  Queued songs and the phone list playing survive closing the app (Resume carries on).
+  jump), with lengths and Ends at; Save as playlist; **Set this queue aside** (switch back
+  later, Undo). **Tune this radio** (Popular, Discover, Deep cuts, moods, genres) refills a
+  radio after the song, which carries on in place (not a second play). Queued songs and the
+  phone list playing survive closing the app (Resume carries on).
 - **Every song's menu:** its plays and when last (90 days), play, play next, add to queue,
   start radio, like, add to playlist (New playlist; checkmarks on ones that have it, tap to
   take it out), go to album or artist, share a link or QR code; Hide or snooze holds Never
