@@ -117,8 +117,12 @@ final class Downloads {
         let target = Self.folder.appendingPathComponent(fileName)
         do {
             try prepareFolder()
-            if manager.fileExists(atPath: target.path) { try manager.removeItem(at: target) }
-            try manager.moveItem(at: file, to: target)
+            // Downloaded again: swapped in one step, so a failure keeps the old file.
+            if manager.fileExists(atPath: target.path) {
+                _ = try manager.replaceItemAt(target, withItemAt: file)
+            } else {
+                try manager.moveItem(at: file, to: target)
+            }
         } catch {
             log?("Downloads: could not keep \(take.title) (\(error.localizedDescription))")
             return

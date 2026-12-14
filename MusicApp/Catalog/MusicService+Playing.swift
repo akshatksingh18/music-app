@@ -281,6 +281,14 @@ extension MusicService {
         } else {
             listProgress.played(videoId, inList: list.id)
         }
+        if !listProgressUnread { listProgress.save() }
+    }
+
+    /// On screen: progress launch could not read is read now, with the songs noted since.
+    func readListProgressAgain() {
+        guard listProgressUnread else { return }
+        listProgressUnread = false
+        if let saved = ListProgress.saved() { listProgress = listProgress.recovered(saved) }
         listProgress.save()
     }
 

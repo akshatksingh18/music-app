@@ -26,5 +26,7 @@ final class AppModel {
         player.downloads.readListAgain()
         player.downloader.readQueueAgain()
         music.scrobbler.readAgain()
+        player.readSettingsAgain()
+        music.readListProgressAgain()
     }
 }

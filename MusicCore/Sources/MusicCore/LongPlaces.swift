@@ -45,6 +45,18 @@ public struct LongPlaces: Codable, Equatable, Sendable {
         return true
     }
 
+    /// The places saved before, read late (before the first unlock settings read empty), with
+    /// the ones noted since on top.
+    public func recovered(_ saved: LongPlaces) -> LongPlaces {
+        var merged = saved
+        for place in places.reversed() {
+            merged.places.removeAll { $0.videoId == place.videoId }
+            merged.places.insert(place, at: 0)
+        }
+        if merged.places.count > Self.limit { merged.places.removeLast(merged.places.count - Self.limit) }
+        return merged
+    }
+
     /// Where to carry on in a track, if it was left part way.
     public func place(of videoId: String?) -> Double? {
         guard let videoId else { return nil }

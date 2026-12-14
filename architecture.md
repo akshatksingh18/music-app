@@ -125,9 +125,8 @@
 - **Siri, Shortcuts and quick actions:** App Intents in the app target itself (no extension to
   sign). One shared `AppModel` owns the player, library, music service and screen state, so
   intents act on the same objects before the window; music-starting ones open the app and wait
-  in `MusicService.waitUntilReady()` for the page (loaded plus 1.5 s, 25 s at most).
-  Shortcuts' playlist lists read `library.json` directly, never starting the player. Quick
-  actions arrive through the app and scene delegates.
+  for the page (`waitUntilReady`). Shortcuts' playlist lists read `library.json` directly,
+  never starting the player. Quick actions arrive through the app and scene delegates.
 - **Library backup:** `LibraryBackup` (MusicCore) writes the library as versioned JSON with
   ISO 8601 dates and reads either a backup or the app's own `library.json`;
   `LocalLibrary.merge` adds a backup without removing anything (likes appended, playlists by
@@ -197,20 +196,21 @@
   front, or Picture in Picture (WebKit presentation mode, reported as an event) floats it.
 - **Downloads:** a whole song whose CAF plays and is about as long as the song goes from
   `OfflineTest` to `Downloads` (Application Support `Downloads/`, not backed up, with its
-  artwork, refetched if missing). `OfflineLibrary` (MusicCore) keeps the list, read entry by
-  entry; downloads asked for stay until removed, and only songs kept from playing count toward
-  the limit (not liked first, least recently played first, never the song playing). On launch
-  an entry without its file drops and a file no entry owns goes (`strayFiles`), but never when
-  the list was not read or over three songs' audio would go. A list unread at launch (settings
-  locked) is read again in front and never saved over before; so are the kept lists, download
-  queue and ListenBrainz (`AppModel.readWhatLaunchCouldNot`, `recovered`).
+  artwork, refetched if missing; a song downloaded again is swapped in by `replaceItemAt`).
+  `OfflineLibrary` (MusicCore) keeps the list, read entry by entry; downloads asked for stay
+  until removed, and only songs kept from playing count toward the limit (unliked, least
+  recently played first, never the song playing). On launch an entry without its file drops
+  and a file no entry owns goes (`strayFiles`), but never when the list was not read or over
+  three songs' audio would go. A list unread at launch (locked) is read again in front, never
+  saved over before; so are the kept lists, download queue, ListenBrainz, switches, long-mix
+  places and list progress (`AppModel.readWhatLaunchCouldNot`, `recovered`).
 - **Saved playback:** `SavedPlayer` plays one file with `AVPlayer` and reports a
   `PlaybackState` (the address names the song), so every screen and the lock screen work
-  unchanged (`PlayerController+Saved.swift`). While active, the page is paused with its own
-  pause command, keep-alive and watchdog stand down, and every command goes to it; a page
-  report of playing more than 4 s in hands back to the page. `MusicService.start` plays the
-  file when Downloads is playing or songs cannot stream. A saved song's end, Next or a file
-  that will not play asks for the next; five failures in a row stop (`FailedPlays`).
+  unchanged (`PlayerController+Saved.swift`). While active, the page is paused, keep-alive and
+  watchdog stand down, and commands go to it; a page report of playing more than 4 s in hands
+  back to the page. `MusicService.start` plays the file when Downloads is playing or songs
+  cannot stream. A saved song's end, Next or a file that will not play asks for the next; five
+  failures in a row stop (`FailedPlays`).
 - **Controls:** the `MusicControls` WidgetKit extension offers four `ControlWidget` buttons.
   Their `AudioPlaybackIntent`s (`Shared/RemoteIntents.swift`) are compiled into both targets,
   so iOS runs them in the app's process; the extension's copy is built with `MUSIC_CONTROLS`

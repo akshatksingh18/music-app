@@ -185,7 +185,7 @@ extension PlayerController {
             ResumePoint(item: item, playlistId: new.playlistId, position: new.position, at: now).save()
             if settings.rememberLongPlaces, !new.adShowing,
                longPlaces.note(videoId: videoId, position: new.position, duration: new.duration, at: now) {
-                longPlaces.save()
+                if !longPlacesUnread { longPlaces.save() }
             }
         }
     }

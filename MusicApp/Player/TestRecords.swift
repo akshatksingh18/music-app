@@ -164,9 +164,12 @@ struct TestSettings: Codable, Equatable {
     }
 
     static func load(from defaults: UserDefaults = .standard) -> TestSettings {
-        guard let data = defaults.data(forKey: key),
-              let settings = try? JSONDecoder().decode(TestSettings.self, from: data) else { return TestSettings() }
-        return settings
+        saved(in: defaults) ?? TestSettings()
+    }
+
+    /// Nil when none were saved, or the settings cannot be read yet (before the first unlock).
+    static func saved(in defaults: UserDefaults = .standard) -> TestSettings? {
+        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(TestSettings.self, from: $0) }
     }
 
     func save(to defaults: UserDefaults = .standard) {
@@ -205,10 +208,11 @@ extension ListProgress {
     private static let key = "listProgress"
 
     static func load(from defaults: UserDefaults = .standard) -> ListProgress {
-        guard let data = defaults.data(forKey: key), let progress = try? JSONDecoder().decode(ListProgress.self, from: data) else {
-            return ListProgress()
-        }
-        return progress
+        saved(in: defaults) ?? ListProgress()
+    }
+
+    static func saved(in defaults: UserDefaults = .standard) -> ListProgress? {
+        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(ListProgress.self, from: $0) }
     }
 
     func save(to defaults: UserDefaults = .standard) {
@@ -220,10 +224,11 @@ extension LongPlaces {
     private static let key = "longPlaces"
 
     static func load(from defaults: UserDefaults = .standard) -> LongPlaces {
-        guard let data = defaults.data(forKey: key), let places = try? JSONDecoder().decode(LongPlaces.self, from: data) else {
-            return LongPlaces()
-        }
-        return places
+        saved(in: defaults) ?? LongPlaces()
+    }
+
+    static func saved(in defaults: UserDefaults = .standard) -> LongPlaces? {
+        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(LongPlaces.self, from: $0) }
     }
 
     func save(to defaults: UserDefaults = .standard) {

@@ -21,6 +21,14 @@ public struct ListProgress: Codable, Equatable, Sendable {
         last[listId] = nil
     }
 
+    /// The progress saved before, read late (before the first unlock settings read empty), with
+    /// the songs noted since on top.
+    public func recovered(_ saved: ListProgress) -> ListProgress {
+        var merged = saved
+        merged.last.merge(last) { _, noted in noted }
+        return merged
+    }
+
     /// Where Continue starts in the list as shown: the song it was at, when that is still in the
     /// list and not its first song (Play does that).
     public func continueIndex(inList listId: String?, items: [MediaItem]) -> Int? {

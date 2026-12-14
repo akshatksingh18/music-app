@@ -34,6 +34,8 @@ final class MusicService {
     var sleepSongsLeft: Int?
     /// The song each phone list was last at, for its page's Continue.
     var listProgress = ListProgress.load()
+    /// Progress launch could not read (before the first unlock): never saved over until read.
+    @ObservationIgnored var listProgressUnread = ListProgress.saved() == nil
     /// Smart shuffle (beside Shuffle on liked songs and phone playlists): suggestions mixed in.
     var smartShuffle = UserDefaults.standard.bool(forKey: "smartShuffle") {
         didSet { UserDefaults.standard.set(smartShuffle, forKey: "smartShuffle") }

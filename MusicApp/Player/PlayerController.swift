@@ -99,6 +99,10 @@ final class PlayerController {
     @ObservationIgnored var pendingSeek: (videoId: String, position: Double)?
     /// Where long mixes were left (`LongPlaces`), to carry on there.
     @ObservationIgnored var longPlaces = LongPlaces.load()
+    /// Settings or places launch could not read (before the first unlock): read again in front,
+    /// never saved over before (`readSettingsAgain`).
+    @ObservationIgnored var settingsUnread = TestSettings.saved() == nil
+    @ObservationIgnored var longPlacesUnread = LongPlaces.saved() == nil
     @ObservationIgnored var listenedVideoId: String?
     /// A song restarted to retune its radio: its start is not a new play (`trackListening`).
     @ObservationIgnored var retunedVideoId: String?
@@ -279,6 +283,20 @@ final class PlayerController {
     func goHome() {
         isLoading = true
         webView.load(URLRequest(url: Self.homeURL))
+    }
+
+    /// On screen, so unlocked: the switches and long-mix places launch could not read are read
+    /// now (switches as saved, places merged with the ones noted since).
+    func readSettingsAgain() {
+        if settingsUnread {
+            settingsUnread = false
+            if let saved = TestSettings.saved() { updateSettings(saved) }
+        }
+        if longPlacesUnread {
+            longPlacesUnread = false
+            if let saved = LongPlaces.saved() { longPlaces = longPlaces.recovered(saved) }
+            longPlaces.save()
+        }
     }
 
     func updateSettings(_ newValue: TestSettings) {
