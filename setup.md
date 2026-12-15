@@ -49,7 +49,7 @@ songs, cover photos and the Next line await the checks in `todo.md`.
   in CI, but only the one he installs is downloaded.
   `../final-ipas/stage-music-app.ps1 [-Build <n>]` takes the newest passed build (or that
   one; it refuses one without the passed line, and any published release), checks
-  `SHA256SUMS`, puts the plain IPA in Downloads, recycles the older testing folder, updates the Current line below, `final-ipas/README.md` and
+  `SHA256SUMS`, puts the plain IPA in Downloads\IPAs, recycles the older testing folder, updates the Current line below, `final-ipas/README.md` and
   `.handoff.md`, commits this file, pushes it after the privacy gate (left local while code
   commits wait) and refreshes the vault. Run it with the PowerShell tool.
 - `origin` is the public `akshatksingh18/music-app` (public for free Actions minutes; standard
@@ -75,13 +75,13 @@ songs, cover photos and the Next line await the checks in `todo.md`.
   Apple ID adds App ID registrations (ten a week each) but no slots; an extension appears to take
   a slot of its own. Install the plain IPA until a slot is free (WHOOP removed once FlowState
   replaces it), then the `-controls` IPA over it.
-- Candidate IPAs go to `../final-ipas/music-app/testing/` and are staged in Downloads (its
-  README owns promotion and staging).
+- Candidate IPAs go to `../final-ipas/music-app/testing/` and are staged in Downloads\IPAs
+  (its README owns promotion and staging).
 
 ## Install and test
 
-1. Install `MusicApp-…ipa` from Downloads with Sideloadly (same Apple ID as WHOOP), keep
-   automatic refresh on, and say when it is installed so the Downloads copy is cleared.
+1. Install `MusicApp-…ipa` from Downloads\IPAs with Sideloadly (same Apple ID as WHOOP), keep
+   automatic refresh on, and say when it is installed so that copy is cleared.
 2. Open Music App, sign in on the page with the spare Google account.
 3. Run the open checks in `todo.md` (Settings → Tests and log); each panel section names its
    passing condition.
