@@ -22,8 +22,9 @@ struct DownloadButton: View {
             Label(label(status), systemImage: icon(status))
                 .labelStyle(.iconOnly)
         }
-        .buttonStyle(.bordered)
-        .tint(status == .done || status == .queued ? Color.appAccent : Color.primary)
+        .buttonStyle(.plain)
+        .font(.title2)
+        .foregroundStyle(status == .done || status == .queued ? Color.appAccent : Color.secondary)
         .disabled(tracks.isEmpty)
         .accessibilityLabel(label(status))
         .sensoryFeedback(.selection, trigger: status == .queued)

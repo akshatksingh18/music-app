@@ -1,7 +1,8 @@
 import MusicCore
 import SwiftUI
 
-/// The full player (mockup A): big artwork, title and like, scrubber, controls, output, queue.
+/// The full player: the artwork blurred behind (Apple Music's), big artwork that eases back
+/// while paused, title and like, the bar, a big round play button (Spotify's), output and queue.
 struct PlayerView: View {
     @Environment(PlayerController.self) private var player
     @Environment(MusicService.self) private var music
@@ -41,7 +42,7 @@ struct PlayerView: View {
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 12)
-        .background(Color.black.ignoresSafeArea())
+        .background { PlayerBackdrop(url: state.artworkURL) }
         // The app's notices (Undo a skip, a like) sit under this sheet; at the top, clear of the controls.
         .overlay(alignment: .top) { UndoToast().padding(.top, 52) }
         .sheet(isPresented: $screens.showQueue) { QueueView() }
@@ -125,7 +126,11 @@ struct PlayerView: View {
     private func artwork(_ state: PlaybackState) -> some View {
         GeometryReader { geometry in
             let side = min(geometry.size.width, geometry.size.height)
-            Artwork(url: state.artworkURL, size: side, corner: 10)
+            let resting = !state.isPlaying && !state.adShowing && !state.title.isEmpty
+            Artwork(url: state.artworkURL, size: side, corner: 12)
+                .shadow(color: .black.opacity(0.45), radius: 22, y: 14)
+                .scaleEffect(resting ? 0.86 : 1)
+                .animation(.spring(response: 0.45, dampingFraction: 0.75), value: resting)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .overlay { HeartFlash(on: heartFlash) }
         }
@@ -155,7 +160,7 @@ struct PlayerView: View {
                 Text(state.adShowing ? "Skipping an ad…" : (state.title.isEmpty ? "Nothing playing" : state.title))
                     .font(.title2.bold()).lineLimit(1)
                 Text(state.adShowing ? "Muted until it ends" : state.artist)
-                    .font(.body).foregroundStyle(.secondary).lineLimit(1)
+                    .font(.body).foregroundStyle(Color.white.opacity(0.7)).lineLimit(1)
             }
             Spacer(minLength: 0)
             if let item = nowPlaying {
@@ -175,19 +180,9 @@ struct PlayerView: View {
         TimelineView(.periodic(from: .now, by: 0.5)) { context in
             let length = max(state.duration, 1)
             let shown = scrubbing ?? min(player.position(at: context.date), length)
-            VStack(spacing: 2) {
-                Slider(
-                    value: Binding(get: { shown }, set: { scrubbing = $0 }),
-                    in: 0...length,
-                    onEditingChanged: { editing in
-                        if !editing, let target = scrubbing {
-                            player.control(.seek(target))
-                            scrubbing = nil
-                        }
-                    })
-                    .disabled(state.duration <= 0 || state.adShowing)
-                    .accessibilityLabel("Position")
-                    .accessibilityValue("\(formatTime(shown)) of \(formatTime(state.duration))")
+            VStack(spacing: 0) {
+                PlayerScrubber(position: shown, length: length, enabled: state.duration > 0 && !state.adShowing,
+                               scrubbing: $scrubbing) { player.control(.seek($0)) }
                 HStack {
                     Text(formatTime(shown))
                     Spacer()
@@ -210,10 +205,10 @@ struct PlayerView: View {
                     Text("-" + formatTime(max(state.duration - shown, 0)))
                 }
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.white.opacity(0.65))
             }
         }
-        .padding(.top, 14)
+        .padding(.top, 10)
     }
 
     private func controls(_ state: PlaybackState) -> some View {
@@ -224,11 +219,17 @@ struct PlayerView: View {
             Button("Previous", systemImage: "backward.fill") { player.control(.previous) }
                 .font(.title)
             Spacer()
-            Button(state.isPlaying ? "Pause" : "Play", systemImage: state.isPlaying ? "pause.circle.fill" : "play.circle.fill") {
+            Button {
                 player.control(.toggle)
+            } label: {
+                Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(Color.black)
+                    .offset(x: state.isPlaying ? 0 : 2)
+                    .frame(width: 72, height: 72)
+                    .background(Color.white, in: Circle())
             }
-            .font(.system(size: 68))
-            .foregroundStyle(Color.appAccent)
+            .accessibilityLabel(state.isPlaying ? "Pause" : "Play")
             Spacer()
             Button("Next", systemImage: "forward.fill") { music.skipToNext() }
                 .font(.title)
@@ -307,10 +308,12 @@ struct PlayerView: View {
     private var statusLine: some View {
         let text = statusText
         if !text.isEmpty {
-            Text(text)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.top, 8)
+            Label(text, systemImage: music.sleepTimer == nil ? "eye.slash" : "moon.zzz.fill")
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 5)
+                .background(Color.white.opacity(0.12), in: Capsule())
+                .padding(.top, 10)
         }
     }
 

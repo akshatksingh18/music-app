@@ -40,7 +40,7 @@ struct HomeView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
-        .navigationTitle("Home")
+        .navigationTitle(Self.greeting(at: Date()))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Settings", systemImage: "gearshape") { screens.showSettings = true }
@@ -60,6 +60,15 @@ struct HomeView: View {
         .task(id: player.state.loggedIn) {
             if let loaded, loaded.signedIn == player.state.loggedIn, Date().timeIntervalSince(loaded.at) < 1800, !shelves.isEmpty { return }
             await load()
+        }
+    }
+
+    /// Home's title greets by the time of day (Spotify's).
+    static func greeting(at date: Date) -> String {
+        switch Calendar.current.component(.hour, from: date) {
+        case 5..<12: "Good morning"
+        case 12..<18: "Good afternoon"
+        default: "Good evening"
         }
     }
 
@@ -149,8 +158,8 @@ struct HomeView: View {
                             Text(item.title).font(.footnote.bold()).lineLimit(2).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                         }
-                        .frame(height: 52)
-                        .background(Color.surface, in: RoundedRectangle(cornerRadius: 6))
+                        .frame(height: 54)
+                        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 6))
                         .clipShape(RoundedRectangle(cornerRadius: 6))
                         .contentShape(Rectangle())
                     }

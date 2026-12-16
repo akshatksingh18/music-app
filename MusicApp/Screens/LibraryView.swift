@@ -399,20 +399,26 @@ struct PlayShuffleButtons: View {
     var body: some View {
         let playable = library.library.playable(list)
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                Button("Play", systemImage: "play.fill") { music.play(list: playable, startingAt: 0, name: name, source: source) }
-                    .buttonStyle(.borderedProminent)
-                Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: list, name: name, source: source) }
-                    .buttonStyle(.bordered)
+            // Spotify's row: download and Smart shuffle on the left, shuffle and a big play button
+            // on the right.
+            HStack(spacing: 18) {
+                DownloadButton(tracks: list, listId: source?.browseId)
                 if source?.browseId?.hasPrefix("phone:") ?? false {
                     Button("Smart shuffle", systemImage: "sparkles") { music.smartShuffle.toggle() }
                         .labelStyle(.iconOnly)
-                        .buttonStyle(.bordered)
+                        .font(.title2)
+                        .buttonStyle(.plain)
                         .foregroundStyle(music.smartShuffle ? Color.appAccent : Color.secondary)
                         .accessibilityValue(music.smartShuffle ? "On" : "Off")
                         .accessibilityHint("Mixes suggested songs into shuffles")
                 }
-                DownloadButton(tracks: list, listId: source?.browseId)
+                Spacer()
+                Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: list, name: name, source: source) }
+                    .labelStyle(.iconOnly)
+                    .font(.title2)
+                    .foregroundStyle(Color.appAccent)
+                    .buttonStyle(.plain)
+                PlayCircleButton { music.play(list: playable, startingAt: 0, name: name, source: source) }
             }
             // A phone list played in order part way: carry on from the song it was at.
             if let index = music.listProgress.continueIndex(inList: source?.browseId, items: playable) {

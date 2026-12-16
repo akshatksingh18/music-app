@@ -147,15 +147,21 @@ struct SearchView: View {
             SectionHeader(group.title)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                 ForEach(group.moods) { mood in
+                    // Spotify's browse tiles: the mood's own colour, its name in bold white.
                     NavigationLink(value: Route.mood(mood)) {
-                        HStack(spacing: 0) {
-                            Rectangle().fill(Color(argb: mood.color)).frame(width: 4)
-                            Text(mood.title).font(.headline).lineLimit(1).padding(.leading, 10)
-                            Spacer(minLength: 0)
-                        }
-                        .frame(height: 56)
-                        .background(Color.surface, in: RoundedRectangle(cornerRadius: 8))
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        let color = Color(argb: mood.color)
+                        Text(mood.title)
+                            .font(.headline.weight(.heavy))
+                            .foregroundStyle(Color.white)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                            .padding(12)
+                            .frame(maxWidth: .infinity, minHeight: 76, alignment: .topLeading)
+                            .background {
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(LinearGradient(colors: [color, color.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                    .overlay(RoundedRectangle(cornerRadius: 8).fill(Color.black.opacity(0.18)))
+                            }
                     }
                     .buttonStyle(.plain)
                 }

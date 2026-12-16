@@ -80,37 +80,46 @@ struct CollectionView: View {
         return list
     }
 
+    /// Spotify's list header: big artwork, the title and artist on the left, then download on
+    /// the left and shuffle with a big play button on the right.
     private func header(_ page: CollectionPage) -> some View {
-        VStack(spacing: 10) {
-            Artwork(url: MediaItem(kind: .album, title: "", thumbnail: page.thumbnail).artwork(size: 600), size: 220, corner: 10)
-            Text(page.title).font(.title2.bold()).multilineTextAlignment(.center)
+        VStack(alignment: .leading, spacing: 6) {
+            Artwork(url: MediaItem(kind: .album, title: "", thumbnail: page.thumbnail).artwork(size: 600), size: 236, corner: 8)
+                .shadow(color: .black.opacity(0.5), radius: 20, y: 12)
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 14)
+            Text(page.title).font(.title.weight(.heavy)).multilineTextAlignment(.leading)
             if !page.artist.isEmpty {
                 if let artistId = page.artistId {
                     Button(page.artist) {
                         screens.open(.artist(MediaItem(kind: .artist, title: page.artist, browseId: artistId)))
                     }
-                    .font(.headline)
-                    .foregroundStyle(Color.appAccent)
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Color.primary)
+                    .buttonStyle(.plain)
                 } else {
-                    Text(page.artist).font(.headline).foregroundStyle(.secondary)
+                    Text(page.artist).font(.subheadline.bold())
                 }
             }
             let plays = page.kind == .album ? library.library.plays(ofAlbum: page.title, artist: page.artist, id: item.browseId) : 0
             Text([page.subtitle, page.detail, plays > 0 ? "you played it \(plays)×" : ""].filter { !$0.isEmpty }.joined(separator: " · "))
-                .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            HStack(spacing: 10) {
-                Button("Play", systemImage: "play.fill") { music.play(track: 0, of: page, browseId: item.browseId) }
-                    .buttonStyle(.borderedProminent)
+                .font(.footnote).foregroundStyle(.secondary)
+            HStack(spacing: 18) {
+                DownloadButton(tracks: music.downloadTracks(of: page))
+                Spacer()
                 Button("Shuffle", systemImage: "shuffle") {
                     music.shuffle(list: page.tracks, name: page.title, source: item.browseId.map { page.listItem(browseId: $0) })
                 }
-                .buttonStyle(.bordered)
-                DownloadButton(tracks: music.downloadTracks(of: page))
+                .labelStyle(.iconOnly)
+                .font(.title2)
+                .foregroundStyle(Color.appAccent)
+                .buttonStyle(.plain)
+                PlayCircleButton { music.play(track: 0, of: page, browseId: item.browseId) }
             }
             .disabled(page.tracks.isEmpty)
-            .padding(.top, 4)
+            .padding(.top, 6)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 16)
     }
 
@@ -284,39 +293,56 @@ struct ArtistView: View {
         }
     }
 
+    /// Spotify's and Apple Music's artist header: the picture across the page with the name over
+    /// it, then Follow and the mix on the left and a big shuffle-play button on the right.
     private func header(_ page: ArtistPage) -> some View {
-        VStack(spacing: 10) {
-            Artwork(url: MediaItem(kind: .artist, title: "", thumbnail: page.thumbnail).artwork(size: 600), size: 180, circle: true)
-            Text(page.name).font(.largeTitle.bold()).multilineTextAlignment(.center)
+        VStack(alignment: .leading, spacing: 10) {
+            ZStack(alignment: .bottomLeading) {
+                ArtworkFill(url: MediaItem(kind: .artist, title: "", thumbnail: page.thumbnail).artwork(size: 900))
+                    .frame(height: 300)
+                    .overlay {
+                        LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .center, endPoint: .bottom)
+                    }
+                Text(page.name)
+                    .font(.system(size: 42, weight: .heavy))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .padding(16)
+            }
+            .padding(.horizontal, -16)
             if !page.detail.isEmpty {
-                Text(page.detail).font(.caption).foregroundStyle(.secondary)
+                Text(page.detail).font(.footnote).foregroundStyle(.secondary)
             }
             if !page.about.isEmpty {
                 ArtistAbout(name: page.name, about: page.about)
             }
-            HStack(spacing: 10) {
-                if let shuffle = page.shuffle {
-                    Button("Shuffle", systemImage: "shuffle") { music.play(shuffle, from: "\(page.name): shuffle") }
-                        .buttonStyle(.borderedProminent)
-                }
-                if let radio = page.radio {
-                    Button("Mix", systemImage: "dot.radiowaves.left.and.right") { music.play(radio, from: "\(page.name) mix") }
-                        .buttonStyle(.bordered)
-                }
+            HStack(spacing: 16) {
                 if let browseId = item.browseId {
                     let following = library.isFollowing(browseId)
                     Button(following ? "Following" : "Follow", systemImage: following ? "checkmark" : "plus") {
                         library.toggleFollow(MediaItem(kind: .artist, title: page.name, thumbnail: page.thumbnail, browseId: browseId))
                     }
                     .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
                     .tint(following ? Color.appAccent : Color.primary)
                     .sensoryFeedback(.selection, trigger: following)
+                }
+                if let radio = page.radio {
+                    Button("\(page.name) mix", systemImage: "dot.radiowaves.left.and.right") { music.play(radio, from: "\(page.name) mix") }
+                        .labelStyle(.iconOnly)
+                        .font(.title2)
+                        .foregroundStyle(.secondary)
+                        .buttonStyle(.plain)
+                }
+                Spacer()
+                if let shuffle = page.shuffle {
+                    PlayCircleButton(label: "Shuffle \(page.name)") { music.play(shuffle, from: "\(page.name): shuffle") }
                 }
             }
             .padding(.top, 4)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 16)
     }
 
     private func load() async {

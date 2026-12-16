@@ -1,0 +1,131 @@
+import SwiftUI
+import UIKit
+
+/// An artwork image filling whatever frame it is given (cropped), for the artist page's
+/// full-width picture and the player's blurred background; empty until it loads.
+struct ArtworkFill: View {
+    let url: URL?
+    var pixels = 900
+
+    @State private var image: UIImage?
+    @State private var shownURL: URL?
+
+    var body: some View {
+        let ready = shownURL == url ? image : url.flatMap { ArtworkLoader.shared.cached($0, pixels: pixels) }
+        Color.clear
+            .overlay {
+                if let ready {
+                    Image(uiImage: ready).resizable().scaledToFill()
+                }
+            }
+            .clipped()
+            .accessibilityHidden(true)
+            .task(id: url) {
+                guard let url else {
+                    image = nil
+                    shownURL = nil
+                    return
+                }
+                if shownURL == url, image != nil { return }
+                let loaded = await ArtworkLoader.shared.image(url, pixels: pixels)
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeInOut(duration: 0.5)) {
+                    image = loaded
+                    shownURL = url
+                }
+            }
+    }
+}
+
+/// The player's background (Apple Music's): the song's artwork blurred into a wash of its
+/// colours, darkened so white text stays readable; plain black until the artwork loads.
+struct PlayerBackdrop: View {
+    let url: URL?
+
+    var body: some View {
+        ZStack {
+            Color.black
+            ArtworkFill(url: url, pixels: 128)
+                .scaleEffect(1.5)
+                .blur(radius: 60)
+                .saturation(1.3)
+            Color.black.opacity(0.38)
+            LinearGradient(colors: [.clear, .black.opacity(0.5)], startPoint: .center, endPoint: .bottom)
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}
+
+/// The big round play button of list headers (Spotify's): teal, with a black symbol.
+struct PlayCircleButton: View {
+    var label = "Play"
+    var systemImage = "play.fill"
+    var size: CGFloat = 54
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: size * 0.4, weight: .bold))
+                .foregroundStyle(Color.black)
+                .offset(x: systemImage == "play.fill" ? size * 0.03 : 0)
+                .frame(width: size, height: size)
+                .background(Color.appAccent, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// The player's bar (Apple Music's): thin while playing, thicker while dragged; a tap or drag
+/// shows the new place, and the song moves there when the finger lifts.
+struct PlayerScrubber: View {
+    /// Where the song is (or the drag), in seconds.
+    let position: Double
+    let length: Double
+    let enabled: Bool
+    @Binding var scrubbing: Double?
+    let seek: (Double) -> Void
+
+    var body: some View {
+        GeometryReader { geometry in
+            let width = max(geometry.size.width, 1)
+            let fraction = length > 0 ? min(max(position / length, 0), 1) : 0
+            let active = scrubbing != nil
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.22))
+                Capsule().fill(Color.white).frame(width: width * fraction)
+            }
+            .frame(height: active ? 10 : 5)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { drag in
+                        guard enabled else { return }
+                        scrubbing = min(max(drag.location.x / width, 0), 1) * length
+                    }
+                    .onEnded { _ in
+                        guard enabled, let target = scrubbing else { return }
+                        seek(target)
+                        scrubbing = nil
+                    }
+            )
+            .animation(.easeOut(duration: 0.15), value: active)
+        }
+        .frame(height: 26)
+        .opacity(enabled ? 1 : 0.5)
+        .accessibilityElement()
+        .accessibilityLabel("Position")
+        .accessibilityValue("\(formatTime(position)) of \(formatTime(length))")
+        .accessibilityAdjustableAction { direction in
+            guard enabled else { return }
+            switch direction {
+            case .increment: seek(min(position + 10, max(length - 1, 0)))
+            case .decrement: seek(max(position - 10, 0))
+            @unknown default: break
+            }
+        }
+    }
+}

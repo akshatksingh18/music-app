@@ -18,8 +18,8 @@ struct LyricsPanel: View {
     var body: some View {
         LyricsBody(lyrics: lyrics, message: message, large: false, videoId: item?.videoId, extras: extras, note: extrasNote)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.surface, in: RoundedRectangle(cornerRadius: 10))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(alignment: .topTrailing) {
                 if let lyrics {
                     HStack(spacing: 8) {
@@ -132,8 +132,9 @@ private struct LyricsBody: View {
     }
 }
 
-/// Timed lyrics, the way Spotify shows them: the line being sung fills in word by word and sits
-/// in the upper part of the view; lines already sung fade away above it; tap a line to jump there.
+/// Timed lyrics, line by line (Spotify's and Apple Music's): the line being sung lights up whole
+/// and sits in the upper part of the view; lines already sung fade above it; tap a line to jump
+/// there. Whole lines stay in step where word-by-word filling drifted.
 struct SyncedLyricsView: View {
     let lyrics: SyncedLyrics
     let source: String
@@ -202,7 +203,6 @@ struct SyncedLyricsView: View {
                             LyricLineText(
                                 text: line.text,
                                 phase: phase(of: line.index, current: current),
-                                progress: line.index == current ? lyrics.progress(ofLine: line.index, at: position) : 0,
                                 font: large ? .title.weight(.bold) : .title2.weight(.bold),
                                 extra: extras[line.index],
                                 extraFont: large ? .title3.weight(.medium) : .body.weight(.medium))
@@ -238,14 +238,12 @@ struct SyncedLyricsView: View {
     }
 }
 
-/// One line: sung lines faded, the current one filled up to how far it has been sung, the rest
-/// waiting in a softer white.
+/// One line: sung lines faded, the current one bright white, the rest waiting in a softer white.
 private struct LyricLineText: View {
     enum Phase { case sung, current, upcoming }
 
     let text: String
     let phase: Phase
-    let progress: Double
     let font: Font
     var extra: String?
     var extraFont: Font = .body
@@ -273,11 +271,7 @@ private struct LyricLineText: View {
             case .upcoming:
                 Text(shown).foregroundStyle(Color.white.opacity(0.5))
             case .current:
-                let count = min(max(Int((Double(shown.count) * progress).rounded()), 0), shown.count)
-                let cut = shown.index(shown.startIndex, offsetBy: count)
-                let done = Text(String(shown[..<cut])).foregroundStyle(Color.white)
-                let rest = Text(String(shown[cut...])).foregroundStyle(Color.white.opacity(0.5))
-                Text("\(done)\(rest)")
+                Text(shown).foregroundStyle(Color.white)
             }
         }
         .font(font)
@@ -324,11 +318,16 @@ private struct FullLyricsView: View {
             HStack(spacing: 44) {
                 Button("Previous", systemImage: "backward.fill") { player.control(.previous) }
                     .font(.title2)
-                Button(state.isPlaying ? "Pause" : "Play", systemImage: state.isPlaying ? "pause.circle.fill" : "play.circle.fill") {
+                Button {
                     player.control(.toggle)
+                } label: {
+                    Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundStyle(Color.black)
+                        .frame(width: 62, height: 62)
+                        .background(Color.white, in: Circle())
                 }
-                .font(.system(size: 56))
-                .foregroundStyle(Color.appAccent)
+                .accessibilityLabel(state.isPlaying ? "Pause" : "Play")
                 Button("Next", systemImage: "forward.fill") { player.control(.next) }
                     .font(.title2)
             }
@@ -336,7 +335,7 @@ private struct FullLyricsView: View {
             .buttonStyle(.plain)
             .padding(.vertical, 12)
         }
-        .background(Color.surface.ignoresSafeArea())
+        .background { PlayerBackdrop(url: state.artworkURL) }
         .preferredColorScheme(.dark)
         // The screen stays on while a song plays here, as in Car mode.
         .onAppear { UIApplication.shared.isIdleTimerDisabled = state.isPlaying }
