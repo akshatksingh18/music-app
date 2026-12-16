@@ -43,7 +43,8 @@ songs, cover photos and the Next line await the checks in `todo.md`.
     account's artifact storage quota is shared and was full.
 - `.github/workflows/live-check.yml` runs daily (and on demand) on Linux: pinned Playwright
   1.66.0 opens YouTube Music in WebKit as an iPhone, signed out, with the page scripts and
-  blocklist, and plays one song (`scripts/live-check.mjs`). An ad or no playback fails it
+  blocklist, and plays one song, then seeks in it (`scripts/live-check.mjs`). An ad, no
+  playback or a seek that misses fails it
   (GitHub emails the owner); a sign-in or bot wall is a warning.
 - **Staging, only when Akshat will install** (he asks, or a batch ends): every build is tested
   in CI, but only the one he installs is downloaded.

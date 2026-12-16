@@ -18,8 +18,7 @@ Music App (SwiftUI)
     api.js          InnerTube requests with the page session; starts songs and lists; up-next
     bridge.js       state out, commands in
     adskip.js       last resort: an ad that plays is muted, skipped or run to its end
-    datasaver.js    lowest video quality unless shown
-    video.js        player Video view: only the video shows
+    datasaver.js    lowest video quality (the video never shows)
     skips.js        seeks past SponsorBlock's non-music parts
     speed.js        speed and pitch, set again per song
     offline.js      copies the audio pieces (Downloads)
@@ -61,7 +60,8 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
   a call, `InterruptionResume` resumes only what was playing.
 - **One press, one action.** WebKit publishes its own lock-screen controls for the page's Media
   Session as well as the app's; `bridge.js` drops a second press of the same group (play/pause,
-  next, previous, seek) within 800 ms, so next never skips two songs.
+  next, previous, seek) within 800 ms, so next never skips two songs; the app's own seeks all
+  run, so quick drags of the scrubber each land.
 
 ## The page and the catalogue
 
@@ -121,10 +121,11 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
   (`FailedPlays`).
 - **Offline mode:** `canStream` is false: `MusicService.start` plays downloads from their
   files and `PlayerController.play` refuses the page.
-- **Data saver and video:** `datasaver.js` asks for `tiny` quality per song (first try logs).
-  The Video view moves the web view into the artwork square (given back before it leaves the
-  window); `video.js` shows only the video at `large` quality while it is on and the app in
-  front, or Picture in Picture (WebKit presentation mode, reported as an event) floats it.
+- **Data saver:** `datasaver.js` asks for `tiny` quality per song (first try logs); the app is
+  audio only, so the page's video never shows.
+- **Seeking:** the scrubber and the ±15/30 s buttons send `seek`; `bridge.js` calls the player's
+  `seekTo` (YouTube's Media Session `seekto` handler ignored it on the phone), and 1.5 s later
+  sets the media element itself when the song is not there (logged).
 - **Lyrics fill:** `SyncedLyrics.progress(ofLine:at:)` gives how much of the current line is
   sung, from enhanced-LRC word stamps when present, else spread over 90% of the gap to the next
   line (at most 0.09 s per character, at least 2.5 s); the view colours that many characters,
@@ -220,7 +221,7 @@ phone except YouTube Music's page and the artwork it names.
   the app's files; it runs from the next launch while every file matches (`ScriptUpdates`),
   and goes once the app is as new. Tests → Update page scripts off returns to the app's own.
   Daily, `live-check.yml` plays a song signed out in WebKit with the same scripts and
-  blocklist; an ad or no playback fails it.
+  blocklist, then seeks it to 1:00; an ad, no playback or a seek that misses fails it.
 
 ## Siri, controls and look
 
@@ -290,7 +291,7 @@ phone except YouTube Music's page and the artwork it names.
 | `MusicApp/Catalog/ArtworkLoader.swift` | Artwork in memory and on disk |
 | `MusicApp/Catalog/LRCLIBClient.swift`, `Scrobbler.swift` | The LRCLIB lyrics request and the ListenBrainz sender |
 | `MusicApp/Screens/` | Components (state, routes, artwork, rows, cards), ItemActions (item menu), ListActions (picked songs), one file per screen or section (Home, Search, Library, DetailViews, Player, Queue, Settings, car mode, stats…) |
-| `MusicApp/Player/PlayerController.swift` | Owns the web view, connection and commands; `+Background` (keep-alive, watchdog), `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads), `+Video` (the Video view, `PageHost`), `+Skips` (SponsorBlock), `+Speed` (speed and pitch) |
+| `MusicApp/Player/PlayerController.swift` | Owns the web view, connection and commands; `+Background` (keep-alive, watchdog), `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads), `+Skips` (SponsorBlock), `+Speed` (speed and pitch) |
 | `MusicApp/Player/PageScripts.swift` | Page files: the app's own or newer tested ones from GitHub |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
 | `MusicApp/Player/NowPlayingCenter.swift` | Lock-screen info, artwork and remote commands |

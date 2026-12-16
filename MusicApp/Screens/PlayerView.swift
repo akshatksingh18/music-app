@@ -10,10 +10,8 @@ struct PlayerView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var scrubbing: Double?
-    /// Lyrics stay open across songs and player openings, as the Video view does.
+    /// Lyrics stay open across songs and player openings.
     @AppStorage("playerLyrics") private var showLyrics = false
-    /// The Video view, remembered between openings of the player.
-    @AppStorage("playerVideo") private var wantsVideo = false
     @AppStorage(PlaybackSpeed.pitchKey) private var pitchFollows = false
     @State private var carMode = false
     /// Bumped by a like from a double tap, for the haptic and the heart that flashes.
@@ -30,8 +28,6 @@ struct PlayerView: View {
             Spacer(minLength: 12)
             if showLyrics {
                 LyricsPanel(item: nowPlaying)
-            } else if videoOn {
-                videoSquare
             } else {
                 artwork(state)
             }
@@ -52,44 +48,6 @@ struct PlayerView: View {
         .sheet(isPresented: $screens.showRelated) { RelatedView(item: nowPlaying) }
         .fullScreenCover(isPresented: $carMode) { CarModeView() }
         .sensoryFeedback(.impact(weight: .light), trigger: likeTaps)
-        .onAppear { player.setVideoShown(videoOn) }
-        .onChange(of: videoOn) { _, on in player.setVideoShown(on) }
-        .onDisappear { player.setVideoShown(false) }
-    }
-
-    /// The page's video shows only for a streamed song, and not over the lyrics.
-    private var canShowVideo: Bool { player.canStream && !player.playsSavedFile && player.state.videoId != nil }
-    private var videoOn: Bool { wantsVideo && !showLyrics && canShowVideo }
-
-    /// The song's video, playing in the page, in place of the artwork; a double tap still likes.
-    private var videoSquare: some View {
-        VideoSquare(webView: player.webView)
-            .allowsHitTesting(false)
-            .aspectRatio(16 / 9, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .contentShape(Rectangle())
-            .onTapGesture(count: 2) { likeFromArtwork() }
-            .overlay(alignment: .bottomTrailing) {
-                // Experimental: WebKit may refuse it for the page's video.
-                Button(player.pictureInPicture ? "Back from Picture in Picture" : "Picture in Picture",
-                       systemImage: player.pictureInPicture ? "pip.exit" : "pip.enter") {
-                    player.togglePictureInPicture()
-                }
-                .labelStyle(.iconOnly)
-                .font(.title3)
-                .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
-                .background(.black.opacity(0.45), in: Circle())
-                .padding(8)
-            }
-            .overlay { HeartFlash(on: heartFlash) }
-            .accessibilityElement()
-            .accessibilityLabel("Music video")
-            .accessibilityAction(named: "Like") { likeFromArtwork() }
-            .accessibilityAction(named: player.pictureInPicture ? "Back from Picture in Picture" : "Picture in Picture") {
-                player.togglePictureInPicture()
-            }
     }
 
     /// The app's next song (queued or the phone list's), when it knows it, and the two after it
@@ -295,14 +253,6 @@ struct PlayerView: View {
                 .accessibilityAddTraits(showLyrics ? .isSelected : [])
                 .disabled(state.videoId == nil)
             Spacer()
-            Button("Video", systemImage: videoOn ? "play.rectangle.fill" : "play.rectangle") {
-                if showLyrics, wantsVideo { showLyrics = false } else { wantsVideo.toggle() }
-                if wantsVideo { showLyrics = false }
-            }
-            .foregroundStyle(videoOn ? Color.appAccent : Color.primary)
-            .accessibilityAddTraits(videoOn ? .isSelected : [])
-            .disabled(!canShowVideo)
-            Spacer()
             Button("Related", systemImage: "square.stack") { screens.showRelated = true }
                 .disabled(state.videoId == nil)
             Spacer()
@@ -352,29 +302,39 @@ struct PlayerView: View {
         }
     }
 
+    /// Shown only while a sleep timer or a private session is on.
+    @ViewBuilder
     private var statusLine: some View {
-        let today = player.adTally.counts(on: Date())
-        let ads = player.settings.adRemoval ? "Ad-free · \(today.removed) removed today" : "Ad removal off"
-        let locked = player.settings.keepAlive ? " · Plays when locked" : ""
-        var sleep = ""
+        let text = statusText
+        if !text.isEmpty {
+            Text(text)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.top, 8)
+        }
+    }
+
+    private var statusText: String {
+        var parts: [String] = []
         switch music.sleepTimer {
-        case .at(let date): sleep = " · Sleep at " + date.formatted(date: .omitted, time: .shortened)
+        case .at(let date): parts.append("Sleep at " + date.formatted(date: .omitted, time: .shortened))
         case .songs:
             let left = music.sleepSongsLeft ?? 1
-            sleep = left <= 1 ? " · Sleep after this song" : " · Sleep after \(left) songs"
-        case .endOfList: sleep = " · Sleep at the end of the list"
+            parts.append(left <= 1 ? "Sleep after this song" : "Sleep after \(left) songs")
+        case .endOfList: parts.append("Sleep at the end of the list")
         case nil: break
         }
         let privateList = nowPlaying.map { music.playsPrivately($0) } ?? false
-        let privately = music.isPrivate ? " · Private session" : privateList ? " · Plays kept private" : ""
-        return Text(ads + locked + sleep + privately)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .padding(.top, 8)
+        if music.isPrivate {
+            parts.append("Private session")
+        } else if privateList {
+            parts.append("Plays kept private")
+        }
+        return parts.joined(separator: " · ")
     }
 }
 
-/// The heart that flashes over the artwork or video when a double tap likes the song.
+/// The heart that flashes over the artwork when a double tap likes the song.
 private struct HeartFlash: View {
     let on: Bool
 

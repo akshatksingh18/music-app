@@ -19,7 +19,7 @@ from pathlib import Path
 
 BUNDLE_ID = "com.akshat.personal.musicapp"
 EXECUTABLE = "MusicApp"
-WEB_FILES = ("core.js", "adprune.js", "background.js", "api.js", "bridge.js", "adskip.js", "offline.js", "download.js", "datasaver.js", "video.js", "skips.js", "speed.js", "blocklist.json")
+WEB_FILES = ("core.js", "adprune.js", "background.js", "api.js", "bridge.js", "adskip.js", "offline.js", "download.js", "datasaver.js", "skips.js", "speed.js", "blocklist.json")
 FORBIDDEN = ("embedded.mobileprovision", "Watch", "AppClips", "Extensions")
 CONTROLS = "MusicControls.appex"
 CONTROLS_ID = BUNDLE_ID + ".controls"

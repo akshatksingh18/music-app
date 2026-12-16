@@ -226,8 +226,6 @@ extension PlayerController {
         case "userPause":
             intent.userPaused()
             record("You paused")
-        case "pictureInPicture":
-            pictureInPictureChanged((detail as? Bool) ?? (detail as? NSNumber)?.boolValue ?? false)
         case "upNextStarted":
             let videoId = detail as? String ?? ""
             record("Playing your queued song \(videoId)")

@@ -14,7 +14,7 @@ final class PlayerController {
     static let homeURL = URL(string: "https://music.youtube.com/")!
     /// Appended to WebKit's user agent so it reads exactly like Safari's.
     static let safariSuffix = "Version/26.0 Mobile/15E148 Safari/604.1"
-    static let scriptFiles = ["core", "adprune", "background", "api", "bridge", "adskip", "datasaver", "video", "skips", "speed"]
+    static let scriptFiles = ["core", "adprune", "background", "api", "bridge", "adskip", "datasaver", "skips", "speed"]
     static let adScriptFiles: Set<String> = ["adprune", "adskip"]
     static let tickInterval: TimeInterval = 5
 
@@ -83,10 +83,6 @@ final class PlayerController {
     /// The page is told it is away as soon as the app leaves the front (inactive too), not only
     /// in the background; `awayAt` is when, and `pageStoppedAt` when the page last stopped.
     @ObservationIgnored var pageAway = false
-    /// The player's Video view is on (PlayerController+Video.swift).
-    var videoShown = false
-    /// The video floats in Picture in Picture (experimental; the page reports it).
-    var pictureInPicture = false
     @ObservationIgnored var awayAt: Date?
     @ObservationIgnored var pageStoppedAt: Date?
     @ObservationIgnored var lastRecordedVideoId: String?
@@ -147,7 +143,6 @@ final class PlayerController {
             self?.isLoading = false
             self?.loadError = nil
             self?.pageRecovery.loaded()
-            if self?.videoShown == true { self?.applyVideoMode() }
             self?.onPageReady?()
         }
         proxy.onFail = { [weak self] error in
@@ -227,11 +222,9 @@ final class PlayerController {
             run("window.__musicApp && window.__musicApp.setBackground(\(away))")
             if away {
                 awayAt = Date()
-                videoLeftFront()
             } else {
                 resumeAfterAway()
                 awayAt = nil
-                videoBackInFront()
             }
         }
         let background = phase == .background

@@ -1,10 +1,15 @@
 // Sends playback state to Swift and carries out Swift's commands (play, pause, next, previous,
 // seek, shuffle, repeat). A next press plays the app's queued song first, when there is one. Commands go through YouTube's own Media Session handlers first, then the player-bar
-// buttons, then the media element. A lock-screen press can reach the page twice, through
-// WebKit's own controls and through the app's; the second within DEDUPE_MS is dropped.
+// buttons, then the media element; a seek goes to YouTube's player itself (its Media Session
+// handler may ignore it) and is set on the media element when it did not land. A lock-screen
+// press can reach the page twice, through WebKit's own controls and through the app's; the
+// second within DEDUPE_MS is dropped.
 const MusicAppBridge = (() => {
   'use strict';
   const DEDUPE_MS = 800;
+  // A seek is checked this long after it is asked for, and corrected when it is further off.
+  const SEEK_CHECK_MS = 1500;
+  const SEEK_TOLERANCE = 2;
   const GROUPS = {
     play: 'playpause', pause: 'playpause', toggle: 'playpause',
     nexttrack: 'next', next: 'next',
@@ -18,6 +23,33 @@ const MusicAppBridge = (() => {
     if (lastRun[group] !== undefined && now - lastRun[group] < DEDUPE_MS) return false;
     lastRun[group] = now;
     return true;
+  }
+
+  // Moves to `seconds` the first way the page offers: YouTube's player (`seekTo`), its Media
+  // Session handler, then the media element. Returns the way used, or null.
+  function seekTo(seconds, { player, handler, element }) {
+    if (player && typeof player.seekTo === 'function') {
+      try {
+        player.seekTo(seconds, true);
+        return 'player';
+      } catch (_) { /* the next way */ }
+    }
+    if (typeof handler === 'function') {
+      try {
+        handler({ action: 'seekto', seekTime: seconds, fastSeek: false });
+        return 'handler';
+      } catch (_) { /* the next way */ }
+    }
+    if (element) {
+      element.currentTime = seconds;
+      return 'element';
+    }
+    return null;
+  }
+
+  // Whether a seek to `target` landed: the element is near it (playing on from there counts).
+  function seekLanded(target, position) {
+    return position >= target - SEEK_TOLERANCE && position <= target + SEEK_TOLERANCE + SEEK_CHECK_MS / 1000;
   }
 
   // Picks the largest artwork entry from Media Session metadata.
@@ -99,10 +131,32 @@ const MusicAppBridge = (() => {
       }
     };
 
+    let seekNumber = 0;
+    const seek = (value) => {
+      const target = Math.max(0, Number(value) || 0);
+      const number = ++seekNumber;
+      const way = seekTo(target, { player: player(), handler: handlers.seekto, element: media() });
+      if (!way) {
+        api.log('Seek: the page has no player');
+        return;
+      }
+      win.setTimeout(() => {
+        // A later seek checks itself.
+        if (number !== seekNumber) return;
+        const element = media();
+        if (!element || seekLanded(target, element.currentTime || 0)) return;
+        element.currentTime = target;
+        api.log(`Seek by ${way} did not land; set on the media element`);
+        send(true);
+      }, SEEK_CHECK_MS);
+    };
+
     api.command = (name, value) => {
       const element = media();
-      // toggle resolves to play or pause, which claim the group themselves.
-      if (name !== 'toggle' && !claim(lastRun, name, Date.now())) return;
+      // toggle resolves to play or pause, which claim the group themselves. The app's seeks all
+      // run (two drags of the scrubber can come close together); they still mark the group, so
+      // WebKit's copy of a lock-screen scrub is dropped.
+      if (name !== 'toggle' && !claim(lastRun, name, Date.now()) && name !== 'seek') return;
       api.markUserIntent();
       switch (name) {
         case 'play':
@@ -122,7 +176,7 @@ const MusicAppBridge = (() => {
           if (!callHandler('previoustrack')) click(['ytmusic-player-bar .previous-button', '.previous-button', '[aria-label="Previous"]']);
           break;
         case 'seek':
-          if (!callHandler('seekto', { seekTime: Number(value) || 0 }) && element) element.currentTime = Number(value) || 0;
+          seek(value);
           break;
         case 'shuffle':
           if (!click(['ytmusic-player-bar .shuffle', '.shuffle', '[aria-label="Shuffle"]'])) api.log('No shuffle button on the page');
@@ -186,7 +240,7 @@ const MusicAppBridge = (() => {
     return 'off';
   }
 
-  return { DEDUPE_MS, bestArtwork, stateKey, claim, repeatMode, install };
+  return { DEDUPE_MS, SEEK_CHECK_MS, bestArtwork, stateKey, claim, seekTo, seekLanded, repeatMode, install };
 })();
 
 if (typeof window !== 'undefined' && window.__musicApp) {

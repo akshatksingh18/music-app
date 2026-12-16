@@ -1,6 +1,7 @@
 // The scheduled live check (.github/workflows/live-check.yml): opens YouTube Music's mobile page in
 // WebKit as an iPhone, signed out, with the app's page scripts and request blocklist, plays one
-// song and fails when no song starts or an ad plays. A sign-in or bot wall is reported as
+// song, seeks in it, and fails when no song starts, an ad plays or the seek does not land (the
+// player's scrubber uses the same command). A sign-in or bot wall is reported as
 // inconclusive (a warning), not a failure. Runs in CI only: `node scripts/live-check.mjs`.
 import { readFileSync } from 'node:fs';
 import { devices, webkit } from 'playwright';
@@ -8,6 +9,7 @@ import { devices, webkit } from 'playwright';
 const SONG = 'https://music.youtube.com/watch?v=dQw4w9WgXcQ';
 const WAIT_MS = 120_000;
 const PLAYED_SECONDS = 8;
+const SEEK_TO = 60;
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -96,6 +98,21 @@ try {
       }
     }
   }
+  if (outcome === 'pass') {
+    // The app's seek command, as the scrubber sends it; the media element must move there.
+    await page.evaluate((seconds) => window.__musicApp.command('seek', seconds), SEEK_TO);
+    await page.waitForTimeout(4_000);
+    const position = await page.evaluate(() => {
+      const element = document.querySelector('video, audio');
+      return element ? element.currentTime : -1;
+    });
+    if (position >= SEEK_TO - 2) {
+      reason += `; a seek to ${SEEK_TO} s landed at ${Math.round(position)} s`;
+    } else {
+      outcome = 'fail';
+      reason = `a seek to ${SEEK_TO} s did not land (the song is at ${Math.round(position)} s)`;
+    }
+  }
   if (messages.length === 0 && outcome === 'fail') reason += '; the page scripts sent nothing';
 } catch (error) {
   reason = `the page did not load (${error.message.split('\n')[0]})`;
@@ -105,6 +122,9 @@ const removed = events('adDataRemoved').reduce((sum, event) => sum + ((event.det
 console.log(`Scripts: ${names.join(', ')}`);
 console.log(`Page: ${page.url()}`);
 console.log(`Messages: ${messages.length} (${states().length} states); ad entries removed: ${removed}; requests blocked: ${blockedCount}`);
+for (const message of messages.filter((entry) => entry.type === 'log' && /seek|data saver/i.test(entry.text))) {
+  console.log(`Page log: ${message.text}`);
+}
 const last = states().at(-1);
 if (last) console.log(`Last state: playing=${last.playing} position=${Math.round(last.position)} adShowing=${last.adShowing} title="${last.title}"`);
 await browser.close();

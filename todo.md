@@ -19,9 +19,8 @@ check gets a fix build before anything new.
 - The log shows "Data saver: video set to the lowest quality" (or that the player has none).
 - Quick app switch: with music playing, open the app switcher or another app for a second and
   come back; the music never stops (or "Music stopped as the app left; playing again" shows).
-- Video: on a song with a music video, the Video button plays the video in place of the artwork
-  in sync with the sound; off, closing the player or leaving the app goes back to artwork and
-  lowest quality, and the music never pauses on any of these.
+- Seeking (build 175): dragging the player's bar to a later point plays from there, on a song
+  and on a downloaded song; a long mix's ±15/30 s buttons jump; the log shows no "did not land".
 - See all on a Home shelf, a mood's shelf and an artist's Albums opens the full list (cards,
   or songs with Play all); a song shelf with more than four songs shows them all.
 - VoiceOver: the mini player reads the song and opens the player (next and previous as
@@ -76,7 +75,7 @@ check gets a fix build before anything new.
   Spotify's StreamingHistory files: Stats → Months and Your 2025 fill in, and a month's Play
   top songs plays; Smart shuffle on Liked songs puts a marked suggestion after every three
   songs, + likes it; the Recognize and play Shortcut (`setup.md`) plays a song heard nearby; a
-  music video with a marked intro (Video view) starts after it, and the log says SponsorBlock
+  music video with a marked intro starts after it, and the log says SponsorBlock
   skipped it; Settings → Scrobbling connects a ListenBrainz token and a finished song shows on
   the profile.
 - **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer

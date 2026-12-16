@@ -1,7 +1,6 @@
-// Asks the page's player for its lowest video quality: the video shows only in the player's
-// Video view (video.js, which raises it while on); otherwise the page sits behind the app's
-// screens and the downloader's page is hidden, so "Official Video" songs would fetch video for
-// nothing. Audio is a separate stream and is not affected. The player function is YouTube's own
+// Asks the page's player for its lowest video quality: the page sits behind the app's screens
+// and the downloader's page is hidden, so the video never shows and "Official Video" songs
+// would fetch it for nothing. Audio is a separate stream and is not affected. The player function is YouTube's own
 // and may be missing; the first try logs whether it was there.
 const MusicAppDataSaver = (() => {
   'use strict';
@@ -30,15 +29,12 @@ const MusicAppDataSaver = (() => {
     const doc = win.document;
     let logged = false;
     const apply = () => {
-      // The player's Video view and Picture in Picture (video.js) want a watchable picture.
-      if (api.videoMode || api.pictureInPicture) return;
       const done = lowerQuality(doc.querySelector('#movie_player'));
       if (!logged) {
         logged = true;
         api.log(done ? 'Data saver: video set to the lowest quality' : 'Data saver: the player offers no quality setting');
       }
     };
-    api.lowerQuality = () => lowerQuality(doc.querySelector('#movie_player'));
     doc.addEventListener('loadedmetadata', apply, true);
     doc.addEventListener('playing', apply, true);
   }

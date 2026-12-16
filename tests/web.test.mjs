@@ -485,130 +485,46 @@ test('the data saver asks the player for its lowest video quality and logs once'
   assert.deepEqual(JSON.parse(JSON.stringify(result)), [2, ['Data saver: video set to the lowest quality']]);
 });
 
-// A tiny element tree with classList, enough for video.js.
-function fakeTree() {
-  const node = (parent) => {
-    const classes = new Set();
-    return { parentElement: parent, classes, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) } };
-  };
-  const html = node(null);
-  const body = node(html);
-  const box = node(body);
-  const media = node(box);
-  return { html, body, box, media };
-}
-
-test('the video view marks the video and the elements above it, and unmarks them', () => {
-  const { result: video } = load(['video.js'], 'MusicAppVideo');
-  const { html, body, box, media } = fakeTree();
-  video.mark(media, true);
-  assert.deepEqual([...media.classes], [video.TARGET]);
-  for (const parent of [box, body, html]) assert.deepEqual([...parent.classes], [video.CHAIN]);
-  video.mark(media, false);
-  for (const node of [media, box, body, html]) assert.equal(node.classes.size, 0);
-  assert.equal(video.setQuality(null, 'large'), false);
-  assert.equal(video.setQuality({ setPlaybackQuality: () => { throw new Error('no'); } }, 'large'), false);
+test('a seek goes to YouTube\'s player first, then its handler, then the media element', () => {
+  const { result: bridge } = load(['bridge.js'], 'MusicAppBridge');
+  const calls = [];
+  const player = { seekTo: (seconds, allowAhead) => calls.push(`player:${seconds}:${allowAhead}`) };
+  const handler = (details) => calls.push(`handler:${details.seekTime}`);
+  const element = { currentTime: 0 };
+  assert.equal(bridge.seekTo(90, { player, handler, element }), 'player');
+  assert.equal(bridge.seekTo(90, { player: {}, handler, element }), 'handler');
+  assert.equal(bridge.seekTo(90, { player: { seekTo: () => { throw new Error('no'); } }, element }), 'element');
+  assert.equal(element.currentTime, 90);
+  assert.equal(bridge.seekTo(90, {}), null);
+  assert.deepEqual(calls, ['player:90:true', 'handler:90']);
+  assert.equal(bridge.seekLanded(90, 90.4), true);
+  assert.equal(bridge.seekLanded(90, 91.5), true, 'played on from there');
+  assert.equal(bridge.seekLanded(90, 12), false);
 });
 
-test('setVideoMode shows only the video at a watchable quality, then puts the page back', () => {
-  const { result: video } = load(['video.js'], 'MusicAppVideo');
-  const { html, box, media } = fakeTree();
-  const quality = [];
-  const styles = [];
-  const listeners = {};
-  const player = { setPlaybackQualityRange: (low, high) => quality.push(`${low}-${high}`) };
-  const doc = {
-    documentElement: html,
-    head: { appendChild: (element) => styles.push(element) },
-    getElementById: (id) => styles.find((style) => style.id === id) || null,
-    createElement: () => ({}),
-    querySelector: (selector) => (selector === '#movie_player' ? player : selector.includes('video') ? media : null),
-    addEventListener: (type, fn) => { listeners[type] = fn; },
-  };
-  const logs = [];
-  let lowered = 0;
-  const api = { log: (text) => logs.push(text), lowerQuality: () => { lowered += 1; } };
-  video.install({ document: doc }, api);
-
-  api.setVideoMode(true);
-  api.setVideoMode(true);
-  assert.equal(html.classes.has(video.CLASS), true);
-  assert.equal(media.classes.has(video.TARGET), true);
-  assert.equal(box.classes.has(video.CHAIN), true);
-  assert.equal(styles.length, 1, 'one style element');
-  assert.match(styles[0].textContent, /position: fixed/);
-  assert.deepEqual(quality, [`${video.QUALITY}-${video.QUALITY}`, `${video.QUALITY}-${video.QUALITY}`]);
-  listeners.playing();
-  assert.equal(quality.length, 3, 'a new song keeps the quality up');
-
-  api.setVideoMode(false);
-  assert.equal(html.classes.has(video.CLASS), false);
-  assert.equal(media.classes.size, 0);
-  assert.equal(box.classes.size, 0);
-  assert.equal(lowered, 1, 'the data saver quality comes back');
-  listeners.playing();
-  assert.equal(quality.length, 3, 'nothing while off');
-  assert.deepEqual(logs, ['Video shown', 'Video shown', 'Video hidden']);
-});
-
-test('Picture in Picture toggles the presentation mode and keeps the quality up while it floats', () => {
-  const { result: video } = load(['video.js'], 'MusicAppVideo');
-  const { html, media } = fakeTree();
-  const quality = [];
-  const listeners = {};
-  const player = { setPlaybackQualityRange: (low) => quality.push(low) };
-  const doc = {
-    documentElement: html,
-    head: { appendChild: () => {} },
-    getElementById: () => null,
-    createElement: () => ({}),
-    querySelector: (selector) => (selector === '#movie_player' ? player : selector.includes('video') ? media : null),
-    addEventListener: (type, fn) => { listeners[type] = fn; },
-  };
-  const logs = [];
-  const events = [];
-  let lowered = 0;
-  const api = {
-    log: (text) => logs.push(text),
-    event: (name, detail) => events.push(`${name}:${detail}`),
-    lowerQuality: () => { lowered += 1; },
-  };
-  video.install({ document: doc }, api);
-
-  assert.equal(api.togglePictureInPicture(), 'unsupported', 'no presentation mode on this video');
-  media.webkitPresentationMode = 'inline';
-  media.webkitSupportsPresentationMode = (mode) => mode === 'picture-in-picture';
-  media.webkitSetPresentationMode = (mode) => { media.webkitPresentationMode = mode; };
-  assert.equal(api.togglePictureInPicture(), 'picture-in-picture');
-  listeners.webkitpresentationmodechanged({ target: media });
-  listeners.webkitpresentationmodechanged({ target: media });
-  assert.equal(api.pictureInPicture, true);
-  assert.deepEqual(quality, [video.QUALITY], 'raised once');
-  api.setVideoMode(false);
-  assert.equal(lowered, 0, 'the floating video keeps its quality');
-
-  assert.equal(api.togglePictureInPicture(), 'inline');
-  listeners.webkitpresentationmodechanged({ target: media });
-  assert.equal(api.pictureInPicture, false);
-  assert.equal(lowered, 1, 'the data saver quality comes back');
-  media.webkitSetPresentationMode = () => { throw new Error('no gesture'); };
-  assert.equal(api.togglePictureInPicture(), 'refused');
-  assert.deepEqual(events, ['pictureInPicture:true', 'pictureInPicture:false']);
-  assert.deepEqual(logs, ['Picture in Picture: not offered', 'Picture in Picture on', 'Video hidden',
-    'Picture in Picture off', 'Picture in Picture: refused']);
-});
-
-test('the data saver leaves the quality alone while the video shows', () => {
-  const result = loadPage(['core.js', 'datasaver.js'], `
-    const player = { calls: 0, setPlaybackQualityRange() { this.calls += 1; } };
-    document.querySelector = (selector) => (selector === '#movie_player' ? player : null);
-    window.__musicApp.videoMode = true;
-    document.listeners.playing({ target: {} });
-    const whileVideo = player.calls;
-    window.__musicApp.lowerQuality();
-    [whileVideo, player.calls]
+test('a seek the player ignores is set on the media element; quick seeks all run, the latest checked', () => {
+  const result = loadPage(['core.js', 'background.js', 'bridge.js'], `
+    const element = new HTMLMediaElement();
+    element.currentTime = 12;
+    element.paused = false;
+    const asked = [];
+    const player = { seekTo: (seconds) => asked.push(seconds), classList: { contains: () => false } };
+    Document.prototype.querySelectorAll = function () { return [element]; };
+    Document.prototype.querySelector = function (selector) { return selector.includes('movie_player') ? player : null; };
+    const timers = [];
+    window.setTimeout = (fn) => { timers.push(fn); return timers.length; };
+    window.__musicApp.command('seek', 90);
+    timers.shift()();
+    const afterFirst = element.currentTime;
+    window.__musicApp.command('seek', 150);
+    window.__musicApp.command('seek', 30);
+    element.currentTime = 30.5;
+    timers.forEach((fn) => fn());
+    const logs = window.__events.filter((e) => e.type === 'log').map((e) => e.text);
+    [asked, afterFirst, element.currentTime, logs]
   `);
-  assert.deepEqual(Array.from(result), [0, 1]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [[90, 150, 30], 90, 30.5,
+    ['Seek by player did not land; set on the media element']]);
 });
 
 test('skips: a part is skipped when play runs into it or the parts arrive early in it', () => {

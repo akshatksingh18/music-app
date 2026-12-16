@@ -43,7 +43,8 @@ in `todo.md`. What is built: `features.md`.
 - `scripts/check-docs.py` — fails on history in the standard docs, warns about source files over
   500 lines; runs on every push (`.github/workflows/docs.yml`).
 - `scripts/live-check.mjs` — the daily live check (`.github/workflows/live-check.yml`): YouTube
-  Music in WebKit with the page scripts, signed out; fails on an ad or no playback. CI only.
+  Music in WebKit with the page scripts, signed out; fails on an ad, no playback or a missed
+  seek. CI only.
 - `scripts/write-script-manifest.py` — writes the page-script hashes CI publishes for updates.
 - `scripts/check-opus.swift` — on the macOS runner, proves Apple's decoder plays the repackaged
   Opus fixture; `scripts/make-opus-fixture.py` writes that synthetic fixture.

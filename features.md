@@ -9,11 +9,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   bar (progress line; swipe to skip; long-press for the song's menu; with nothing playing it
   resumes the last song where it stopped, from the start if within 8 s of the end).
 - **Ads removed** in four layers (`architecture.md`); switchable to compare.
-- **Data saver:** the page's player uses its lowest video quality while no video shows.
+- **Audio only:** the page's player uses its lowest video quality, since no video shows.
 - **Speed** (player menu): 0.75–2×; Pitch follows speed (kept) gives sped-up or slowed sound.
-- **Video view:** the player's Video button shows the song's video instead of the artwork
-  (about 480p; remembered; not over lyrics or downloads); a corner button tries Picture in
-  Picture (experimental).
 - **Plays locked, in other apps or across app switches:** music stopped by the page or iOS
   plays again by itself (how: `architecture.md`); Akshat's pauses, calls and unplugging stay
   paused, and after a call only music that was playing resumes. Settings, each on by default:
@@ -26,11 +23,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   scrubbing (WebKit's; the app's own is a Tests switch).
 - **Full player:** playing-from, big artwork (double tap likes, with a heart flash and
   haptic), like, scrubber, shuffle, previous, play/pause, next, repeat (off, all, one), output
-  picker, queue, next song and the two after (opens the queue), today's removed-ad count,
-  sleep timer (15–90 minutes, end of the song, after 3 or 5 songs or the phone list; while it
-  runs, Add 10 minutes or One more song), car mode (large type, three big buttons, swipe to
-  skip, screen kept awake), private session and **Related** (YouTube Music's Related tab:
-  similar songs, its artist's, playlists, similar artists).
+  picker, queue, next song and the two after (opens the queue), a line while a sleep timer or
+  private session is on, sleep timer (15–90 minutes, end of the song, after 3 or 5 songs or
+  the phone list; while it runs, Add 10 minutes or One more song), car mode (large type, three
+  big buttons, swipe to skip, screen kept awake), private session and **Related** (YouTube
+  Music's Related tab: similar songs, its artist's, playlists, similar artists).
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s), Shuffle reshuffles the rest, Repeat all
   restarts it. Shuffles spread each artist's songs apart (none back to back unless one artist
