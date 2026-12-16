@@ -126,10 +126,9 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
 - **Seeking:** the scrubber and the ±15/30 s buttons send `seek`; `bridge.js` calls the player's
   `seekTo` (YouTube's Media Session `seekto` handler ignored it on the phone), and 1.5 s later
   sets the media element itself when the song is not there (logged).
-- **Lyrics fill:** `SyncedLyrics.progress(ofLine:at:)` gives how much of the current line is
-  sung, from enhanced-LRC word stamps when present, else spread over 90% of the gap to the next
-  line (at most 0.09 s per character, at least 2.5 s); the view colours that many characters,
-  refreshing ten times a second.
+- **Lyrics lines:** the view lights the current line (`SyncedLyrics.lineIndex(at:)`) whole,
+  checking ten times a second; word-by-word filling drifted out of step, so
+  `progress(ofLine:at:)` (word stamps, else paced) stays in MusicCore unused.
 
 ## Library and data safety
 
@@ -235,8 +234,11 @@ phone except YouTube Music's page and the artwork it names.
   so iOS runs them in the app's process; the extension's copy is built with `MUSIC_CONTROLS`
   and does nothing. CI ad-hoc signs both, then packages the app with the extension
   (`-controls.ipa`) and a copy without `PlugIns/`.
-- **Look:** dark, one teal accent (#14A38B, `Color.appAccent`), shelves on Home and a
-  big-artwork player (`mockups/phase1.html`).
+- **Look** (`mockups/redesign.html`): dark, one teal accent (#14A38B, `Color.appAccent`). The
+  player and full lyrics sit on the artwork blurred (`PlayerBackdrop`); album, playlist and
+  artist pages fade in from the artwork's colour (`ArtworkTint`), the artist's picture runs
+  full width (`ArtworkFill`); list headers end in shuffle and a round play button
+  (`PlayCircleButton`); Home greets by the time of day; Search's moods are coloured tiles.
 
 ## Decisions
 
@@ -290,7 +292,7 @@ phone except YouTube Music's page and the artwork it names.
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/ArtworkLoader.swift` | Artwork in memory and on disk |
 | `MusicApp/Catalog/LRCLIBClient.swift`, `Scrobbler.swift` | The LRCLIB lyrics request and the ListenBrainz sender |
-| `MusicApp/Screens/` | Components (state, routes, artwork, rows, cards), ItemActions (item menu), ListActions (picked songs), one file per screen or section (Home, Search, Library, DetailViews, Player, Queue, Settings, car mode, stats…) |
+| `MusicApp/Screens/` | Components (state, routes, artwork, rows, cards), PlayerStyle (backdrop, artwork fill, play button, bar), ItemActions (item menu), ListActions (picked songs), one file per screen or section (Home, Search, Library, DetailViews, Player, Queue, Settings, car mode, stats…) |
 | `MusicApp/Player/PlayerController.swift` | Owns the web view, connection and commands; `+Background` (keep-alive, watchdog), `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads), `+Skips` (SponsorBlock), `+Speed` (speed and pitch) |
 | `MusicApp/Player/PageScripts.swift` | Page files: the app's own or newer tested ones from GitHub |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |

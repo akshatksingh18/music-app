@@ -78,7 +78,7 @@ check gets a fix build before anything new.
   music video with a marked intro starts after it, and the log says SponsorBlock
   skipped it; Settings → Scrobbling connects a ListenBrainz token and a finished song shows on
   the profile.
-- **Lyrics:** fill in as sung, sung lines fade, tap jumps, expand goes full screen, the timer
+- **Lyrics:** each line lights up as it is sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the
   time-of-day mix fill in after a few days; suggestions while typing; a liked song's name shows
@@ -165,10 +165,9 @@ phone.
 From a review of Spotify, Apple Music, YouTube Music and the open-source YouTube
 Music clients against `features.md`.
 
-- **Redesign (waiting for Akshat's pick):** `mockups/redesign.html` shows Home, the player,
-  lyrics, album, artist, Library and Search with Spotify's, Apple Music's and YouTube Music's
-  best patterns, colour from the artwork and five switches. Built screen by screen, one build
-  each, only after he picks.
+- **Redesign, rest** (`mockups/redesign.html`; build 176 has the player, lyrics, list and
+  artist headers, Home's greeting and Search's tiles): Home's mood chips, the cards under the
+  player, its Up next · Lyrics · Related tabs and Library's grid view.
 - **No approval needed:** none ranked; new ones wait for Akshat's phone testing.
 - **Needs Akshat's approval** (a new network request or dependency): Last.fm scrobbling (an
   API key and secret in the app).

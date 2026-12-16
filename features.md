@@ -21,13 +21,15 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   parts as play reaches them, not seeked into; not downloads).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing (WebKit's; the app's own is a Tests switch).
-- **Full player:** playing-from, big artwork (double tap likes, with a heart flash and
-  haptic), like, scrubber, shuffle, previous, play/pause, next, repeat (off, all, one), output
-  picker, queue, next song and the two after (opens the queue), a line while a sleep timer or
-  private session is on, sleep timer (15–90 minutes, end of the song, after 3 or 5 songs or
-  the phone list; while it runs, Add 10 minutes or One more song), car mode (large type, three
-  big buttons, swipe to skip, screen kept awake), private session and **Related** (YouTube
-  Music's Related tab: similar songs, its artist's, playlists, similar artists).
+- **Full player:** the artwork blurred behind it, playing-from, big artwork that eases back
+  while paused (double tap likes, with a heart flash and haptic), like, a bar that thickens
+  while dragged, shuffle, previous, a big round play/pause, next, repeat (off, all, one),
+  output picker, queue, next song and the two after (opens the queue), a line while a sleep
+  timer or private session is on (a small pill), sleep timer (15–90 minutes, end of the song,
+  after 3 or 5 songs or the phone list; while it runs, Add 10 minutes or One more song), car
+  mode (large type, three big buttons, swipe to skip, screen kept awake), private session and
+  **Related** (YouTube Music's Related tab: similar songs, its artist's, playlists, similar
+  artists).
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s), Shuffle reshuffles the rest, Repeat all
   restarts it. Shuffles spread each artist's songs apart (none back to back unless one artist
@@ -78,8 +80,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - In the full player, instead of the artwork (until turned off): LRCLIB's time-synced lines
   (Settings can turn them off), else YouTube Music's plain text (marked not timed), else
   LRCLIB's; source shown.
-- The sung line fills in word by word (word stamps, else paced) in the upper third, sung lines
-  fade above, a tap jumps to a line; expand opens them full screen with play, previous and
+- The sung line lights up whole (line by line, which stays in step) in the upper third, sung
+  lines fade above, a tap jumps to a line; expand opens them full screen with play, previous and
   next (screen kept on).
 - **Share lyrics** (also full screen): up to five lines in a row (the sung one first) as a
   card with artwork, title and artist on a dark shade of its colour.
