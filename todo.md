@@ -165,6 +165,10 @@ phone.
 From a review of Spotify, Apple Music, YouTube Music and the open-source YouTube
 Music clients against `features.md`.
 
+- **Redesign (waiting for Akshat's pick):** `mockups/redesign.html` shows Home, the player,
+  lyrics, album, artist, Library and Search with Spotify's, Apple Music's and YouTube Music's
+  best patterns, colour from the artwork and five switches. Built screen by screen, one build
+  each, only after he picks.
 - **No approval needed:** none ranked; new ones wait for Akshat's phone testing.
 - **Needs Akshat's approval** (a new network request or dependency): Last.fm scrobbling (an
   API key and secret in the app).
