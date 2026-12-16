@@ -67,10 +67,13 @@ struct SmartPlaylistView: View {
 /// A smart playlist's row in Library and its search: name and rules, opening the playlist.
 struct SmartPlaylistRow: View {
     let smart: SmartPlaylist
+    var side: CGFloat? = nil
 
     var body: some View {
         NavigationLink(value: Route.smartPlaylist(smart.id)) {
-            LibraryRow(title: smart.name, subtitle: "Smart playlist · " + smart.summary) { IconTile(systemName: "wand.and.stars") }
+            LibraryEntry(title: smart.name, subtitle: "Smart playlist · " + smart.summary, side: side) {
+                IconTile(systemName: "wand.and.stars", size: $0)
+            }
         }
     }
 }

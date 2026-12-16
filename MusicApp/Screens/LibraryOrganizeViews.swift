@@ -86,15 +86,24 @@ private struct EditPinsView: View {
 /// folder or duplicates it.
 struct PhonePlaylistRow: View {
     let playlist: LocalPlaylist
+    /// Set in Library's grid view: a tile with a cover this wide.
+    var side: CGFloat? = nil
     @Environment(LibraryStore.self) private var library
     @Environment(MusicService.self) private var music
     @State private var naming = false
     @State private var folderName = ""
 
+    /// A row says more than a tile has room for.
+    private var subtitle: String {
+        let songs = MusicService.songs(playlist.items.count)
+        guard side == nil else { return songs }
+        return (playlist.pinned ? "Pinned · " : "") + songs + " · your playlist" + (playlist.playsPrivate ? " · private plays" : "")
+    }
+
     var body: some View {
         NavigationLink(value: Route.localPlaylist(playlist.id)) {
-            LibraryRow(title: playlist.name, subtitle: (playlist.pinned ? "Pinned · " : "") + "\(MusicService.songs(playlist.items.count)) · your playlist" + (playlist.playsPrivate ? " · private plays" : "")) {
-                PlaylistCover(items: playlist.items, cover: playlist.cover, size: 56)
+            LibraryEntry(title: playlist.name, subtitle: subtitle, side: side) {
+                PlaylistCover(items: playlist.items, cover: playlist.cover, size: $0)
             }
         }
         .buttonStyle(.plain)
@@ -132,12 +141,13 @@ struct PhonePlaylistRow: View {
 struct FolderRow: View {
     let name: String
     let count: Int
+    var side: CGFloat? = nil
     @Environment(MusicService.self) private var music
 
     var body: some View {
         NavigationLink(value: Route.folder(name)) {
-            LibraryRow(title: name, subtitle: "\(count) playlist\(count == 1 ? "" : "s") · folder") {
-                IconTile(systemName: "folder.fill", tint: .appAccent)
+            LibraryEntry(title: name, subtitle: "\(count) playlist\(count == 1 ? "" : "s") · folder", side: side) {
+                IconTile(systemName: "folder.fill", tint: .appAccent, size: $0)
             }
         }
         .buttonStyle(.plain)

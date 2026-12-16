@@ -80,6 +80,19 @@ final class CatalogParserTests: XCTestCase {
         XCTAssertTrue(CatalogParser.radioTunings(in: ["chips": [header]]).isEmpty)
     }
 
+    func testHomeHasItsMoodChipsBesideItsShelves() throws {
+        let feed = CatalogParser.homeFeed(in: try fixture("home"))
+        XCTAssertEqual(feed.shelves.map(\.title), CatalogParser.shelves(in: try fixture("home")).map(\.title))
+        XCTAssertEqual(Array(feed.chips.prefix(3).map(\.title)), ["Podcasts", "Relax", "Sleep"])
+        XCTAssertEqual(feed.chips.count, 11)
+        XCTAssertTrue(feed.chips.allSatisfy { $0.params.hasPrefix("ggNC") })
+        let other: [String: Any] = ["chipCloudChipRenderer": [
+            "text": ["runs": [["text": "Charts"]]], "navigationEndpoint": ["browseEndpoint": ["browseId": "FEmusic_charts"]]]]
+        let bare: [String: Any] = ["chipCloudChipRenderer": [
+            "text": ["runs": [["text": "All"]]], "navigationEndpoint": ["browseEndpoint": ["browseId": "FEmusic_home"]]]]
+        XCTAssertTrue(CatalogParser.homeChips(in: ["chips": [other, bare]]).isEmpty, "other pages and Home unfiltered are no moods")
+    }
+
     func testMoodsComeInTwoGroupsWithPagesAndColours() throws {
         let groups = CatalogParser.moodGroups(in: try fixture("moods"))
         XCTAssertEqual(groups.map(\.title), ["Moods & moments", "Genres"])

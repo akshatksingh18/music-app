@@ -21,6 +21,11 @@ struct LibraryView: View {
     /// Settings → Library's hidden rows.
     static let hiddenKey = "libraryHiddenRows"
     @AppStorage(hiddenKey) private var hiddenRows = ""
+    /// Playlists, albums and artists as a grid of covers (Apple Music's) instead of rows.
+    @AppStorage("libraryGrid") private var grid = false
+    @State private var width: CGFloat = 390
+    /// A grid cover's side: three to a row.
+    private var tileSide: CGFloat? { grid ? max(((width - 32 - 24) / 3).rounded(.down), 80) : nil }
     @State private var savedPlaylists: [MediaItem] = []
     @State private var savedAlbums: [MediaItem] = []
     @State private var albumsProblem: String?
@@ -43,6 +48,7 @@ struct LibraryView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .navigationTitle("Library")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -85,6 +91,16 @@ struct LibraryView: View {
                     .background(option == section ? Color.appAccent : Color.surfaceRaised, in: Capsule())
                     .foregroundStyle(option == section ? Color.white : Color.primary)
                     .buttonStyle(.plain)
+            }
+            Spacer(minLength: 0)
+            if section != .songs {
+                Button(grid ? "List view" : "Grid view", systemImage: grid ? "list.bullet" : "square.grid.2x2") {
+                    withAnimation(.easeInOut(duration: 0.2)) { grid.toggle() }
+                }
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .foregroundStyle(.secondary)
+                .buttonStyle(.plain)
             }
         }
         .padding(.bottom, 12)
@@ -163,43 +179,11 @@ struct LibraryView: View {
             }
             .padding(.top, 12)
         }
-        // Folders, then the playlists in none (the others open from their folder).
-        ForEach(library.library.folders, id: \.self) { name in
-            FolderRow(name: name, count: library.library.playlists.filter { $0.folder == name }.count)
-        }
-        ForEach(library.library.orderedPlaylists(by: playlistOrder).filter {
-            $0.folder == nil && (!downloadedOnly || library.library.playlists.count < 2 || player.downloads.isKept(LocalLibrary.phoneListId($0.id)))
-        }) { playlist in
-            PhonePlaylistRow(playlist: playlist)
-        }
-        ForEach(library.library.smartPlaylists) { smart in
-            SmartPlaylistRow(smart: smart)
-                .buttonStyle(.plain)
-                .contextMenu {
-                    Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(smart.id, shuffled: false) }
-                    Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(smart.id, shuffled: true) }
-                }
-        }
-        ForEach(library.library.saved.filter { $0.kind != .album }) { item in
-            Button { screens.openOrPlay(item, music) } label: {
-                LibraryRow(title: item.title, subtitle: "Saved playlist" + (item.subtitle.isEmpty ? "" : " · \(item.subtitle)")) {
-                    Artwork(url: item.thumbnail, size: 56, corner: 6)
-                }
-            }
-            .buttonStyle(.plain)
-            .contextMenu {
-                ItemActions(item: item)
-                Button("Remove from Library", systemImage: "minus.circle") { library.toggleSaved(item) }
-            }
-        }
-        ForEach(savedPlaylists) { item in
-            Button { screens.openOrPlay(item, music) } label: {
-                LibraryRow(title: item.title, subtitle: "saved in YouTube Music") {
-                    Artwork(url: item.thumbnail, size: 56, corner: 6)
-                }
-            }
-            .buttonStyle(.plain)
-            .contextMenu { ItemActions(item: item) }
+        if let side = tileSide {
+            LazyVGrid(columns: LibraryGrid.columns, alignment: .leading, spacing: 18) { playlistEntries(side: side) }
+                .padding(.top, 8)
+        } else {
+            playlistEntries(side: nil)
         }
         // Last: the songs and artists kept from playing (the Artists tab has the ones played most).
         if !library.library.hidden.isEmpty || !library.library.hiddenArtists.isEmpty || !library.library.snoozed.isEmpty
@@ -217,6 +201,49 @@ struct LibraryView: View {
                 }
             }
             .buttonStyle(.plain)
+        }
+    }
+
+    /// Folders, then the playlists in none (the others open from their folder): rows, or tiles
+    /// `side` wide.
+    @ViewBuilder
+    private func playlistEntries(side: CGFloat?) -> some View {
+        ForEach(library.library.folders, id: \.self) { name in
+            FolderRow(name: name, count: library.library.playlists.filter { $0.folder == name }.count, side: side)
+        }
+        ForEach(library.library.orderedPlaylists(by: playlistOrder).filter {
+            $0.folder == nil && (!downloadedOnly || library.library.playlists.count < 2 || player.downloads.isKept(LocalLibrary.phoneListId($0.id)))
+        }) { playlist in
+            PhonePlaylistRow(playlist: playlist, side: side)
+        }
+        ForEach(library.library.smartPlaylists) { smart in
+            SmartPlaylistRow(smart: smart, side: side)
+                .buttonStyle(.plain)
+                .contextMenu {
+                    Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(smart.id, shuffled: false) }
+                    Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(smart.id, shuffled: true) }
+                }
+        }
+        ForEach(library.library.saved.filter { $0.kind != .album }) { item in
+            Button { screens.openOrPlay(item, music) } label: {
+                LibraryEntry(title: item.title, subtitle: "Saved playlist" + (item.subtitle.isEmpty ? "" : " · \(item.subtitle)"), side: side) {
+                    Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 6)
+                }
+            }
+            .buttonStyle(.plain)
+            .contextMenu {
+                ItemActions(item: item)
+                Button("Remove from Library", systemImage: "minus.circle") { library.toggleSaved(item) }
+            }
+        }
+        ForEach(savedPlaylists) { item in
+            Button { screens.openOrPlay(item, music) } label: {
+                LibraryEntry(title: item.title, subtitle: "saved in YouTube Music", side: side) {
+                    Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 6)
+                }
+            }
+            .buttonStyle(.plain)
+            .contextMenu { ItemActions(item: item) }
         }
     }
 
@@ -242,12 +269,9 @@ struct LibraryView: View {
         }
         if !phoneAlbums.isEmpty {
             SectionHeader("Saved in this app")
-            ForEach(phoneAlbums) { item in
-                ItemRow(item: item) { screens.openOrPlay(item, music) }
-                    .contextMenu {
-                        PinButton(item: item)
-                        Button("Remove from Library", systemImage: "minus.circle") { library.toggleSaved(item) }
-                    }
+            entries(phoneAlbums) { item in
+                PinButton(item: item)
+                Button("Remove from Library", systemImage: "minus.circle") { library.toggleSaved(item) }
             }
         }
         if !player.state.loggedIn {
@@ -263,9 +287,7 @@ struct LibraryView: View {
                 .task { await loadAlbums() }
         } else {
             if !phoneAlbums.isEmpty { SectionHeader("In your YouTube Music account") }
-            ForEach(albumOrder.sorted(savedAlbums)) { item in
-                ItemRow(item: item) { screens.openOrPlay(item, music) }
-            }
+            entries(albumOrder.sorted(savedAlbums)) { item in ItemActions(item: item) }
         }
     }
 
@@ -289,16 +311,18 @@ struct LibraryView: View {
                     .accessibilityLabel("Sort artists: \(followedByName ? "name" : "recently followed")")
                 }
             }
-            ForEach(followed) { artist in
-                NavigationLink(value: Route.artist(artist)) {
-                    LibraryRow(title: artist.title, subtitle: "Artist you follow") {
-                        Artwork(url: artist.thumbnail, size: 56, circle: true)
+            gridOrList {
+                ForEach(followed) { artist in
+                    NavigationLink(value: Route.artist(artist)) {
+                        LibraryEntry(title: artist.title, subtitle: "Artist you follow", side: tileSide, centered: true) {
+                            Artwork(url: LibraryGrid.cover(artist, $0), size: $0, circle: true)
+                        }
                     }
-                }
-                .buttonStyle(.plain)
-                .contextMenu {
-                    PinButton(item: artist)
-                    Button("Unfollow", systemImage: "minus.circle") { library.toggleFollow(artist) }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        PinButton(item: artist)
+                        Button("Unfollow", systemImage: "minus.circle") { library.toggleFollow(artist) }
+                    }
                 }
             }
             if !top.isEmpty { SectionHeader("Played most") }
@@ -307,14 +331,50 @@ struct LibraryView: View {
             Text("Artists you follow and the ones you play most appear here. Follow an artist from their page.")
                 .foregroundStyle(.secondary).padding(.vertical, 30)
         }
-        ForEach(top) { artist in
-            NavigationLink(value: artistRoute(artist)) {
-                LibraryRow(title: artist.name, subtitle: "\(artist.plays) plays") {
-                    Artwork(url: artist.sample.thumbnail, size: 56, circle: true)
+        gridOrList {
+            ForEach(top) { artist in
+                NavigationLink(value: artistRoute(artist)) {
+                    LibraryEntry(title: artist.name, subtitle: "\(artist.plays) plays", side: tileSide, centered: true) {
+                        Artwork(url: LibraryGrid.cover(artist.sample, $0), size: $0, circle: true)
+                    }
+                }
+                .buttonStyle(.plain)
+                .contextMenu { ArtistTopSongsButtons(name: artist.name, id: artist.sample.artistId) }
+            }
+        }
+    }
+
+    /// Entries in a three-column grid in the grid view, else as they are (rows).
+    @ViewBuilder
+    private func gridOrList<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        if grid {
+            LazyVGrid(columns: LibraryGrid.columns, alignment: .leading, spacing: 18) { content() }
+                .padding(.vertical, 8)
+        } else {
+            content()
+        }
+    }
+
+    /// Albums as rows (tap opens, the item menu on a long press) or as grid tiles.
+    @ViewBuilder
+    private func entries<Actions: View>(_ items: [MediaItem], @ViewBuilder menu: @escaping (MediaItem) -> Actions) -> some View {
+        if grid {
+            gridOrList {
+                ForEach(items) { item in
+                    Button { screens.openOrPlay(item, music) } label: {
+                        LibraryEntry(title: item.title, subtitle: item.artist.isEmpty ? item.subtitle : item.artist, side: tileSide) {
+                            Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 6)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .contextMenu { menu(item) }
                 }
             }
-            .buttonStyle(.plain)
-            .contextMenu { ArtistTopSongsButtons(name: artist.name, id: artist.sample.artistId) }
+        } else {
+            ForEach(items) { item in
+                ItemRow(item: item) { screens.openOrPlay(item, music) }
+                    .contextMenu { menu(item) }
+            }
         }
     }
 
@@ -352,39 +412,6 @@ extension LibraryStore {
         let quiet = library.unsuggested.count + library.unsuggestedArtists.count
         let unsuggested = quiet == 0 ? "" : "\(quiet) not suggested"
         return [never.isEmpty ? "" : never + " never played", resting, unsuggested].filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-}
-
-struct LibraryRow<Icon: View>: View {
-    let title: String
-    let subtitle: String
-    @ViewBuilder var icon: () -> Icon
-
-    var body: some View {
-        HStack(spacing: 12) {
-            icon().accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).lineLimit(1)
-                Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.vertical, 5)
-        .contentShape(Rectangle())
-    }
-}
-
-/// A Library row's 56-point square for a symbol: grey, or teal with a white symbol when filled.
-struct IconTile: View {
-    let systemName: String
-    var filled = false
-    var tint: Color = .primary
-
-    var body: some View {
-        Image(systemName: systemName)
-            .foregroundStyle(filled ? Color.white : tint)
-            .frame(width: 56, height: 56)
-            .background(filled ? Color.appAccent : Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
     }
 }
 

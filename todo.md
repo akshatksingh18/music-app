@@ -21,6 +21,10 @@ check gets a fix build before anything new.
   come back; the music never stops (or "Music stopped as the app left; playing again" shows).
 - Seeking (build 175): dragging the player's bar to a later point plays from there, on a song
   and on a downloaded song; a long mix's ±15/30 s buttons jump; the log shows no "did not land".
+- Redesign (builds 176–177): the player's blurred background, bar and play button; lyrics
+  light line by line; album, playlist and artist headers; Home's mood chips (pick, unpick);
+  the player's tabs and the cards when scrolled down (lyrics, next songs, artist); Library's
+  grid view in Playlists, Albums and Artists.
 - See all on a Home shelf, a mood's shelf and an artist's Albums opens the full list (cards,
   or songs with Play all); a song shelf with more than four songs shows them all.
 - VoiceOver: the mini player reads the song and opens the player (next and previous as
@@ -165,9 +169,6 @@ phone.
 From a review of Spotify, Apple Music, YouTube Music and the open-source YouTube
 Music clients against `features.md`.
 
-- **Redesign, rest** (`mockups/redesign.html`; build 176 has the player, lyrics, list and
-  artist headers, Home's greeting and Search's tiles): Home's mood chips, the cards under the
-  player, its Up next · Lyrics · Related tabs and Library's grid view.
 - **No approval needed:** none ranked; new ones wait for Akshat's phone testing.
 - **Needs Akshat's approval** (a new network request or dependency): Last.fm scrobbling (an
   API key and secret in the app).

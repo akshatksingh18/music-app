@@ -10,6 +10,9 @@ struct HomeView: View {
     @Environment(AppScreens.self) private var screens
 
     @State private var shelves: [Shelf] = []
+    /// YouTube Music's mood chips over Home, and the one picked (Home shows only its shelves).
+    @State private var moods: [HomeChip] = []
+    @State private var mood: HomeChip?
     /// Settings → Home's hidden sections.
     static let hiddenKey = "homeHiddenSections"
     @AppStorage(hiddenKey) private var hiddenSections = ""
@@ -26,16 +29,14 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                if !player.canStream {
-                    // Offline (or offline mode): the downloads come first, in place of a spinner.
-                    yourDownloads
-                } else if let problem, shelves.isEmpty {
-                    LoadProblem(message: problem) { Task { await load() } }
-                } else if shelves.isEmpty {
-                    ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
+                if player.canStream, !moods.isEmpty {
+                    MoodChipRow(moods: moods, picked: $mood)
                 }
-                signInCard
-                ForEach(HomeSection.ordered(in: sectionOrder).filter { !hidden.contains($0) }) { section($0) }
+                if let mood, player.canStream {
+                    MoodShelves(mood: mood)
+                } else {
+                    homeSections
+                }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
@@ -61,6 +62,21 @@ struct HomeView: View {
             if let loaded, loaded.signedIn == player.state.loggedIn, Date().timeIntervalSince(loaded.at) < 1800, !shelves.isEmpty { return }
             await load()
         }
+    }
+
+    /// Home unfiltered: the downloads when offline, then Home's sections in Settings' order.
+    @ViewBuilder
+    private var homeSections: some View {
+        if !player.canStream {
+            // Offline (or offline mode): the downloads come first, in place of a spinner.
+            yourDownloads
+        } else if let problem, shelves.isEmpty {
+            LoadProblem(message: problem) { Task { await load() } }
+        } else if shelves.isEmpty {
+            ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
+        }
+        signInCard
+        ForEach(HomeSection.ordered(in: sectionOrder).filter { !hidden.contains($0) }) { section($0) }
     }
 
     /// Home's title greets by the time of day (Spotify's).
@@ -363,7 +379,9 @@ struct HomeView: View {
 
     private func load() async {
         do {
-            shelves = try await loadWithRetry { try await music.home() }
+            let feed = try await loadWithRetry { try await music.home() }
+            shelves = feed.shelves
+            moods = feed.chips
             problem = nil
             loaded = (Date(), player.state.loggedIn)
         } catch {

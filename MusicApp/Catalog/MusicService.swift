@@ -144,8 +144,11 @@ final class MusicService {
 
     // MARK: Catalogue
 
-    func home() async throws -> [Shelf] {
-        try await fetch("browse", ["browseId": "FEmusic_home"]) { CatalogParser.shelves(in: $0) }
+    /// Home's shelves and mood chips; with a mood, Home filtered to it.
+    func home(mood: HomeChip? = nil) async throws -> HomeFeed {
+        var body: [String: Any] = ["browseId": "FEmusic_home"]
+        if let mood { body["params"] = mood.params }
+        return try await fetch("browse", body) { CatalogParser.homeFeed(in: $0) }
     }
 
     func moods() async throws -> [MoodGroup] {

@@ -24,12 +24,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Full player:** the artwork blurred behind it, playing-from, big artwork that eases back
   while paused (double tap likes, with a heart flash and haptic), like, a bar that thickens
   while dragged, shuffle, previous, a big round play/pause, next, repeat (off, all, one),
-  output picker, queue, next song and the two after (opens the queue), a line while a sleep
-  timer or private session is on (a small pill), sleep timer (15–90 minutes, end of the song,
-  after 3 or 5 songs or the phone list; while it runs, Add 10 minutes or One more song), car
-  mode (large type, three big buttons, swipe to skip, screen kept awake), private session and
-  **Related** (YouTube Music's Related tab: similar songs, its artist's, playlists, similar
-  artists).
+  output picker, Up next · Lyrics · Related tabs, next song and the two after (opens the
+  queue), a line while a sleep timer or private session is on (a small pill), sleep timer
+  (15–90 minutes, end of the song, after 3 or 5 songs or the phone list; while it runs, Add 10
+  minutes or One more song), car mode (large type, three big buttons, swipe to skip, screen
+  kept awake), private session and **Related** (YouTube Music's Related tab: similar songs,
+  its artist's, playlists, similar artists). Scrolled down: cards for the lyrics (when not
+  open above), the next five songs (open the queue) and the artist (picture, audience, bio;
+  opens their page).
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s), Shuffle reshuffles the rest, Repeat all
   restarts it. Shuffles spread each artist's songs apart (none back to back unless one artist
@@ -93,16 +95,17 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Finding music
 
-- **Home:** offline, Your downloads first (Play, Shuffle, the latest twelve, See all); then
-  Jump back in (six lists played lately, with Liked songs; long press removes one, Undo),
-  Speed dial (nine songs gone back to lately, recent plays weighing more; tap plays with
-  radio), Pick of the day (a liked song a day, ones unplayed for 14 days first), Listen later
-  (cards; See all), Recently played, Your week, Your month (in a month's first week, last
-  month's minutes, top artist and song; long press plays or shares), Made for you, New from
-  artists you follow (about a year of albums and singles), the account's shelves (song lists
-  as rows, else cards) and Your playlists (pins first). Settings → Home hides any (Show all)
-  or reorders them. It reloads after 30 minutes or a sign-in change; signed out, asks to sign
-  in.
+- **Home:** YouTube Music's mood chips on top (Relax, Energize, Workout…): one picked shows
+  Home's shelves for that mood, picked again Home comes back. Offline, Your downloads first
+  (Play, Shuffle, the latest twelve, See all); then Jump back in (six lists played lately,
+  with Liked songs; long press removes one, Undo), Speed dial (nine songs gone back to lately,
+  recent plays weighing more; tap plays with radio), Pick of the day (a liked song a day, ones
+  unplayed for 14 days first), Listen later (cards; See all), Recently played, Your week, Your
+  month (in a month's first week, last month's minutes, top artist and song; long press plays
+  or shares), Made for you, New from artists you follow (about a year of albums and singles),
+  the account's shelves (song lists as rows, else cards) and Your playlists (pins first).
+  Settings → Home hides any (Show all) or reorders them. It reloads after 30 minutes or a
+  sign-in change; signed out, asks to sign in.
 - **Made for you,** made on the phone from history: On repeat, a mix per top artist,
   Rediscover, a time-of-day mix (songs played around this hour in 30 days), Forgotten
   favourites (liked, unplayed in 30 days, not the 20 liked last, reordered daily), A year ago
@@ -129,6 +132,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Library (on the phone)
 
+- **Grid view** (the button beside the chips): playlists, folders, albums and artists as
+  covers three to a row; kept until switched back.
 - **Liked songs:** length, artist chips (3+ liked songs), search and sort (most or recently
   played too); the sort menu has Select songs (as a playlist's Edit; remove unlikes, Undo),
   Share song list, Remove duplicates and Not played yet (no play in history or months).

@@ -13,8 +13,8 @@ struct ArtistAbout: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .lineLimit(3)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("About \(name)")

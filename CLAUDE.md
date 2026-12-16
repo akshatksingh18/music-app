@@ -39,7 +39,7 @@ in `todo.md`. What is built: `features.md`.
   `ControlsInfo.plist` (the controls extension point).
 - `mockups/phase1.html` — phase 1 screen mockups with synthetic data and switchable choices; open
   it in a browser. `mockups/redesign.html` — the redesign (all main screens, synthetic data,
-  switches); built except the parts `todo.md` lists. The current-page screenshot beside them stays in untracked `local/`.
+  switches), built with the chosen options. The current-page screenshot beside them stays in untracked `local/`.
 - `scripts/check-app.py` — bundle and IPA check (`--controls` for the IPA with the extension); runs in CI.
 - `scripts/check-docs.py` — fails on history in the standard docs, warns about source files over
   500 lines; runs on every push (`.github/workflows/docs.yml`).

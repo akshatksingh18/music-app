@@ -239,6 +239,10 @@ phone except YouTube Music's page and the artwork it names.
   artist pages fade in from the artwork's colour (`ArtworkTint`), the artist's picture runs
   full width (`ArtworkFill`); list headers end in shuffle and a round play button
   (`PlayCircleButton`); Home greets by the time of day; Search's moods are coloured tiles.
+- **Home moods:** `CatalogParser.homeChips` keeps Home's chips that browse it with `params`;
+  a picked one browses Home with them. **Player:** fills the sheet (`containerRelativeFrame`)
+  in a scroll view, cards below (lazy; the artist's page once per artist). **Library grid:**
+  `LibraryEntry` is a row, or a tile given a cover side, so the rows' menus stay one.
 
 ## Decisions
 
@@ -292,7 +296,7 @@ phone except YouTube Music's page and the artwork it names.
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/ArtworkLoader.swift` | Artwork in memory and on disk |
 | `MusicApp/Catalog/LRCLIBClient.swift`, `Scrobbler.swift` | The LRCLIB lyrics request and the ListenBrainz sender |
-| `MusicApp/Screens/` | Components (state, routes, artwork, rows, cards), PlayerStyle (backdrop, artwork fill, play button, bar), ItemActions (item menu), ListActions (picked songs), one file per screen or section (Home, Search, Library, DetailViews, Player, Queue, Settings, car mode, stats…) |
+| `MusicApp/Screens/` | Components (state, routes, artwork, rows, cards), PlayerStyle (backdrop, artwork fill, play button, bar), PlayerCards, HomeMoods, LibraryGrid, ItemActions (item menu), ListActions (picked songs), one file per screen or section (Home, Search, Library, DetailViews, Player, Queue, Settings, car mode, stats…) |
 | `MusicApp/Player/PlayerController.swift` | Owns the web view, connection and commands; `+Background` (keep-alive, watchdog), `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads), `+Skips` (SponsorBlock), `+Speed` (speed and pitch) |
 | `MusicApp/Player/PageScripts.swift` | Page files: the app's own or newer tested ones from GitHub |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |

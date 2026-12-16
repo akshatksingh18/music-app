@@ -2,7 +2,8 @@ import MusicCore
 import SwiftUI
 
 /// The full player: the artwork blurred behind (Apple Music's), big artwork that eases back
-/// while paused, title and like, the bar, a big round play button (Spotify's), output and queue.
+/// while paused, title and like, the bar, a big round play button (Spotify's), Up next · Lyrics ·
+/// Related tabs (YouTube Music's); scrolled down, cards for the lyrics, queue and artist.
 struct PlayerView: View {
     @Environment(PlayerController.self) private var player
     @Environment(MusicService.self) private var music
@@ -24,6 +25,26 @@ struct PlayerView: View {
     var body: some View {
         @Bindable var screens = screens
         let state = player.state
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                page(state)
+                    .containerRelativeFrame(.vertical)
+                PlayerCards(item: nowPlaying, lyricsShown: showLyrics)
+                    .padding(.bottom, 32)
+            }
+        }
+        .scrollIndicators(.hidden)
+        .background { PlayerBackdrop(url: state.artworkURL) }
+        // The app's notices (Undo a skip, a like) sit under this sheet; at the top, clear of the controls.
+        .overlay(alignment: .top) { UndoToast().padding(.top, 52) }
+        .sheet(isPresented: $screens.showQueue) { QueueView() }
+        .sheet(isPresented: $screens.showRelated) { RelatedView(item: nowPlaying) }
+        .fullScreenCover(isPresented: $carMode) { CarModeView() }
+        .sensoryFeedback(.impact(weight: .light), trigger: likeTaps)
+    }
+
+    /// The player itself, filling the screen; the cards are below it.
+    private func page(_ state: PlaybackState) -> some View {
         VStack(spacing: 0) {
             header
             Spacer(minLength: 12)
@@ -42,13 +63,6 @@ struct PlayerView: View {
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 12)
-        .background { PlayerBackdrop(url: state.artworkURL) }
-        // The app's notices (Undo a skip, a like) sit under this sheet; at the top, clear of the controls.
-        .overlay(alignment: .top) { UndoToast().padding(.top, 52) }
-        .sheet(isPresented: $screens.showQueue) { QueueView() }
-        .sheet(isPresented: $screens.showRelated) { RelatedView(item: nowPlaying) }
-        .fullScreenCover(isPresented: $carMode) { CarModeView() }
-        .sensoryFeedback(.impact(weight: .light), trigger: likeTaps)
     }
 
     /// The app's next song (queued or the phone list's), when it knows it, and the two after it
@@ -249,13 +263,13 @@ struct PlayerView: View {
         return HStack {
             OutputPicker().frame(width: 44, height: 44)
             Spacer()
-            Button("Lyrics", systemImage: showLyrics ? "quote.bubble.fill" : "quote.bubble") { showLyrics.toggle() }
-                .foregroundStyle(showLyrics ? Color.appAccent : Color.primary)
-                .accessibilityAddTraits(showLyrics ? .isSelected : [])
-                .disabled(state.videoId == nil)
-            Spacer()
-            Button("Related", systemImage: "square.stack") { screens.showRelated = true }
-                .disabled(state.videoId == nil)
+            HStack(spacing: 20) {
+                tab("Up next", on: false) { screens.showQueue = true }
+                tab("Lyrics", on: showLyrics) { showLyrics.toggle() }
+                    .disabled(state.videoId == nil)
+                tab("Related", on: false) { screens.showRelated = true }
+                    .disabled(state.videoId == nil)
+            }
             Spacer()
             Menu { sleepOptions } label: {
                 Image(systemName: music.sleepTimer == nil ? "moon.zzz" : "moon.zzz.fill")
@@ -263,12 +277,27 @@ struct PlayerView: View {
             }
             .accessibilityLabel("Sleep timer")
             .accessibilityValue(music.sleepTimer == nil ? "Off" : "On")
-            Spacer()
-            Button("Queue", systemImage: "list.bullet") { screens.showQueue = true }
+            .frame(width: 44, height: 44)
         }
         .labelStyle(.iconOnly)
         .font(.title3)
         .buttonStyle(.plain)
+    }
+
+    /// One of the Up next · Lyrics · Related tabs (YouTube Music's); Lyrics stays underlined while open.
+    private func tab(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title.uppercased())
+                .font(.caption.weight(.bold))
+                .tracking(0.5)
+                .foregroundStyle(on ? Color.white : Color.white.opacity(0.6))
+                .padding(.vertical, 8)
+                .overlay(alignment: .bottom) {
+                    Capsule().fill(Color.white).frame(height: 2).opacity(on ? 1 : 0)
+                }
+        }
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private var sleepMenu: some View {
