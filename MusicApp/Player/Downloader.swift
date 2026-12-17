@@ -5,10 +5,11 @@ import WebKit
 
 /// Downloads the songs Akshat asks for (a song, an album, a playlist, liked songs), Spotify-style:
 /// a hidden second YouTube Music page with the same sign-in plays each queued song muted and as
-/// fast as the player allows (`download.js`), `offline.js` copies its audio, and `OfflineTest`
-/// hands the whole song to `Downloads`. The queue's rules are `DownloadQueue` (MusicCore). iOS
-/// stops muted page playback in the background, so it runs while the app is open and online; the
-/// queue, the song downloading first, survives restarts.
+/// fast as the player allows (`download.js`). `wholefile.js` fetches the whole audio file from
+/// the address the page asks for, in seconds; if it cannot, `offline.js` copies the audio as it
+/// plays. `OfflineTest` hands the whole song to `Downloads`, whichever came first. The queue's
+/// rules are `DownloadQueue` (MusicCore). iOS stops muted page playback in the background, so it
+/// runs while the app is open and online; the queue, the song downloading first, survives restarts.
 @MainActor
 @Observable
 final class Downloader {
@@ -17,6 +18,8 @@ final class Downloader {
     private(set) var progress: Double = 0
     /// The speed the player accepted for the current song (16 is sixteen times real time).
     private(set) var speed: Double?
+    /// The current song's whole file is being fetched at once (not only played through).
+    private(set) var fetchingWholeFile = false
     /// Why the queue is not moving (offline, in the background), if it is not.
     private(set) var waitingReason: String?
 
@@ -31,6 +34,10 @@ final class Downloader {
     @ObservationIgnored var blocker: () -> String? = { nil }
     /// The page scripts and request rules for the hidden page.
     @ObservationIgnored var scripts: () -> (sources: [String], rules: WKContentRuleList?) = { ([], nil) }
+    /// Whether songs may be fetched as whole files (the Tests switch).
+    @ObservationIgnored var wholeFileAllowed: () -> Bool = { true }
+    /// The page said what became of the current song's whole file (fetching, or why not).
+    @ObservationIgnored private var wholeFileNoted = false
 
     @ObservationIgnored private let proxy = WebEventProxy()
     @ObservationIgnored private let downloads: Downloads
@@ -201,6 +208,8 @@ final class Downloader {
         }
         progress = 0
         speed = nil
+        fetchingWholeFile = false
+        wholeFileNoted = false
         lastState = PlaybackState()
         lastPosition = 0
         startedAt = Date()
@@ -210,8 +219,8 @@ final class Downloader {
         if pageReady {
             Task {
                 _ = try? await webView.callAsyncJavaScript(
-                    "window.__musicApp.stopDownload = false; return Boolean(window.__musicApp.play(target))",
-                    arguments: ["target": ["videoId": videoId]], in: nil, contentWorld: .page)
+                    "window.__musicApp.stopDownload = false; window.__musicApp.wholeFile = whole; return Boolean(window.__musicApp.play(target))",
+                    arguments: ["target": ["videoId": videoId], "whole": wholeFileAllowed()], in: nil, contentWorld: .page)
             }
         } else {
             installScripts()
@@ -242,12 +251,14 @@ final class Downloader {
             // An ad that plays is not a stall.
             if page.adShowing { lastProgressAt = Date() }
             guard let current, page.videoId == current.videoId, page.duration > 0, !page.adShowing else { return }
-            progress = min(1, max(0, page.position / page.duration))
+            // While the whole file comes, its bytes show the progress.
+            if !fetchingWholeFile { progress = min(1, max(0, page.position / page.duration)) }
             if page.position > lastPosition + 0.5 {
                 lastPosition = page.position
                 lastProgressAt = Date()
             }
         case "offline":
+            wholeFile(message)
             capture.handle(message, state: lastState)
         case "event":
             if message["name"] as? String == "downloadRate", let rate = (message["detail"] as? NSNumber)?.doubleValue {
@@ -280,6 +291,26 @@ final class Downloader {
         }
     }
 
+    /// The whole-file fetch of the current song: started, how far, or not used.
+    private func wholeFile(_ message: [String: Any]) {
+        guard let kind = message["kind"] as? String, kind.hasPrefix("wholeFile"),
+              let current, message["videoId"] as? String == current.videoId else { return }
+        switch kind {
+        case "wholeFileStart":
+            wholeFileNoted = true
+            fetchingWholeFile = true
+            progress = 0
+        case "wholeFileProgress":
+            if let fraction = (message["fraction"] as? NSNumber)?.doubleValue { progress = min(1, max(progress, fraction)) }
+            lastProgressAt = Date()
+        case "wholeFileFailed":
+            wholeFileNoted = true
+            fetchingWholeFile = false
+        default:
+            break
+        }
+    }
+
     // MARK: Results
 
     /// A whole song: kept as a download, with the queued item's names where the page gave none.
@@ -300,11 +331,20 @@ final class Downloader {
     private func checked(_ take: OfflineTake, kept: Bool) {
         guard let current, take.videoId == current.videoId else { return }
         if kept {
+            if take.isWholeFile {
+                log?("Downloads: \(current.title) fetched as a whole file in \(Int(Date().timeIntervalSince(startedAt))) s")
+            } else if !wholeFileNoted, wholeFileAllowed() {
+                log?("Downloads: the page's audio address was not seen, so \(current.title) played through")
+            }
             // Whole and kept: done, even when the take began before a pause and resume.
             state.finish()
             save()
             progress = 0
             startNext()
+        } else if take.isWholeFile {
+            // The song keeps playing through; that copy is the fallback, so no try is lost.
+            fetchingWholeFile = false
+            log?("Downloads: the whole file of \(current.title) did not check out (\(take.playable == true ? "its length does not match the song" : "iOS cannot play it")); it plays through instead")
         } else if take.startedAt >= startedAt.addingTimeInterval(-1) {
             retryCurrent(because: take.verdict)
         }
@@ -346,6 +386,7 @@ final class Downloader {
     private func stopPage() {
         progress = 0
         speed = nil
+        fetchingWholeFile = false
         webView.evaluateJavaScript("if (window.__musicApp) { window.__musicApp.stopDownload = true; window.__musicApp.command && window.__musicApp.command('pause'); } void 0", completionHandler: nil)
     }
 

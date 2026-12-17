@@ -22,6 +22,7 @@ Music App (SwiftUI)
     skips.js        seeks past SponsorBlock's non-music parts
     speed.js        speed and pitch, set again per song
     offline.js      copies the audio pieces (Downloads)
+    wholefile.js    download page only: fetches the page's audio address whole
   Hidden second WKWebView (same sign-in): downloads; download.js plays each song muted, fast
   Lock screen: MPNowPlayingInfoCenter + MPRemoteCommandCenter
   AVAudioSession .playback + UIBackgroundModes audio
@@ -100,10 +101,9 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
   handed to the page, which swaps it in during a song's last 0.8 s or on any next press; then
   the page's own queue carries on.
 - **Phone lists:** a list from the phone is a "phone list" in `UpNext` (it keeps the full list
-  and the songs already played), so Previous steps back inside it, Shuffle shuffles what is
-  left and Repeat all refills it at its end; other lists leave Previous, Shuffle and Repeat to
-  the page. Lists that are played are noted for Jump back in, and in order for Continue
-  (`ListProgress`).
+  and the songs already played), so Previous steps back inside it, Shuffle shuffles what is left
+  and Repeat all refills it at its end; other lists leave Previous, Shuffle and Repeat to the
+  page. Played lists are noted for Jump back in, and in order for Continue (`ListProgress`).
 - **What is kept while playing:** a play is recorded once per start after `ListenRule` (30 s,
   or half a short song); every 10 s and on pause the position is saved as a `ResumePoint`
   (UserDefaults) for Resume, and a long track's as a `LongPlaces` entry.
@@ -113,23 +113,21 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
   (a private phone list's own songs, or `privateSongs`) keeps a play out of history, skips and
   scrobbles.
 - **Saved playback:** `SavedPlayer` plays one downloaded file with `AVPlayer` and reports a
-  `PlaybackState` (the address names the song), so every screen and the lock screen work
-  unchanged (`+Saved`). While active, the page is paused, keep-alive and watchdog stand down,
-  and commands go to it; a page report of playing more than 4 s in hands back to the page.
-  `MusicService.start` plays the file when Downloads is playing or songs cannot stream. Its
-  end, Next or a file that will not play asks for the next; five failures in a row stop
-  (`FailedPlays`).
+  `PlaybackState`, so every screen and the lock screen work unchanged (`+Saved`). While active,
+  the page is paused, keep-alive and watchdog stand down and commands go to it; a page report of
+  playing more than 4 s in hands back to the page. `MusicService.start` plays the file when
+  Downloads is playing or songs cannot stream. Its end, Next or a file that will not play asks
+  for the next; five failures in a row stop (`FailedPlays`).
 - **Offline mode:** `canStream` is false: `MusicService.start` plays downloads from their
   files and `PlayerController.play` refuses the page.
 - **Data saver:** `datasaver.js` asks for `tiny` quality per song (first try logs); the app is
   audio only, so the page's video never shows.
 - **Seeking:** the scrubber and the ±15/30 s buttons send `seek`; `bridge.js` calls the player's
-  `seekTo` (the Media Session `seekto` handler ignored it on the phone), 1.5 s later sets the media
+  `seekTo` (the Media Session handler ignored it on the phone), 1.5 s later sets the media
   element if the song is not there (logged), and reports a landed seek at once. Until then the
   bar shows the seek's place (`SeekHold`, up to 6 s); it redraws each frame while playing.
-- **Lyrics lines:** the view lights the current line (`SyncedLyrics.lineIndex(at:)`) whole,
-  checking ten times a second; word-by-word filling drifted out of step, so
-  `progress(ofLine:at:)` (word stamps, else paced) stays in MusicCore unused.
+- **Lyrics lines:** the current line lights whole (`SyncedLyrics.lineIndex(at:)`, ten checks a
+  second); word-by-word filling drifted, so `progress(ofLine:at:)` stays in MusicCore unused.
 
 ## Library and data safety
 
@@ -148,59 +146,54 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
   lists, download queue, ListenBrainz, Tests switches, long-mix places and list progress) is
   read again in front and never saved over before; whatever was noted meanwhile is merged
   (`AppModel.readWhatLaunchCouldNot`, `recovered`).
-- **Backup:** `LibraryBackup` writes the library as versioned JSON with ISO 8601 dates and
-  reads either a backup or the app's own `library.json`; `LocalLibrary.merge` adds a backup
-  without removing anything (likes appended, playlists by id, newer edit winning, plays
-  combined within the usual limits). `AutoBackup` keeps the chosen folder as a security-scoped
-  bookmark and, at most once in 20 hours, writes `Music App library.json` there through
-  `NSFileCoordinator` when the app goes to the background.
-- **Spotify import** reads the export files on the phone (`SpotifyExport`), then runs one
-  YouTube Music search per song through the page (no Spotify request), 0.25 s apart, in a
+- **Backup:** `LibraryBackup` writes the library as versioned JSON with ISO 8601 dates and reads
+  either a backup or the app's own `library.json`; `LocalLibrary.merge` adds a backup without
+  removing anything (likes appended, playlists by id, newer edit winning, plays combined within
+  the usual limits). `AutoBackup` keeps the chosen folder as a security-scoped bookmark and, at
+  most once in 20 hours, writes `Music App library.json` there through `NSFileCoordinator` on
+  going to the background.
+- **Spotify import** reads the export files on the phone (`SpotifyExport`), then searches
+  YouTube Music per song through the page (no Spotify request), 0.25 s apart, in a
   `MusicService` task that outlives the import screen. History files become
   `LocalLibrary.spotifyMonths` (`SpotifyHistory`, off the main thread), added in
   `listeningMonths`.
 
 ## Downloads
 
-- **Saving songs:** `offline.js` (on the download page, and on the main page while Also keep
-  songs played to the end is on) wraps `addSourceBuffer` and `appendBuffer` to copy each audio
-  piece (tagged with song, buffer and number) to Swift; no ad pieces. On iPhone
-  (`ManagedMediaSource`) each method is wrapped once on the unnamed parent prototype that
-  defines it. `OfflineTest` appends the pieces to one file per buffer (Application Support,
-  not backed up, newest six kept), and `OfflineTake` judges a whole song (one header, no lost
-  pieces or jumps, the end).
-- **WebM to CAF:** on iPhone the page receives WebM with Opus audio, which iOS decodes but
-  cannot play from a WebM file. `OpusRepackager` reads the WebM (unknown sizes, cut-off
-  pieces, every lacing) and writes the Opus packets unchanged into CAF (`desc`, `pakt` with the
-  OpusHead pre-skip as priming, `data`); AVFoundation says whether it plays. CI's macOS job
-  runs `scripts/check-opus.swift`: Apple's decoder plays a synthetic fixture
-  (`scripts/make-opus-fixture.py`) before each build.
-- **The queue:** Download queues songs not on the phone (`MusicService+Downloads`).
-  `Downloader` runs the saved `DownloadQueue` (current song first) on a hidden second
-  `WKWebView` (same sign-in; 320×240 behind the main page, so WebKit does not pause it) with
-  the main page's scripts plus `offline.js` and `download.js`: the first song opens
-  `watch?v=`, later ones use the page's `play`; `download.js` mutes, asks for 16× (stepping
-  down when reset) and reports the end. Its own `OfflineTest` (`DownloadTakes/`; unowned files
-  go on launch) joins the pieces; a kept song goes to Downloads, a failed take is retried
-  once, then listed as failed; a failing page costs no try (it waits out `PageRecovery`). It
-  moves only in front, online, out of offline mode, off expensive paths unless allowed and
-  with 1 GB free (else the song returns to the front); it retries after 45 s without progress
-  and blanks the page when done.
+- **Saving songs:** `offline.js` (download page; main page while Keep songs played to the end is
+  on) wraps `addSourceBuffer` and `appendBuffer` to copy each audio piece (song, buffer, number;
+  no ads) to Swift, on iPhone once on the unnamed parent prototype of `ManagedMediaSource` that
+  defines each. `OfflineTest` joins them per buffer (Application Support, not backed up, newest
+  six kept); `OfflineTake` judges a whole song (one header, no lost pieces or jumps, the end).
+- **WebM to CAF:** the iPhone page gets WebM/Opus, which iOS decodes but cannot play from WebM.
+  `OpusRepackager` reads the WebM (unknown sizes, cut-off pieces, every lacing) and writes the
+  Opus packets unchanged into CAF (`desc`, `pakt` with the OpusHead pre-skip as priming,
+  `data`); AVFoundation says whether it plays. Before each build CI's macOS job proves Apple's
+  decoder plays a synthetic fixture (`scripts/check-opus.swift`).
+- **The queue:** Download queues songs not on the phone (`MusicService+Downloads`). `Downloader`
+  runs the saved `DownloadQueue` (current song first) on a hidden second `WKWebView` (same
+  sign-in; 320×240 behind the main page so WebKit runs it) with the main scripts plus
+  `offline.js`, `download.js` and `wholefile.js`: the first song opens `watch?v=`, later ones
+  use the page's `play`. `wholefile.js` refetches the page's first audio address per song whole
+  (streaming parameters dropped, 2 MB ranges, takes from `OfflineTake.wholeFileBase`, kept only
+  if as long as the song); meanwhile `download.js` mutes and asks for 16× (less when reset), and
+  that played copy is the fallback (SABR, no `clen`, a refused range, the Tests switch off). Its
+  own `OfflineTest` (`DownloadTakes/`; unowned files go on launch) joins the pieces; a kept song
+  goes to Downloads, a failed take is retried once, then listed as failed; a failing page costs
+  no try (it waits out `PageRecovery`). It moves only in front, online, out of offline mode, off
+  expensive paths unless allowed and with 1 GB free (else the song returns to the front),
+  retries after 45 s without progress, blanks the page when done.
 - **Kept songs:** a whole song whose CAF plays and is about as long as the song goes to
-  `Downloads` (Application Support `Downloads/`, not backed up, with its artwork, refetched if
-  missing, and its lyrics as JSON, read first offline; a song downloaded again is swapped in by
-  `replaceItemAt`). `OfflineLibrary` keeps the list, read entry by entry; downloads asked for
-  stay until removed, and only songs kept from playing count toward the limit (unliked, least
-  recently played first, never the song playing). On launch an entry without its file drops
-  and a file no entry owns goes (`strayFiles`), but never when the list was not read or over
-  three songs' audio would go. A downloaded list records its songs (`DownloadedLists`); each
-  library save downloads new ones. Smart downloads keep On repeat so (`Mixes.onRepeatListId`).
-
-## Approved outside requests
-
-Each was approved by Akshat (`CLAUDE.md` lists what each may send); nothing else leaves the
-phone except YouTube Music's page and the artwork it names.
-
+  `Downloads` (Application Support `Downloads/`, not backed up, with artwork (refetched if
+  missing) and lyrics JSON (read first offline); a re-download swaps in by `replaceItemAt`).
+  `OfflineLibrary` keeps the list, read entry by entry; downloads asked for stay until removed,
+  and only songs kept from playing count toward the limit (unliked, least recently played first,
+  never the song playing). On launch an entry without its file drops and a file no entry owns
+  goes (`strayFiles`), but never when the list was not read or over three songs' audio would go.
+  A downloaded list records its songs (`DownloadedLists`); each library save downloads new ones.
+  Smart downloads keep On repeat so (`Mixes.onRepeatListId`).  ## Approved outside requests
+  Each was approved by Akshat (`CLAUDE.md` lists what each may send); nothing else leaves the
+  phone except YouTube Music's page and the artwork it names.
 - **SponsorBlock:** `+Skips` asks `sponsor.ajay.app` by the video ID's SHA-256 4-character
   prefix (no cookies); `skips.js` skips its `music_offtopic` parts.
 - **ListenBrainz:** `Scrobbler` queues listens passing `ScrobbleRule` (`ScrobbleQueue`,
@@ -249,7 +242,7 @@ phone except YouTube Music's page and the artwork it names.
 - **YouTube Music's own web player, not stream extraction.** Google's page handles the stream
   signatures, PO tokens and SABR, which break extraction clients every few weeks; what can
   break here is smaller: the ad scripts and page selectors, and those update without a
-  reinstall (above).
+  reinstall (above). Whole-file downloads refetch only the page's own signed address.
 - **Brave's method, extended.** Brave on iOS (WKWebView) blocks ads with content rules and
   scripts; its `MediaBackgroundingScript.js` makes the page look visible and resumes pauses.
   Serving one site, this app goes further: it hides every visibility signal, swallows the
@@ -301,7 +294,7 @@ phone except YouTube Music's page and the artwork it names.
 | `MusicApp/Player/PageScripts.swift` | Page files: the app's own or newer tested ones from GitHub |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
 | `MusicApp/Player/NowPlayingCenter.swift` | Lock-screen info, artwork and remote commands |
-| `MusicApp/Player/OfflineTest.swift` | Saving songs: joins the page's audio pieces into files, repackages and checks them, hands whole songs to Downloads |
+| `MusicApp/Player/OfflineTest.swift` | Saving songs: joins audio pieces or whole files, repackages and checks them, hands whole songs to Downloads |
 | `MusicApp/Player/Downloader.swift` | The download queue and its hidden page: starts, watches, retries and hands over each song |
 | `MusicApp/Player/Downloads.swift` | The downloaded songs: files, artwork copies, storage limit, removal |
 | `MusicApp/Player/SavedPlayer.swift` | Plays one downloaded file with `AVPlayer`, reporting a `PlaybackState` |

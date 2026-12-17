@@ -24,6 +24,7 @@ extension PlayerController {
     func wireDownloader() {
         downloader.log = { [weak self] text in self?.record(text) }
         downloader.scripts = { [weak self] in self?.downloaderScripts() ?? ([], nil) }
+        downloader.wholeFileAllowed = { [weak self] in self?.settings.wholeFileDownloads ?? true }
         downloader.blocker = { [weak self] in
             guard let self else { return "The app is closing" }
             if settings.offlineMode { return "Offline mode is on (Settings → Offline)" }

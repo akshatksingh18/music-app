@@ -143,6 +143,9 @@ struct TestSettings: Codable, Equatable {
     var skipNonMusic = true
     /// Newer tested page scripts from Akshat's GitHub are fetched and used (`PageScripts`).
     var updatePageScripts = true
+    /// Downloads fetch each song's whole audio file from the address the page asks for, in
+    /// seconds (off: songs play through at up to 16×, as before).
+    var wholeFileDownloads = true
 
     private static let key = "testSettings"
 
@@ -161,6 +164,7 @@ struct TestSettings: Codable, Equatable {
         rememberLongPlaces = try values.decodeIfPresent(Bool.self, forKey: .rememberLongPlaces) ?? true
         skipNonMusic = try values.decodeIfPresent(Bool.self, forKey: .skipNonMusic) ?? true
         updatePageScripts = try values.decodeIfPresent(Bool.self, forKey: .updatePageScripts) ?? true
+        wholeFileDownloads = try values.decodeIfPresent(Bool.self, forKey: .wholeFileDownloads) ?? true
     }
 
     static func load(from defaults: UserDefaults = .standard) -> TestSettings {

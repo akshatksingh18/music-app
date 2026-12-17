@@ -155,6 +155,14 @@ struct TestPanel: View {
                     player.updateSettings(settings)
                 }
             ))
+            Toggle("Fetch whole files for downloads", isOn: Binding(
+                get: { player.settings.wholeFileDownloads },
+                set: { value in
+                    var settings = player.settings
+                    settings.wholeFileDownloads = value
+                    player.updateSettings(settings)
+                }
+            ))
             if let source = offline.pageSource {
                 LabeledContent("Page plays through", value: source)
             }
@@ -182,7 +190,7 @@ struct TestPanel: View {
         } header: {
             Text("Offline test")
         } footer: {
-            Text("On: songs you play are copied from what the page already received into files on this phone (the newest \(OfflineTest.keep)). Play one to the end without jumping, then try Play saved file in airplane mode. Turning this on or off reloads the page.")
+            Text("On: songs you play are copied from what the page already received into files on this phone (the newest \(OfflineTest.keep)). Play one to the end without jumping, then try Play saved file in airplane mode. Turning this on or off reloads the page. Fetch whole files: downloads take each song's whole audio file from the address the page asks for, in seconds; off (or when that fails), songs play through at up to 16×; from the next song.")
         }
     }
 

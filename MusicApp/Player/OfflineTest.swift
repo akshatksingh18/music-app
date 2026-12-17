@@ -4,8 +4,9 @@ import MusicCore
 import Observation
 
 /// The offline test: joins the audio pieces `offline.js` copies from the page into one file per
-/// song on the phone, says whether iOS can play the file, and plays it without the page.
-/// Nothing is requested; the pieces are the ones the page already received.
+/// song on the phone, says whether iOS can play the file, and plays it without the page. The
+/// pieces are the ones the page already received; on the download page `wholefile.js` also
+/// sends whole files it fetched from the page's own audio address, joined the same way.
 @MainActor
 @Observable
 final class OfflineTest {
@@ -79,12 +80,25 @@ final class OfflineTest {
             chunk(videoId: videoId, take: take, mime: message["mime"] as? String ?? "",
                   index: (message["index"] as? NSNumber)?.intValue ?? 0,
                   box: message["box"] as? String ?? "", data: data, state: state)
+        // Seeks and the end are the played copy's; a whole file being fetched is not touched.
         case "seeked":
             let position = (message["position"] as? NSNumber)?.doubleValue ?? 0
-            update(videoId) { $0.noteSeek(at: position) }
+            update(videoId) { if !$0.isWholeFile { $0.noteSeek(at: position) } }
         case "ended":
-            update(videoId) { $0.reachedEnd = true }
-            finish { $0.videoId == videoId }
+            update(videoId) { if !$0.isWholeFile { $0.reachedEnd = true } }
+            finish { $0.videoId == videoId && !$0.isWholeFile }
+        case "wholeFileStart":
+            log?("Whole file: fetching \(((message["bytes"] as? NSNumber)?.intValue ?? 0) / 1024) KB at once")
+        case "wholeFileDone":
+            // Every byte arrived in order: the take is the whole song, checked like a played one.
+            guard let videoId, let take = (message["take"] as? NSNumber)?.intValue,
+                  var done = active["\(videoId)#\(take)"] else { return }
+            done.reachedEnd = true
+            active["\(videoId)#\(take)"] = done
+            finish { $0.videoId == videoId && $0.take == take }
+        case "wholeFileFailed":
+            log?("Whole file: not used (\(message["reason"] as? String ?? "unknown")); the song plays through instead")
+            if let videoId, let take = (message["take"] as? NSNumber)?.intValue { discard("\(videoId)#\(take)") }
         default:
             break
         }
@@ -110,6 +124,8 @@ final class OfflineTest {
                 current.artist = state.artist
                 current.album = state.album
                 current.artworkURL = state.artworkURL
+                // A whole file can arrive before the next state message: the length is known now.
+                current.notePosition(0, duration: state.duration)
             }
             log?("Offline test: saving \(current.title.isEmpty ? videoId : current.title) (\(mime))")
         }
@@ -137,6 +153,12 @@ final class OfflineTest {
         defer { try? handle.close() }
         try handle.seekToEnd()
         try handle.write(contentsOf: data)
+    }
+
+    /// A take that will not be finished (a whole-file fetch that failed): its file goes.
+    private func discard(_ key: String) {
+        guard let take = active.removeValue(forKey: key) else { return }
+        try? FileManager.default.removeItem(at: url(of: take))
     }
 
     private func update(_ videoId: String?, _ change: (inout OfflineTake) -> Void) {
@@ -194,7 +216,7 @@ final class OfflineTest {
     /// copy is deleted.
     private func handOver(_ take: OfflineTake) {
         guard take.isWholeSong, take.playable == true, take.keptInDownloads != true,
-              let length = take.fileDuration, take.duration <= 0 || abs(length - take.duration) <= 5,
+              let length = take.fileDuration, take.matchesSong(length: length),
               let onWholeSong, let index = takes.firstIndex(where: { $0.id == take.id }) else { return }
         let file = playURL(of: take)
         guard FileManager.default.fileExists(atPath: file.path) else { return }

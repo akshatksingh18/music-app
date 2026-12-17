@@ -97,7 +97,10 @@ struct DownloadingSection: View {
                             Text(item.title).lineLimit(1)
                             ProgressView(value: downloader.progress).tint(Color.appAccent)
                         }
-                        if let speed = downloader.speed {
+                        if downloader.fetchingWholeFile {
+                            Image(systemName: "bolt.fill").font(.footnote).foregroundStyle(Color.appAccent)
+                                .accessibilityLabel("Fetching the whole file")
+                        } else if let speed = downloader.speed {
                             Text("\(Int(speed))×").font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                         }
                         Button("Cancel downloading \(item.title)", systemImage: "xmark") { downloader.cancel(item.videoId ?? "") }

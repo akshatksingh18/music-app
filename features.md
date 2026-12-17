@@ -39,19 +39,19 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   has most of the list). **Smart shuffle** (sparkles beside Shuffle on liked songs and phone
   playlists, kept): a suggested song after every three (radios of its first three songs, up
   to 30, none in the list); the queue marks them, + adds one, Repeat all skips them.
-- **Downloads:** Download in a song's menu, on album and playlist pages, and in Liked songs
-  and phone playlists (the button cancels or removes). Library → Downloads shows progress,
-  speed, the queue, why it waits, Cancel all, Try again. A hidden muted page plays each song
-  at up to 16× (app open and online; counts a play); it waits for Wi-Fi (unless Settings →
-  Offline allows mobile data) and 1 GB free. Downloaded lists stay in step (new songs
-  download; ones removed by hand stay so). **Smart downloads** (Settings → Offline) keep On
-  repeat; Keep songs played to the end (off at first) keeps those. Songs are kept as CAF
-  (repackaged WebM/Opus) with artwork and lyrics; one that will not play is skipped. **Offline
-  mode** (Settings → Offline, banner to undo) plays only downloads and pauses downloading;
-  offline, lists play only downloaded songs (others dimmed). Storage shows each list's size,
-  free space, and removes downloads unplayed in 90 days. A limit (500 MB–10 GB, 2 GB default)
-  removes unliked, least recently played songs first; Remove download (song menu) or all
-  (Settings).
+- **Downloads:** Download in a song's menu, on album and playlist pages, and in Liked songs and
+  phone playlists (the button cancels or removes). Library → Downloads shows progress, speed,
+  the queue, why it waits, Cancel all, Try again. A hidden muted page fetches each song's whole
+  file in seconds (⚡), else plays it at up to 16× (app open, online; counts a play); it waits
+  for Wi-Fi (unless Settings → Offline allows mobile data) and 1 GB free. Downloaded lists stay
+  in step (new songs download; ones removed by hand stay so). **Smart downloads** (Settings →
+  Offline) keep On repeat; Keep songs played to the end (off at first) keeps those. Songs are
+  kept as CAF (repackaged WebM/Opus) with artwork and lyrics; one that won't play is skipped.
+  **Offline mode** (Settings → Offline, banner to undo) plays only downloads and pauses
+  downloading; offline, lists play only downloaded songs (others dimmed). Storage shows list
+  sizes, free space, and removes downloads unplayed in 90 days. A limit (500 MB–10 GB, 2 GB
+  default) removes unliked, least recently played songs first; Remove download (song menu) or
+  all (Settings).
 - **Queue:** the last five played (tap: play next), the song playing, the app's queued songs
   (reorder, remove, clear with Undo, Sort: shuffle, title, artist, Albums together, length or
   reverse; Edit picks several to play next or remove; a song's menu → Remove from queue takes

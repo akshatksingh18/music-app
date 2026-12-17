@@ -48,10 +48,11 @@ extension PlayerController {
     }
 
     /// The hidden download page's scripts: the main page's, always with ad removal, plus the
-    /// audio copy (`offline.js`) and the fast muted player (`download.js`).
+    /// audio copy (`offline.js`), the fast muted player (`download.js`) and the whole-file
+    /// fetch (`wholefile.js`; each song also gets the Tests switch's current value).
     func downloaderScripts() -> (sources: [String], rules: WKContentRuleList?) {
-        var sources = ["window.__musicAppConfig = { adRemoval: true, version: '\(Self.versionText)', downloader: true };"]
-        for name in Self.scriptFiles + ["offline", "download"] {
+        var sources = ["window.__musicAppConfig = { adRemoval: true, version: '\(Self.versionText)', downloader: true, wholeFile: \(settings.wholeFileDownloads) };"]
+        for name in Self.scriptFiles + ["offline", "download", "wholefile"] {
             if let source = Self.webFile(name, ext: "js") {
                 sources.append(source)
             } else {

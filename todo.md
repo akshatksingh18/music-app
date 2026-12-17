@@ -6,8 +6,8 @@ check gets a fix build before anything new.
 ## 1. Downloads (Akshat, on the phone)
 
 - Download a song from its menu, then an album, a playlist and Liked songs: rows show
-  waiting, downloading, downloaded; Library → Downloads shows progress and the speed reached
-  (report it: 16×, 8×… or 1×).
+  waiting, downloading, downloaded; Library → Downloads shows ⚡ (whole file) or the speed.
+  Report seconds per song and the log's "Whole file" lines (fetched, or why not).
 - While downloading, the song playing on the main page keeps playing without stutter or
   pauses ("used on another device" counts as a failure), and its lock screen stays.
 - Cancel all and a list's cancel stop the queue; going to the background pauses it with

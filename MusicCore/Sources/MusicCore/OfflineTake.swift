@@ -53,6 +53,9 @@ public struct OfflineTake: Codable, Equatable, Identifiable, Sendable {
 
     /// Seeks this close to the start are the page's own (start, resume), not a jump.
     public static let startSeekLimit: Double = 3
+    /// Takes numbered from here are whole files fetched at once (`wholefile.js`, which numbers
+    /// them the same), not pieces copied as the page plays.
+    public static let wholeFileBase = 1_000_000
     static let initBoxes: Set<String> = ["ftyp", "moov", "ebml"]
 
     public init(videoId: String, take: Int, mime: String, title: String = "", artist: String = "", startedAt: Date) {
@@ -67,6 +70,16 @@ public struct OfflineTake: Codable, Equatable, Identifiable, Sendable {
     }
 
     public var fileName: String { "\(id).\(container.fileExtension)" }
+
+    /// A whole file fetched at once rather than copied while the song played.
+    public var isWholeFile: Bool { take >= Self.wholeFileBase }
+
+    /// Whether a checked file of `length` seconds is this song: within 5 s of the page's length.
+    /// A whole file needs that length known, since nothing else ties the file to the song.
+    public func matchesSong(length: Double) -> Bool {
+        if duration <= 0 { return !isWholeFile }
+        return abs(length - duration) <= 5
+    }
 
     /// The file played: WebM is repackaged as CAF, which iOS plays; others play as joined.
     public var playFileName: String { container == .webm ? "\(id).caf" : fileName }

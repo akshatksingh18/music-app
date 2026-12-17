@@ -33,8 +33,8 @@ in `todo.md`. What is built: `features.md`.
   up-next, offline takes and the WebM-to-CAF repackager); its tests and anonymous or synthetic
   fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
 - `Web/` — the scripts injected into the YouTube Music page (including `api.js`: catalogue
-  requests with the page's session, starting songs, the app's up-next; `offline.js` and
-  `download.js` for Downloads) and the request blocklist; bundled into the app as a folder.
+  requests with the page's session, starting songs, the app's up-next; `offline.js`,
+  `download.js` and `wholefile.js` for Downloads) and the request blocklist; bundled as a folder.
 - `Support/` — `Info.plist` (background audio, which Xcode cannot generate) and
   `ControlsInfo.plist` (the controls extension point).
 - `mockups/phase1.html` — phase 1 screen mockups with synthetic data and switchable choices; open
@@ -70,8 +70,9 @@ in `todo.md`. What is built: `features.md`.
 - **Ask first** before adding a dependency or a new network request beyond YouTube Music's own
   page, the artwork it names, LRCLIB lyrics (approved; title, artist, album and length only)
   SponsorBlock (approved; a 4-character hash prefix of the video ID only) and ListenBrainz
-  scrobbling (approved; finished songs, with Akshat's token, once he connects it) and page-script
-  updates (approved; the public `web-scripts` branch of this repository, no cookies).
+  scrobbling (approved; finished songs, with Akshat's token, once he connects it), page-script
+  updates (approved; the public `web-scripts` branch of this repository, no cookies) and
+  whole-file downloads (approved; the download page refetches its own signed audio address).
   Similar requests are each a decision.
 - Page-script changes keep `tests/web.test.mjs` passing and add tests for new logic. Every
   wrapper of a page function is tested by calling through it in the fake page there; a named

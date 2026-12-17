@@ -44,4 +44,18 @@ final class OfflineTakeTests: XCTestCase {
         XCTAssertEqual(takes.map(\.videoId), ["v4", "v3", "v2"])
         XCTAssertEqual(removed.map(\.videoId), ["v1", "v0"])
     }
+
+    func testAWholeFileNeedsTheSongsLengthToBeKept() {
+        var played = OfflineTake(videoId: "v1", take: 1, mime: "audio/webm", startedAt: Date())
+        var fetched = OfflineTake(videoId: "v1", take: OfflineTake.wholeFileBase, mime: "audio/webm", startedAt: Date())
+        XCTAssertFalse(played.isWholeFile)
+        XCTAssertTrue(fetched.isWholeFile)
+        XCTAssertTrue(played.matchesSong(length: 200), "a played copy with no length known is kept as before")
+        XCTAssertFalse(fetched.matchesSong(length: 200), "a fetched file needs the page's length")
+        played.notePosition(10, duration: 203)
+        fetched.notePosition(0, duration: 203)
+        XCTAssertTrue(fetched.matchesSong(length: 200))
+        XCTAssertFalse(fetched.matchesSong(length: 30), "an ad's or another song's file")
+        XCTAssertFalse(played.matchesSong(length: 190))
+    }
 }

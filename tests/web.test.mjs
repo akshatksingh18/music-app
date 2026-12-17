@@ -668,3 +668,108 @@ test('speed: sped up and slowed sound lets the pitch follow the speed, songs onl
   api.setSpeed(1.25);
   assert.equal(media.preservesPitch, true, 'no pitch argument keeps the pitch');
 });
+
+// Whole-file downloads: a synthetic media address in the shape the page's player asks for.
+const MEDIA = 'https://rr1---sn-synthetic.googlevideo.com/videoplayback?expire=1&id=o-synthetic'
+  + '&itag=251&mime=audio%2Fwebm&clen=2621440&dur=203.4&sig=AB%3D%3Dcd&range=0-65535&rn=3&rbuf=0&ump=1';
+
+test('wholefile: an audio address becomes a whole-file plan with the signed parts kept as written', () => {
+  const { result: whole } = load(['wholefile.js'], 'MusicAppWholeFile');
+  const found = whole.plan(MEDIA);
+  assert.equal(found.ok, true);
+  assert.equal(found.mime, 'audio/webm');
+  assert.equal(found.length, 2621440);
+  assert.equal(found.duration, 203.4);
+  assert.equal(found.base, MEDIA.replace('&range=0-65535&rn=3&rbuf=0&ump=1', ''));
+  assert.match(whole.partURL(found.base, 0, 9), /sig=AB%3D%3Dcd&range=0-9$/);
+  assert.deepEqual(JSON.parse(JSON.stringify(whole.parts(5, 2))), [[0, 1], [2, 3], [4, 4]]);
+  assert.equal(whole.plan(MEDIA.replace('audio%2Fwebm', 'video%2Fwebm')).audio, false, 'video is left alone');
+  assert.equal(whole.plan(`${MEDIA}&sabr=1`).reason, 'the page streams with SABR');
+  assert.equal(whole.plan(MEDIA.replace('&clen=2621440', '')).reason, 'the address gives no file length');
+  assert.equal(whole.isMediaRequest('https://music.youtube.com/videoplayback?x=1'), false);
+  assert.equal(whole.header(new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0])), 'ebml');
+  assert.equal(whole.header(new Uint8Array([0, 0, 0, 0x20, 0x66, 0x74, 0x79, 0x70])), 'ftyp');
+  assert.equal(whole.header(new Uint8Array([0x3c, 0x68, 0x74, 0x6d, 0x6c, 0x3e, 0, 0])), null, 'an error page');
+});
+
+test('wholefile: its take numbers match MusicCore\'s', () => {
+  const { result: whole } = load(['wholefile.js'], 'MusicAppWholeFile');
+  const swift = readFileSync(new URL('../MusicCore/Sources/MusicCore/OfflineTake.swift', import.meta.url), 'utf8');
+  const match = /wholeFileBase = ([\d_]+)/.exec(swift);
+  assert.ok(match);
+  assert.equal(whole.TAKE_BASE, Number(match[1].replaceAll('_', '')));
+});
+
+// A downloader page with a fake fetch that serves `clen` bytes by range (`status` for every
+// whole-file part), and a media element of `duration` seconds.
+function loadWholeFilePage({ status = 200, duration = 203, wholeFile } = {}) {
+  const context = vm.createContext({ btoa });
+  context.window = context;
+  vm.runInContext(`${FAKE_PAGE}
+    window.__musicAppConfig = { downloader: true };
+    window.__fetches = [];
+    window.fetch = function fetch(input, init) {
+      const url = String(input);
+      window.__fetches.push([url, init && init.credentials]);
+      const range = /[?&]range=(\\d+)-(\\d+)/.exec(url);
+      const size = range ? Number(range[2]) - Number(range[1]) + 1 : 10;
+      const bytes = new Uint8Array(size);
+      if (range && range[1] === '0') bytes.set([0x1a, 0x45, 0xdf, 0xa3]);
+      const whole = !/[?&]rn=/.test(url);
+      return Promise.resolve({ ok: !whole || ${status} === 200, status: whole ? ${status} : 200, arrayBuffer: () => Promise.resolve(bytes.buffer) });
+    };
+    Document.prototype.querySelector = function (selector) {
+      return selector === 'video, audio' ? { duration: ${duration} } : null;
+    };
+  `, context, { filename: 'fake-page.js' });
+  for (const file of ['core.js', 'wholefile.js']) vm.runInContext(read(file), context, { filename: file });
+  if (wholeFile !== undefined) vm.runInContext(`window.__musicApp.wholeFile = ${wholeFile};`, context);
+  return context;
+}
+
+async function settle(context) {
+  for (let i = 0; i < 50; i += 1) await new Promise((resolve) => setImmediate(resolve));
+  return JSON.parse(vm.runInContext('JSON.stringify(window.__events.filter((e) => e.type === "offline"))', context));
+}
+
+test('wholefile: the page\'s audio request starts one whole-file fetch, sent in order as one take', async () => {
+  const context = loadWholeFilePage();
+  const result = vm.runInContext(`
+    const own = window.fetch('${MEDIA}', { credentials: 'include' });
+    window.fetch('${MEDIA}', { credentials: 'include' });
+    window.fetch('${MEDIA.replace('audio%2Fwebm', 'video%2Fwebm')}');
+    [typeof own.then, window.fetch.name, window.fetch.toString()]
+  `, context);
+  assert.deepEqual(Array.from(result.slice(0, 2)), ['function', 'fetchWatched']);
+  assert.match(result[2], /function fetch/, 'looks like the page\'s fetch');
+  const messages = await settle(context);
+  const kinds = messages.map((m) => m.kind);
+  assert.equal(kinds.filter((k) => k === 'wholeFileStart').length, 1, 'once per song');
+  assert.equal(kinds.at(-1), 'wholeFileDone');
+  const chunks = messages.filter((m) => m.kind === 'chunk');
+  assert.equal(chunks.length, 10, '2 MB then 0.5 MB, 256 KB per message');
+  assert.deepEqual(chunks.map((c) => c.index), [...Array(10).keys()]);
+  assert.deepEqual([chunks[0].box, chunks[1].box], ['ebml', 'part']);
+  assert.ok(chunks.every((c) => c.take === 1000000 && c.videoId === 'synthetic01' && c.mime === 'audio/webm'));
+  const bytes = chunks.reduce((sum, c) => sum + Buffer.from(c.data, 'base64').length, 0);
+  assert.equal(bytes, 2621440);
+  const ranges = vm.runInContext('window.__fetches.filter(([u]) => !/[?&]rn=/.test(u))', context);
+  assert.deepEqual(JSON.parse(JSON.stringify(ranges)).map(([u, c]) => [/range=([\d-]+)$/.exec(u)[1], c]),
+    [['0-2097151', 'include'], ['2097152-2621439', 'include']]);
+});
+
+test('wholefile: a refused range, another song\'s length or the switch off leave the song to play through', async () => {
+  const refused = await settle((() => { const c = loadWholeFilePage({ status: 403 }); vm.runInContext(`window.fetch('${MEDIA}')`, c); return c; })());
+  assert.deepEqual(refused.filter((m) => m.kind === 'wholeFileFailed').map((m) => m.reason), ['YouTube answered 403']);
+  const other = await settle((() => { const c = loadWholeFilePage({ duration: 30 }); vm.runInContext(`window.fetch('${MEDIA}')`, c); return c; })());
+  assert.match(other.at(-1).reason, /^not this song/);
+  const off = await settle((() => { const c = loadWholeFilePage({ wholeFile: false }); vm.runInContext(`window.fetch('${MEDIA}')`, c); return c; })());
+  assert.deepEqual(off, []);
+  const sabr = await settle((() => { const c = loadWholeFilePage(); vm.runInContext(`window.fetch('${MEDIA}&sabr=1')`, c); return c; })());
+  assert.deepEqual(sabr.map((m) => [m.kind, m.reason]), [['wholeFileFailed', 'the page streams with SABR']]);
+});
+
+test('wholefile: the script stays out of the main page', () => {
+  const name = loadPage(['core.js', 'wholefile.js'], 'typeof window.fetch');
+  assert.equal(name, 'undefined');
+});
