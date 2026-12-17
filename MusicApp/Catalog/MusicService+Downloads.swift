@@ -9,12 +9,16 @@ extension MusicService {
         case none, some, queued, done
     }
 
-    /// Wired once from `init`: lyrics follow each download, and kept lists follow the library.
+    /// Wired once from `init`: lyrics follow each download, and kept lists (and the account,
+    /// when it syncs) follow the library.
     func wireDownloads() {
         player.downloader.onDownloaded = { [weak self] item in
             Task { await self?.keepLyrics(for: item) }
         }
-        library.onChange = { [weak self] in self?.syncDownloadedLists() }
+        library.onChange = { [weak self] in
+            self?.syncDownloadedLists()
+            self?.accountSync.kick()
+        }
         syncDownloadedLists()
     }
 

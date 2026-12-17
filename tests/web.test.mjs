@@ -327,12 +327,14 @@ test('the queued song takes over in the last moment of a song, not before', () =
   assert.deepEqual(JSON.parse(JSON.stringify(result)), [0, 1, null]);
 });
 
-test('request refuses endpoints other than browse, search, next and suggestions', async () => {
-  const promise = loadApiPage(`window.__musicApp.request('account/account_menu', {})`);
-  await assert.rejects(promise, /Unknown endpoint/);
-  const allowed = await loadApiPage(
-    `window.__musicApp.request('music/get_search_suggestions', { input: 'a' }).then(() => 'sent', (error) => String(error))`);
-  assert.doesNotMatch(String(allowed), /Unknown endpoint/);
+test('request refuses endpoints other than the reads and account sync\'s writes', async () => {
+  for (const endpoint of ['account/account_menu', 'like/dislike', 'playlist/get_add_to_playlist']) {
+    await assert.rejects(loadApiPage(`window.__musicApp.request('${endpoint}', {})`), /Unknown endpoint/);
+  }
+  for (const endpoint of ['music/get_search_suggestions', 'like/like', 'like/removelike', 'playlist/create', 'browse/edit_playlist', 'playlist/delete']) {
+    const sent = await loadApiPage(`window.__musicApp.request('${endpoint}', {}).then(() => 'sent', (error) => String(error))`);
+    assert.doesNotMatch(String(sent), /Unknown endpoint/, endpoint);
+  }
 });
 
 test('repeatMode reads the repeat button title', () => {

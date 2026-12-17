@@ -30,16 +30,15 @@ Music App (SwiftUI)
   Watchdog (every 5 s in the background): ping, press play, or reopen the last song page
 ```
 
-Swift code is in `MusicApp/` (app, catalogue, screens, player); every rule that needs no
-iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at the end.
+Swift code is in `MusicApp/` (app, catalogue, screens, player); every rule that needs no iPhone
+is in `MusicCore`, a package tested on Linux in CI.
 
 ## Background playback
 
 - **Why layers:** background audio is the `UIBackgroundModes` `audio` Info.plist key, not an
   entitlement, so a free Apple ID allows it (`check-app.py` confirms it in every build). The
-  risk is WebKit's own web-content and media processes, which iOS can suspend in the
-  background, most often between songs, as with standalone web apps; Akshat's Brave (also
-  WKWebView) keeps playing, so the method works on his phone, and the layers below add margin.
+  risk is WebKit's processes, which iOS can suspend in the background (most often between
+  songs); Akshat's Brave (also WKWebView) keeps playing, and the layers below add margin.
 - **Layers, from the page out:** the page always looks visible and its own pauses and mutes
   are undone (`background.js`; a pause up to 3 s before leaving the front too; back in front,
   `AwayResume` plays music that stopped as it left); a silent native loop keeps the app
@@ -67,15 +66,14 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
 ## The page and the catalogue
 
 - **The page stays, out of sight.** The web view sits in the window behind the tabs (never
-  removed, so playback is unchanged); Settings brings it to the front for signing in, with a
-  Done bar.
+  removed); Settings brings it to the front for signing in.
 - **Catalogue through the page's own session.** `api.js` calls YouTube Music's InnerTube API
   (`/youtubei/v1/browse|search|next`, and `music/get_search_suggestions`) from inside the page
-  with its cookies, the `SAPISIDHASH` header and the page's client context (`ytcfg`), so
-  results are the signed-in account's; only those four, only on music.youtube.com. Swift
-  receives the JSON text and `CatalogParser` turns it into shelves, items, search groups, the
-  queue and moods off the main thread; fixture tests pin the shapes. A shelf or row it cannot
-  read or open (a song without its video) is skipped, never the page.
+  with its cookies, the `SAPISIDHASH` header and the page's client context (`ytcfg`), so results
+  are the signed-in account's; only those four (and account sync's writes), only on
+  music.youtube.com. Swift receives the JSON text and `CatalogParser` turns it into shelves,
+  items, search groups, the queue and moods off the main thread; fixture tests pin the shapes. A
+  shelf or row it cannot read or open (a song without its video) is skipped, never the page.
 - **Starting playback** dispatches `yt-navigate` with a watch endpoint, else loads
   `/watch?v=…&list=…` after 2.5 s.
 - **Pages and extras:** album and playlist pages (`MPREb_…`/`VL…` browse,
@@ -85,10 +83,9 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
   `next` response gives its menu, lyrics, Related and links. Stats and mixes come from history
   (`ListeningStats`, `Mixes`); `AppScreens` keeps each tab's path.
 - **Discovery:** playlist suggestions are `next` requests with the seed song's radio
-  (`RDAMVM<videoId>`), one per seed, merged by `PlaylistSuggestions` (and Discover, weekly,
-  without `knownSongIds`; New picks moves `round` on three seeds; `leading` seeds Grow
-  Discover); new releases come from the followed artists' pages (`browse`, at most 15, one at
-  a time, cached six hours) filtered by the year in each album card's subtitle (`Releases`).
+  (`RDAMVM<videoId>`), one per seed, merged by `PlaylistSuggestions` (Discover weekly, without
+  `knownSongIds`); new releases come from the followed artists' pages (`browse`, at most 15, one
+  at a time, cached six hours) filtered by the year in each album card's subtitle (`Releases`).
 - **Artwork and connection:** `ArtworkLoader`: an `NSCache` of downsampled images (60 MB) over
   a 200 MB disk URL cache, no cookies, one request per URL at a time. `PlayerController`
   watches the connection (`NWPathMonitor`) and reloads the page when it returns after a load
@@ -120,8 +117,7 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
   for the next; five failures in a row stop (`FailedPlays`).
 - **Offline mode:** `canStream` is false: `MusicService.start` plays downloads from their
   files and `PlayerController.play` refuses the page.
-- **Data saver:** `datasaver.js` asks for `tiny` quality per song (first try logs); the app is
-  audio only, so the page's video never shows.
+- **Data saver:** `datasaver.js` asks for `tiny` quality per song; the video never shows.
 - **Seeking:** the scrubber and the ±15/30 s buttons send `seek`; `bridge.js` calls the player's
   `seekTo` (the Media Session handler ignored it on the phone), 1.5 s later sets the media
   element if the song is not there (logged), and reports a landed seek at once. Until then the
@@ -134,8 +130,8 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
 - **Library on the phone.** Likes, local playlists, 90 days of history (up to 5,000 plays),
   recent searches and most-played artists are one JSON file in Application Support
   (`LibraryStore`), written off the main thread, a burst of changes as one write, flushed on
-  leaving the front (`LibrarySaver`); nothing is sent to the account, whose saved lists show
-  beside them.
+  leaving the front (`LibrarySaver`); the account's saved lists show beside them, less those
+  shown here.
 - **File compatibility:** every field decodes with a default and every list entry by entry
   (`lossyArray`, `LossyList`), so new fields never break `library.json`. `LibraryFile` moves a
   file that fails to decode aside, and copies one with dropped entries aside (newest five
@@ -143,9 +139,9 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
   (`LibrarySaver`) is kept for the next save or flush; `onFailure` reports it.
 - **Locked at launch.** iOS can start the app before the first unlock, when saved files and
   settings read empty. Each such store (`library.json` as `.locked`, the downloads and kept
-  lists, download queue, ListenBrainz, Tests switches, long-mix places and list progress) is
-  read again in front and never saved over before; whatever was noted meanwhile is merged
-  (`AppModel.readWhatLaunchCouldNot`, `recovered`).
+  lists, download queue, ListenBrainz, account sync, Tests switches, long-mix places and list
+  progress) is read again in front and never saved over before; whatever was noted meanwhile is
+  merged (`AppModel.readWhatLaunchCouldNot`, `recovered`).
 - **Backup:** `LibraryBackup` writes the library as versioned JSON with ISO 8601 dates and reads
   either a backup or the app's own `library.json`; `LocalLibrary.merge` adds a backup without
   removing anything (likes appended, playlists by id, newer edit winning, plays combined within
@@ -191,9 +187,12 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
   never the song playing). On launch an entry without its file drops and a file no entry owns
   goes (`strayFiles`), but never when the list was not read or over three songs' audio would go.
   A downloaded list records its songs (`DownloadedLists`); each library save downloads new ones.
-  Smart downloads keep On repeat so (`Mixes.onRepeatListId`).  ## Approved outside requests
-  Each was approved by Akshat (`CLAUDE.md` lists what each may send); nothing else leaves the
-  phone except YouTube Music's page and the artwork it names.
+  Smart downloads keep On repeat so (`Mixes.onRepeatListId`).
+
+## Approved outside requests
+
+Each was approved by Akshat (`CLAUDE.md` lists what each may send); nothing else leaves the
+phone except YouTube Music's page and the artwork it names.
 - **SponsorBlock:** `+Skips` asks `sponsor.ajay.app` by the video ID's SHA-256 4-character
   prefix (no cookies); `skips.js` skips its `music_offtopic` parts.
 - **ListenBrainz:** `Scrobbler` queues listens passing `ScrobbleRule` (`ScrobbleQueue`,
@@ -201,6 +200,13 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
   (`TokenStore`); `ListenBrainz` builds the bodies and reads the answers. It sends on each
   listen, app activation and reconnecting (`onBackOnline`). A refused batch (400, 413) is
   resent singly (`ScrobbleQueue.refused`), as one bad listen fails it.
+- **Account sync** (Settings, off at first): `AccountSyncer` sends likes, playlists (not
+  private-play ones) and saved lists with the website's own write requests, and reads the
+  account's liked songs (`VLLM`) every 30 minutes into Liked songs, removing nothing here.
+  `AccountSync` diffs the library against `AccountMirror` (`account-sync.json`), orders the
+  changes (playlists, saved lists, unlikes, newest likes), paces them (3 s apart, 200 a day, in
+  front, online, signed in) and reads the answers. Big removals wait for Akshat; failures back
+  off to an hour; a change refused three times is skipped.
 - **LRCLIB synced lyrics:** `LRCLIBClient` asks `lrclib.net/api/get` (title, artist, album,
   length), then `/api/search`, over an ephemeral session with no cookies; `LRCLIB` builds the
   requests, cleans video titles and picks the best match (timed first, length within 4 s), and
@@ -210,11 +216,11 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
 - **Page-script updates:** after a passing build, CI publishes `Web/` with each file's SHA-256
   on the `web-scripts` branch. `PageScripts` fetches it in front at most every six hours
   (raw.githubusercontent.com, no cookies) and keeps it only for the same format
-  (`Web/scripts-api.txt`: bump it when scripts need new app code), a newer build and exactly
-  the app's files; it runs from the next launch while every file matches (`ScriptUpdates`),
-  and goes once the app is as new. Tests → Update page scripts off returns to the app's own.
-  Daily, `live-check.yml` plays a song signed out in WebKit with the same scripts and
-  blocklist, then seeks it to 1:00; an ad, no playback or a seek that misses fails it.
+  (`Web/scripts-api.txt`: bump it when scripts need new app code), a newer build and exactly the
+  app's files; it runs from the next launch while every file matches (`ScriptUpdates`), and goes
+  once the app is as new. Daily, `live-check.yml` plays a song signed out in WebKit with the
+  same scripts and blocklist, then seeks it to 1:00; an ad, no playback or a seek that misses
+  fails it.
 
 ## Siri, controls and look
 
@@ -257,20 +263,18 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
   `setActionHandler`, as Kaset does), with player-bar buttons and the media element as fallbacks.
 - **Safari's user agent suffix** (`Version/26.0 Mobile/15E148 Safari/604.1`), so Google treats
   the view as Safari for sign-in and serves the same mobile site Brave gets.
-- **Spare Google account, data on the phone.** YouTube's recommendations come from a spare
-  account; likes, playlists, history and stats the app adds stay on the phone.
+- **Spare Google account, data on the phone.** Recommendations come from a spare account;
+  history and stats stay on the phone, likes and playlists reach the account only by sync.
 - **Built with the newest Xcode for the phone's iOS** (Xcode 27.2 for iOS 27), the web view in
   a plain UIKit container, swipe-back off: an Xcode 26.6 build crashed in UIKit's touch
   delivery on the first tap on iOS 27.
-- **Reference:** Kaset (`sozercan/kaset`, MIT), a macOS YouTube Music client with the same
-  design; its parser approach and search params are credited (the parser is written fresh).
+- **Reference:** Kaset (`sozercan/kaset`, MIT), a macOS client of the same design; its parser
+  approach and search params are credited.
 
 ## Rejected
 
-- **Spotless or a fork of it:** native stream extraction; a fork inherits its weekly fixes but
-  needs Rust, ffmpeg and a heavier macOS build, and the UI is someone else's.
-- **Home server with yt-dlp and a Subsonic app:** needs an always-on home machine and stores
-  copies of songs.
+- **Spotless or a fork:** stream extraction; needs Rust, ffmpeg and a heavier macOS build.
+- **Home server with yt-dlp and a Subsonic app:** an always-on machine storing song copies.
 - **Modified YouTube Music IPAs:** Google's binary repackaged by strangers.
 
 ## Code map
@@ -288,20 +292,20 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON; `+Playlists` organizes them, `+Hiding` keeps songs out |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/ArtworkLoader.swift` | Artwork in memory and on disk |
-| `MusicApp/Catalog/LRCLIBClient.swift`, `Scrobbler.swift` | The LRCLIB lyrics request and the ListenBrainz sender |
-| `MusicApp/Screens/` | Components (state, routes, artwork, rows, cards), PlayerStyle (backdrop, artwork fill, play button, bar), PlayerCards, HomeMoods, LibraryGrid, ItemActions (item menu), ListActions (picked songs), one file per screen or section (Home, Search, Library, DetailViews, Player, Queue, Settings, car mode, stats…) |
+| `MusicApp/Catalog/LRCLIBClient.swift`, `Scrobbler.swift`, `AccountSyncer.swift` | The LRCLIB lyrics request, the ListenBrainz sender, account sync |
+| `MusicApp/Screens/` | Shared components and player styles, the item and picked-songs menus (`ItemActions`, `ListActions`), one file per screen or Settings section |
 | `MusicApp/Player/PlayerController.swift` | Owns the web view, connection and commands; `+Background` (keep-alive, watchdog), `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads), `+Skips` (SponsorBlock), `+Speed` (speed and pitch) |
 | `MusicApp/Player/PageScripts.swift` | Page files: the app's own or newer tested ones from GitHub |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
 | `MusicApp/Player/NowPlayingCenter.swift` | Lock-screen info, artwork and remote commands |
-| `MusicApp/Player/OfflineTest.swift` | Saving songs: joins audio pieces or whole files, repackages and checks them, hands whole songs to Downloads |
+| `MusicApp/Player/OfflineTest.swift` | Saving songs: joins pieces or whole files, repackages, checks, hands them to Downloads |
 | `MusicApp/Player/Downloader.swift` | The download queue and its hidden page: starts, watches, retries and hands over each song |
 | `MusicApp/Player/Downloads.swift` | The downloaded songs: files, artwork copies, storage limit, removal |
 | `MusicApp/Player/SavedPlayer.swift` | Plays one downloaded file with `AVPlayer`, reporting a `PlaybackState` |
 | `MusicApp/Player/WebEventProxy.swift`, `WebViewContainer.swift` | WebKit delegate and message handler as closures; the web view in a plain UIKit container |
-| `MusicApp/Player/CrashRecorder.swift` | Writes iOS's crash reports (MetricKit) from the last run into the Tests log |
-| `MusicApp/Player/TestRecords.swift` | Playback state, today's ad tally, test counters, switches, the event log and the small stores in UserDefaults |
+| `MusicApp/Player/CrashRecorder.swift` | The last run's MetricKit crash reports, into the Tests log |
+| `MusicApp/Player/TestRecords.swift` | Playback state, ad tally, test counters, switches, the event log, small UserDefaults stores |
 | `Shared/RemoteIntents.swift` | Play/pause, next, previous and like actions for Siri, Shortcuts and the controls |
 | `MusicControls/MusicControls.swift` | The Control Center and lock-screen controls |
-| `MusicCore/` | Pure logic, tested on Linux, one file per subject, named for it: background policy (`BackgroundPolicy`, `AwayResume`, `ReconnectResume`, `InterruptionResume`, `PageRecovery`); `Catalog` and `CatalogParser` (every response read; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary` and `UpNext`; the library file (`LibraryFile`, `LossyDecoding`, `LibrarySaver`, `LibraryBackup`); downloads (`OfflineTake`, `OfflineLibrary`, `OpusRepackager`, `DownloadQueue`); `ScriptUpdates`; tests in `Tests/MusicCoreTests` |
+| `MusicCore/` | Pure logic, tested on Linux, one file per subject, named for it: background policy (`BackgroundPolicy`, `AwayResume`, `ReconnectResume`, `InterruptionResume`, `PageRecovery`); `Catalog` and `CatalogParser` (every response read; anonymous fixtures in `Tests/…/Fixtures`); `LocalLibrary`, `UpNext` and `AccountSync`; the library file (`LibraryFile`, `LossyDecoding`, `LibrarySaver`, `LibraryBackup`); downloads (`OfflineTake`, `OfflineLibrary`, `OpusRepackager`, `DownloadQueue`); `ScriptUpdates`; tests in `Tests/MusicCoreTests` |
 | `Web/*.js`, `Web/blocklist.json`, `Web/scripts-api.txt` | Page scripts, request rules and their update format (above) |

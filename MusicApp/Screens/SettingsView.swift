@@ -18,6 +18,7 @@ struct SettingsView: View {
                 OfflineSection()
                 LibraryBackupSection()
                 ScrobbleSection()
+                AccountSyncSection()
                 ShownSectionsSection<HomeSection>(key: HomeView.hiddenKey, orderKey: HomeView.orderKey, header: "Home",
                     footer: "Hidden sections leave Home; New from artists you follow is not loaded while hidden. Order of sections moves them. Your downloads still comes first offline.")
                 ShownSectionsSection<LibraryShortcut>(key: LibraryView.hiddenKey, header: "Library",

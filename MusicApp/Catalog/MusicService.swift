@@ -112,6 +112,8 @@ final class MusicService {
     @ObservationIgnored var lastStarted: (item: MediaItem, counted: Bool, quiet: Bool)?
     /// Listens sent to ListenBrainz (Settings → Scrobbling).
     let scrobbler = Scrobbler()
+    /// Likes, playlists and saved lists kept in step with the account (Settings → account).
+    let accountSync = AccountSyncer()
 
     init(player: PlayerController, library: LibraryStore) {
         self.player = player
@@ -122,11 +124,17 @@ final class MusicService {
         player.onPrevious = { [weak self] in self?.previousInPhoneList() ?? false }
         player.onUpNextStarted = { [weak self] videoId in self?.upNextStarted(videoId) }
         player.onSavedNext = { [weak self] in self?.nextAfterSaved() }
-        player.onBackOnline = { [weak self] in self?.scrobbler.flush() }
+        player.onBackOnline = { [weak self] in
+            self?.scrobbler.flush()
+            self?.accountSync.kick()
+        }
         wireDownloads()
+        accountSync.music = self
+        accountSync.log = { [weak player] text in player?.record(text) }
         player.onPageReady = { [weak self] in
             self?.readySince = Date()
             self?.syncUpNext()
+            self?.accountSync.kick()
         }
     }
 
@@ -180,17 +188,33 @@ final class MusicService {
         }
     }
 
-    /// Playlists saved in the YouTube Music library of the signed-in account.
+    /// Playlists saved in the YouTube Music library of the signed-in account, less those the
+    /// phone library already shows (saved there, or a phone playlist's synced copy).
     func libraryPlaylists() async throws -> [MediaItem] {
-        try await fetch("browse", ["browseId": "FEmusic_liked_playlists"]) { root in
+        let items = try await fetch("browse", ["browseId": "FEmusic_liked_playlists"]) { root in
             CatalogParser.items(in: root).filter { $0.kind == .playlist && $0.playlistId != nil && $0.playlistId != "LM" }
         }
+        return withoutPhoneCopies(items)
     }
 
-    /// Albums saved in the YouTube Music library of the signed-in account.
+    /// Albums saved in the YouTube Music library of the signed-in account, less those saved on
+    /// the phone too.
     func libraryAlbums() async throws -> [MediaItem] {
-        try await fetch("browse", ["browseId": "FEmusic_liked_albums"]) { root in
+        let items = try await fetch("browse", ["browseId": "FEmusic_liked_albums"]) { root in
             CatalogParser.items(in: root).filter { $0.kind == .album }
+        }
+        return withoutPhoneCopies(items)
+    }
+
+    private func withoutPhoneCopies(_ items: [MediaItem]) -> [MediaItem] {
+        let saved = library.library.saved
+        var lists = Set(saved.compactMap { $0.playlistId.map(AccountSync.bare) })
+        lists.formUnion(accountSync.mirror.linkedAccountIds)
+        let pages = Set(saved.compactMap(\.browseId))
+        return items.filter { item in
+            if let id = item.playlistId, lists.contains(AccountSync.bare(id)) { return false }
+            if let page = item.browseId, pages.contains(page) { return false }
+            return true
         }
     }
 

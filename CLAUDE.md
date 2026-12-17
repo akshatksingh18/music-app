@@ -7,7 +7,8 @@ with a free Apple ID; for Akshat's own use only, never distributed.
 
 **Status:** in daily use and testing on Akshat's phone (`setup.md`); Spotify-style Downloads
 (download a song, album, playlist or liked songs; offline playback) built and awaiting his checks
-in `todo.md`. What is built: `features.md`.
+in `todo.md`; account sync (likes and playlists with the spare account) built, awaiting the
+same. What is built: `features.md`.
 
 ## Files
 
@@ -21,17 +22,17 @@ in `todo.md`. What is built: `features.md`.
   Xcode project from it; never commit a generated `.xcodeproj`.
 - `MusicApp/` — Swift source: `App/` (entry, shared model, tabs, Siri and Shortcuts actions,
   quick actions, Tests panel), `Catalog/` (catalogue requests, playing, up-next, the phone
-  library store, the LRCLIB lyrics client, the ListenBrainz scrobbler), `Screens/` (Home, Search, Library, player, car mode,
-  queue, settings, shared components), `Player/` (web player, bridge, lock screen, keep-alive,
-  crash recorder, test counters, saving songs, the download queue and its hidden page,
-  downloads and their player, SponsorBlock skips).
+  library store, the LRCLIB lyrics client, the ListenBrainz scrobbler, account sync), `Screens/`
+  (Home, Search, Library, player, car mode, queue, settings, shared components), `Player/` (web
+  player, bridge, lock screen, keep-alive, crash recorder, test counters, saving songs, the
+  download queue and its hidden page, downloads and their player, SponsorBlock skips).
 - `Shared/` — the remote-control App Intents (play/pause, next, previous, like), compiled into
   the app and the controls extension.
 - `MusicControls/` — the Control Center and lock-screen controls extension (WidgetKit).
 - `MusicCore/` — Swift package of pure logic (playback intent, keep-alive policy, background
   watchdog, restore point, YouTube Music response parser, phone library, its backup and merge,
-  up-next, offline takes and the WebM-to-CAF repackager); its tests and anonymous or synthetic
-  fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
+  up-next, account sync, offline takes and the WebM-to-CAF repackager); its tests and anonymous
+  or synthetic fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
 - `Web/` — the scripts injected into the YouTube Music page (including `api.js`: catalogue
   requests with the page's session, starting songs, the app's up-next; `offline.js`,
   `download.js` and `wholefile.js` for Downloads) and the request blocklist; bundled as a folder.
@@ -71,8 +72,11 @@ in `todo.md`. What is built: `features.md`.
   page, the artwork it names, LRCLIB lyrics (approved; title, artist, album and length only)
   SponsorBlock (approved; a 4-character hash prefix of the video ID only) and ListenBrainz
   scrobbling (approved; finished songs, with Akshat's token, once he connects it), page-script
-  updates (approved; the public `web-scripts` branch of this repository, no cookies) and
-  whole-file downloads (approved; the download page refetches its own signed audio address).
+  updates (approved; the public `web-scripts` branch of this repository, no cookies),
+  whole-file downloads (approved; the download page refetches its own signed audio address) and
+  account sync (approved, when turned on in Settings; likes, playlists and saved lists written to
+  the spare account through the page with the website's own like, playlist create, edit and
+  delete requests, paced).
   Similar requests are each a decision.
 - Page-script changes keep `tests/web.test.mjs` passing and add tests for new logic. Every
   wrapper of a page function is tested by calling through it in the fake page there; a named

@@ -3,7 +3,7 @@ import MusicCore
 import Observation
 
 /// The phone's own library (likes, playlists, history, recent searches), saved as one JSON file
-/// in Application Support. Nothing here is sent anywhere.
+/// in Application Support. Only account sync (Settings, off unless turned on) sends any of it.
 @MainActor
 @Observable
 final class LibraryStore {

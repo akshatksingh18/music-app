@@ -5,24 +5,24 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Playing
 
 - YouTube Music's mobile site runs hidden, signed in with a spare Google account, behind
-  Spotify-style native screens: soft black, teal accent, the song's artwork colour on the
-  mini player, player and lyrics card and faintly atop each tab; a teal button opens Settings.
-  Home, Search and Library tabs and a mini player above the tab bar (progress line; swipe to
-  skip; long-press for the song's menu; with nothing playing it resumes the last
-  song where it stopped, from the start if within 8 s of the end).
+  Spotify-style native screens: soft black, teal accent, the song's artwork colour on the mini
+  player, player and lyrics card and faintly atop each tab; a teal button opens Settings. Home,
+  Search and Library tabs and a mini player above the tab bar (progress line; swipe to skip;
+  long-press for the song's menu; with nothing playing it resumes the last song where it
+  stopped).
 - **Ads removed** in four layers (`architecture.md`); switchable to compare.
 - **Audio only:** the page's player uses its lowest video quality, since no video shows.
 - **Speed** (player menu): 0.75–2×; Pitch follows speed (kept) gives sped-up or slowed sound.
-- **Plays locked, in other apps or across app switches:** music stopped by the page or iOS
-  plays again by itself (how: `architecture.md`); Akshat's pauses, calls and unplugging stay
-  paused, and after a call only music that was playing resumes. Settings, each on by default:
-  **Resume on reconnect** (headphones, Bluetooth or the car back within 10 minutes, nothing
-  pressed, plays again; never the speaker or AirPlay); **Long mixes carry on** (tracks of 20+
-  minutes resume where left, the last 30 kept, starting over in the last minute; back 15 s,
-  forward 30 s); **Skip non-music parts** (music videos skip SponsorBlock's `music_offtopic`
-  parts as play reaches them, not seeked into; not downloads).
+- **Plays locked, in other apps or across app switches:** music stopped by the page or iOS plays
+  again by itself; Akshat's pauses, calls and unplugging stay paused, and after a call only
+  music that was playing resumes. Settings, each on by default: **Resume on reconnect**
+  (headphones, Bluetooth or the car back within 10 minutes, nothing pressed, plays again; never
+  the speaker or AirPlay); **Long mixes carry on** (tracks of 20+ minutes resume where left, the
+  last 30 kept, starting over in the last minute; back 15 s, forward 30 s); **Skip non-music
+  parts** (music videos skip SponsorBlock's `music_offtopic` parts as play reaches them, not
+  seeked into; not downloads).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
-  scrubbing (WebKit's; the app's own is a Tests switch).
+  scrubbing.
 - **Full player:** the song's colour fading down behind it, playing-from, big artwork that eases
   back while paused (double tap likes, with a heart flash and haptic), like, a bar that thickens
   while dragged, shuffle, previous, a big round play/pause, next, repeat (off, all, one), output
@@ -80,12 +80,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Lyrics
 
-- In the full player, instead of the artwork (until turned off): LRCLIB's time-synced lines
-  (Settings can turn them off), else YouTube Music's plain text (marked not timed), else
-  LRCLIB's; source shown.
-- The sung line lights up whole (line by line, which stays in step) in the upper third, sung
-  lines fade above, a tap jumps to a line; expand opens them full screen with play, previous and
-  next (screen kept on).
+- In the full player, instead of the artwork (until turned off): LRCLIB's time-synced lines,
+  else YouTube Music's plain text (marked not timed), else LRCLIB's; source shown.
+- The sung line lights up whole in the upper third, sung lines fade above, a tap jumps to a
+  line; expand opens them full screen with play, previous and next (screen kept on).
 - **Share lyrics** (also full screen): up to five lines in a row (the sung one first) as a
   card with artwork, title and artist on a dark shade of its colour.
 - **Timing nudge** (timed lyrics): earlier or later in quarter seconds, kept per song.
@@ -114,22 +112,22 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (weekly: radios of three top songs, none played or liked; long press names them and offers New
   picks; a song's menu → Grow Discover from this leads with it), New finds (first heard in 30
   days). Long press: shuffle, queue or save.
-- **Search:** a white field; suggestions while typing (searches, songs, artists, lists), recent
-  searches (long press removes one; Settings → Remember searches), moods and genres, "In your
-  library" first (phone playlists, liked or played songs), then grouped results (top result with
-  Play and Radio, songs, albums, playlists, artists, videos) and filters.
+- **Search:** suggestions while typing (searches, songs, artists, lists), recent searches (long
+  press removes one; Settings → Remember searches), moods and genres, "In your library" first
+  (phone playlists, liked or played songs), then grouped results (top result with Play and
+  Radio, songs, albums, playlists, artists, videos) and filters.
 - **Album and playlist pages:** artwork, artist link, year, length and your plays, download,
-  save (phone only) and ⋯, Shuffle, Play, the track list (up to 5,000; Find from 15 tracks),
-  the shelves under it. Its menu anywhere: Play next and Add to queue for all (up to
-  500), Add songs to playlist (or a new one named after it), Like all songs.
+  save and ⋯, Shuffle, Play, the track list (up to 5,000; Find from 15 tracks), the shelves
+  under it. Its menu anywhere: Play next and Add to queue for all (up to 500), Add songs to
+  playlist (or a new one named after it), Like all songs.
 - **Artist pages:** photo, bio (tap for all), Shuffle and Mix, top five songs (All: the full
   list), albums, singles, videos, similar artists, your liked songs by them (Download,
   Shuffle, Show all), You play most, plays since, 30-day rank, and Follow (first in Library →
   Artists; feeds Home's new releases).
 - **See all** on shelves: YouTube Music's "More" page as cards or songs with Play all; a
   song shelf without one shows all its songs.
-- An album, playlist or artist opens its page anywhere (radios and mixes play), faded in a
-  dark shade of its artwork's colour (grey stays black).
+- An album, playlist or artist opens its page anywhere (radios and mixes play), faded in a dark
+  shade of its artwork's colour.
 
 ## Library (on the phone)
 
@@ -206,13 +204,17 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   saved that is locked after a restart is read once the phone is unlocked; a failed save
   (phone full) is shown and tried again.
 
-## Scrobbling
+## Scrobbling and sync
 
 - **ListenBrainz** (Settings → Scrobbling, off until a user token is set): a song counts once
   half of it, or 4 minutes, has played (over 30 s), downloads included; it sends title,
   artist, album, length, start time and the YouTube Music link, plus Playing now; not private
   plays or hidden songs. Offline, up to 1,000 listens wait, sent when back online; a refused
   one is lost alone; Disconnect forgets the token and them.
+- **Account sync** (Settings, off at first): likes, playlists (not private-play ones) and saved
+  lists go to the account 3 s apart, 200 a day, app open; playlists as private copies (no order,
+  notes, covers). The account's new likes join Liked songs; nothing here is removed, and large
+  removals wait for you.
 
 ## Siri, Shortcuts and controls
 
@@ -234,9 +236,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   mini player opens the player (previous and next as actions); the artwork offers Like;
   unplayable songs say why.
 - Notices: no connection (reloads once back), "YouTube Music did not load" (tried again by
-  itself three times, then Try again; also after the page closes three times in five minutes).
+  itself three times, then Try again).
 - **Settings:** account and sign-in, playback switches, Offline, Your library, Scrobbling,
-  Home, Library, lyrics, Tests and log.
+  Account sync, Home, Library, lyrics, Tests and log.
 - **Tests panel:** counters (songs, ads, background play, keep-alive, resumes, unmute fixes,
   watchdog, lock-screen presses, reloads), switches for ad removal, lock-screen controls,
   keep-alive and page-script updates, a phone-only log, and **Offline test** (the last six
@@ -249,9 +251,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   skips, ListenBrainz scrobbling (each approved; what they send: `CLAUDE.md`), stats, App
   Intents, quick actions, Control Center controls (built), and an Apple Watch remote (not
   built: `todo.md` section 6).
-- **Phase 3, hardening:** (built, approved) page scripts updated from Akshat's own GitHub
-  without a reinstall, checked by hash (Tests and log → Update page scripts), and a daily CI
-  check that ads stay removed and a song plays.
+- **Phase 3, hardening** (built): page scripts updated from GitHub without a reinstall, checked
+  by hash, and a daily CI check that ads stay removed and a song plays.
 
 ## Out
 

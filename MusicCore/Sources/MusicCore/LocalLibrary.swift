@@ -38,7 +38,8 @@ public enum ListenRule {
     }
 }
 
-/// Likes, playlists, history and recent searches, kept only on the phone (no account sync).
+/// Likes, playlists, history and recent searches, kept on the phone; account sync
+/// (`AccountSync`) copies likes, playlists and saved lists to the account when turned on.
 public struct LocalLibrary: Codable, Equatable, Sendable {
     public static let historyDays = 90
     public static let historyLimit = 5000

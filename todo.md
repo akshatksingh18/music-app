@@ -84,7 +84,9 @@ check gets a fix build before anything new.
   songs, + likes it; the Recognize and play Shortcut (`setup.md`) plays a song heard nearby; a
   music video with a marked intro starts after it, and the log says SponsorBlock
   skipped it; Settings → Scrobbling connects a ListenBrainz token and a finished song shows on
-  the profile.
+  the profile; Settings → Account sync on: a like, a new phone playlist and a saved album show
+  in YouTube Music on the laptop within a minute, a laptop like reaches Liked songs after Sync
+  now, and the first catch-up's waiting count falls.
 - **Lyrics:** each line lights up as it is sung, sung lines fade, tap jumps, expand goes full screen, the timer
   nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the

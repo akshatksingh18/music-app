@@ -30,5 +30,6 @@ final class AppModel {
         music.scrobbler.readAgain()
         player.readSettingsAgain()
         music.readListProgressAgain()
+        music.accountSync.readAgain()
     }
 }
