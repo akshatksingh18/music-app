@@ -3,9 +3,9 @@ import MusicCore
 import SwiftUI
 import UIKit
 
-/// Fades a dark shade of the page's artwork in from the top (Apple Music's artwork-coloured
-/// album and playlist pages); grey or black artwork leaves the page plain. Made on the phone
-/// from the artwork already loaded.
+/// Fades a shade of the page's artwork in from the top, held strong behind the header before it
+/// fades (Spotify's artwork-coloured album and playlist pages); grey or black artwork leaves the
+/// page plain. Made on the phone from the artwork already loaded.
 private struct ArtworkTintBackground: ViewModifier {
     let url: URL?
     @State private var tint: Color?
@@ -14,8 +14,12 @@ private struct ArtworkTintBackground: ViewModifier {
         content
             .background(alignment: .top) {
                 if let tint {
-                    LinearGradient(colors: [tint, tint.opacity(0)], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 480)
+                    LinearGradient(stops: [
+                        .init(color: tint, location: 0),
+                        .init(color: tint.opacity(0.7), location: 0.45),
+                        .init(color: tint.opacity(0), location: 1),
+                    ], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 580)
                         .ignoresSafeArea(edges: .top)
                         .accessibilityHidden(true)
                 }

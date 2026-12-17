@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music App: Spotify-style colour and layout</title>
+<!-- Synthetic data only: every song, artist, playlist and lyric here is made up. -->
+<style>
+  :root { --accent: #14a38b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; background: #e9e9ec; color: #1c1c1e; }
+  header.bar { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid #d4d4d8; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  header.bar h1 { font-size: 17px; margin: 0 8px 0 0; }
+  .choice { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .choice .label { color: #6b6b70; }
+  .seg { display: inline-flex; border: 1px solid #c7c7cc; border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; border-right: 1px solid #c7c7cc; }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: #1c1c1e; color: #fff; }
+  .intro { font-size: 13px; color: #4b4b50; padding: 12px 20px 0; max-width: 1200px; line-height: 1.5; }
+  .screen { display: flex; gap: 28px; padding: 22px 20px; align-items: flex-start; border-bottom: 1px solid #d4d4d8; overflow-x: auto; }
+  .notes { flex: 0 0 300px; }
+  .notes h2 { font-size: 18px; margin: 0 0 8px; }
+  .notes ul { font-size: 13px; color: #3b3b40; padding-left: 16px; line-height: 1.45; margin: 0; }
+  .notes li { margin-bottom: 6px; }
+  .notes b { color: #1c1c1e; }
+  .phonecol { flex: 0 0 auto; }
+  .phonecol h3 { font-size: 13px; margin: 0 0 6px; color: #6b6b70; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+
+  .phone { --bg: #000; --surface: #1c1c1e; --surface2: #2a2a2a; --ink: #fff; --ink2: #b3b3b3; --ink3: #727272;
+    width: 390px; height: 844px; border-radius: 34px; overflow: hidden; background: var(--bg); color: var(--ink); border: 1px solid #b9b9bf; position: relative; font-size: 15px; display: flex; flex-direction: column; }
+  .phone.new { --bg: #121212; }
+  body.black .phone.new { --bg: #000; }
+  .phone .content { flex: 1; overflow: hidden; position: relative; }
+  .status { height: 46px; display: flex; justify-content: space-between; align-items: center; padding: 0 28px; font-size: 15px; font-weight: 600; position: relative; z-index: 2; flex: none; }
+  .status .dots { letter-spacing: 2px; font-size: 11px; }
+  .scr { padding: 0 16px 16px; position: relative; z-index: 1; }
+  .ico { display: inline-block; vertical-align: middle; flex: none; }
+  .art { display: inline-block; overflow: hidden; flex: none; vertical-align: middle; }
+  .art svg { display: block; }
+  .muted { color: var(--ink2); }
+  .sec { font-size: 22px; font-weight: 800; margin: 24px 0 12px; letter-spacing: -.3px; display: flex; justify-content: space-between; align-items: baseline; }
+  .sec small { font-size: 13px; font-weight: 700; color: var(--ink2); }
+  .old .sec { font-weight: 700; font-size: 21px; }
+  .pill { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; background: var(--surface2); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .pill.on { background: var(--accent); color: #000; }
+  .chips { display: flex; gap: 8px; overflow: hidden; align-items: center; }
+  .hscroll { display: flex; gap: 14px; overflow: hidden; }
+  .card { flex: none; }
+  .card .t { font-size: 13px; font-weight: 600; margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .s { font-size: 12px; color: var(--ink2); margin-top: 2px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #000; background: #e7a35a; }
+
+  /* Home tiles */
+  .jump { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .jump div { display: flex; align-items: center; gap: 9px; background: var(--surface2); border-radius: 5px; overflow: hidden; height: 56px; font-size: 13px; font-weight: 700; padding-right: 8px; line-height: 1.2; }
+  .old .jump div { background: rgba(255,255,255,.1); }
+  .liked { display: inline-grid; place-items: center; flex: none; background: linear-gradient(135deg, #3a2fb8, #8fd3c3); }
+  .old .liked { background: var(--accent); }
+  .mix { position: relative; border-radius: 6px; overflow: hidden; }
+  .mix .band { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; }
+  .mix .name { position: absolute; left: 10px; bottom: 16px; font-size: 17px; font-weight: 800; text-shadow: 0 1px 8px rgba(0,0,0,.45); }
+  .mix .tag { position: absolute; left: 9px; top: 9px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.35); display: grid; place-items: center; font-size: 10px; font-weight: 800; }
+  .glow { position: absolute; left: 0; right: 0; top: 0; height: 330px; z-index: 0; }
+  body.noglow .glow { display: none; }
+
+  /* Dock: tab bar and mini player */
+  .dock { flex: none; position: relative; padding: 0 0 18px; }
+  .new .dock { background: linear-gradient(180deg, transparent, rgba(0,0,0,.92) 45%); margin-top: -70px; padding-top: 34px; z-index: 3; }
+  .old .dock { margin-top: -110px; z-index: 3; }
+  .tabbar { display: flex; justify-content: space-around; align-items: center; height: 58px; border-radius: 30px; background: rgba(38,38,42,.82); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.06); margin: 0 18px; }
+  .tabbar div { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--ink2); padding: 4px 18px; border-radius: 22px; }
+  .tabbar div.on { color: var(--accent); background: rgba(255,255,255,.08); }
+  .new .tabbar div.on { color: #fff; }
+  .mini { display: flex; align-items: center; gap: 10px; position: relative; }
+  .mini .txt { flex: 1; min-width: 0; }
+  .mini .t { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini .s { font-size: 12px; color: rgba(255,255,255,.75); }
+  .mini .prog { position: absolute; height: 2px; background: rgba(255,255,255,.25); border-radius: 2px; }
+  .mini .prog i { display: block; width: 38%; height: 100%; background: #fff; border-radius: 2px; }
+  .old .mini, body.mini-glass .new .mini { background: rgba(44,44,48,.82); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.08); border-radius: 30px; margin: 0 18px 8px; padding: 6px 14px 6px 6px; }
+  .old .mini .art, body.mini-glass .new .mini .art { border-radius: 50% !important; }
+  .old .mini .prog, body.mini-glass .new .mini .prog { left: 52px; right: 22px; bottom: 4px; }
+  body.mini-capsule .new .mini { background: color-mix(in srgb, var(--minitint) 62%, #000); border-radius: 30px; margin: 0 18px 8px; padding: 6px 14px 6px 6px; }
+  body.mini-capsule .new .mini .prog { left: 52px; right: 22px; bottom: 4px; }
+  body.mini-card .new .mini { background: color-mix(in srgb, var(--minitint) 62%, #000); border-radius: 8px; margin: 0 8px 8px; padding: 7px 12px 10px 7px; }
+  body.mini-card .new .mini .prog { left: 8px; right: 8px; bottom: 2px; }
+  body.mini-card .new .tabbar { background: none; border: 0; backdrop-filter: none; border-radius: 0; margin: 0; }
+  body.mini-card .new .tabbar div.on { background: none; }
+
+  /* Library */
+  .libhead { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
+  .libhead h4 { font-size: 23px; font-weight: 800; margin: 0; flex: 1; letter-spacing: -.3px; }
+  .sortrow { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; font-size: 13px; font-weight: 700; }
+  .lrow { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+  .lrow .t { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lrow .s { font-size: 13px; color: var(--ink2); margin-top: 2px; }
+  .lrow .txt { flex: 1; min-width: 0; }
+  .old .lrow .t { font-weight: 400; }
+
+  /* Player */
+  .pbg { position: absolute; inset: 0; z-index: 0; }
+  .old .pbg { background: radial-gradient(circle at 25% 18%, var(--c1) 0, transparent 55%), radial-gradient(circle at 85% 45%, var(--c2) 0, transparent 50%), radial-gradient(circle at 30% 85%, var(--c2) 0, transparent 55%), #222; }
+  .old .pbg::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.38); }
+  .new .pbg { background: linear-gradient(180deg, color-mix(in srgb, var(--c1) 88%, #000) 0, color-mix(in srgb, var(--c1) 55%, #000) 560px, #121212 844px); }
+  body.pl-blur .new .pbg { background: radial-gradient(circle at 25% 18%, var(--c1) 0, transparent 55%), radial-gradient(circle at 85% 45%, var(--c2) 0, transparent 50%), radial-gradient(circle at 30% 85%, var(--c2) 0, transparent 55%), #222; }
+  .ptop { display: flex; justify-content: space-between; align-items: center; padding: 4px 16px 0; position: relative; z-index: 1; }
+  .ptop .mid { text-align: center; font-size: 11px; line-height: 1.35; }
+  .ptop .mid b { font-size: 13px; }
+  .pbody { padding: 0 24px; position: relative; z-index: 1; }
+  .bigart { margin: 34px auto 0; width: 342px; height: 342px; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+  .ptitle { display: flex; align-items: center; margin-top: 34px; }
+  .ptitle .txt { flex: 1; }
+  .ptitle .t { font-size: 22px; font-weight: 800; }
+  .ptitle .s { font-size: 15px; color: rgba(255,255,255,.72); margin-top: 3px; }
+  .scrub { margin-top: 20px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.3); }
+  .scrub i { display: block; width: 36%; height: 100%; background: #fff; border-radius: 4px; position: relative; }
+  .scrub i::after { content: ""; position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  .old .scrub i::after { display: none; }
+  .times { display: flex; justify-content: space-between; font-size: 11px; color: rgba(255,255,255,.65); margin-top: 7px; }
+  .ctrls { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .bigplay { width: 66px; height: 66px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; }
+  .lyricscard { margin: 26px 0 0; border-radius: 12px; padding: 16px; height: 210px; overflow: hidden; }
+  .lyricscard h5 { margin: 0 0 12px; font-size: 15px; font-weight: 800; }
+  .lyricscard p { margin: 0 0 8px; font-size: 21px; font-weight: 800; line-height: 1.25; color: rgba(0,0,0,.55); }
+  .lyricscard p.cur { color: #fff; }
+
+  /* Album */
+  .ahead { text-align: center; padding-top: 8px; position: relative; z-index: 1; }
+  .ahead .art { box-shadow: 0 14px 34px rgba(0,0,0,.5); }
+  .old .ahead { text-align: left; }
+  .atitle { font-size: 24px; font-weight: 800; margin-top: 18px; text-align: left; letter-spacing: -.3px; }
+  .ameta { font-size: 13px; color: var(--ink2); margin-top: 6px; text-align: left; display: flex; align-items: center; gap: 6px; }
+  .abtns { display: flex; align-items: center; gap: 20px; margin-top: 12px; }
+  .abtns .grow { flex: 1; }
+  .playbtn { width: 54px; height: 54px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; color: #000; }
+  .songrow { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+  .songrow .txt { flex: 1; min-width: 0; }
+  .songrow .t { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .songrow .s { font-size: 13px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .songrow.playing .t { color: var(--accent); }
+  .new .songrow .t { font-weight: 500; }
+  .badge { display: inline-block; font-size: 9px; font-weight: 700; background: var(--ink2); color: var(--bg); border-radius: 2px; padding: 0 3px; margin-right: 5px; vertical-align: 1px; }
+</style>
+</head>
+<body class="mini-capsule">
+<header class="bar">
+  <h1>Spotify-style look</h1>
+  <div class="choice"><span class="label">Mini player</span><span class="seg" data-group="mini"><button data-v="mini-capsule" class="on">Artwork-coloured capsule</button><button data-v="mini-card">Spotify card above plain tabs</button><button data-v="mini-glass">Grey glass (now)</button></span></div>
+  <div class="choice"><span class="label">Page colour</span><span class="seg" data-group="bg"><button data-v="" class="on">Soft black + artwork glow</button><button data-v="noglow">Soft black, no glow</button><button data-v="black noglow">Pure black (now)</button></span></div>
+  <div class="choice"><span class="label">Player</span><span class="seg" data-group="pl"><button data-v="" class="on">Colour fade (Spotify)</button><button data-v="pl-blur">Blurred artwork (now)</button></span></div>
+</header>
+<p class="intro">Left of each pair: how the screen looks in build 177. Right: the Spotify-style version. Every song, artist and cover here is made up. Spotify's colour comes mostly from the artwork: a screen full of covers right away (eight tiles, big cards), a mini player painted in the song's colour, coloured cards under the player, and soft black (#121212) with grey tiles instead of pure black. Our teal stays as the accent in place of Spotify's green.</p>
+<div id="screens"></div>
+<script>
+// ---------- Synthetic data ----------
+const SONGS = [
+  ['Neon Harbor', 'Lumen Coast', 'Low Tide', 214], ['Paper Satellites', 'The Quiet Ones', 'Orbit Songs', 187],
+  ['Slow Fade', 'Mira Vale', 'Slow Fade', 242], ['Glass Rivers', 'Northbound', 'Meridian', 201],
+  ['Late Platform', 'Kite & Sail', 'Commuter', 229], ['Copper Sky', 'Ada Rhyne', 'Weather', 196],
+  ['Midnight Grammar', 'Low Static', 'Syntax', 254], ['Orchard Lights', 'Fen & Field', 'Harvest', 178],
+  ['Static Bloom', 'Velvet Index', 'Bloom', 233], ['Long Way North', 'Harbor Kids', 'Compass', 265],
+  ['Saltwater Radio', 'Lumen Coast', 'Low Tide', 205], ['Quiet Engines', 'Northbound', 'Meridian', 221],
+];
+const ARTISTS = ['Lumen Coast', 'Mira Vale', 'Northbound', 'Ada Rhyne', 'Fen & Field', 'Velvet Index', 'Kite & Sail', 'Low Static'];
+const PALETTE = ['#5b7c99', '#9a5a6e', '#6d8b74', '#a0703f', '#6a6fb0', '#b0596a', '#4f8f8f', '#8c6aa8', '#7a8f4c', '#a8644e', '#3f7aa0', '#9b8a4a'];
+const MOODS = ['All', 'Relax', 'Energize', 'Workout', 'Focus', 'Commute', 'Feel good'];
+
+// ---------- Helpers ----------
+function art(seed, size, radius = 6) {
+  const c1 = PALETTE[seed % PALETTE.length], c2 = PALETTE[(seed * 5 + 3) % PALETTE.length], s = size, k = seed % 4;
+  const shape = [
+    `<circle cx="${s * .62}" cy="${s * .42}" r="${s * .26}" fill="${c2}"/>`,
+    `<rect x="${s * .18}" y="${s * .55}" width="${s * .64}" height="${s * .16}" fill="${c2}"/><rect x="${s * .18}" y="${s * .3}" width="${s * .4}" height="${s * .16}" fill="${c2}" opacity=".7"/>`,
+    `<polygon points="${s * .2},${s * .8} ${s * .55},${s * .2} ${s * .85},${s * .8}" fill="${c2}"/>`,
+    `<circle cx="${s * .35}" cy="${s * .62}" r="${s * .18}" fill="${c2}"/><circle cx="${s * .66}" cy="${s * .38}" r="${s * .14}" fill="${c2}" opacity=".7"/>`,
+  ][k];
+  return `<span class="art" style="width:${s}px;height:${s}px;border-radius:${radius}px"><svg width="${s}" height="${s}"><rect width="${s}" height="${s}" fill="${c1}"/>${shape}</svg></span>`;
+}
+const tint = (seed) => PALETTE[seed % PALETTE.length];
+const tint2 = (seed) => PALETTE[(seed * 5 + 3) % PALETTE.length];
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+const P = {
+  play: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
+  pause: '<path d="M6.5 5h3.5v14H6.5zM14 5h3.5v14H14z" fill="currentColor"/>',
+  next: '<path d="M5 5.5v13l9-6.5zM15.5 5.5h2.5v13h-2.5z" fill="currentColor"/>',
+  prev: '<path d="M19 5.5v13l-9-6.5zM6 5.5h2.5v13H6z" fill="currentColor"/>',
+  shuffle: '<path d="M3 7h3c4.5 0 6.5 10 11 10h3M3 17h3c1.6 0 2.8-1.3 3.8-3M13.8 10c1-1.7 2-3 3.7-3H20M17.5 4l3 3-3 3M17.5 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  repeat: '<path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H20M17 3l3 3-3 3M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H4M7 21l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  heartf: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" fill="currentColor"/>',
+  plusc: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+  plus: '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  down: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5v8M8.5 12.5l3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  downf: '<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7v9M8.3 12.5l3.7 3.7 3.7-3.7" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  more: '<circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/>',
+  chev: '<path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  backc: '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  search: '<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  home: '<path d="M3.5 10.5L12 3.5l8.5 7V20.5h-5.8v-6H9.3v6H3.5z" fill="currentColor"/>',
+  lib: '<path d="M5 4v16M10 4v16M14.5 4.5l4.5 15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
+  lyrics: '<path d="M4 5.5h16v10.5H10l-4.5 4v-4H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  queue: '<path d="M4 6h16M4 11h16M4 16h9M17 14.5v5l4-2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  output: '<path d="M7 17H4.5V5h15v12H17M8 21h8l-4-5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+  moon: '<path d="M19.5 14.5A7.8 7.8 0 1 1 9.5 4.5a6.2 6.2 0 0 0 10 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  share: '<path d="M12 3.5v11M7.5 8L12 3.5 16.5 8M5.5 12.5v7.5h13v-7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  related: '<path d="M3.5 12h3l3-7 4.5 14 3-7h3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  gear: '<circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  clock: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  pin: '<path d="M9 3.5h6l-1 5 3 3v1.5h-4.2V20L12 21l-.8-1v-7H7V11.5l3-3z" fill="currentColor"/>',
+  sort: '<path d="M4 7h9M4 12h6M4 17h3M17 5v14M14 16l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.7"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+  person: '<circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+  dots: '<circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/>',
+  eq: '<rect x="4" y="9" width="3" height="10" rx="1" fill="currentColor"/><rect x="10.5" y="4" width="3" height="15" rx="1" fill="currentColor"/><rect x="17" y="12" width="3" height="7" rx="1" fill="currentColor"/>',
+};
+const ic = (name, size = 24, color = '') => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24"${color ? ` style="color:${color}"` : ''}>${P[name]}</svg>`;
+
+
+const status = () => `<div class="status"><span>9:41</span><span class="dots">●●● ▮</span></div>`;
+const shade = (c, p) => `color-mix(in srgb, ${c} ${p}%, #000)`;
+const dock = (tab, seed = 4) => `
+  <div class="dock" style="--minitint:${tint(seed)}">
+    <div class="mini">${art(seed, 40, 5)}<div class="txt"><div class="t">${SONGS[seed][0]}</div><div class="s">${SONGS[seed][1]}</div></div>
+      ${ic('output', 22, 'rgba(255,255,255,.85)')}&nbsp;${ic('plusc', 24)}&nbsp;${ic('pause', 28)}<div class="prog"><i></i></div></div>
+    <div class="tabbar">
+      <div class="${tab === 'home' ? 'on' : ''}">${ic('home', 24)}Home</div>
+      <div class="${tab === 'search' ? 'on' : ''}">${ic('search', 24)}Search</div>
+      <div class="${tab === 'lib' ? 'on' : ''}">${ic('lib', 24)}Library</div>
+    </div>
+  </div>`;
+const phone = (cls, body, tab, extra = '') => `<div class="phone ${cls}" ${extra}>${body}${tab ? dock(tab) : ''}</div>`;
+const liked = (s) => `<span class="liked" style="width:${s}px;height:${s}px">${ic('heartf', s * .42)}</span>`;
+const LISTS = [['liked', 'Liked songs'], [1, 'Late night drive'], [6, 'Lumen Coast'], [3, 'Weather'], [8, 'Bloom'], [10, 'Focus flow'], [2, 'Mira Vale Radio'], [5, 'Gym 2026']];
+const MIXES = [['Daily mix 1', 0, 'Lumen Coast, Northbound, Mira Vale'], ['Daily mix 2', 5, 'Ada Rhyne, Velvet Index, Low Static'], ['Discover', 7, 'New songs picked for you']];
+const BANDS = ['#e8a33d', '#4cc1a8', '#d65c7a'];
+
+const screens = [
+{
+  title: 'Home',
+  notes: [
+    '<b>Covers straight away:</b> the top grid always shows eight tiles: lists played lately first, then Liked songs, saved playlists, followed artists and albums, so the screen opens full of colour instead of one tile and empty space.',
+    '<b>A slimmer top:</b> your initial (opens Settings) and the chips, with <b>All</b> lit in teal, take the place of the big "Good evening". The time of day still picks the order of the shelves.',
+    '<b>Big mix cards:</b> your mixes as large covers with their name on them and a coloured band at the bottom, like Spotify\'s daily mixes.',
+    '<b>Soft black</b> (#121212) with grey tiles; a faint glow at the top in the colour of the song playing.',
+    'Section titles heavier; Speed dial keeps its place below.',
+  ],
+  old: () => phone('old', `${status()}<div class="content"><div class="scr">
+      <div style="font-size:34px;font-weight:800;margin:6px 0 12px;letter-spacing:-.5px">Good evening</div>
+      <div class="chips">${MOODS.slice(1).map((m) => `<span class="pill">${m}</span>`).join('')}</div>
+      <div class="jump" style="margin-top:18px"><div>${liked(56)}Liked songs</div></div>
+      <div class="sec">Speed dial</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">${[0, 6, 2, 9, 4, 11].map((i) => `<div class="card">${art(i, 108, 6)}<div class="t">${SONGS[i][0]}</div><div class="s">${SONGS[i][1]}</div></div>`).join('')}</div>
+      <div class="sec">Recently played</div>
+      <div class="hscroll">${[3, 7, 1].map((i) => `<div class="card">${art(i, 150, 6)}</div>`).join('')}</div>
+    </div></div>`, 'home'),
+  neu: () => phone('new', `${status()}<div class="content"><div class="glow" style="background:linear-gradient(180deg, ${shade(tint(4), 55)}, transparent)"></div><div class="scr">
+      <div class="chips" style="margin:4px 0 16px"><span class="avatar">A</span><span class="pill on">All</span>${MOODS.slice(1, 5).map((m) => `<span class="pill">${m}</span>`).join('')}</div>
+      <div class="jump">${LISTS.map(([s, n]) => `<div>${s === 'liked' ? liked(56) : art(s, 56, 0)}${n}</div>`).join('')}</div>
+      <div class="sec">Your mixes</div>
+      <div class="hscroll">${MIXES.map(([n, s, d], k) => `<div class="card" style="width:156px"><div class="mix">${art(s, 156, 6)}<span class="tag">${ic('lib', 12)}</span><div class="name">${n}</div><div class="band" style="background:${BANDS[k]}"></div></div><div class="s" style="margin-top:8px">${d}</div></div>`).join('')}</div>
+      <div class="sec">Speed dial</div>
+      <div class="hscroll">${[0, 6, 2].map((i) => `<div class="card" style="width:120px">${art(i, 120, 6)}<div class="t">${SONGS[i][0]}</div></div>`).join('')}</div>
+    </div></div>`, 'home'),
+},
+{
+  title: 'Library',
+  notes: [
+    '<b>Spotify\'s header:</b> your initial, "Your Library" in heavy type, search and + at the right; the chips under it, the picked one in teal.',
+    '<b>A sort row:</b> "Recents" on the left, the grid/list switch on the right (moved out of the chips).',
+    '<b>Bigger covers and clearer lines:</b> 64-pt covers, round for artists, bold titles, and "Playlist · 42 songs" / "Artist" under each, with a pin for pinned lists.',
+    '<b>Liked songs</b> gets the purple-to-mint cover so it stands out at the top.',
+  ],
+  old: () => phone('old', `${status()}<div class="content"><div class="scr">
+      <div style="font-size:34px;font-weight:800;margin:6px 0 12px">Library</div>
+      <div class="chips"><span class="pill on">Playlists</span><span class="pill">Albums</span><span class="pill">Artists</span><span class="pill">Songs</span>${ic('grid', 22)}</div>
+      ${[['liked', 'Liked songs', '214 songs'], [1, 'Late night drive', '38 songs'], [10, 'Focus flow', '52 songs'], [5, 'Gym 2026', '27 songs'], [3, 'Weather', 'Ada Rhyne'], [8, 'Bloom', 'Velvet Index'], [2, 'Sunday slow', '19 songs']].map(([s, t, d]) => `<div class="lrow">${s === 'liked' ? liked(56) : art(s, 56, 4)}<div class="txt"><div class="t">${t}</div><div class="s">${d}</div></div></div>`).join('')}
+    </div></div>`, 'lib'),
+  neu: () => phone('new', `${status()}<div class="content"><div class="scr">
+      <div class="libhead"><span class="avatar">A</span><h4>Your Library</h4>${ic('search', 24)}&nbsp;&nbsp;${ic('plus', 26)}</div>
+      <div class="chips"><span class="pill on">Playlists</span><span class="pill">Albums</span><span class="pill">Artists</span><span class="pill">Downloaded</span></div>
+      <div class="sortrow"><span>${ic('sort', 16)} Recents</span>${ic('grid', 18)}</div>
+      ${[['liked', 'Liked songs', `${ic('pin', 13, 'var(--accent)')} Playlist · 214 songs`, 0], [1, 'Late night drive', 'Playlist · 38 songs', 0], [6, 'Lumen Coast', 'Artist', 1], [10, 'Focus flow', 'Playlist · 52 songs', 0], [3, 'Weather', 'Album · Ada Rhyne', 0], [2, 'Mira Vale', 'Artist', 1], [5, 'Gym 2026', 'Playlist · 27 songs', 0]].map(([s, t, d, round]) => `<div class="lrow">${s === 'liked' ? liked(64) : art(s, 64, round ? 32 : 4)}<div class="txt"><div class="t">${t}</div><div class="s">${d}</div></div></div>`).join('')}
+    </div></div>`, 'lib'),
+},
+{
+  title: 'Player',
+  notes: [
+    '<b>Colour fade:</b> the song\'s colour fills the top and fades to soft black, like Spotify, instead of the blurred cover (a switch above compares them).',
+    '<b>The scrolled-down cards take the song\'s colour:</b> the Lyrics card is painted in it with the current line in white and the others dark, the way Spotify\'s lyrics card looks.',
+    'Title larger and heavier; the bar gets its dot.',
+  ],
+  old: () => { const s = 2; return phone('old', `<div class="content" style="--c1:${tint(s)};--c2:${tint2(s)}"><div class="pbg"></div>${status()}
+      <div class="ptop">${ic('chev', 26)}<div class="mid">PLAYING FROM PLAYLIST<br><b>Late night drive</b></div>${ic('more', 24)}</div>
+      <div class="pbody"><div class="bigart">${art(s, 342, 0)}</div>
+        <div class="ptitle"><div class="txt"><div class="t" style="font-weight:700">${SONGS[s][0]}</div><div class="s">${SONGS[s][1]}</div></div>${ic('plusc', 28)}</div>
+        <div class="scrub"><i></i></div><div class="times"><span>1:27</span><span>-2:35</span></div>
+        <div class="ctrls">${ic('shuffle', 24)}${ic('prev', 34)}<span class="bigplay">${ic('pause', 34)}</span>${ic('next', 34)}${ic('repeat', 24)}</div>
+        <div class="lyricscard" style="background:rgba(0,0,0,.28)"><h5>Lyrics</h5><p style="color:#fff">The lights go soft on the harbour road</p><p style="color:rgba(255,255,255,.45)">and every sign says slow</p></div>
+      </div></div>`); },
+  neu: () => { const s = 2; return phone('new', `<div class="content" style="--c1:${tint(s)};--c2:${tint2(s)}"><div class="pbg"></div>${status()}
+      <div class="ptop">${ic('chev', 26)}<div class="mid">PLAYING FROM PLAYLIST<br><b>Late night drive</b></div>${ic('more', 24)}</div>
+      <div class="pbody"><div class="bigart">${art(s, 342, 0)}</div>
+        <div class="ptitle"><div class="txt"><div class="t">${SONGS[s][0]}</div><div class="s">${SONGS[s][1]}</div></div>${ic('plusc', 28)}</div>
+        <div class="scrub"><i></i></div><div class="times"><span>1:27</span><span>-2:35</span></div>
+        <div class="ctrls">${ic('shuffle', 24, 'var(--accent)')}${ic('prev', 34)}<span class="bigplay">${ic('pause', 34)}</span>${ic('next', 34)}${ic('repeat', 24)}</div>
+        <div class="lyricscard" style="background:${shade(tint(s), 80)}"><h5>Lyrics</h5><p class="cur">The lights go soft on the harbour road</p><p>and every sign says slow</p><p>I keep the radio low</p></div>
+      </div></div>`); },
+},
+{
+  title: 'Album and playlist pages',
+  notes: [
+    '<b>Stronger colour at the top:</b> the cover\'s colour reaches further down the page (it is faint now).',
+    '<b>Cover centred and large</b>, then the title, the artist with their small round picture, and "Album · 2026".',
+    '<b>One action row:</b> download, add, more on the left; shuffle and the big teal play button on the right.',
+    'Song rows with bolder titles; the playing song in teal.',
+  ],
+  old: () => phone('old', `${status()}<div class="content"><div class="glow" style="background:linear-gradient(180deg, ${shade(tint(3), 30)}, transparent)"></div><div class="scr">
+      <div>${ic('backc', 24)}</div>
+      <div class="ahead">${art(3, 236, 8)}</div>
+      <div class="atitle">Weather</div><div class="ameta">Ada Rhyne · Album · 2026</div>
+      <div class="abtns">${ic('down', 28, 'var(--ink2)')}<span class="grow"></span>${ic('shuffle', 26)}<span class="playbtn">${ic('play', 28)}</span></div>
+      ${[5, 0, 3, 7, 9].map((i, k) => `<div class="songrow ${k === 1 ? 'playing' : ''}"><div class="txt"><div class="t">${SONGS[i][0]}</div><div class="s">Ada Rhyne</div></div>${ic('more', 20, 'var(--ink2)')}</div>`).join('')}
+    </div></div>`, 'home'),
+  neu: () => phone('new', `${status()}<div class="content"><div class="glow" style="height:520px;background:linear-gradient(180deg, ${shade(tint(3), 85)}, ${shade(tint(3), 40)} 60%, transparent)"></div><div class="scr">
+      <div style="position:relative;z-index:1">${ic('backc', 24)}</div>
+      <div class="ahead">${art(3, 236, 4)}</div>
+      <div class="atitle">Weather</div>
+      <div class="ameta" style="color:#fff;font-weight:700">${art(6, 22, 11)} Ada Rhyne</div>
+      <div class="ameta">Album · 2026</div>
+      <div class="abtns">${ic('down', 26, 'var(--ink2)')}${ic('plusc', 26, 'var(--ink2)')}${ic('more', 24, 'var(--ink2)')}<span class="grow"></span>${ic('shuffle', 26)}<span class="playbtn">${ic('play', 28)}</span></div>
+      ${[5, 0, 3, 7, 9].map((i, k) => `<div class="songrow ${k === 1 ? 'playing' : ''}"><div class="txt"><div class="t">${SONGS[i][0]}</div><div class="s">${k === 2 ? '<span class="badge">E</span>' : ''}Ada Rhyne</div></div>${ic('more', 20, 'var(--ink2)')}</div>`).join('')}
+    </div></div>`, 'home'),
+},
+];
+
+const host = document.getElementById('screens');
+host.innerHTML = screens.map((s) => `<section class="screen"><div class="notes"><h2>${s.title}</h2><ul>${s.notes.map((n) => `<li>${n}</li>`).join('')}</ul></div>
+  <div class="phonecol"><h3>Now (build 177)</h3>${s.old()}</div><div class="phonecol"><h3>Spotify-style</h3>${s.neu()}</div></section>`).join('');
+
+for (const seg of document.querySelectorAll('.seg')) {
+  const buttons = [...seg.querySelectorAll('button')];
+  for (const button of buttons) button.addEventListener('click', () => {
+    for (const other of buttons) { other.classList.remove('on'); for (const c of other.dataset.v.split(' ').filter(Boolean)) document.body.classList.remove(c); }
+    button.classList.add('on');
+    for (const c of button.dataset.v.split(' ').filter(Boolean)) document.body.classList.add(c);
+  });
+}
+</script>
+</body>
+</html>

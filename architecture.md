@@ -124,8 +124,9 @@ iPhone is in `MusicCore`, a package tested on Linux in CI. The code map is at th
 - **Data saver:** `datasaver.js` asks for `tiny` quality per song (first try logs); the app is
   audio only, so the page's video never shows.
 - **Seeking:** the scrubber and the ±15/30 s buttons send `seek`; `bridge.js` calls the player's
-  `seekTo` (YouTube's Media Session `seekto` handler ignored it on the phone), and 1.5 s later
-  sets the media element itself when the song is not there (logged).
+  `seekTo` (the Media Session `seekto` handler ignored it on the phone), 1.5 s later sets the media
+  element if the song is not there (logged), and reports a landed seek at once. Until then the
+  bar shows the seek's place (`SeekHold`, up to 6 s); it redraws each frame while playing.
 - **Lyrics lines:** the view lights the current line (`SyncedLyrics.lineIndex(at:)`) whole,
   checking ten times a second; word-by-word filling drifted out of step, so
   `progress(ofLine:at:)` (word stamps, else paced) stays in MusicCore unused.
@@ -234,11 +235,10 @@ phone except YouTube Music's page and the artwork it names.
   so iOS runs them in the app's process; the extension's copy is built with `MUSIC_CONTROLS`
   and does nothing. CI ad-hoc signs both, then packages the app with the extension
   (`-controls.ipa`) and a copy without `PlugIns/`.
-- **Look** (`mockups/redesign.html`): dark, one teal accent (#14A38B, `Color.appAccent`). The
-  player and full lyrics sit on the artwork blurred (`PlayerBackdrop`); album, playlist and
-  artist pages fade in from the artwork's colour (`ArtworkTint`), the artist's picture runs
-  full width (`ArtworkFill`); list headers end in shuffle and a round play button
-  (`PlayCircleButton`); Home greets by the time of day; Search's moods are coloured tiles.
+- **Look** (`mockups/spotify-look.html`): soft black (`Color.appPage`), teal accent
+  (`Color.appAccent`). `SongColors` (`AppLook.swift`) shades the song's artwork (`ArtworkTint`)
+  for the mini player, the player's fade (`PlayerBackdrop`), its lyrics card and a glow atop
+  tabs; list pages fade from their own; tabs open with `TabHeader`; Home's tiles: `HomeTiles`.
 - **Home moods:** `CatalogParser.homeChips` keeps Home's chips that browse it with `params`;
   a picked one browses Home with them. **Player:** fills the sheet (`containerRelativeFrame`)
   in a scroll view, cards below (lazy; the artist's page once per artist). **Library grid:**

@@ -93,6 +93,8 @@ final class PlayerController {
     @ObservationIgnored var restorePoint: RestorePoint?
     @ObservationIgnored var pendingRestore: RestorePoint?
     @ObservationIgnored var pendingSeek: (videoId: String, position: Double)?
+    /// The last seek's place, shown on the bar until the player reports it (`SeekHold`).
+    var seekHold: SeekHold?
     /// Where long mixes were left (`LongPlaces`), to carry on there.
     @ObservationIgnored var longPlaces = LongPlaces.load()
     /// Settings or places launch could not read (before the first unlock): read again in front,
@@ -338,6 +340,9 @@ final class PlayerController {
     // MARK: Commands
 
     func send(_ command: NowPlayingCenter.Command) {
+        if case .seek(let seconds) = command {
+            seekHold = SeekHold(videoId: state.videoId, target: seconds, at: Date())
+        }
         if saved.isActive {
             sendSaved(command)
             return
@@ -423,9 +428,12 @@ final class PlayerController {
 
     /// Where the song is now: the last reported position plus the time since, while playing.
     func position(at date: Date) -> Double {
-        guard state.isPlaying, let lastStateAt else { return state.position }
-        let moved = state.position + date.timeIntervalSince(lastStateAt) * speed
-        return state.duration > 0 ? min(moved, state.duration) : moved
+        var place = state.position
+        if state.isPlaying, let lastStateAt { place += date.timeIntervalSince(lastStateAt) * speed }
+        if let seekHold {
+            place = seekHold.position(reported: place, videoId: state.videoId, playing: state.isPlaying, speed: speed, at: date)
+        }
+        return state.duration > 0 ? min(place, state.duration) : place
     }
 
     /// The message a page script error carries, or the error's own description.

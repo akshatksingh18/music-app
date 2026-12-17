@@ -5,8 +5,9 @@ import SwiftUI
 extension Color {
     /// The one accent: teal, picked from the phase 1 mockups.
     static let appAccent = Color(red: 0x14 / 255, green: 0xA3 / 255, blue: 0x8B / 255)
-    static let surface = Color(white: 0.11)
-    static let surfaceRaised = Color(white: 0.17)
+    /// Tiles and cards on the soft black page (`appPage`): Spotify's #2a2a2a.
+    static let surface = Color(white: 0.165)
+    static let surfaceRaised = Color(white: 0.22)
 }
 
 /// The tabs, their pushed pages, and the screens shown above them, opened from anywhere.
@@ -153,11 +154,11 @@ struct SectionHeader<Trailing: View>: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(.title2.bold())
+            Text(title).font(.title2.weight(.heavy))
             Spacer()
-            trailing().font(.subheadline)
+            trailing().font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
         }
-        .padding(.top, 22)
+        .padding(.top, 24)
         .padding(.bottom, 10)
     }
 }

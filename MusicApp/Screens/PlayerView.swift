@@ -34,7 +34,7 @@ struct PlayerView: View {
             }
         }
         .scrollIndicators(.hidden)
-        .background { PlayerBackdrop(url: state.artworkURL) }
+        .background { PlayerBackdrop() }
         // The app's notices (Undo a skip, a like) sit under this sheet; at the top, clear of the controls.
         .overlay(alignment: .top) { UndoToast().padding(.top, 52) }
         .sheet(isPresented: $screens.showQueue) { QueueView() }
@@ -172,7 +172,7 @@ struct PlayerView: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(state.adShowing ? "Skipping an ad…" : (state.title.isEmpty ? "Nothing playing" : state.title))
-                    .font(.title2.bold()).lineLimit(1)
+                    .font(.title2.weight(.heavy)).lineLimit(1)
                 Text(state.adShowing ? "Muted until it ends" : state.artist)
                     .font(.body).foregroundStyle(Color.white.opacity(0.7)).lineLimit(1)
             }
@@ -191,7 +191,9 @@ struct PlayerView: View {
     }
 
     private func scrubber(_ state: PlaybackState) -> some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { context in
+        // Redrawn every frame while playing (up to 30 a second), so the bar glides as the lock
+        // screen's does instead of stepping.
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !state.isPlaying)) { context in
             let length = max(state.duration, 1)
             let shown = scrubbing ?? min(player.position(at: context.date), length)
             VStack(spacing: 0) {

@@ -46,7 +46,7 @@ struct LibraryRow<Icon: View>: View {
         HStack(spacing: 12) {
             icon().accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).lineLimit(1)
+                Text(title).fontWeight(.medium).lineLimit(1)
                 Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 0)

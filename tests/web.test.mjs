@@ -527,6 +527,23 @@ test('a seek the player ignores is set on the media element; quick seeks all run
     ['Seek by player did not land; set on the media element']]);
 });
 
+test('a landed seek reports the new place at once, not at the next 5 s report', () => {
+  const result = loadPage(['core.js', 'background.js', 'bridge.js'], `
+    const element = new HTMLMediaElement();
+    element.currentTime = 12;
+    element.paused = false;
+    element.duration = 200;
+    Document.prototype.querySelectorAll = function () { return [element]; };
+    document.listeners.play();
+    element.currentTime = 13;
+    document.listeners.play();
+    element.currentTime = 90;
+    document.listeners.seeked();
+    window.__events.filter((e) => e.type === 'state').map((e) => e.position)
+  `);
+  assert.deepEqual(Array.from(result), [12, 90], 'an unchanged state waits; a seek does not');
+});
+
 test('skips: a part is skipped when play runs into it or the parts arrive early in it', () => {
   const { result: skips } = load(['skips.js'], 'MusicAppSkips');
   const parts = [{ start: 0, end: 15 }, { start: 100, end: 120 }];

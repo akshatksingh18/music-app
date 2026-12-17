@@ -51,22 +51,6 @@ struct CollectionView: View {
         .artworkTint(page.flatMap { MediaItem(kind: .album, title: "", thumbnail: $0.thumbnail).artwork(size: 600) })
         .navigationTitle(page?.title ?? item.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let page, let browseId = item.browseId {
-                let entry = page.listItem(browseId: browseId)
-                let saved = library.isSaved(entry)
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(saved ? "Remove from Library" : "Save to Library", systemImage: saved ? "checkmark.circle.fill" : "plus.circle") {
-                        library.toggleSaved(entry)
-                    }
-                    .tint(saved ? Color.appAccent : Color.primary)
-                    .sensoryFeedback(.selection, trigger: saved)
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu("More", systemImage: "ellipsis.circle") { ItemActions(item: playable) }
-            }
-        }
         .task { if page == nil { await load() } }
     }
 
@@ -80,8 +64,8 @@ struct CollectionView: View {
         return list
     }
 
-    /// Spotify's list header: big artwork, the title and artist on the left, then download on
-    /// the left and shuffle with a big play button on the right.
+    /// Spotify's list header: big centred artwork, the title and artist on the left, then
+    /// download, save and more on the left and shuffle with a big play button on the right.
     private func header(_ page: CollectionPage) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Artwork(url: MediaItem(kind: .album, title: "", thumbnail: page.thumbnail).artwork(size: 600), size: 236, corner: 8)
@@ -106,6 +90,22 @@ struct CollectionView: View {
                 .font(.footnote).foregroundStyle(.secondary)
             HStack(spacing: 18) {
                 DownloadButton(tracks: music.downloadTracks(of: page))
+                if let browseId = item.browseId {
+                    let entry = page.listItem(browseId: browseId)
+                    let saved = library.isSaved(entry)
+                    Button(saved ? "Remove from Library" : "Save to Library", systemImage: saved ? "checkmark.circle.fill" : "plus.circle") {
+                        library.toggleSaved(entry)
+                    }
+                    .labelStyle(.iconOnly)
+                    .font(.title2)
+                    .foregroundStyle(saved ? Color.appAccent : Color.secondary)
+                    .buttonStyle(.plain)
+                    .sensoryFeedback(.selection, trigger: saved)
+                }
+                Menu("More", systemImage: "ellipsis") { ItemActions(item: playable) }
+                    .labelStyle(.iconOnly)
+                    .font(.title2)
+                    .foregroundStyle(Color.secondary)
                 Spacer()
                 Button("Shuffle", systemImage: "shuffle") {
                     music.shuffle(list: page.tracks, name: page.title, source: item.browseId.map { page.listItem(browseId: $0) })

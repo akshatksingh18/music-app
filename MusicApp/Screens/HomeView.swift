@@ -29,9 +29,7 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                if player.canStream, !moods.isEmpty {
-                    MoodChipRow(moods: moods, picked: $mood)
-                }
+                MoodChipRow(moods: player.canStream ? moods : [], picked: $mood)
                 if let mood, player.canStream {
                     MoodShelves(mood: mood)
                 } else {
@@ -41,12 +39,9 @@ struct HomeView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
-        .navigationTitle(Self.greeting(at: Date()))
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Settings", systemImage: "gearshape") { screens.showSettings = true }
-            }
-        }
+        // Spotify's top: the profile button (Settings) and the chips, no title bar.
+        .navigationTitle("Home")
+        .toolbar(.hidden, for: .navigationBar)
         .refreshable {
             await load()
             if !hidden.contains(.newReleases) { await music.loadReleases(force: true) }
@@ -77,15 +72,6 @@ struct HomeView: View {
         }
         signInCard
         ForEach(HomeSection.ordered(in: sectionOrder).filter { !hidden.contains($0) }) { section($0) }
-    }
-
-    /// Home's title greets by the time of day (Spotify's).
-    static func greeting(at date: Date) -> String {
-        switch Calendar.current.component(.hour, from: date) {
-        case 5..<12: "Good morning"
-        case 12..<18: "Good afternoon"
-        default: "Good evening"
-        }
     }
 
     /// One of Home's own sections, in the order Settings → Home keeps.
@@ -161,7 +147,8 @@ struct HomeView: View {
         }
     }
 
-    /// Up to six lists played lately, two to a row, the way Spotify opens Home.
+    /// Eight lists, two to a row, the way Spotify opens Home: played lately first, then filled
+    /// from Liked songs, phone playlists, saved lists and followed artists (`HomeTiles`).
     @ViewBuilder
     private var jumpBackIn: some View {
         let tiles = jumpBackInTiles
@@ -169,19 +156,19 @@ struct HomeView: View {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(tiles) { item in
                     Button { openList(item) } label: {
-                        HStack(spacing: 8) {
+                        HStack(spacing: 9) {
                             tileArt(item)
                             Text(item.title).font(.footnote.bold()).lineLimit(2).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                         }
-                        .frame(height: 54)
-                        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 6))
-                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                        .frame(height: 56)
+                        .background(Color.surface, in: RoundedRectangle(cornerRadius: 5))
+                        .clipShape(RoundedRectangle(cornerRadius: 5))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        if item.browseId != LocalLibrary.likedListId {
+                        if item.browseId != LocalLibrary.likedListId, library.library.jumpBackIn.contains(item) {
                             Button("Remove from Jump back in", systemImage: "minus.circle", role: .destructive) {
                                 library.forgetList(item)
                             }
@@ -189,7 +176,7 @@ struct HomeView: View {
                     }
                 }
             }
-            .padding(.top, 14)
+            .padding(.top, 4)
         }
     }
 
@@ -242,23 +229,20 @@ struct HomeView: View {
     }
 
     private var jumpBackInTiles: [MediaItem] {
-        var tiles = library.library.jumpBackIn
-        let liked = library.library.liked
-        if !liked.isEmpty, !tiles.contains(where: { $0.browseId == LocalLibrary.likedListId }) {
-            tiles.append(.likedList(liked.count))
-        }
-        return Array(tiles.prefix(6))
+        let phone = library.library
+        let liked: [MediaItem] = phone.liked.isEmpty ? [] : [.likedList(phone.liked.count)]
+        return HomeTiles.pick([phone.jumpBackIn, liked, phone.orderedPlaylists.map(MediaItem.phoneList),
+                               phone.saved, savedPlaylists, phone.followed])
     }
 
     @ViewBuilder
     private func tileArt(_ item: MediaItem) -> some View {
         if item.browseId == LocalLibrary.likedListId {
-            Image(systemName: "heart.fill").foregroundStyle(.white).frame(width: 52, height: 52).background(Color.appAccent)
-                .accessibilityHidden(true)
+            LikedCover(size: 56)
         } else if let id = item.phonePlaylistId, let playlist = library.playlist(id) {
-            PlaylistCover(items: playlist.items, cover: playlist.cover, size: 52)
+            PlaylistCover(items: playlist.items, cover: playlist.cover, size: 56)
         } else {
-            Artwork(url: item.artwork(size: 200), size: 52, corner: 0, circle: false)
+            Artwork(url: item.artwork(size: 200), size: 56, corner: 0, circle: false)
         }
     }
 

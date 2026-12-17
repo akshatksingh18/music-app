@@ -37,6 +37,20 @@ struct LibraryView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                TabHeader(title: "Your Library") {
+                    HStack(spacing: 20) {
+                        NavigationLink(value: Route.librarySearch) { Image(systemName: "magnifyingglass") }
+                            .accessibilityLabel("Search your library")
+                        Menu("Add", systemImage: "plus") {
+                            Button("New playlist", systemImage: "music.note.list") {
+                                newName = ""
+                                naming = true
+                            }
+                            Button("New smart playlist", systemImage: "wand.and.stars") { makingSmart = true }
+                            Button("Import from Spotify or CSV", systemImage: "square.and.arrow.down") { importing = true }
+                        }
+                    }
+                }
                 chips
                 switch section {
                 case .playlists: playlists
@@ -49,26 +63,9 @@ struct LibraryView: View {
             .padding(.bottom, 24)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        // Spotify's top: the profile button (Settings), the title and its buttons, no title bar.
         .navigationTitle("Library")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink(value: Route.librarySearch) { Image(systemName: "magnifyingglass") }
-                    .accessibilityLabel("Search your library")
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu("Add", systemImage: "plus") {
-                    Button("New playlist", systemImage: "music.note.list") {
-                        newName = ""
-                        naming = true
-                    }
-                    Button("New smart playlist", systemImage: "wand.and.stars") { makingSmart = true }
-                    Button("Import from Spotify or CSV", systemImage: "square.and.arrow.down") { importing = true }
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Settings", systemImage: "gearshape") { screens.showSettings = true }
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $importing) { SpotifyImportView() }
         .sheet(isPresented: $makingSmart) { SmartPlaylistForm(smart: SmartPlaylist(name: "")) }
         .alert("New playlist", isPresented: $naming) {
@@ -86,11 +83,13 @@ struct LibraryView: View {
         HStack(spacing: 8) {
             ForEach(Part.allCases, id: \.self) { option in
                 Button(option.rawValue) { section = option }
-                    .padding(.horizontal, 13)
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 14)
                     .padding(.vertical, 7)
-                    .background(option == section ? Color.appAccent : Color.surfaceRaised, in: Capsule())
-                    .foregroundStyle(option == section ? Color.white : Color.primary)
+                    .background(option == section ? Color.appAccent : Color.surface, in: Capsule())
+                    .foregroundStyle(option == section ? Color.black : Color.primary)
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(option == section ? .isSelected : [])
             }
             Spacer(minLength: 0)
             if section != .songs {
@@ -125,7 +124,7 @@ struct LibraryView: View {
         }
         Button { section = .songs } label: {
             LibraryRow(title: "Liked songs", subtitle: "\(MusicService.songs(library.library.liked.count)) · on this phone") {
-                IconTile(systemName: "heart.fill", filled: true)
+                LikedCover(size: 56, corner: 6)
             }
         }
         .buttonStyle(.plain)

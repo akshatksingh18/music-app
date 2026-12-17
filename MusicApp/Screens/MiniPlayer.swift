@@ -1,9 +1,11 @@
 import MusicCore
 import SwiftUI
 
-/// The mini player above the tab bar; tap it for the full player.
+/// The mini player above the tab bar, painted in the song's colour (Spotify's); tap it for the
+/// full player.
 struct MiniPlayer: View {
     @Environment(PlayerController.self) private var player
+    @Environment(SongColors.self) private var colors
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
     @Environment(AppScreens.self) private var screens
@@ -51,7 +53,15 @@ struct MiniPlayer: View {
         .labelStyle(.iconOnly)
         .buttonStyle(.plain)
         .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            if let card = colors.card {
+                Capsule().fill(card.opacity(0.92)).accessibilityHidden(true)
+            }
+        }
         .overlay(alignment: .bottom) { progress(state) }
+        // The song's colours, for this bar, the player and the pages' glow.
+        .task(id: resume?.thumbnail ?? state.artworkURL) { await colors.update(resume?.thumbnail ?? state.artworkURL) }
         .contentShape(Rectangle())
         .onTapGesture { screens.showPlayer = true }
         // Long-press for the song's menu (like, add to playlist, go to album…) without opening the player.
@@ -75,12 +85,13 @@ struct MiniPlayer: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             GeometryReader { geometry in
                 let fraction = state.duration > 0 ? min(player.position(at: context.date) / state.duration, 1) : 0
-                Rectangle().fill(Color.appAccent).frame(width: geometry.size.width * fraction, height: 2)
+                Capsule().fill(Color.white.opacity(0.9)).frame(width: geometry.size.width * fraction, height: 2)
             }
             .frame(height: 2)
             .accessibilityHidden(true)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 22)
+        .padding(.bottom, 1)
         .opacity(state.duration > 0 && !state.adShowing ? 1 : 0)
     }
 }

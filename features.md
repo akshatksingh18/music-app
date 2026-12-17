@@ -4,10 +4,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Playing
 
-- YouTube Music's mobile site runs hidden, signed in with a spare Google account, behind dark
-  native screens (teal accent): Home, Search and Library tabs and a mini player above the tab
-  bar (progress line; swipe to skip; long-press for the song's menu; with nothing playing it
-  resumes the last song where it stopped, from the start if within 8 s of the end).
+- YouTube Music's mobile site runs hidden, signed in with a spare Google account, behind
+  Spotify-style native screens: soft black, teal accent, the song's artwork colour on the
+  mini player, player and lyrics card and faintly atop each tab; a teal button opens Settings.
+  Home, Search and Library tabs and a mini player above the tab bar (progress line; swipe to
+  skip; long-press for the song's menu; with nothing playing it resumes the last
+  song where it stopped, from the start if within 8 s of the end).
 - **Ads removed** in four layers (`architecture.md`); switchable to compare.
 - **Audio only:** the page's player uses its lowest video quality, since no video shows.
 - **Speed** (player menu): 0.75–2×; Pitch follows speed (kept) gives sped-up or slowed sound.
@@ -21,17 +23,16 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   parts as play reaches them, not seeked into; not downloads).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing (WebKit's; the app's own is a Tests switch).
-- **Full player:** the artwork blurred behind it, playing-from, big artwork that eases back
-  while paused (double tap likes, with a heart flash and haptic), like, a bar that thickens
-  while dragged, shuffle, previous, a big round play/pause, next, repeat (off, all, one),
-  output picker, Up next · Lyrics · Related tabs, next song and the two after (opens the
-  queue), a line while a sleep timer or private session is on (a small pill), sleep timer
-  (15–90 minutes, end of the song, after 3 or 5 songs or the phone list; while it runs, Add 10
-  minutes or One more song), car mode (large type, three big buttons, swipe to skip, screen
-  kept awake), private session and **Related** (YouTube Music's Related tab: similar songs,
-  its artist's, playlists, similar artists). Scrolled down: cards for the lyrics (when not
-  open above), the next five songs (open the queue) and the artist (picture, audience, bio;
-  opens their page).
+- **Full player:** the song's colour fading down behind it, playing-from, big artwork that eases
+  back while paused (double tap likes, with a heart flash and haptic), like, a bar that thickens
+  while dragged, shuffle, previous, a big round play/pause, next, repeat (off, all, one), output
+  picker, Up next · Lyrics · Related tabs, next song and the two after (opens the queue), a line
+  while a sleep timer or private session is on (a small pill), sleep timer (15–90 minutes, end
+  of the song, after 3 or 5 songs or the phone list; while it runs, Add 10 minutes or One more
+  song), car mode (large type, three big buttons, swipe to skip, screen kept awake), private
+  session and **Related** (YouTube Music's Related tab: similar songs, its artist's, playlists,
+  similar artists). Scrolled down: cards for the lyrics (when not open above), the next five
+  songs (open the queue) and the artist (picture, audience, bio; opens their page).
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s), Shuffle reshuffles the rest, Repeat all
   restarts it. Shuffles spread each artist's songs apart (none back to back unless one artist
@@ -95,31 +96,31 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Finding music
 
-- **Home:** YouTube Music's mood chips on top (Relax, Energize, Workout…): one picked shows
-  Home's shelves for that mood, picked again Home comes back. Offline, Your downloads first
-  (Play, Shuffle, the latest twelve, See all); then Jump back in (six lists played lately,
-  with Liked songs; long press removes one, Undo), Speed dial (nine songs gone back to lately,
-  recent plays weighing more; tap plays with radio), Pick of the day (a liked song a day, ones
-  unplayed for 14 days first), Listen later (cards; See all), Recently played, Your week, Your
-  month (in a month's first week, last month's minutes, top artist and song; long press plays
-  or shares), Made for you, New from artists you follow (about a year of albums and singles),
-  the account's shelves (song lists as rows, else cards) and Your playlists (pins first).
-  Settings → Home hides any (Show all) or reorders them. It reloads after 30 minutes or a
-  sign-in change; signed out, asks to sign in.
-- **Made for you,** made on the phone from history: On repeat, a mix per top artist,
-  Rediscover, a time-of-day mix (songs played around this hour in 30 days), Forgotten
-  favourites (liked, unplayed in 30 days, not the 20 liked last, reordered daily), A year ago
-  (to 5 years: this month's top songs then), Recently liked (newest 25), Discover (weekly:
-  radios of three top songs, none played or liked; long press names them and offers New picks;
-  a song's menu → Grow Discover from this leads with it), New finds (first heard in 30 days).
-  Long press: shuffle, queue or save.
-- **Search:** suggestions while typing (searches, songs, artists, lists), recent searches
-  (long press removes one; Settings → Remember searches), moods and genres, "In your library"
-  first (phone playlists, liked or played songs), then grouped results (top result with Play
-  and Radio, songs, albums, playlists, artists, videos) and filters.
-- **Album and playlist pages:** artwork, artist link, year, length and your plays, Play,
-  Shuffle, Download, the track list (up to 5,000; Find from 15 tracks), the shelves under it,
-  Save to Library (phone only). Its menu anywhere: Play next and Add to queue for all (up to
+- **Home:** All and YouTube Music's mood chips on top (Relax, Energize, Workout…): one picked
+  shows Home's shelves for that mood, All or picked again Home comes back. Offline, Your
+  downloads first (Play, Shuffle, the latest twelve, See all); then eight tiles (lists played
+  lately, then Liked songs, playlists, saved lists, artists; long press removes a played one,
+  Undo), Speed dial (nine songs gone back to lately, recent plays weighing more; tap plays with
+  radio), Pick of the day (a liked song a day, ones unplayed for 14 days first), Listen later
+  (cards; See all), Recently played, Your week, Your month (in a month's first week, last
+  month's minutes, top artist and song; long press plays or shares), Made for you, New from
+  artists you follow (about a year of albums and singles), the account's shelves (song lists as
+  rows, else cards) and Your playlists (pins first). Settings → Home hides any (Show all) or
+  reorders them. It reloads after 30 minutes or a sign-in change; signed out, asks to sign in.
+- **Made for you** (big cards, the name on the cover, a colour band), from history: On repeat, a
+  mix per top artist, Rediscover, a time-of-day mix (songs played around this hour in 30 days),
+  Forgotten favourites (liked, unplayed in 30 days, not the 20 liked last, reordered daily), A
+  year ago (to 5 years: this month's top songs then), Recently liked (newest 25), Discover
+  (weekly: radios of three top songs, none played or liked; long press names them and offers New
+  picks; a song's menu → Grow Discover from this leads with it), New finds (first heard in 30
+  days). Long press: shuffle, queue or save.
+- **Search:** a white field; suggestions while typing (searches, songs, artists, lists), recent
+  searches (long press removes one; Settings → Remember searches), moods and genres, "In your
+  library" first (phone playlists, liked or played songs), then grouped results (top result with
+  Play and Radio, songs, albums, playlists, artists, videos) and filters.
+- **Album and playlist pages:** artwork, artist link, year, length and your plays, download,
+  save (phone only) and ⋯, Shuffle, Play, the track list (up to 5,000; Find from 15 tracks),
+  the shelves under it. Its menu anywhere: Play next and Add to queue for all (up to
   500), Add songs to playlist (or a new one named after it), Like all songs.
 - **Artist pages:** photo, bio (tap for all), Shuffle and Mix, top five songs (All: the full
   list), albums, singles, videos, similar artists, your liked songs by them (Download,

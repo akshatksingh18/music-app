@@ -10,6 +10,8 @@ final class AppModel {
     let library: LibraryStore
     let music: MusicService
     let screens = AppScreens()
+    /// The playing song's colours, for the mini player, the player and the pages' glow.
+    let colors = SongColors()
 
     private init() {
         player = PlayerController()

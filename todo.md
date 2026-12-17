@@ -21,10 +21,13 @@ check gets a fix build before anything new.
   come back; the music never stops (or "Music stopped as the app left; playing again" shows).
 - Seeking (build 175): dragging the player's bar to a later point plays from there, on a song
   and on a downloaded song; a long mix's ±15/30 s buttons jump; the log shows no "did not land".
-- Redesign (builds 176–177): the player's blurred background, bar and play button; lyrics
-  light line by line; album, playlist and artist headers; Home's mood chips (pick, unpick);
-  the player's tabs and the cards when scrolled down (lyrics, next songs, artist); Library's
-  grid view in Playlists, Albums and Artists.
+  From build 178: the bar glides like the lock screen's and stays where it is let go, no jump back.
+- Redesign (builds 176–177): the player's bar and play button; lyrics light line by line;
+  the player's tabs and the cards when scrolled down; Library's grid view.
+- Spotify look (build 178): soft black pages; the teal button on each tab opens Settings;
+  the mini player, player fade and lyrics card take the song's colour and change with it
+  (grey artwork: grey); Home's All chip, eight tiles and mix cards; Search's white field;
+  download, save and ⋯ on album and playlist pages; text stays readable on light artwork.
 - See all on a Home shelf, a mood's shelf and an artist's Albums opens the full list (cards,
   or songs with Play all); a song shelf with more than four songs shows them all.
 - VoiceOver: the mini player reads the song and opens the player (next and previous as

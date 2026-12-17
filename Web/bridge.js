@@ -217,7 +217,8 @@ const MusicAppBridge = (() => {
       const state = snapshot();
       const key = stateKey(state);
       const now = Date.now();
-      // Changes go at once; position goes every 5 s while playing, for the lock screen's clock.
+      // Changes go at once; position goes every 5 s while playing, for the lock screen's clock,
+      // and at once after a seek lands, so the app's bar holds the new place.
       if (force || key !== lastKey || (state.playing && now - lastSent > 5000)) {
         lastKey = key;
         lastSent = now;
@@ -227,7 +228,7 @@ const MusicAppBridge = (() => {
     api.sendState = () => send(true);
 
     for (const type of ['play', 'pause', 'ended', 'loadedmetadata', 'durationchange', 'seeked', 'emptied']) {
-      doc.addEventListener(type, () => send(false), true);
+      doc.addEventListener(type, () => send(type === 'seeked'), true);
     }
     win.setInterval(() => send(false), 1000);
   }

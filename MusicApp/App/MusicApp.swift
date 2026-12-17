@@ -13,6 +13,7 @@ struct MusicApp: App {
                 .environment(model.library)
                 .environment(model.music)
                 .environment(model.screens)
+                .environment(model.colors)
                 .tint(Color.appAccent)
                 .preferredColorScheme(.dark)
                 .task {

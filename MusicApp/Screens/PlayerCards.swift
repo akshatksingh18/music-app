@@ -8,13 +8,14 @@ struct PlayerCards: View {
     let lyricsShown: Bool
     @Environment(MusicService.self) private var music
     @Environment(AppScreens.self) private var screens
+    @Environment(SongColors.self) private var colors
     @State private var artist: ArtistPage?
     @State private var artistLoaded: String?
 
     var body: some View {
         VStack(spacing: 14) {
             if !lyricsShown, item?.videoId != nil {
-                PlayerCard(title: "Lyrics") {
+                PlayerCard(title: "Lyrics", fill: colors.card) {
                     LyricsPanel(item: item).frame(height: 320)
                 }
             }
@@ -89,19 +90,23 @@ struct PlayerCard<Content: View>: View {
     let title: String
     var actionTitle: String?
     var action: (() -> Void)?
+    /// The card's colour (the lyrics card is the song's); grey when nil.
+    var fill: Color?
     let content: Content
 
-    init(title: String, actionTitle: String? = nil, action: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
+    init(title: String, actionTitle: String? = nil, action: (() -> Void)? = nil, fill: Color? = nil,
+         @ViewBuilder content: () -> Content) {
         self.title = title
         self.actionTitle = actionTitle
         self.action = action
+        self.fill = fill
         self.content = content()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(title).font(.headline)
+                Text(title).font(.headline.weight(.heavy))
                 Spacer()
                 if let actionTitle, let action {
                     Button(actionTitle, action: action)
@@ -114,6 +119,6 @@ struct PlayerCard<Content: View>: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
+        .background(fill ?? Color.surface, in: RoundedRectangle(cornerRadius: 14))
     }
 }

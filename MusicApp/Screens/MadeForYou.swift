@@ -107,24 +107,41 @@ struct MixCard: View {
     }
     @Environment(MusicService.self) private var music
 
+    /// The cards' colour bands (Spotify's daily mixes), one per mix by its title.
+    static let bands: [Color] = [
+        Color(red: 0.91, green: 0.64, blue: 0.24), Color(red: 0.3, green: 0.76, blue: 0.66), Color(red: 0.84, green: 0.36, blue: 0.48),
+        Color(red: 0.45, green: 0.55, blue: 0.95), Color(red: 0.62, green: 0.8, blue: 0.3), Color(red: 0.75, green: 0.45, blue: 0.9),
+    ]
+
+    /// Spotify's mix cards: a large cover with the mix's name on it and a colour band under it.
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 4) {
-                Artwork(url: artwork, size: 140)
-                    .overlay(alignment: .bottomTrailing) {
-                        Image(systemName: "play.fill")
-                            .font(.footnote)
-                            .foregroundStyle(.white)
-                            .frame(width: 30, height: 30)
-                            .background(Color.appAccent, in: Circle())
-                            .padding(8)
-                            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                Artwork(url: artwork, size: 156, corner: 6)
+                    .overlay {
+                        LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
+                            .clipShape(RoundedRectangle(cornerRadius: 6))
                     }
-                Text(title).font(.subheadline).lineLimit(1)
+                    .overlay(alignment: .bottomLeading) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(title)
+                                .font(.headline.weight(.heavy))
+                                .foregroundStyle(.white)
+                                .lineLimit(2)
+                                .shadow(color: .black.opacity(0.4), radius: 6)
+                                .padding(.horizontal, 10)
+                            Self.bands[HomeTiles.band(for: title, palette: Self.bands.count)]
+                                .frame(height: 6)
+                        }
+                        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 6, bottomTrailingRadius: 6))
+                    }
+                    .accessibilityHidden(true)
                 Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
             }
-            .frame(width: 140, alignment: .leading)
+            .frame(width: 156, alignment: .leading)
             .contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(title), \(subtitle)")
         }
         .buttonStyle(.plain)
         .contextMenu {

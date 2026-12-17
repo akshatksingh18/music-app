@@ -50,17 +50,17 @@ struct RootView: View {
         @Bindable var screens = screens
         return TabView(selection: $screens.tab) {
             SwiftUI.Tab("Home", systemImage: "house", value: AppScreens.Tab.home) {
-                NavigationStack(path: $screens.homePath) { HomeView().withRoutes() }
+                NavigationStack(path: $screens.homePath) { HomeView().appPage(glow: true).withRoutes() }
             }
             SwiftUI.Tab("Search", systemImage: "magnifyingglass", value: AppScreens.Tab.search) {
-                NavigationStack(path: $screens.searchPath) { SearchView().withRoutes() }
+                NavigationStack(path: $screens.searchPath) { SearchView().appPage(glow: true).withRoutes() }
             }
             SwiftUI.Tab("Library", systemImage: "books.vertical", value: AppScreens.Tab.library) {
-                NavigationStack(path: $screens.libraryPath) { LibraryView().withRoutes() }
+                NavigationStack(path: $screens.libraryPath) { LibraryView().appPage(glow: true).withRoutes() }
             }
         }
         .tabViewBottomAccessory { MiniPlayer() }
-        .background(Color.black)
+        .background(Color.appPage)
     }
 
     /// With no connection, the banner opens Downloads when there are any.
@@ -110,26 +110,31 @@ private extension View {
     /// The pages a tab can push.
     func withRoutes() -> some View {
         navigationDestination(for: Route.self) { route in
-            switch route {
-            case .mood(let mood): MoodView(mood: mood)
-            case .artist(let item): ArtistView(item: item)
-            case .artistSongs(let name): ArtistSongsView(name: name)
-            case .collection(let item): CollectionView(item: item)
-            case .history: HistoryView()
-            case .localPlaylist(let id): LocalPlaylistView(id: id)
-            case .smartPlaylist(let id): SmartPlaylistView(id: id)
-            case .bookmarks: BookmarksView()
-            case .later: ListenLaterView()
-            case .qrCode(let item): QRCodeView(item: item)
-            case .stats: StatsView()
-            case .hidden: HiddenSongsView()
-            case .recentlyDeleted: RecentlyDeletedView()
-            case .liked: LikedSongsPage()
-            case .downloads: DownloadsView()
-            case .seeAll(let shelf): SeeAllView(shelf: shelf)
-            case .folder(let name): PlaylistFolderView(name: name)
-            case .librarySearch: LibrarySearchView()
-            }
+            routeView(route).appPage()
+        }
+    }
+
+    @ViewBuilder
+    private func routeView(_ route: Route) -> some View {
+        switch route {
+        case .mood(let mood): MoodView(mood: mood)
+        case .artist(let item): ArtistView(item: item)
+        case .artistSongs(let name): ArtistSongsView(name: name)
+        case .collection(let item): CollectionView(item: item)
+        case .history: HistoryView()
+        case .localPlaylist(let id): LocalPlaylistView(id: id)
+        case .smartPlaylist(let id): SmartPlaylistView(id: id)
+        case .bookmarks: BookmarksView()
+        case .later: ListenLaterView()
+        case .qrCode(let item): QRCodeView(item: item)
+        case .stats: StatsView()
+        case .hidden: HiddenSongsView()
+        case .recentlyDeleted: RecentlyDeletedView()
+        case .liked: LikedSongsPage()
+        case .downloads: DownloadsView()
+        case .seeAll(let shelf): SeeAllView(shelf: shelf)
+        case .folder(let name): PlaylistFolderView(name: name)
+        case .librarySearch: LibrarySearchView()
         }
     }
 }

@@ -5,6 +5,7 @@ import SwiftUI
 /// The expand button opens them full screen.
 struct LyricsPanel: View {
     let item: MediaItem?
+    @Environment(SongColors.self) private var colors
     @Environment(MusicService.self) private var music
     @Environment(PlayerController.self) private var player
     @State private var lyrics: MusicService.SongLyrics?
@@ -18,7 +19,8 @@ struct LyricsPanel: View {
     var body: some View {
         LyricsBody(lyrics: lyrics, message: message, large: false, videoId: item?.videoId, extras: extras, note: extrasNote)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
+            // Spotify's lyrics card: painted in the song's colour.
+            .background(colors.card ?? Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 12))
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(alignment: .topTrailing) {
                 if let lyrics {
@@ -238,7 +240,8 @@ struct SyncedLyricsView: View {
     }
 }
 
-/// One line: sung lines faded, the current one bright white, the rest waiting in a softer white.
+/// One line on the song's colour (Spotify's): sung lines faded white, the current one bright
+/// white, the rest waiting in dark.
 private struct LyricLineText: View {
     enum Phase { case sung, current, upcoming }
 
@@ -254,7 +257,7 @@ private struct LyricLineText: View {
             if let extra {
                 Text(extra)
                     .font(extraFont)
-                    .foregroundStyle(Color.white.opacity(phase == .current ? 0.75 : phase == .sung ? 0.22 : 0.4))
+                    .foregroundStyle(phase == .upcoming ? Color.black.opacity(0.45) : Color.white.opacity(phase == .current ? 0.75 : 0.35))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -267,9 +270,9 @@ private struct LyricLineText: View {
         Group {
             switch phase {
             case .sung:
-                Text(shown).foregroundStyle(Color.white.opacity(0.28))
-            case .upcoming:
                 Text(shown).foregroundStyle(Color.white.opacity(0.5))
+            case .upcoming:
+                Text(shown).foregroundStyle(Color.black.opacity(0.62))
             case .current:
                 Text(shown).foregroundStyle(Color.white)
             }
@@ -287,6 +290,7 @@ private struct FullLyricsView: View {
     var extras: [Int: String] = [:]
     var note: String?
     @Environment(PlayerController.self) private var player
+    @Environment(SongColors.self) private var colors
     @Environment(\.dismiss) private var dismiss
     @State private var sharing = false
 
@@ -335,7 +339,7 @@ private struct FullLyricsView: View {
             .buttonStyle(.plain)
             .padding(.vertical, 12)
         }
-        .background { PlayerBackdrop(url: state.artworkURL) }
+        .background { (colors.card ?? Color.surfaceRaised).ignoresSafeArea() }
         .preferredColorScheme(.dark)
         // The screen stays on while a song plays here, as in Car mode.
         .onAppear { UIApplication.shared.isIdleTimerDisabled = state.isPlaying }

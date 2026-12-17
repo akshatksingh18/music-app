@@ -1,8 +1,9 @@
 import MusicCore
 import SwiftUI
 
-/// YouTube Music's mood chips over Home (Relax, Energize, Workout…): one picked shows Home
-/// filtered to it; picked again, Home comes back.
+/// Home's top row (Spotify's): the profile button (Settings), All, then YouTube Music's mood
+/// chips (Relax, Energize, Workout…). A mood picked shows Home filtered to it; All, or the mood
+/// again, brings Home back.
 struct MoodChipRow: View {
     let moods: [HomeChip]
     @Binding var picked: HomeChip?
@@ -10,23 +11,30 @@ struct MoodChipRow: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
+                ProfileButton().padding(.trailing, 4)
+                chip("All", on: picked == nil) { picked = nil }
                 ForEach(moods) { mood in
                     let on = picked == mood
-                    Button(mood.title) {
-                        withAnimation(.easeOut(duration: 0.2)) { picked = on ? nil : mood }
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background(on ? Color.appAccent : Color.white.opacity(0.1), in: Capsule())
-                    .foregroundStyle(on ? Color.black : Color.primary)
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
+                    chip(mood.title, on: on) { picked = on ? nil : mood }
                 }
             }
         }
         .scrollClipDisabled()
-        .padding(.bottom, 14)
+        .padding(.top, 6)
+        .padding(.bottom, 16)
+    }
+
+    private func chip(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(title) {
+            withAnimation(.easeOut(duration: 0.2)) { action() }
+        }
+        .font(.subheadline.weight(.semibold))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 7)
+        .background(on ? Color.appAccent : Color.surface, in: Capsule())
+        .foregroundStyle(on ? Color.black : Color.primary)
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 

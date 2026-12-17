@@ -37,20 +37,22 @@ struct ArtworkFill: View {
     }
 }
 
-/// The player's background (Apple Music's): the song's artwork blurred into a wash of its
-/// colours, darkened so white text stays readable; plain black until the artwork loads.
+/// The player's background (Spotify's): the song's colour (`SongColors`) at the top, fading
+/// darker to the soft black page at the bottom; soft black until the artwork's colour is known.
 struct PlayerBackdrop: View {
-    let url: URL?
+    @Environment(SongColors.self) private var colors
 
     var body: some View {
         ZStack {
-            Color.black
-            ArtworkFill(url: url, pixels: 128)
-                .scaleEffect(1.5)
-                .blur(radius: 60)
-                .saturation(1.3)
-            Color.black.opacity(0.38)
-            LinearGradient(colors: [.clear, .black.opacity(0.5)], startPoint: .center, endPoint: .bottom)
+            Color.appPage
+            if let card = colors.card {
+                LinearGradient(stops: [
+                    .init(color: card, location: 0),
+                    .init(color: card.mix(with: .black, by: 0.45), location: 0.6),
+                    .init(color: Color.appPage, location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+                .transition(.opacity)
+            }
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
@@ -97,7 +99,14 @@ struct PlayerScrubber: View {
                 Capsule().fill(Color.white.opacity(0.22))
                 Capsule().fill(Color.white).frame(width: width * fraction)
             }
-            .frame(height: active ? 10 : 5)
+            .frame(height: active ? 10 : 4)
+            // Spotify's dot at the place, hidden while dragged (the thick bar shows it then).
+            .overlay(alignment: .leading) {
+                Circle().fill(Color.white)
+                    .frame(width: 12, height: 12)
+                    .offset(x: width * fraction - 6)
+                    .opacity(active || !enabled ? 0 : 1)
+            }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(

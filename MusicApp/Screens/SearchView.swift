@@ -22,6 +22,7 @@ struct SearchView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                TabHeader(title: "Search") { EmptyView() }
                 field
                 if fieldFocused, !query.isEmpty, query != submitted {
                     suggestionList
@@ -45,7 +46,9 @@ struct SearchView: View {
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.immediately)
+        // Spotify's top: the profile button (Settings) and the title, no title bar.
         .navigationTitle("Search")
+        .toolbar(.hidden, for: .navigationBar)
         .task { if moods.isEmpty { moods = (try? await loadWithRetry { try await music.moods() }) ?? [] } }
         .task(id: query) {
             let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -89,10 +92,14 @@ struct SearchView: View {
         }
     }
 
+    /// Spotify's search field: white, with dark text.
     private var field: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-            TextField("Songs, artists, albums, playlists", text: $query)
+            Image(systemName: "magnifyingglass").font(.body.weight(.semibold)).foregroundStyle(Color.black).accessibilityHidden(true)
+            TextField("Search", text: $query,
+                      prompt: Text("What do you want to listen to?").foregroundStyle(Color.black.opacity(0.55)))
+                .foregroundStyle(Color.black)
+                .fontWeight(.medium)
                 .focused($fieldFocused)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
@@ -103,12 +110,12 @@ struct SearchView: View {
                     submitted = ""
                 }
                 .labelStyle(.iconOnly)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.black.opacity(0.5))
             }
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 10))
+        .padding(.vertical, 11)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 8))
     }
 
     @ViewBuilder
@@ -156,7 +163,7 @@ struct SearchView: View {
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                             .padding(12)
-                            .frame(maxWidth: .infinity, minHeight: 76, alignment: .topLeading)
+                            .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
                             .background {
                                 RoundedRectangle(cornerRadius: 8)
                                     .fill(LinearGradient(colors: [color, color.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing))
@@ -177,11 +184,13 @@ struct SearchView: View {
                         filter = option
                         run()
                     }
-                    .padding(.horizontal, 13)
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 14)
                     .padding(.vertical, 7)
-                    .background(option == filter ? Color.appAccent : Color.surfaceRaised, in: Capsule())
-                    .foregroundStyle(option == filter ? Color.white : Color.primary)
+                    .background(option == filter ? Color.appAccent : Color.surface, in: Capsule())
+                    .foregroundStyle(option == filter ? Color.black : Color.primary)
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(option == filter ? .isSelected : [])
                 }
             }
         }
