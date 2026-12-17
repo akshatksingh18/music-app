@@ -45,6 +45,11 @@ struct SearchView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+        .resetsOnRetap(.search) {
+            query = ""
+            submitted = ""
+            fieldFocused = false
+        }
         .scrollDismissesKeyboard(.immediately)
         // Spotify's top: the profile button (Settings) and the title, no title bar.
         .navigationTitle("Search")

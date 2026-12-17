@@ -27,6 +27,23 @@ final class AppScreens {
     var showSettings = false
     /// The YouTube Music page itself, in front of the app's screens.
     var showPage = false
+    /// How often each tab was tapped while already in front (`select`); its main page watches it.
+    private(set) var retaps: [Tab: Int] = [:]
+
+    /// A tap on a tab bar button. Tapping the tab in front closes its pushed pages and takes its
+    /// main page back to the start (the top, Home's and Library's first view, an empty search).
+    func select(_ picked: Tab) {
+        guard picked == tab else {
+            tab = picked
+            return
+        }
+        switch picked {
+        case .home: homePath = []
+        case .search: searchPath = []
+        case .library: libraryPath = []
+        }
+        retaps[picked, default: 0] += 1
+    }
 
     /// Pushes a page on the tab in front, closing the player first when it is open.
     func open(_ route: Route) {
@@ -71,6 +88,30 @@ final class AppScreens {
         default:
             return nil
         }
+    }
+}
+
+extension View {
+    /// On a tab's main scroll view: when the tab is tapped again, `reset` runs and the page
+    /// scrolls to the top.
+    func resetsOnRetap(_ tab: AppScreens.Tab, reset: @escaping () -> Void = {}) -> some View {
+        modifier(RetapReset(tab: tab, reset: reset))
+    }
+}
+
+private struct RetapReset: ViewModifier {
+    @Environment(AppScreens.self) private var screens
+    let tab: AppScreens.Tab
+    let reset: () -> Void
+    @State private var position = ScrollPosition(edge: .top)
+
+    func body(content: Content) -> some View {
+        content
+            .scrollPosition($position)
+            .onChange(of: screens.retaps[tab, default: 0]) {
+                reset()
+                withAnimation { position.scrollTo(edge: .top) }
+            }
     }
 }
 

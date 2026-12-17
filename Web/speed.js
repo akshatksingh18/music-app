@@ -2,7 +2,8 @@
 // the pitch or, for "sped up" and "slowed" sound, letting it follow the speed. The player sets
 // its own speed back for each new song, so the speed is applied again when a song loads, starts
 // or changes speed; ads are left at their own speed. A player that keeps refusing is left alone
-// for that song.
+// for that song. Not in the downloader's page: there download.js sets the speed, and setting it
+// back to normal would make the downloader step down to 2× (it counts each reset as a refusal).
 const MusicAppSpeed = (() => {
   'use strict';
   const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
@@ -63,6 +64,6 @@ const MusicAppSpeed = (() => {
   return { SPEEDS, MAX_TRIES, clean, install };
 })();
 
-if (typeof window !== 'undefined' && window.__musicApp) {
+if (typeof window !== 'undefined' && window.__musicApp && !(window.__musicAppConfig && window.__musicAppConfig.downloader)) {
   MusicAppSpeed.install(window, window.__musicApp);
 }

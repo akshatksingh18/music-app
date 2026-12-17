@@ -34,9 +34,11 @@ const MusicAppWholeFile = (() => {
       try { value = decodeURIComponent(value.replace(/\+/g, ' ')); } catch (_) { /* kept as sent */ }
       values[eq < 0 ? pair : pair.slice(0, eq)] = value;
     }
+    // A SABR request names no format (audio and video come in one stream), so it is said first:
+    // otherwise it would pass as video and the log would never say why no whole file came.
+    if (values.sabr === '1') return { audio: true, ok: false, reason: 'the page streams with SABR' };
     const mime = values.mime || '';
     if (!mime.startsWith('audio/')) return { audio: false, ok: false, reason: 'not audio' };
-    if (values.sabr === '1') return { audio: true, ok: false, reason: 'the page streams with SABR' };
     const length = Number(values.clen);
     if (!Number.isInteger(length) || length <= 0) return { audio: true, ok: false, reason: 'the address gives no file length' };
     // The signed parameters stay exactly as the page wrote them; only the streaming ones go.

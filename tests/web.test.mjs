@@ -450,13 +450,33 @@ test('the downloader page mutes, speeds up, steps down when refused and reports 
     // The player sets its own speed back four times: the downloader settles for 8.
     for (let i = 0; i < 4; i += 1) { media.playbackRate = 1; on.ratechange({ target: media }); }
     const settled = media.playbackRate;
+    const next = { muted: false, playbackRate: 1, paused: false, ended: false };
+    on.loadedmetadata({ target: next });
+    const nextSong = next.playbackRate;
     media.muted = false;
     on.volumechange({ target: media });
     on.ended({ target: media });
     const events = window.__events.filter((e) => e.type === 'event').map((e) => e.name + ':' + e.detail);
-    [first, settled, media.muted, window.__musicApp.stopDownload, events]
+    [first, settled, nextSong, media.muted, window.__musicApp.stopDownload, events]
   `, context);
-  assert.deepEqual(JSON.parse(JSON.stringify(result)), [[true, 16], 8, true, true, ['downloadRate:16', 'downloadEnded:null']]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [[true, 16], 8, 16, true, true, ['downloadRate:16', 'downloadEnded:null']]);
+});
+
+test('the app speed script stays out of the downloader page, so downloads keep 16×', () => {
+  const context = vm.createContext({});
+  context.window = context;
+  vm.runInContext(FAKE_PAGE + "\nwindow.__musicAppConfig = { downloader: true };", context, { filename: 'fake-page.js' });
+  for (const file of ['core.js', 'speed.js', 'download.js']) vm.runInContext(read(file), context, { filename: file });
+  const result = vm.runInContext(`
+    const media = { muted: false, playbackRate: 1, paused: false, ended: false };
+    document.listeners.loadedmetadata({ target: media });
+    document.listeners.playing({ target: media });
+    document.listeners.ratechange({ target: media });
+    [media.playbackRate, typeof window.__musicApp.setSpeed]
+  `, context);
+  assert.deepEqual(Array.from(result), [16, 'undefined']);
+  const main = loadPage(['core.js', 'speed.js'], 'typeof window.__musicApp.setSpeed');
+  assert.equal(main, 'function', 'the main page keeps the speed setting');
 });
 
 test('the downloader script stays out of the main page', () => {
@@ -687,6 +707,9 @@ test('wholefile: an audio address becomes a whole-file plan with the signed part
   assert.deepEqual(JSON.parse(JSON.stringify(whole.parts(5, 2))), [[0, 1], [2, 3], [4, 4]]);
   assert.equal(whole.plan(MEDIA.replace('audio%2Fwebm', 'video%2Fwebm')).audio, false, 'video is left alone');
   assert.equal(whole.plan(`${MEDIA}&sabr=1`).reason, 'the page streams with SABR');
+  const sabrOnly = 'https://rr1---sn-synthetic.googlevideo.com/videoplayback?expire=1&id=o-synthetic&sabr=1&rn=1';
+  assert.deepEqual([whole.plan(sabrOnly).audio, whole.plan(sabrOnly).reason], [true, 'the page streams with SABR'],
+    'a SABR request names no format and is still reported');
   assert.equal(whole.plan(MEDIA.replace('&clen=2621440', '')).reason, 'the address gives no file length');
   assert.equal(whole.isMediaRequest('https://music.youtube.com/videoplayback?x=1'), false);
   assert.equal(whole.header(new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0])), 'ebml');

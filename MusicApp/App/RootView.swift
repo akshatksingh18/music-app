@@ -48,7 +48,9 @@ struct RootView: View {
 
     private var tabs: some View {
         @Bindable var screens = screens
-        return TabView(selection: $screens.tab) {
+        // Through `select`, so a tap on the tab in front takes it back to its main page.
+        let picked = Binding(get: { screens.tab }, set: { screens.select($0) })
+        return TabView(selection: picked) {
             SwiftUI.Tab("Home", systemImage: "house", value: AppScreens.Tab.home) {
                 NavigationStack(path: $screens.homePath) { HomeView().appPage(glow: true).withRoutes() }
             }

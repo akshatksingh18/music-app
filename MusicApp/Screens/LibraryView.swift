@@ -62,6 +62,7 @@ struct LibraryView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+        .resetsOnRetap(.library) { section = .playlists }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         // Spotify's top: the profile button (Settings), the title and its buttons, no title bar.
         .navigationTitle("Library")
@@ -81,17 +82,24 @@ struct LibraryView: View {
 
     private var chips: some View {
         HStack(spacing: 8) {
-            ForEach(Part.allCases, id: \.self) { option in
-                Button(option.rawValue) { section = option }
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background(option == section ? Color.appAccent : Color.surface, in: Capsule())
-                    .foregroundStyle(option == section ? Color.black : Color.primary)
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(option == section ? .isSelected : [])
+            // One line each, scrolling sideways when larger text does not fit them all (Spotify's).
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Part.allCases, id: \.self) { option in
+                        Button(option.rawValue) { section = option }
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
+                            .fixedSize()
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                            .background(option == section ? Color.appAccent : Color.surface, in: Capsule())
+                            .foregroundStyle(option == section ? Color.black : Color.primary)
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(option == section ? .isSelected : [])
+                    }
+                }
             }
-            Spacer(minLength: 0)
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             if section != .songs {
                 Button(grid ? "List view" : "Grid view", systemImage: grid ? "list.bullet" : "square.grid.2x2") {
                     withAnimation(.easeInOut(duration: 0.2)) { grid.toggle() }

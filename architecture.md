@@ -172,13 +172,13 @@ is in `MusicCore`, a package tested on Linux in CI.
   `offline.js`, `download.js` and `wholefile.js`: the first song opens `watch?v=`, later ones
   use the page's `play`. `wholefile.js` refetches the page's first audio address per song whole
   (streaming parameters dropped, 2 MB ranges, takes from `OfflineTake.wholeFileBase`, kept only
-  if as long as the song); meanwhile `download.js` mutes and asks for 16× (less when reset), and
-  that played copy is the fallback (SABR, no `clen`, a refused range, the Tests switch off). Its
-  own `OfflineTest` (`DownloadTakes/`; unowned files go on launch) joins the pieces; a kept song
-  goes to Downloads, a failed take is retried once, then listed as failed; a failing page costs
-  no try (it waits out `PageRecovery`). It moves only in front, online, out of offline mode, off
-  expensive paths unless allowed and with 1 GB free (else the song returns to the front),
-  retries after 45 s without progress, blanks the page when done.
+  if as long as the song); meanwhile `download.js` mutes and asks for 16× (less for a song that
+  resets it), and that played copy is the fallback (SABR, no `clen`, a refused range, the Tests
+  switch off). Its own `OfflineTest` (`DownloadTakes/`; unowned files go on launch) joins the
+  pieces; a kept song goes to Downloads, a failed take is retried once, then listed as failed; a
+  failing page costs no try (it waits out `PageRecovery`). It moves only in front, online, out
+  of offline mode, off expensive paths unless allowed and with 1 GB free (else the song returns
+  to the front), retries after 45 s without progress, blanks the page when done.
 - **Kept songs:** a whole song whose CAF plays and is about as long as the song goes to
   `Downloads` (Application Support `Downloads/`, not backed up, with artwork (refetched if
   missing) and lyrics JSON (read first offline); a re-download swaps in by `replaceItemAt`).

@@ -7,9 +7,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - YouTube Music's mobile site runs hidden, signed in with a spare Google account, behind
   Spotify-style native screens: soft black, teal accent, the song's artwork colour on the mini
   player, player and lyrics card and faintly atop each tab; a teal button opens Settings. Home,
-  Search and Library tabs and a mini player above the tab bar (progress line; swipe to skip;
-  long-press for the song's menu; with nothing playing it resumes the last song where it
-  stopped).
+  Search and Library tabs (tapping the one in front goes back to its start) and a mini player
+  above the tab bar (progress line; swipe to skip; long-press for its menu; with nothing playing
+  it resumes the last song).
 - **Ads removed** in four layers (`architecture.md`); switchable to compare.
 - **Audio only:** the page's player uses its lowest video quality, since no video shows.
 - **Speed** (player menu): 0.75–2×; Pitch follows speed (kept) gives sped-up or slowed sound.
@@ -261,5 +261,4 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - Crossfade (needs two players); sleep-timer fade and an equalizer (a web page's media volume
   is fixed, with no audio processing).
 - A lock-screen like button: iOS shows it only for some players, unreliably.
-- Playing on another device (Spotify Connect style): the web player cannot hand its session
-  over.
+- Playing on another device: the web player cannot hand its session over.

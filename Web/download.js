@@ -1,7 +1,7 @@
 // Runs only in the downloader's hidden page: plays the song muted and as fast as the player
 // lets it (offline.js copies the audio as it arrives), keeps it going, and tells Swift the speed
 // reached and when the song ended. The player may set its own speed back; after a few tries the
-// downloader settles for a slower one.
+// downloader settles for a slower one, for that song only.
 const MusicAppDownload = (() => {
   'use strict';
   const RATES = [16, 8, 4, 2, 1];
@@ -45,6 +45,8 @@ const MusicAppDownload = (() => {
     };
 
     doc.addEventListener('loadedmetadata', (event) => {
+      // Each song tries the top speed again: one that refused it slows no other.
+      target = RATES[0];
       resets = 0;
       reported = null;
       apply(event.target);
