@@ -3,7 +3,8 @@
 // file in a few large ranges and sends it to Swift as one take, so a song downloads in seconds
 // instead of playing through. The page keeps playing meanwhile and offline.js keeps copying it:
 // when the address cannot be used (SABR streaming, no length, a refused range, not a media file,
-// another song) that copy is the fallback. One try per song per page; Swift's switch
+// another song) that copy is the fallback; a SABR request also goes to the SABR test
+// (sabrtest.js, `api.sabrSeen`) with its body. One try per song per page; Swift's switch
 // (`api.wholeFile`, else the config's) turns it off.
 const MusicAppWholeFile = (() => {
   'use strict';
@@ -36,7 +37,7 @@ const MusicAppWholeFile = (() => {
     }
     // A SABR request names no format (audio and video come in one stream), so it is said first:
     // otherwise it would pass as video and the log would never say why no whole file came.
-    if (values.sabr === '1') return { audio: true, ok: false, reason: 'the page streams with SABR' };
+    if (values.sabr === '1') return { audio: true, ok: false, sabr: true, reason: 'the page streams with SABR' };
     const mime = values.mime || '';
     if (!mime.startsWith('audio/')) return { audio: false, ok: false, reason: 'not audio' };
     const length = Number(values.clen);
@@ -133,7 +134,7 @@ const MusicAppWholeFile = (() => {
     }
 
     // A media request of the page: the first audio one of each song starts the whole-file fetch.
-    const consider = (href, credentials) => {
+    const consider = (href, credentials, body) => {
       if (!nativeFetch || !enabled() || api.stopDownload || adShowing()) return;
       const videoId = currentId();
       if (!videoId || tried.has(videoId)) return;
@@ -142,6 +143,7 @@ const MusicAppWholeFile = (() => {
       tried.add(videoId);
       if (!found.ok) {
         report({ kind: 'wholeFileFailed', videoId, take: 0, reason: found.reason });
+        if (found.sabr && typeof api.sabrSeen === 'function') api.sabrSeen(videoId, href, body, credentials);
         return;
       }
       fetchWhole(videoId, found, credentials);
@@ -153,7 +155,7 @@ const MusicAppWholeFile = (() => {
           const href = typeof input === 'string' ? input : (input && (input.url || input.href)) || '';
           if (isMediaRequest(href)) {
             const asked = (init && init.credentials) || (input && typeof input === 'object' && input.credentials);
-            consider(href, asked || 'same-origin');
+            consider(href, asked || 'same-origin', init && init.body);
           }
         } catch (_) { /* never break the page */ }
         return nativeFetch.apply(this, arguments);
@@ -172,7 +174,7 @@ const MusicAppWholeFile = (() => {
       XHR.prototype.send = api.disguise(function sendWatched() {
         try {
           const href = addresses.get(this);
-          if (isMediaRequest(href)) consider(href, this.withCredentials ? 'include' : 'same-origin');
+          if (isMediaRequest(href)) consider(href, this.withCredentials ? 'include' : 'same-origin', arguments[0]);
         } catch (_) { /* never break the page */ }
         return originalSend.apply(this, arguments);
       }, originalSend);

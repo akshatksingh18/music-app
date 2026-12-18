@@ -96,6 +96,8 @@ final class OfflineTest {
             done.reachedEnd = true
             active["\(videoId)#\(take)"] = done
             finish { $0.videoId == videoId && $0.take == take }
+        case "sabrTest":
+            log?("SABR test: \(message["text"] as? String ?? "?")")
         case "wholeFileFailed":
             log?("Whole file: not used (\(message["reason"] as? String ?? "unknown")); the song plays through instead")
             if let videoId, let take = (message["take"] as? NSNumber)?.intValue { discard("\(videoId)#\(take)") }

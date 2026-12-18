@@ -213,8 +213,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   one is lost alone; Disconnect forgets the token and them.
 - **Account sync** (Settings, off at first): likes, playlists (not private-play ones) and saved
   lists go to the account 3 s apart, 200 a day, app open; playlists as private copies (no order,
-  notes, covers). The account's new likes join Liked songs; nothing here is removed, and large
-  removals wait for you.
+  notes, covers). The account's new likes join Liked songs (on open, every 5 minutes); nothing
+  here is removed; large removals wait for you.
 
 ## Siri, Shortcuts and controls
 
@@ -235,8 +235,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **VoiceOver:** every control has a spoken name and state; covers and icons are skipped; the
   mini player opens the player (previous and next as actions); the artwork offers Like;
   unplayable songs say why.
-- Notices: no connection (reloads once back), "YouTube Music did not load" (tried again by
-  itself three times, then Try again).
+- Notices: no connection (reloads once back), "YouTube Music did not load" (retried three times,
+  then Try again).
 - **Settings:** account and sign-in, playback switches, Offline, Your library, Scrobbling,
   Account sync, Home, Library, lyrics, Tests and log.
 - **Tests panel:** counters (songs, ads, background play, keep-alive, resumes, unmute fixes,

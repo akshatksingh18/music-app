@@ -32,13 +32,35 @@ const MusicAppPrune = (() => {
     return removed;
   }
 
+  // Keeps the latest player responses (with their streaming data) by song, the last `KEEP`, for
+  // the download page's SABR test (sabrtest.js): its audio formats and stream address.
+  const KEEP = 4;
+  function remember(store, value, depth = 0) {
+    if (!value || typeof value !== 'object' || depth > 3) return;
+    if (Array.isArray(value)) {
+      for (const item of value) remember(store, item, depth + 1);
+      return;
+    }
+    const videoId = value.videoDetails && value.videoDetails.videoId;
+    if (typeof videoId === 'string' && value.streamingData && typeof value.streamingData === 'object') {
+      store.delete(videoId);
+      store.set(videoId, value);
+      while (store.size > KEEP) store.delete(store.keys().next().value);
+    }
+    if (value.playerResponse && typeof value.playerResponse === 'object') remember(store, value.playerResponse, depth + 1);
+  }
+
   function install(win, api) {
+    // Only the download page keeps them; the main page has no use for them.
+    const store = win.__musicAppConfig && win.__musicAppConfig.downloader ? new Map() : null;
+    if (store) api.playerResponses = store;
     const report = (count, source) => {
       if (count > 0) api.event('adDataRemoved', { count, source });
     };
     const prune = (value, source) => {
       try {
         report(pruneAds(value), source);
+        if (store) remember(store, value);
       } catch (_) {
         // A frozen or exotic object: leave it as it is.
       }
@@ -84,7 +106,7 @@ const MusicAppPrune = (() => {
     });
   }
 
-  return { AD_KEYS, looksLikePlayerResponse, pruneAds, install };
+  return { AD_KEYS, KEEP, looksLikePlayerResponse, pruneAds, remember, install };
 })();
 
 if (typeof window !== 'undefined' && window.__musicApp) {

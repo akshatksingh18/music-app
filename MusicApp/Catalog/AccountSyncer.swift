@@ -12,8 +12,9 @@ import Observation
 @Observable
 final class AccountSyncer {
     static let enabledKey = "accountSync"
-    /// How often the account's liked songs are read while the app is open.
-    static let readEvery: TimeInterval = 30 * 60
+    /// How often the account's liked songs are read while the app is open (and on each open).
+    /// Mostly one page: older pages are read only while they hold likes not seen before.
+    static let readEvery: TimeInterval = 5 * 60
 
     var isEnabled = UserDefaults.standard.bool(forKey: AccountSyncer.enabledKey) {
         didSet {
@@ -39,6 +40,9 @@ final class AccountSyncer {
     /// The file could not be read at launch (before the first unlock): nothing syncs until it is.
     @ObservationIgnored private var mirrorUnread = false
     @ObservationIgnored private var task: Task<Void, Never>?
+    /// Reads the account's likes every `readEvery` while the app runs (a pass in the background
+    /// stops at its blocker).
+    @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored private var again = false
     /// Which pass is current, so a stopped pass that ends late leaves the new one alone.
     @ObservationIgnored private var generation = 0
@@ -124,7 +128,7 @@ final class AccountSyncer {
         kick(read: true)
     }
 
-    /// The file launch could not read, read now that the app is in front.
+    /// The app came to the front: the file launch could not read is read, and the account's likes.
     func readAgain() {
         if mirrorUnread, let saved = Self.load() {
             mirror = saved
@@ -132,7 +136,15 @@ final class AccountSyncer {
         } else if mirrorUnread, !FileManager.default.fileExists(atPath: Self.fileURL.path) {
             mirrorUnread = false
         }
-        if let lastRead, Date().timeIntervalSince(lastRead) < Self.readEvery { kick() } else { kick(read: true) }
+        kick(read: true)
+        guard ticker == nil else { return }
+        ticker = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(Self.readEvery))
+                guard let self else { return }
+                if self.isEnabled { self.kick(read: true) }
+            }
+        }
     }
 
     private func stop() {

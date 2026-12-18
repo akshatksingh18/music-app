@@ -7,7 +7,7 @@ check gets a fix build before anything new.
 
 - Download a song from its menu, then an album, a playlist and Liked songs: rows show
   waiting, downloading, downloaded; Library → Downloads shows ⚡ (whole file) or the speed.
-  Report seconds per song and the log's "Whole file" lines (fetched, or why not).
+  Report seconds per song and the log's "Whole file" and "SABR test" lines.
 - While downloading, the song playing on the main page keeps playing without stutter or
   pauses ("used on another device" counts as a failure), and its lock screen stays.
 - Cancel all and a list's cancel stop the queue; going to the background pauses it with
@@ -85,10 +85,10 @@ check gets a fix build before anything new.
   music video with a marked intro starts after it, and the log says SponsorBlock
   skipped it; Settings → Scrobbling connects a ListenBrainz token and a finished song shows on
   the profile; Settings → Account sync on: a like, a new phone playlist and a saved album show
-  in YouTube Music on the laptop within a minute, a laptop like reaches Liked songs after Sync
-  now, and the first catch-up's waiting count falls.
-- **Lyrics:** each line lights up as it is sung, sung lines fade, tap jumps, expand goes full screen, the timer
-  nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
+  in YouTube Music on the laptop within a minute, a laptop like reaches Liked songs within 5
+  minutes (or Sync now), and the first catch-up's waiting count falls.
+- **Lyrics:** each line lights as sung, sung lines fade, tap jumps, expand goes full screen, the
+  timer nudge is kept next time; with LRCLIB off in Settings, plain lyrics show.
 - **Home and Search:** Jump back in and, signed out, the sign-in card; Made for you and the
   time-of-day mix fill in after a few days; suggestions while typing; a liked song's name shows
   "In your library"; airplane mode shows the offline notice and the page recovers after it.

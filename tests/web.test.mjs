@@ -798,3 +798,152 @@ test('wholefile: the script stays out of the main page', () => {
   const name = loadPage(['core.js', 'wholefile.js'], 'typeof window.fetch');
   assert.equal(name, 'undefined');
 });
+
+// The SABR speed test: googlevideo's stream client (sabrlib.js) against a fake stream that sends
+// an init segment and two media segments (1 KB, then 2 KB each) over two requests.
+const SABR_NEEDS = { TextDecoder, TextEncoder, ReadableStream, ByteLengthQueuingStrategy, URL, URLSearchParams, performance, AbortController, atob, btoa };
+const SABR_URL = 'https://rr1---sn-synthetic.googlevideo.com/videoplayback?expire=1&id=o-synthetic&sabr=1';
+const sabrPlayer = () => ({
+  playabilityStatus: { status: 'OK' },
+  videoDetails: { videoId: 'synthetic01' },
+  streamingData: {
+    serverAbrStreamingUrl: `${SABR_URL}&test=1`,
+    adaptiveFormats: [
+      { itag: 140, mimeType: 'audio/mp4; codecs="mp4a.40.2"', bitrate: 140000, lastModified: '1700000000000000', contentLength: '9000', approxDurationMs: '4000', audioQuality: 'AUDIO_QUALITY_MEDIUM', audioChannels: 2 },
+      { itag: 251, mimeType: 'audio/webm; codecs="opus"', bitrate: 130000, lastModified: '1700000000000000', contentLength: '5120', approxDurationMs: '4000', audioQuality: 'AUDIO_QUALITY_MEDIUM', audioChannels: 2 },
+      { itag: 248, mimeType: 'video/webm; codecs="vp9"', bitrate: 900000, lastModified: '1700000000000000', qualityLabel: '1080p', width: 1920, height: 1080 },
+    ],
+  },
+  playerConfig: { mediaCommonConfig: { mediaUstreamerRequestConfig: { videoPlaybackUstreamerConfig: 'CgIICQ' } } },
+});
+
+// The page's own first SABR request body: its client and proof-of-origin token.
+const SABR_BODY = `window.MusicAppSabrLib.VideoPlaybackAbrRequest.encode({
+  initializationFormatIds: [], bufferedRanges: [], partialSegments: [], selectedAudioFormatIds: [],
+  selectedVideoFormatIds: [], selectedCaptionFormatIds: [], ssapPlaybackInfos: [], field1000: [],
+  videoPlaybackUstreamerConfig: new Uint8Array([9, 9]),
+  streamerContext: { clientInfo: { clientName: 67, clientVersion: '1.20261201' }, poToken: new Uint8Array([1, 2, 3]), sabrContexts: [], unsentSabrContexts: [] },
+}).finish()`;
+
+function loadSabrPage({ player = sabrPlayer(), wholeFile } = {}) {
+  const context = vm.createContext({ ...SABR_NEEDS, __setTimeout: setTimeout, __clearTimeout: clearTimeout });
+  context.window = context;
+  vm.runInContext(`${FAKE_PAGE}
+    window.__musicAppConfig = { downloader: true };
+    // The stream client needs working timers.
+    window.setTimeout = window.__setTimeout;
+    window.clearTimeout = window.__clearTimeout;
+    window.__fetches = [];
+    // The test stream's requests carry test=1 and get UMP replies; the page's own gets nothing.
+    window.fetch = function fetch(input, init) {
+      const url = String(input);
+      window.__fetches.push({ url, credentials: init && init.credentials, headers: init && init.headers, body: init && init.body });
+      const L = window.MusicAppSabrLib;
+      const buffer = new L.CompositeBuffer();
+      const writer = new L.UmpWriter(buffer);
+      const formatId = { itag: 251, lastModified: '1700000000000000' };
+      const segment = (headerId, size, fields) => {
+        writer.write(L.UMPPartId.MEDIA_HEADER, L.MediaHeader.encode(Object.assign(
+          { headerId, videoId: 'synthetic01', itag: 251, lmt: '1700000000000000', formatId, contentLength: String(size) }, fields)).finish());
+        writer.write(L.UMPPartId.MEDIA, new Uint8Array([headerId, ...new Array(size).fill(7)]));
+        writer.write(L.UMPPartId.MEDIA_END, new Uint8Array([headerId]));
+      };
+      const rn = Number((/[?&]rn=(\\d+)/.exec(url) || [])[1]);
+      if (/[?&]test=1/.test(url) && rn === 0) {
+        writer.write(L.UMPPartId.FORMAT_INITIALIZATION_METADATA, L.FormatInitializationMetadata.encode({
+          videoId: 'synthetic01', formatId, endTimeMs: '4000', endSegmentNum: '2', mimeType: 'audio/webm; codecs="opus"' }).finish());
+        segment(0, 1024, { isInitializationSegment: true });
+        segment(1, 2048, { segmentNum: 1, startMs: '0', durationMs: '2000' });
+      } else if (/[?&]test=1/.test(url) && rn === 1) {
+        segment(2, 2048, { segmentNum: 2, startMs: '2000', durationMs: '2000' });
+      }
+      let size = 0;
+      for (const chunk of buffer.chunks) size += chunk.length;
+      const bytes = new Uint8Array(size);
+      let at = 0;
+      for (const chunk of buffer.chunks) { bytes.set(chunk, at); at += chunk.length; }
+      const body = new ReadableStream({ start(controller) { if (size) controller.enqueue(bytes); controller.close(); } });
+      return Promise.resolve({ ok: true, status: 200, headers: { get: () => 'application/vnd.yt-ump' }, body, arrayBuffer: () => Promise.resolve(bytes.buffer) });
+    };
+  `, context, { filename: 'fake-page.js' });
+  for (const file of ['core.js', 'adprune.js', 'sabrlib.js', 'sabrtest.js', 'wholefile.js']) vm.runInContext(read(file), context, { filename: file });
+  if (wholeFile !== undefined) vm.runInContext(`window.__musicApp.wholeFile = ${wholeFile};`, context);
+  if (player) vm.runInContext(`JSON.parse(${JSON.stringify(JSON.stringify(player))})`, context);
+  return context;
+}
+
+async function sabrReports(context, until = 'whole song|not the whole|not run|failed') {
+  const pattern = new RegExp(until);
+  for (let i = 0; i < 2000; i += 1) {
+    await new Promise((resolve) => setImmediate(resolve));
+    if (vm.runInContext('window.__events.some((e) => e.kind === "sabrTest")', context) &&
+        pattern.test(vm.runInContext('JSON.stringify(window.__events.filter((e) => e.kind === "sabrTest"))', context))) break;
+  }
+  return JSON.parse(vm.runInContext('JSON.stringify(window.__events.filter((e) => e.kind === "sabrTest").map((e) => e.text))', context));
+}
+
+test('adprune keeps the download page\'s last player responses by song, through JSON.parse', () => {
+  const context = vm.createContext({});
+  context.window = context;
+  vm.runInContext(`${FAKE_PAGE} window.__musicAppConfig = { downloader: true };`, context);
+  for (const file of ['core.js', 'adprune.js']) vm.runInContext(read(file), context, { filename: file });
+  const response = (id) => JSON.stringify({ playerResponse: { videoDetails: { videoId: id }, streamingData: { adaptiveFormats: [] } } });
+  const ids = vm.runInContext(`
+    for (const id of ['a', 'b', 'c', 'd', 'e', 'b']) JSON.parse(${JSON.stringify(response('ID'))}.replace('ID', id));
+    JSON.parse('{"videoDetails":{"videoId":"f"}}');
+    [...window.__musicApp.playerResponses.keys()]
+  `, context);
+  assert.deepEqual(Array.from(ids), ['c', 'd', 'e', 'b'], 'the last four with streaming data, latest last');
+  const main = loadPage(['core.js', 'adprune.js'], 'window.__musicApp.playerResponses');
+  assert.equal(main, undefined, 'the main page keeps none');
+});
+
+test('sabrtest: picks plain Opus first and says whether the whole song came', () => {
+  const { result: sabr } = load(['sabrtest.js'], 'MusicAppSabrTest');
+  const formats = [
+    { itag: 140, mimeType: 'audio/mp4', bitrate: 140000 },
+    { itag: 251, mimeType: 'audio/webm; codecs="opus"', bitrate: 130000 },
+    { itag: 774, mimeType: 'audio/webm; codecs="opus"', bitrate: 160000, isDrc: true },
+  ];
+  assert.equal(sabr.pick(formats).itag, 251);
+  assert.equal(sabr.pick([formats[2]]).itag, 774, 'a compressed copy when nothing else is there');
+  assert.equal(sabr.summary({ bytes: 5120, length: 5120, seconds: 3.24, requests: 4, error: '' }),
+    'whole song, 5 KB of 5 KB (100%) in 3.2 s with 4 requests');
+  assert.equal(sabr.summary({ bytes: 1024, length: 4096, seconds: 120, requests: 9, error: 'over 2 minutes' }),
+    'not the whole song, 1 KB of 4 KB (25%) in 120.0 s with 9 requests; stopped: over 2 minutes');
+});
+
+test('sabrtest: the page\'s SABR request starts the stream with its token and fetches the whole song', async () => {
+  const context = loadSabrPage();
+  vm.runInContext(`window.fetch('${SABR_URL}&rn=1', { method: 'POST', credentials: 'include', body: ${SABR_BODY} })`, context);
+  const texts = await sabrReports(context);
+  assert.deepEqual(texts, ['started (itag 251, with token)', texts[1]]);
+  assert.match(texts[1], /^whole song, 5 KB of 5 KB \(100%\) in [\d.]+ s with 2 requests$/);
+  const sent = vm.runInContext(`window.__fetches.filter((f) => /test=1/.test(f.url)).map((f) => {
+    const request = window.MusicAppSabrLib.VideoPlaybackAbrRequest.decode(f.body);
+    return [f.credentials + (f.headers ? ' with headers' : ''), Array.from(request.streamerContext.poToken), request.streamerContext.clientInfo.clientName,
+      request.selectedAudioFormatIds[0].itag, request.clientAbrState.playerTimeMs];
+  })`, context);
+  assert.deepEqual(JSON.parse(JSON.stringify(sent)), [['include', [1, 2, 3], 67, 251, '0'], ['include', [1, 2, 3], 67, 251, '2000']],
+    'the page\'s own token and credentials; the second asks from where the first ended');
+  const whole = JSON.parse(vm.runInContext('JSON.stringify(window.__events.filter((e) => e.kind === "wholeFileFailed"))', context));
+  assert.deepEqual(whole.map((m) => m.reason), ['the page streams with SABR'], 'the whole-file fetch still reports why not');
+});
+
+test('sabrtest: without the player response or with the switch off it does not run', async () => {
+  const bare = loadSabrPage({ player: null });
+  vm.runInContext(`window.fetch('${SABR_URL}&rn=1', { method: 'POST', body: ${SABR_BODY} })`, bare);
+  assert.deepEqual(await sabrReports(bare), ['not run (no audio formats in the page\'s player response)']);
+  const empty = loadSabrPage();
+  vm.runInContext(`window.fetch('${SABR_URL}&rn=1', { method: 'POST' })`, empty);
+  assert.deepEqual(await sabrReports(empty), ['not run (the SABR request had no body to read)']);
+  const off = loadSabrPage({ wholeFile: false });
+  vm.runInContext(`window.fetch('${SABR_URL}&rn=1', { method: 'POST', body: ${SABR_BODY} })`, off);
+  for (let i = 0; i < 20; i += 1) await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(vm.runInContext('window.__events.length', off), 0);
+});
+
+test('sabrtest: the scripts stay out of the main page', () => {
+  const kinds = loadPage(['core.js', 'sabrlib.js', 'sabrtest.js'], '[typeof window.__musicApp.sabrSeen, typeof MusicAppSabrTest]');
+  assert.deepEqual(Array.from(kinds), ['undefined', 'object']);
+});

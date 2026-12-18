@@ -23,6 +23,7 @@ Music App (SwiftUI)
     speed.js        speed and pitch, set again per song
     offline.js      copies the audio pieces (Downloads)
     wholefile.js    download page only: fetches the page's audio address whole
+    sabrtest.js     download page only: SABR speed test
   Hidden second WKWebView (same sign-in): downloads; download.js plays each song muted, fast
   Lock screen: MPNowPlayingInfoCenter + MPRemoteCommandCenter
   AVAudioSession .playback + UIBackgroundModes audio
@@ -123,7 +124,7 @@ is in `MusicCore`, a package tested on Linux in CI.
   element if the song is not there (logged), and reports a landed seek at once. Until then the
   bar shows the seek's place (`SeekHold`, up to 6 s); it redraws each frame while playing.
 - **Lyrics lines:** the current line lights whole (`SyncedLyrics.lineIndex(at:)`, ten checks a
-  second); word-by-word filling drifted, so `progress(ofLine:at:)` stays in MusicCore unused.
+  second; word-by-word filling drifted).
 
 ## Library and data safety
 
@@ -150,9 +151,8 @@ is in `MusicCore`, a package tested on Linux in CI.
   going to the background.
 - **Spotify import** reads the export files on the phone (`SpotifyExport`), then searches
   YouTube Music per song through the page (no Spotify request), 0.25 s apart, in a
-  `MusicService` task that outlives the import screen. History files become
-  `LocalLibrary.spotifyMonths` (`SpotifyHistory`, off the main thread), added in
-  `listeningMonths`.
+  `MusicService` task. History files become `LocalLibrary.spotifyMonths` (`SpotifyHistory`, off
+  the main thread), added in `listeningMonths`.
 
 ## Downloads
 
@@ -169,25 +169,27 @@ is in `MusicCore`, a package tested on Linux in CI.
 - **The queue:** Download queues songs not on the phone (`MusicService+Downloads`). `Downloader`
   runs the saved `DownloadQueue` (current song first) on a hidden second `WKWebView` (same
   sign-in; 320×240 behind the main page so WebKit runs it) with the main scripts plus
-  `offline.js`, `download.js` and `wholefile.js`: the first song opens `watch?v=`, later ones
-  use the page's `play`. `wholefile.js` refetches the page's first audio address per song whole
-  (streaming parameters dropped, 2 MB ranges, takes from `OfflineTake.wholeFileBase`, kept only
-  if as long as the song); meanwhile `download.js` mutes and asks for 16× (less for a song that
-  resets it), and that played copy is the fallback (SABR, no `clen`, a refused range, the Tests
-  switch off). Its own `OfflineTest` (`DownloadTakes/`; unowned files go on launch) joins the
-  pieces; a kept song goes to Downloads, a failed take is retried once, then listed as failed; a
-  failing page costs no try (it waits out `PageRecovery`). It moves only in front, online, out
-  of offline mode, off expensive paths unless allowed and with 1 GB free (else the song returns
-  to the front), retries after 45 s without progress, blanks the page when done.
+  `offline.js`, `download.js`, `wholefile.js` and `sabrtest.js`: the first song opens
+  `watch?v=`, later ones use the page's `play`. `wholefile.js` refetches the page's first audio
+  address per song whole (streaming parameters dropped, 2 MB ranges, takes from
+  `OfflineTake.wholeFileBase`, kept only if as long as the song); meanwhile `download.js` mutes
+  and asks for 16× (less for a song that resets it), and that played copy is the fallback (SABR,
+  no `clen`, a refused range, the Tests switch off). On SABR, `sabrtest.js` times a whole-song
+  fetch with googlevideo's `SabrStream`, keeping nothing. Its own `OfflineTest`
+  (`DownloadTakes/`; unowned files go on launch) joins the pieces; a kept song goes to
+  Downloads, a failed take is retried once, then listed as failed; a failing page costs no try
+  (it waits out `PageRecovery`). It moves only in front, online, out of offline mode, off
+  expensive paths unless allowed and with 1 GB free (else the song returns to the front),
+  retries after 45 s without progress, blanks the page when done.
 - **Kept songs:** a whole song whose CAF plays and is about as long as the song goes to
   `Downloads` (Application Support `Downloads/`, not backed up, with artwork (refetched if
-  missing) and lyrics JSON (read first offline); a re-download swaps in by `replaceItemAt`).
-  `OfflineLibrary` keeps the list, read entry by entry; downloads asked for stay until removed,
-  and only songs kept from playing count toward the limit (unliked, least recently played first,
-  never the song playing). On launch an entry without its file drops and a file no entry owns
-  goes (`strayFiles`), but never when the list was not read or over three songs' audio would go.
-  A downloaded list records its songs (`DownloadedLists`); each library save downloads new ones.
-  Smart downloads keep On repeat so (`Mixes.onRepeatListId`).
+  missing) and lyrics JSON (read first offline)). `OfflineLibrary` keeps the list, read entry by
+  entry; downloads asked for stay until removed, and only songs kept from playing count toward
+  the limit (unliked, least recently played first, never the song playing). On launch an entry
+  without its file drops and a file no entry owns goes (`strayFiles`), but never when the list
+  was not read or over three songs' audio would go. A downloaded list records its songs
+  (`DownloadedLists`); each library save downloads new ones. Smart downloads keep On repeat so
+  (`Mixes.onRepeatListId`).
 
 ## Approved outside requests
 
@@ -202,7 +204,8 @@ phone except YouTube Music's page and the artwork it names.
   resent singly (`ScrobbleQueue.refused`), as one bad listen fails it.
 - **Account sync** (Settings, off at first): `AccountSyncer` sends likes, playlists (not
   private-play ones) and saved lists with the website's own write requests, and reads the
-  account's liked songs (`VLLM`) every 30 minutes into Liked songs, removing nothing here.
+  account's liked songs (`VLLM`) on each open and every 5 minutes into Liked songs, removing
+  nothing here.
   `AccountSync` diffs the library against `AccountMirror` (`account-sync.json`), orders the
   changes (playlists, saved lists, unlikes, newest likes), paces them (3 s apart, 200 a day, in
   front, online, signed in) and reads the answers. Big removals wait for Akshat; failures back
@@ -237,7 +240,7 @@ phone except YouTube Music's page and the artwork it names.
 - **Look** (`mockups/spotify-look.html`): soft black (`Color.appPage`), teal accent
   (`Color.appAccent`). `SongColors` (`AppLook.swift`) shades the song's artwork (`ArtworkTint`)
   for the mini player, the player's fade (`PlayerBackdrop`), its lyrics card and a glow atop
-  tabs; list pages fade from their own; tabs open with `TabHeader`; Home's tiles: `HomeTiles`.
+  tabs; list pages fade from their own.
 - **Home moods:** `CatalogParser.homeChips` keeps Home's chips that browse it with `params`;
   a picked one browses Home with them. **Player:** fills the sheet (`containerRelativeFrame`)
   in a scroll view, cards below (lazy; the artist's page once per artist). **Library grid:**
@@ -251,9 +254,9 @@ phone except YouTube Music's page and the artwork it names.
   reinstall (above). Whole-file downloads refetch only the page's own signed address.
 - **Brave's method, extended.** Brave on iOS (WKWebView) blocks ads with content rules and
   scripts; its `MediaBackgroundingScript.js` makes the page look visible and resumes pauses.
-  Serving one site, this app goes further: it hides every visibility signal, swallows the
-  events, undoes unasked-for mutes, and knows the real background state from Swift. Wrapped
-  functions keep their native `toString`, so the page cannot spot a wrapper.
+  Serving one site, this app also hides every visibility signal, swallows the events, undoes
+  unasked-for mutes and knows the real background state from Swift. Wrapped functions keep their
+  native `toString`, so the page cannot spot a wrapper.
 - **Ads in four layers**, each a fallback for the one before: block ad requests, prune
   `adPlacements`, `playerAds` and `adSlots` from player responses (`JSON.parse`,
   `Response.json`, XHR JSON, `ytInitialPlayerResponse`), detect an ad that still plays

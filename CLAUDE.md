@@ -35,7 +35,9 @@ same. What is built: `features.md`.
   or synthetic fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
 - `Web/` — the scripts injected into the YouTube Music page (including `api.js`: catalogue
   requests with the page's session, starting songs, the app's up-next; `offline.js`,
-  `download.js` and `wholefile.js` for Downloads) and the request blocklist; bundled as a folder.
+  `download.js` and `wholefile.js` for Downloads; `sabrtest.js`, a SABR speed test, with
+  `sabrlib.js`, googlevideo's stream client bundled, MIT) and the request blocklist; bundled as
+  a folder.
 - `Support/` — `Info.plist` (background audio, which Xcode cannot generate) and
   `ControlsInfo.plist` (the controls extension point).
 - `mockups/phase1.html` — phase 1 screen mockups with synthetic data and switchable choices; open
@@ -50,6 +52,8 @@ same. What is built: `features.md`.
   Music in WebKit with the page scripts, signed out; fails on an ad, no playback or a missed
   seek. CI only.
 - `scripts/write-script-manifest.py` — writes the page-script hashes CI publishes for updates.
+- `scripts/sabrlib-entry.mjs` — what `Web/sabrlib.js` bundles from googlevideo 5.2.0, and how to
+  rebuild it (outside the repository).
 - `scripts/check-opus.swift` — on the macOS runner, proves Apple's decoder plays the repackaged
   Opus fixture; `scripts/make-opus-fixture.py` writes that synthetic fixture.
 - `tests/web.test.mjs` — Node tests for the page scripts; runs in CI on Linux.
@@ -73,10 +77,11 @@ same. What is built: `features.md`.
   SponsorBlock (approved; a 4-character hash prefix of the video ID only) and ListenBrainz
   scrobbling (approved; finished songs, with Akshat's token, once he connects it), page-script
   updates (approved; the public `web-scripts` branch of this repository, no cookies),
-  whole-file downloads (approved; the download page refetches its own signed audio address) and
+  whole-file downloads (approved; the download page refetches its own signed audio address),
   account sync (approved, when turned on in Settings; likes, playlists and saved lists written to
   the spare account through the page with the website's own like, playlist create, edit and
-  delete requests, paced).
+  delete requests, paced) and the SABR speed test (approved; the download page asks the page's
+  own SABR stream for the whole song with its own token, through googlevideo, keeping nothing).
   Similar requests are each a decision.
 - Page-script changes keep `tests/web.test.mjs` passing and add tests for new logic. Every
   wrapper of a page function is tested by calling through it in the fake page there; a named
