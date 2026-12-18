@@ -1,0 +1,22 @@
+{
+ "api": 2,
+ "build": 182,
+ "commit": "cf95db51877512df752389e82c0c1568447d5f92",
+ "files": {
+  "adprune.js": "ec82caa29bf39fbed98ea8ac9e6be50c1780f1907e9a2f6a384856b7e5427325",
+  "adskip.js": "4e9a47edb772a74990f72ce5f9a60da4f861a5a490e495737c6549a541828e50",
+  "api.js": "58c33e20aa6e2ecdc5dd3bd86b2a833edf92f89f5f4f3495abd7bb6277e0387f",
+  "background.js": "ce91d8bd8769ab1d7af353ce775ad48b9e9f7b2e6eed2cc41fe4995acfb8612c",
+  "blocklist.json": "af112c18c50268ad71b714c10f438ac7e8d3da0f0105a7d50e20c5c7c67771fd",
+  "bridge.js": "3eaf7d8e7e666cf6a48c805cac0abffc77e79c89418c2923f6d23c2cf391e8bc",
+  "core.js": "c3b32b43f594aaf6b6f02580db6b2eb5bcdea8f108ee5124f76c5c01393e8d75",
+  "datasaver.js": "83e84cc922edc251ff9ae4afb69ac75b0ea18465b80071b50767943d8622e6b1",
+  "download.js": "47d81870986af0d657882bb3c98e774a7863a5d57d3c7c1623c9a4826185a5be",
+  "offline.js": "79cccbf2f06f9653aac98c5ba383ae2531f35b7ff0039617e708130fe5fa3b37",
+  "sabrlib.js": "3785ed8c9dbb3ba6e8e62a351aec1542f256b5d241a956e57c4de8eff3444ea9",
+  "sabrtest.js": "6224dedb4d34355c1f40ea3b47e63faf6c3964ba99152d727e0fda92fad9ee6e",
+  "skips.js": "26ce03bc68c46f56645a1187453aa4fec161985caaf29098b9c13380cf526be6",
+  "speed.js": "204394843f31bebf6111ef7aeb7e7fcedf9bee6b700796550856f10526332a7a",
+  "wholefile.js": "f47dcf7cde8587a9e296e126936aeb57931f31eb6565220bfd21d14cc2c599e0"
+ }
+}
