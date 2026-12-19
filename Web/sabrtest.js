@@ -5,7 +5,9 @@
 // googlevideo's SabrStream (sabrlib.js), which tells YouTube it has played up to what it already
 // has, so the next part comes at once. It reports how long that took and how much came; nothing
 // is saved, and the play-through copy carries on. One try per song per page. YouTube holds back
-// all but the first minute until it has verified the page; the test then stops and says so.
+// all but the first minute until it has verified the page; the test then stops and says so. The
+// stream does not need the page to stay on the song: only a stopped download ends it, and a page
+// that went elsewhere meanwhile is named in the result.
 const MusicAppSabrTest = (() => {
   'use strict';
   // The test gives up after this long.
@@ -79,18 +81,19 @@ const MusicAppSabrTest = (() => {
   }
 
   // The line for the Tests log.
-  function summary({ bytes, length, seconds, requests, error }) {
+  function summary({ bytes, length, seconds, requests, error, moved }) {
     const kb = (value) => `${Math.round(value / 1024)} KB`;
     const share = length > 0 ? bytes / length : 0;
     const whole = length > 0 && share >= WHOLE && !error;
     const amount = length > 0 ? `${kb(bytes)} of ${kb(length)} (${Math.round(share * 100)}%)` : kb(bytes);
     const verdict = whole ? 'whole song' : 'not the whole song';
     const why = error ? `; stopped: ${error}` : '';
-    return `${verdict}, ${amount} in ${seconds.toFixed(1)} s with ${requests} requests${why}`;
+    const left = moved ? `; the page went to ${moved.to || 'no song'} after ${moved.seconds.toFixed(1)} s` : '';
+    return `${verdict}, ${amount} in ${seconds.toFixed(1)} s with ${requests} requests${why}${left}`;
   }
 
   // Fetches the song through the stream, counting bytes; resolves with the summary's numbers.
-  async function run(lib, found, { videoId, fetchFn, now, setTimer, clearTimer, stopped }) {
+  async function run(lib, found, { videoId, fetchFn, now, setTimer, clearTimer, stopped, pageSong }) {
     const started = now();
     let requests = 0;
     const stream = new lib.SabrStream({
@@ -113,6 +116,7 @@ const MusicAppSabrTest = (() => {
       : 'nothing more came'), QUIET_MS);
     let quiet = wait();
     let bytes = 0;
+    let moved = null;
     try {
       const { audioStream } = stream.start({
         enabledTrackTypes: lib.EnabledTrackTypes.AUDIO_ONLY, audioFormat: found.audio, maxRetries: 3,
@@ -124,8 +128,10 @@ const MusicAppSabrTest = (() => {
         bytes += value.length;
         clearTimer(quiet);
         quiet = wait();
+        const song = pageSong();
+        if (!moved && song !== videoId) moved = { to: song, seconds: (now() - started) / 1000 };
         if (stopped()) {
-          error = error || 'the page moved on';
+          error = error || 'the download was stopped';
           await stream.abort();
           break;
         }
@@ -136,7 +142,7 @@ const MusicAppSabrTest = (() => {
     clearTimer(timer);
     clearTimer(quiet);
     const length = Number(found.audio.contentLength) || 0;
-    return { bytes, length, seconds: (now() - started) / 1000, requests, error };
+    return { bytes, length, seconds: (now() - started) / 1000, requests, error, moved };
   }
 
   function install(win, api, lib) {
@@ -175,7 +181,8 @@ const MusicAppSabrTest = (() => {
         now: () => Date.now(),
         setTimer: (fn, ms) => win.setTimeout(fn, ms),
         clearTimer: (id) => win.clearTimeout(id),
-        stopped: () => Boolean(api.stopDownload) || currentId() !== videoId,
+        stopped: () => Boolean(api.stopDownload),
+        pageSong: currentId,
       }).then((result) => report(summary(result)), (failure) => report(`failed (${failure && failure.message})`));
     };
   }

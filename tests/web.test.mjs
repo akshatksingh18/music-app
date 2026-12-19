@@ -1025,13 +1025,25 @@ test('sabrtest: stops when nothing more comes, and says when YouTube holds the r
       abort() { end({ done: true }); }
     }
     return sabr.run({ SabrStream, EnabledTrackTypes: {} }, { audio: { contentLength: '4096' }, formats: [] }, {
-      videoId: 'synthetic01', fetchFn: null, now: () => 0, stopped: () => false,
+      videoId: 'synthetic01', fetchFn: null, now: () => 0, stopped: () => false, pageSong: () => 'synthetic01',
       setTimer: (fn, ms) => timers.push({ fn, ms }) - 1, clearTimer: (id) => { timers[id] = null; },
     });
   };
   assert.match((await run(2)).error, /^YouTube holds the rest back .*\(status 2\)$/);
   const quiet = await run(0);
   assert.deepEqual([quiet.error, quiet.bytes], ['nothing more came', 1024]);
+});
+
+test('sabrtest: a page that leaves the song does not end the test; a stopped download does', async () => {
+  const run = async (change) => {
+    const context = loadSabrPage();
+    vm.runInContext(`window.fetch('${SABR_URL}&rn=1', { method: 'POST', body: ${SABR_BODY} }); ${change}`, context);
+    return (await sabrReports(context))[1];
+  };
+  assert.match(await run("window.location.href = 'https://music.youtube.com/';"),
+    /^whole song, 5 KB of 5 KB \(100%\) in [\d.]+ s with 2 requests; the page went to no song after [\d.]+ s$/);
+  assert.match(await run("window.location.href = 'https://music.youtube.com/watch?v=synthetic02';"), /^whole song.*; the page went to synthetic02 after/);
+  assert.match(await run('window.__musicApp.stopDownload = true;'), /^not the whole song.*; stopped: the download was stopped$/);
 });
 
 test('sabrtest: without the player response or with the switch off it does not run', async () => {
