@@ -71,6 +71,9 @@ songs, cover photos and the Next line await the checks in `todo.md`.
   that already works for WHOOP wins over Impactor's manual re-sign; Impactor stays only for
   FlowState, which needs it for HealthKit. Default automatic bundle ID; record the final signed
   ID only in local, untracked notes. Fallback: Impactor (`../flowstate/setup.md`).
+- Sideloadly error "Fake2 Anisette is disabled after a crash": its Apple sign-in helper crashed
+  once and stays off, so every install fails. Gear button → *Recover* → Yes, keep Anisette on
+  *Auto*, then Start again; no Patreon or Remote Anisette is needed.
 - Free signing allows three apps at once: FlowState, WHOOP and Music App fill all three. The
   limit counts every free-signed app on the phone, whichever Apple ID signed it, so a second
   Apple ID adds App ID registrations (ten a week each) but no slots; an extension appears to take
