@@ -134,7 +134,7 @@ const MusicAppSabr = (() => {
         bytes += value.length;
         held.push(value);
         heldSize += value.length;
-        if (stopped()) error = error || 'the page moved on';
+        if (stopped()) error = error || 'the download was stopped';
         else if (heldSize >= MESSAGE && !flush()) error = error || 'the answer is not a media file';
         if (error) {
           await abort();
@@ -157,7 +157,7 @@ const MusicAppSabr = (() => {
     if (!nativeFetch || !lib) return;
     // The page opened its SABR stream for `videoId` with this request; `body` may be a promise (a
     // Request's body is read that way). `begin` hears the type and length before the first
-    // `send`. Resolves with `run`'s numbers and the format's length in seconds.
+    // `send`. Resolves with `run`'s numbers, and in seconds the file's length and the song's own.
     api.sabrFetch = async ({ videoId, href, body, credentials, stopped, begin, send }) => {
       const bytes = await Promise.resolve(body).catch(() => null);
       const player = api.playerResponses && api.playerResponses.get(videoId);
@@ -177,7 +177,10 @@ const MusicAppSabr = (() => {
         setTimer: (fn, ms) => win.setTimeout(fn, ms),
         clearTimer: (id) => win.clearTimeout(id),
       });
-      return Object.assign(result, { duration: (Number(found.audio.approxDurationMs) || 0) / 1000 });
+      return Object.assign(result, {
+        duration: (Number(found.audio.approxDurationMs) || 0) / 1000,
+        songLength: Number(player.videoDetails && player.videoDetails.lengthSeconds) || 0,
+      });
     };
   }
 

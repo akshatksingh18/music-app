@@ -7,8 +7,8 @@ check gets a fix build before anything new.
 
 - Download a song from its menu, then an album, a playlist and Liked songs: rows show
   waiting, downloading, downloaded; Library → Downloads shows ⚡ (whole file) or the speed.
-  Songs take seconds; report "Whole file: not used" log lines. Cancel a song part way and download it
-  again: it comes whole.
+  An album takes about 1 s a song, each with the right name and audio; report "not used" and
+  "back in the queue" log lines. A song cancelled part way downloads whole again.
 - While downloading, the song playing on the main page keeps playing without stutter or
   pauses ("used on another device" counts as a failure), and its lock screen stays.
 - Cancel all and a list's cancel stop the queue; going to the background pauses it with

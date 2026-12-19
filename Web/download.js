@@ -127,8 +127,9 @@ const MusicAppDownload = (() => {
         if (media.paused && !media.ended && !api.stopDownload) media.play().catch(() => {});
       }, 500);
     }, true);
+    // ('ended', not true: a whole song still being fetched carries on.)
     doc.addEventListener('ended', () => {
-      api.stopDownload = true;
+      api.stopDownload = 'ended';
       api.event('downloadEnded');
     }, true);
   }

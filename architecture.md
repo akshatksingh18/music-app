@@ -167,19 +167,20 @@ is in `MusicCore`, a package tested on Linux in CI.
   `data`); AVFoundation says whether it plays. Before each build CI's macOS job proves Apple's
   decoder plays a synthetic fixture (`scripts/check-opus.swift`).
 - **The queue:** Download queues songs not on the phone (`MusicService+Downloads`). `Downloader`
-  runs the saved `DownloadQueue` (current song first) on a hidden second `WKWebView` (same
-  sign-in; 320×568 behind the main page so WebKit runs it; smaller, its address loses the song,
-  so `core.js`'s `songId` also asks the player) with the main scripts plus `offline.js`,
-  `download.js`, `wholefile.js` and `sabrtest.js`: the first song opens `watch?v=`, later ones
-  use the page's `play`. On each song's first audio request `wholefile.js` fetches it whole in
-  1–2 s: from the page's SABR stream (`sabrtest.js`, googlevideo's `SabrStream` with the page's
-  token), else its plain address in 2 MB ranges; every byte must come and the length match.
-  Meanwhile `download.js` mutes and asks for 16× (less for a song that resets it): that copy,
-  done once buffered to the end, is the fallback (a refusal, an unverified page's one minute,
-  the switch off). `OfflineTest` joins the pieces, judging each song's fullest take; a kept song
-  goes to Downloads, a failed one is retried once; page failures cost none (`PageRecovery`). It
-  moves only in front, online, off expensive paths unless allowed, with 1 GB free; retries after
-  45 s without progress or if the player drops the song. A stop drops takes and page.
+  runs the saved `DownloadQueue` (songs downloading first) on a hidden second `WKWebView` (same
+  sign-in; 320×568 behind the main page so WebKit runs it; smaller, its address loses the song)
+  with the main scripts plus `offline.js`, `download.js`, `wholefile.js` and `sabrtest.js`: the
+  first song opens `watch?v=`, later ones use the page's `play`. On each song's first own audio
+  request `wholefile.js` fetches it whole in 1–2 s: from the page's SABR stream (`sabrtest.js`,
+  googlevideo's `SabrStream` with the page's token), else its plain address in 2 MB ranges;
+  every byte must come and the length match. A SABR fetch needs no page, which goes on to the
+  next song while up to three finish; one that fails then returns to the front, and the page
+  stays with it. `download.js` mutes and asks for 16× (less for a song that resets it): that
+  copy, done once buffered to the end, is the fallback. `OfflineTest` joins the pieces, judging
+  each song's fullest take; a failed song is retried once; page failures cost none
+  (`PageRecovery`). It moves only in front, online, off expensive paths unless allowed, with 1
+  GB free; retries after 45 s without progress or if the player drops the song. A stop drops
+  takes and page.
 - **Kept songs:** a whole song whose CAF plays and is about as long as the song goes to
   `Downloads` (Application Support `Downloads/`, not backed up, with artwork (refetched if
   missing) and lyrics JSON (read first offline)). `OfflineLibrary` keeps the list, read entry by
@@ -301,7 +302,7 @@ phone except YouTube Music's page and the artwork it names.
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
 | `MusicApp/Player/NowPlayingCenter.swift` | Lock-screen info, artwork and remote commands |
 | `MusicApp/Player/OfflineTest.swift` | Saving songs: joins pieces or whole files, repackages, checks, hands them to Downloads |
-| `MusicApp/Player/Downloader.swift` | The download queue and its hidden page: starts, watches, retries and hands over each song |
+| `MusicApp/Player/Downloader.swift` | The download queue and its hidden page: starts, watches, retries; `+Results` (whole files, kept songs) |
 | `MusicApp/Player/Downloads.swift` | The downloaded songs: files, artwork copies, storage limit, removal |
 | `MusicApp/Player/SavedPlayer.swift` | Plays one downloaded file with `AVPlayer`, reporting a `PlaybackState` |
 | `MusicApp/Player/WebEventProxy.swift`, `WebViewContainer.swift` | WebKit delegate and message handler as closures; the web view in a plain UIKit container |

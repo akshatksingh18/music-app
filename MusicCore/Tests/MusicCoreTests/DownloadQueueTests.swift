@@ -17,7 +17,7 @@ final class DownloadQueueTests: XCTestCase {
         XCTAssertTrue(queue.contains("c"))
         XCTAssertFalse(queue.contains(nil))
         XCTAssertEqual(queue.add([song("a")]).count, 0, "the song downloading is not queued again")
-        queue.finish()
+        queue.finish("a")
         XCTAssertEqual(queue.start(isDone: none).item?.videoId, "b")
     }
 
@@ -27,7 +27,7 @@ final class DownloadQueueTests: XCTestCase {
         let (item, skipped) = queue.start { $0 != "c" }
         XCTAssertEqual(item?.videoId, "c")
         XCTAssertEqual(skipped, ["a", "b"])
-        queue.finish()
+        queue.finish("c")
         let last = queue.start(isDone: none)
         XCTAssertNil(last.item)
         XCTAssertFalse(queue.isActive)
@@ -48,7 +48,7 @@ final class DownloadQueueTests: XCTestCase {
         queue.add(again)
         XCTAssertEqual(queue.waiting.map(\.videoId), ["b", "a"])
         XCTAssertEqual(queue.start(isDone: none).item?.videoId, "b")
-        queue.finish()
+        queue.finish("b")
         _ = queue.start(isDone: none)
         XCTAssertEqual(queue.failCurrent(), .retrying, "queued again, it starts with no tries")
     }
@@ -57,10 +57,69 @@ final class DownloadQueueTests: XCTestCase {
         var queue = DownloadQueue()
         queue.add([song("a"), song("b")])
         _ = queue.start(isDone: none)
-        XCTAssertEqual(queue.pause()?.videoId, "a")
-        XCTAssertNil(queue.pause())
+        XCTAssertEqual(queue.pause().map(\.videoId), ["a"])
+        XCTAssertTrue(queue.pause().isEmpty)
         XCTAssertEqual(queue.start(isDone: none).item?.videoId, "a")
         XCTAssertEqual(queue.failCurrent(), .retrying)
+    }
+
+    /// Songs a to f: a, b and c finishing, the page on d, e and f waiting.
+    private func overlapping() -> DownloadQueue {
+        var queue = DownloadQueue()
+        queue.add(["a", "b", "c", "d", "e", "f"].map(song))
+        for _ in 0..<3 {
+            _ = queue.start(isDone: none)
+            XCTAssertTrue(queue.leaveCurrent())
+        }
+        _ = queue.start(isDone: none)
+        return queue
+    }
+
+    func testThePageGoesOnWhileSongsFinish() {
+        var queue = overlapping()
+        XCTAssertEqual(queue.downloading.map(\.videoId), ["a", "b", "c", "d"])
+        XCTAssertFalse(queue.leaveCurrent(), "enough songs are finishing")
+        XCTAssertEqual(queue.add([song("b")]).count, 0, "a song finishing is not queued again")
+        XCTAssertTrue(queue.isFinishing("b"))
+        XCTAssertFalse(queue.isFinishing("d"))
+        XCTAssertTrue(queue.isDownloading("d"))
+        XCTAssertFalse(queue.isDownloading("e"))
+        queue.finish("b")
+        XCTAssertEqual(queue.current?.videoId, "d", "the page keeps its song")
+        XCTAssertTrue(queue.leaveCurrent())
+        XCTAssertEqual(queue.start(isDone: none).item?.videoId, "e")
+        XCTAssertEqual(queue.saved.map(\.videoId), ["a", "c", "d", "e", "f"])
+    }
+
+    func testTheLastSongKeepsThePage() {
+        var queue = DownloadQueue()
+        XCTAssertFalse(queue.leaveCurrent())
+        queue.add([song("a")])
+        _ = queue.start(isDone: none)
+        XCTAssertFalse(queue.leaveCurrent(), "nothing waits for the page")
+        XCTAssertEqual(queue.current?.videoId, "a")
+    }
+
+    func testSongsWhoseFilesDoNotComeGoBackWithoutATry() {
+        var queue = overlapping()
+        XCTAssertEqual(queue.returnFinishing(["b", "d", "x"]).map(\.videoId), ["b"], "only songs finishing")
+        XCTAssertEqual(queue.waiting.map(\.videoId), ["b", "e", "f"])
+        XCTAssertEqual(queue.returnFinishing().map(\.videoId), ["a", "c"])
+        XCTAssertEqual(queue.waiting.map(\.videoId), ["a", "c", "b", "e", "f"])
+        queue.finish("d")
+        XCTAssertEqual(queue.start(isDone: none).item?.videoId, "a")
+        XCTAssertEqual(queue.failCurrent(), .retrying)
+    }
+
+    func testPauseAndCancelCoverSongsFinishing() {
+        var queue = overlapping()
+        XCTAssertFalse(queue.cancel(["b"]), "the page is not on it")
+        XCTAssertEqual(queue.pause().map(\.videoId), ["a", "c", "d"])
+        XCTAssertEqual(queue.waiting.map(\.videoId), ["a", "c", "d", "e", "f"])
+        XCTAssertTrue(queue.downloading.isEmpty)
+        queue = overlapping()
+        queue.cancelAll()
+        XCTAssertFalse(queue.isActive)
     }
 
     func testCancelSomeOrAll() {

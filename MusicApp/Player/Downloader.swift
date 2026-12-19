@@ -6,20 +6,21 @@ import WebKit
 /// Downloads the songs Akshat asks for (a song, an album, a playlist, liked songs), Spotify-style:
 /// a hidden second YouTube Music page with the same sign-in plays each queued song muted and as
 /// fast as the player allows (`download.js`). `wholefile.js` fetches the whole audio file from
-/// the address the page asks for, in seconds; if it cannot, `offline.js` copies the audio as it
-/// plays. `OfflineTest` hands the whole song to `Downloads`, whichever came first. The queue's
-/// rules are `DownloadQueue` (MusicCore). iOS stops muted page playback in the background, so it
-/// runs while the app is open and online; the queue, the song downloading first, survives restarts.
+/// the address the page asks for, in seconds, while the page goes on to the next song; if it
+/// cannot, `offline.js` copies the audio as it plays. `OfflineTest` hands the whole song to
+/// `Downloads`, whichever came first (`Downloader+Results.swift`). The queue's rules are
+/// `DownloadQueue` (MusicCore). iOS stops muted page playback in the background, so it runs while
+/// the app is open and online; the queue, the songs downloading first, survives restarts.
 @MainActor
 @Observable
 final class Downloader {
-    private(set) var state: DownloadQueue
+    var state: DownloadQueue
     /// How far the current song is, 0 to 1.
-    private(set) var progress: Double = 0
+    var progress: Double = 0
     /// The speed the player accepted for the current song (16 is sixteen times real time).
     private(set) var speed: Double?
     /// The current song's whole file is being fetched at once (not only played through).
-    private(set) var fetchingWholeFile = false
+    var fetchingWholeFile = false
     /// Why the queue is not moving (offline, in the background), if it is not.
     private(set) var waitingReason: String?
 
@@ -37,16 +38,29 @@ final class Downloader {
     /// Whether songs may be fetched as whole files (the Tests switch).
     @ObservationIgnored var wholeFileAllowed: () -> Bool = { true }
     /// The page said what became of the current song's whole file (fetching, or why not).
-    @ObservationIgnored private var wholeFileNoted = false
+    @ObservationIgnored var wholeFileNoted = false
+    /// The current song's whole file comes without the page, which may go on to the next song.
+    @ObservationIgnored var mayLeave = false
+    /// The songs the page has left (`DownloadQueue.finishing`): how far their whole files are.
+    var fetches: [String: Fetch] = [:]
+    /// Songs whose whole file failed after the page left: next time the page stays, so the copy
+    /// made as the song plays can stand in.
+    @ObservationIgnored var stayFor: Set<String> = []
+
+    struct Fetch {
+        var progress: Double
+        var startedAt: Date
+        var movedAt = Date()
+    }
 
     @ObservationIgnored private let proxy = WebEventProxy()
-    @ObservationIgnored private let downloads: Downloads
+    @ObservationIgnored let downloads: Downloads
     @ObservationIgnored private var lastState = PlaybackState()
     @ObservationIgnored private var pageReady = false
     @ObservationIgnored private var scriptsInstalled = false
-    @ObservationIgnored private var startedAt = Date.distantPast
+    @ObservationIgnored var startedAt = Date.distantPast
     @ObservationIgnored private var lastPosition: Double = 0
-    @ObservationIgnored private var lastProgressAt = Date.distantPast
+    @ObservationIgnored var lastProgressAt = Date.distantPast
     @ObservationIgnored private var nudgedAt = Date.distantPast
     @ObservationIgnored private var timer: Timer?
     /// Page failures (load errors, iOS ending it) wait here instead of costing the song a try.
@@ -78,11 +92,20 @@ final class Downloader {
         webView.uiDelegate = proxy
 
         proxy.onMessage = { [weak self] body in self?.handle(body) }
+        // A new page takes the fetches of the last one with it.
+        proxy.onCommit = { [weak self] in
+            guard let self else { return }
+            pageReady = false
+            loseFetches(Set(fetches.keys), because: "the page loaded again")
+        }
         // Only YouTube Music counts as ready (the page is emptied to about:blank when idle).
         proxy.onFinish = { [weak self] in
             guard let self else { return }
             pageReady = webView.url?.host == "music.youtube.com"
-            if pageReady { pageRecovery.loaded() }
+            guard pageReady else { return }
+            pageRecovery.loaded()
+            // The song's whole file may have started while the page loaded.
+            if mayLeave { moveOn() }
         }
         proxy.onFail = { [weak self] error in
             self?.pageFailed(crashed: false, because: "the page did not load (\(error.localizedDescription))")
@@ -99,18 +122,31 @@ final class Downloader {
         }
     }
 
-    /// The songs waiting (not the one downloading).
+    /// The songs waiting (not the ones downloading).
     var queue: [MediaItem] { state.waiting }
     var current: MediaItem? { state.current }
     var failed: [MediaItem] { state.failed }
     var isActive: Bool { state.isActive }
 
+    /// The song to show as downloading: the page's, else the oldest one finishing.
+    var shown: MediaItem? { current ?? state.finishing.first }
+
     func isQueued(_ videoId: String?) -> Bool { state.contains(videoId) }
+
+    /// How far a song is, 0 to 1; nil when it is not downloading.
+    func progress(of videoId: String?) -> Double? {
+        guard let videoId else { return nil }
+        return current?.videoId == videoId ? progress : fetches[videoId]?.progress
+    }
+
+    /// Whether a song's whole file is being fetched.
+    func isFetchingWholeFile(_ videoId: String?) -> Bool {
+        guard let videoId else { return false }
+        return current?.videoId == videoId ? fetchingWholeFile : fetches[videoId] != nil
+    }
 
     // MARK: Queue
 
-    /// Queues the songs of `items` not downloaded yet; songs already kept from playing become
-    /// downloads Akshat asked for.
     /// Queues the saved queue launch could not read (an early launch can read no settings).
     func readQueueAgain() {
         guard queueUnread else { return }
@@ -119,6 +155,8 @@ final class Downloader {
         if let saved, !saved.isEmpty { enqueue(saved) } else { save() }
     }
 
+    /// Queues the songs of `items` not downloaded yet; songs already kept from playing become
+    /// downloads Akshat asked for.
     func enqueue(_ items: [MediaItem]) {
         for item in items where item.isTrack {
             if let videoId = item.videoId, downloads.contains(videoId) { downloads.markRequested(videoId) }
@@ -128,7 +166,7 @@ final class Downloader {
         save()
         log?("Downloads: \(new.count) song\(new.count == 1 ? "" : "s") queued")
         pageTriedAgain()
-        startNext()
+        moveOn()
     }
 
     func cancel(_ videoId: String) {
@@ -142,16 +180,16 @@ final class Downloader {
 
     private func cancel(ids: Set<String>) {
         let wasCurrent = state.cancel(ids)
+        for videoId in ids where fetches.removeValue(forKey: videoId) != nil { capture.drop(videoId) }
+        if wasCurrent { stopPage() }
         save()
-        if wasCurrent {
-            stopPage()
-            startNext()
-        }
+        moveOn()
     }
 
     func cancelAll() {
-        let wasActive = state.current != nil
+        let wasActive = !state.downloading.isEmpty
         state.cancelAll()
+        stayFor = []
         save()
         if wasActive { stopPage() }
         waitingReason = nil
@@ -163,16 +201,17 @@ final class Downloader {
         enqueue(state.takeFailed())
     }
 
-    /// The connection or the app's state changed: pause (the song goes back to the front of the
+    /// The connection or the app's state changed: pause (the songs go back to the front of the
     /// queue) or carry on; page failures start over.
     func conditionsChanged() {
         pageTriedAgain()
         if let reason = blocker() {
             waitingReason = isActive ? reason : nil
-            if let item = state.pause() {
+            let paused = state.pause()
+            if !paused.isEmpty {
                 stopPage()
                 save()
-                log?("Downloads: paused \(item.title) (\(reason))")
+                log?("Downloads: paused \(Self.names(paused)) (\(reason))")
             }
         } else {
             waitingReason = nil
@@ -180,7 +219,17 @@ final class Downloader {
         }
     }
 
-    /// Starts the next song when nothing is downloading and it may run.
+    /// Sends the page on to the next song when the current one no longer needs it. A page still
+    /// loading stays: leaving it would load another page and end the fetch.
+    func moveOn() {
+        if mayLeave, pageReady, let videoId = current?.videoId, !stayFor.contains(videoId), blocker() == nil, state.leaveCurrent() {
+            fetches[videoId] = Fetch(progress: progress, startedAt: startedAt)
+            capture.drop(videoId, playedOnly: true)
+        }
+        startNext()
+    }
+
+    /// Starts the next song when the page is on none and it may run.
     func startNext() {
         guard state.current == nil else { return }
         guard !state.waiting.isEmpty else {
@@ -211,6 +260,7 @@ final class Downloader {
         speed = nil
         fetchingWholeFile = false
         wholeFileNoted = false
+        mayLeave = false
         lastState = PlaybackState()
         lastPosition = 0
         startedAt = Date()
@@ -259,8 +309,9 @@ final class Downloader {
                 lastProgressAt = Date()
             }
         case "offline":
-            wholeFile(message)
+            guard isWanted(message) else { return }
             capture.handle(message, state: lastState)
+            wholeFile(message)
         case "event":
             if message["name"] as? String == "downloadRate", let rate = (message["detail"] as? NSNumber)?.doubleValue {
                 speed = rate
@@ -272,6 +323,14 @@ final class Downloader {
         default:
             break
         }
+    }
+
+    /// Pieces count for the songs downloading only: the copy made as a song plays for the page's
+    /// song, a whole file for any of them (not for one cancelled or given back meanwhile).
+    private func isWanted(_ message: [String: Any]) -> Bool {
+        guard let videoId = message["videoId"] as? String else { return true }
+        if let take = (message["take"] as? NSNumber)?.intValue, take >= OfflineTake.wholeFileBase { return state.isDownloading(videoId) }
+        return current?.videoId == videoId
     }
 
     /// The page's player dropped the song part way: tried again at once, on a fresh page. Not
@@ -293,6 +352,8 @@ final class Downloader {
             startNext()
             return
         }
+        let stalled = fetches.filter { now.timeIntervalSince($0.value.movedAt) > Self.stallLimit }
+        loseFetches(Set(stalled.keys), because: "it stopped moving")
         guard current != nil else { return }
         if now.timeIntervalSince(lastProgressAt) > Self.stallLimit {
             pageReady = false
@@ -303,76 +364,17 @@ final class Downloader {
         }
     }
 
-    /// The whole-file fetch of the current song: started, how far, or not used.
-    private func wholeFile(_ message: [String: Any]) {
-        guard let kind = message["kind"] as? String, kind.hasPrefix("wholeFile"),
-              let current, message["videoId"] as? String == current.videoId else { return }
-        switch kind {
-        case "wholeFileStart":
-            wholeFileNoted = true
-            fetchingWholeFile = true
-            progress = 0
-        case "wholeFileProgress":
-            if let fraction = (message["fraction"] as? NSNumber)?.doubleValue { progress = min(1, max(progress, fraction)) }
-            lastProgressAt = Date()
-        case "wholeFileFailed":
-            wholeFileNoted = true
-            fetchingWholeFile = false
-        default:
-            break
-        }
-    }
-
-    // MARK: Results
-
-    /// A whole song: kept as a download, with the queued item's names where the page gave none.
-    private func keep(_ take: OfflineTake, file: URL, duration: Double) {
-        var take = take
-        if let item = current, item.videoId == take.videoId {
-            if take.title.isEmpty { take.title = item.title }
-            if take.artist.isEmpty { take.artist = item.artist }
-            if (take.album ?? "").isEmpty { take.album = item.album }
-            if take.artworkURL == nil { take.artworkURL = item.thumbnail }
-        }
-        downloads.save(take: take, file: file, duration: duration, requested: true)
-        guard downloads.contains(take.videoId) else { return }
-        onDownloaded?(MediaItem(kind: .song, title: take.title, subtitle: take.artist, artist: take.artist,
-                                album: take.album ?? "", thumbnail: take.artworkURL, videoId: take.videoId, duration: duration))
-    }
-
-    private func checked(_ take: OfflineTake, kept: Bool) {
-        guard let current, take.videoId == current.videoId else { return }
-        if kept {
-            if take.isWholeFile {
-                log?("Downloads: \(current.title) fetched as a whole file in \(Int(Date().timeIntervalSince(startedAt))) s")
-            } else if !wholeFileNoted, wholeFileAllowed() {
-                log?("Downloads: the page's audio address was not seen, so \(current.title) played through")
-            }
-            // Whole and kept: done, even when the take began before a pause and resume.
-            state.finish()
-            save()
-            progress = 0
-            startNext()
-        } else if take.isWholeFile {
-            // The song keeps playing through; that copy is the fallback, so no try is lost.
-            fetchingWholeFile = false
-            log?("Downloads: the whole file of \(current.title) did not check out (\(take.playable == true ? "its length does not match the song" : "iOS cannot play it")); it plays through instead")
-        } else if take.startedAt >= startedAt.addingTimeInterval(-1) {
-            retryCurrent(because: take.verdict)
-        }
-        // A broken take from before this try (cut off by a pause) is not this try's result.
-    }
-
-    /// The page failed, not the song: the song goes back to the front without counting a try, and
-    /// the page loads again after `PageRecovery`'s wait (none left: after the next change).
+    /// The page failed, not the songs: they go back to the front without counting a try, and the
+    /// page loads again after `PageRecovery`'s wait (none left: after the next change).
     private func pageFailed(crashed: Bool, because reason: String) {
         pageReady = false
-        guard let item = state.pause() else { return }
+        let paused = state.pause()
+        guard !paused.isEmpty else { return }
         stopPage()
         save()
         let wait = pageRecovery.downloadPageFailed(crashed: crashed, online: blocker() == nil, at: Date())
         pageRetryAt = wait.map { Date().addingTimeInterval($0) } ?? .distantFuture
-        log?("Downloads: \(item.title) waits; \(reason)" + (wait.map { ", loading again in \(Int($0)) s" } ?? ", waiting for a change"))
+        log?("Downloads: \(Self.names(paused)) waits; \(reason)" + (wait.map { ", loading again in \(Int($0)) s" } ?? ", waiting for a change"))
         startNext()
     }
 
@@ -382,7 +384,7 @@ final class Downloader {
         pageRetryAt = nil
     }
 
-    private func retryCurrent(because reason: String) {
+    func retryCurrent(because reason: String) {
         guard let item = current else { return }
         stopPage()
         switch state.failCurrent() {
@@ -394,10 +396,14 @@ final class Downloader {
         startNext()
     }
 
-    /// Stops the hidden page's song (the queue already moved on) and drops what it had copied;
-    /// the next song starts on a fresh page, since this one may be stuck.
+    /// Stops the hidden page (the queue already moved on) and drops what it had copied; songs
+    /// still finishing go back to the queue. The next song starts on a fresh page, since this one
+    /// may be stuck.
     private func stopPage() {
         pageReady = false
+        mayLeave = false
+        fetches = [:]
+        state.returnFinishing()
         capture.abandon()
         progress = 0
         speed = nil
@@ -407,12 +413,12 @@ final class Downloader {
 
     /// Nothing to download: the hidden page is emptied to free its memory.
     private func unload() {
-        guard let url = webView.url, url.absoluteString != "about:blank" else { return }
+        guard state.finishing.isEmpty, let url = webView.url, url.absoluteString != "about:blank" else { return }
         pageReady = false
         webView.load(URLRequest(url: URL(string: "about:blank")!))
     }
 
-    private func save() {
+    func save() {
         // Never over a queue not read yet (`readQueueAgain` queues it with what came since).
         guard !queueUnread else { return }
         if let data = try? JSONEncoder().encode(state.saved) { UserDefaults.standard.set(data, forKey: Self.key) }

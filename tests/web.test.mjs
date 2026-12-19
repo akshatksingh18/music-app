@@ -459,7 +459,7 @@ test('the downloader page mutes, speeds up, steps down when refused and reports 
     const events = window.__events.filter((e) => e.type === 'event').map((e) => e.name + ':' + e.detail);
     [first, settled, nextSong, media.muted, window.__musicApp.stopDownload, events]
   `, context);
-  assert.deepEqual(JSON.parse(JSON.stringify(result)), [[true, 16], 8, 16, true, true, ['downloadRate:16', 'downloadEnded:null']]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [[true, 16], 8, 16, true, 'ended', ['downloadRate:16', 'downloadEnded:null']]);
 });
 
 // The downloader page's script with the last timers kept, to run by hand.
@@ -1103,17 +1103,51 @@ test('sabrtest: a short song, another song or a page that moved on leaves the so
   player.streamingData.adaptiveFormats[1].contentLength = '6144';
   const short = await last(loadSabrPage({ player }));
   assert.deepEqual([short.kind, short.take, short.reason], ['wholeFileFailed', 1000000, '5 of 6 KB came']);
-  assert.match((await last(loadSabrPage({ duration: 30 }))).reason, /^not this song \(4 s; the page plays 30 s\)$/);
-  assert.match((await last(loadSabrPage(), "window.location.href = 'https://music.youtube.com/watch?v=synthetic02';")).reason, /^the page moved on/);
-  assert.match((await last(loadSabrPage(), 'window.__musicApp.stopDownload = true;')).reason, /^the page moved on/);
+  const other = sabrPlayer();
+  other.videoDetails.lengthSeconds = '30';
+  assert.match((await last(loadSabrPage({ player: other }))).reason, /^not this song \(4 s; the song is 30 s\)$/);
+  assert.match((await last(loadSabrPage(), 'window.__musicApp.stopDownload = true;')).reason, /^the download was stopped/);
 });
 
-test('sabrtest: a song fetched before the page has loaded it waits for its length', async () => {
-  for (const duration of ['NaN', 30]) {
-    const context = loadSabrPage({ duration });
-    openSabr(context, 'window.__setTimeout(() => { window.__duration = 4; }, 12);');
-    assert.equal((await sabrMessages(context)).at(-1).kind, 'wholeFileDone', `the page first said ${duration}`);
+test('sabrtest: a song is fetched whole after the page goes on to the next one, or plays to its end', async () => {
+  for (const then of ["window.location.href = 'https://music.youtube.com/watch?v=synthetic02';", "window.__musicApp.stopDownload = 'ended';"]) {
+    const context = loadSabrPage({ duration: 30 });
+    openSabr(context, then);
+    const messages = await sabrMessages(context);
+    const done = messages.at(-1);
+    assert.deepEqual([messages[0].free, done.kind, done.videoId, done.duration], [true, 'wholeFileDone', 'synthetic01', 4]);
   }
+});
+
+test('api: only the song started last may load its page when the in-page move fails', () => {
+  const context = vm.createContext({ TextEncoder, URL, URLSearchParams });
+  context.window = context;
+  vm.runInContext(`${FAKE_PAGE}
+    window.__timers = [];
+    window.setTimeout = (fn) => window.__timers.push(fn);
+  `, context);
+  for (const file of ['core.js', 'api.js']) vm.runInContext(read(file), context, { filename: file });
+  const [before, first, second] = vm.runInContext(`
+    const start = String(window.location.href);
+    window.__musicApp.play({ videoId: 'synthetic08' });
+    window.__musicApp.play({ videoId: 'synthetic09' });
+    const [one, two] = window.__timers.slice(-2);
+    one();
+    const kept = String(window.location.href);
+    two();
+    [start, kept, String(window.location.href)]
+  `, context);
+  assert.equal(first, before, 'the page went on to another song, so nothing is loaded for the first');
+  assert.match(second, /v=synthetic09/);
+});
+
+test('wholefile: a request of the song the page is leaving does not count for the next one', async () => {
+  const context = loadSabrPage();
+  vm.runInContext(`window.fetch('${SABR_URL.replace('o-synthetic', 'o-before')}&rn=9', { method: 'POST', body: ${SABR_BODY} })`, context);
+  for (let i = 0; i < 20; i += 1) await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(vm.runInContext('window.__events.length', context), 0);
+  openSabr(context);
+  assert.equal((await sabrMessages(context)).at(-1).kind, 'wholeFileDone');
 });
 
 test('sabrtest: without the player response, the body or the switch it does not run', async () => {
@@ -1122,12 +1156,12 @@ test('sabrtest: without the player response, the body or the switch it does not 
     return (await sabrMessages(context)).map((m) => [m.kind, m.reason]);
   };
   const body = `, body: ${SABR_BODY}`;
-  assert.deepEqual(await reason(loadSabrPage({ player: null }), body), [['wholeFileFailed', 'no audio formats in the page\'s player response']]);
   assert.deepEqual(await reason(loadSabrPage(), ''), [['wholeFileFailed', 'the SABR request had no body to read']]);
-  const off = loadSabrPage({ wholeFile: false });
-  openSabr(off);
-  for (let i = 0; i < 20; i += 1) await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(vm.runInContext('window.__events.length', off), 0);
+  for (const off of [loadSabrPage({ wholeFile: false }), loadSabrPage({ player: null })]) {
+    openSabr(off);
+    for (let i = 0; i < 20; i += 1) await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(vm.runInContext('window.__events.length', off), 0);
+  }
 });
 
 test('sabrtest: the scripts stay out of the main page', () => {

@@ -5,8 +5,9 @@
 // when the address cannot be used (no length, a refused range, not a media file, another song)
 // that copy is the fallback. A SABR request has no whole-file address: its stream is fetched whole
 // instead (sabrtest.js, `api.sabrFetch`, given the request's body, copied from the page's
-// Request). One try per song per page; Swift's switch (`api.wholeFile`, else the config's) turns
-// it off.
+// Request). That fetch is `free`: it no longer needs the page, which Swift sends on to the next
+// song meanwhile; only a stopped download (`api.stopDownload` true) ends it. One try per song per
+// page; Swift's switch (`api.wholeFile`, else the config's) turns it off.
 const MusicAppWholeFile = (() => {
   'use strict';
   // Bytes asked for per request, and sent to Swift per message.
@@ -94,6 +95,15 @@ const MusicAppWholeFile = (() => {
       return Boolean(player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting')));
     };
 
+    // Whether a SABR request is for `videoId`: the address names the next song a moment before the
+    // player leaves the last one, whose requests must not count for it. Both name their stream.
+    const streamId = (address) => (/[?&]id=([^&]+)/.exec(String(address || '')) || [])[1];
+    const sameStream = (videoId, href) => {
+      const player = api.playerResponses && api.playerResponses.get(videoId);
+      const own = streamId(player && player.streamingData && player.streamingData.serverAbrStreamingUrl);
+      return Boolean(own) && own === streamId(href);
+    };
+
     const left = (videoId) => Boolean(api.stopDownload) || currentId() !== videoId;
 
     // Sends a take's bytes to Swift in order; false when they do not start a media file.
@@ -154,16 +164,21 @@ const MusicAppWholeFile = (() => {
       try {
         const result = await api.sabrFetch({
           videoId, href, body, credentials,
-          stopped: () => left(videoId),
+          stopped: () => api.stopDownload === true,
           begin: (mime, length) => {
-            report({ kind: 'wholeFileStart', videoId, take, bytes: length });
+            report({ kind: 'wholeFileStart', videoId, take, bytes: length, free: true });
             send = sender(videoId, take, mime, length);
           },
           send: (bytes) => send(bytes),
         });
         if (result.error) return fail(result.error);
         api.log(`Whole file: all ${Math.round(result.bytes / 1024)} KB in ${result.seconds.toFixed(1)} s, ${result.requests} requests`);
-        return await finish(videoId, take, result.bytes, result.duration, fail);
+        // The page may be on another song by now: the player response says how long this one is.
+        const { duration, songLength } = result;
+        if (duration > 0 && songLength > 0 && Math.abs(duration - songLength) > 2) {
+          return fail(`not this song (${Math.round(duration)} s; the song is ${Math.round(songLength)} s)`);
+        }
+        return report({ kind: 'wholeFileDone', videoId, take, bytes: result.bytes, duration: songLength || duration });
       } catch (error) {
         return fail(`the stream failed (${error && error.message ? error.message : String(error)})`);
       }
@@ -204,8 +219,10 @@ const MusicAppWholeFile = (() => {
       if (!videoId || tried.has(videoId)) return;
       const found = plan(href);
       if (!found.audio) return;
+      const stream = found.sabr && typeof api.sabrFetch === 'function';
+      if (stream && !sameStream(videoId, href)) return;
       tried.add(videoId);
-      if (found.sabr && typeof api.sabrFetch === 'function') {
+      if (stream) {
         fetchSabr(videoId, href, readBody(), credentials);
         return;
       }

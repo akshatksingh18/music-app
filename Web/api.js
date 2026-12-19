@@ -98,9 +98,13 @@ const MusicAppApi = (() => {
       return text;
     };
 
-    // Starts a song or list the way a tap in the page would; reloads the page if that fails.
+    // Starts a song or list the way a tap in the page would; reloads the page if that fails
+    // (not when another one was started meanwhile).
+    let plays = 0;
     api.play = (target) => {
       if (!target || (!target.videoId && !target.playlistId)) return false;
+      plays += 1;
+      const play = plays;
       const started = () => {
         const href = String(win.location.href);
         return target.videoId ? href.includes(`v=${target.videoId}`) || api.songId() === target.videoId : href.includes(`list=${target.playlistId}`);
@@ -112,7 +116,7 @@ const MusicAppApi = (() => {
         }));
       }
       win.setTimeout(() => {
-        if (started()) return;
+        if (play !== plays || started()) return;
         api.log('In-page navigation did not start the song; loading its page');
         win.location.href = watchPath(target);
       }, app ? 2500 : 0);

@@ -140,7 +140,7 @@ struct LibraryView: View {
         let shortcutsHidden = LibraryShortcut.hidden(in: hiddenRows)
         if !shortcutsHidden.contains(.downloads) {
             NavigationLink(value: Route.downloads) {
-                let waiting = player.downloader.queue.count + (player.downloader.current == nil ? 0 : 1)
+                let waiting = player.downloader.state.saved.count
                 LibraryRow(title: "Downloads", subtitle: "\(MusicService.songs(player.downloads.songs.count)) · "
                     + (waiting > 0 ? "\(waiting) downloading" : "plays with no connection")) {
                     IconTile(systemName: "arrow.down.circle")

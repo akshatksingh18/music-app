@@ -62,8 +62,8 @@ struct DownloadMark: View {
                 Image(systemName: "arrow.down.circle.fill")
                     .font(.caption2).foregroundStyle(Color.appAccent)
                     .accessibilityLabel("Downloaded")
-            } else if player.downloader.current?.videoId == videoId {
-                ProgressView(value: player.downloader.progress)
+            } else if let progress = player.downloader.progress(of: videoId) {
+                ProgressView(value: progress)
                     .progressViewStyle(.circular).controlSize(.mini).tint(Color.appAccent)
                     .accessibilityLabel("Downloading")
             } else if player.downloader.isQueued(videoId) {
@@ -90,14 +90,14 @@ struct DownloadingSection: View {
                         Button("Cancel all", role: .destructive) { downloader.cancelAll() }.font(.subheadline)
                     }
                 }
-                if let item = downloader.current {
+                if let item = downloader.shown {
                     HStack(spacing: 12) {
                         Artwork(url: item.thumbnail, size: 40, corner: 5)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(item.title).lineLimit(1)
-                            ProgressView(value: downloader.progress).tint(Color.appAccent)
+                            ProgressView(value: downloader.progress(of: item.videoId) ?? 0).tint(Color.appAccent)
                         }
-                        if downloader.fetchingWholeFile {
+                        if downloader.isFetchingWholeFile(item.videoId) {
                             Image(systemName: "bolt.fill").font(.footnote).foregroundStyle(Color.appAccent)
                                 .accessibilityLabel("Fetching the whole file")
                         } else if let speed = downloader.speed {

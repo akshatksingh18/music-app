@@ -6,12 +6,18 @@ import WebKit
 @MainActor
 final class WebEventProxy: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
     var onMessage: ((Any) -> Void)?
+    /// A new page replaced the last one (not an in-page move to another song).
+    var onCommit: (() -> Void)?
     var onFinish: (() -> Void)?
     var onFail: ((Error) -> Void)?
     var onCrash: (() -> Void)?
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         onMessage?(message.body)
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        onCommit?()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

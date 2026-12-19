@@ -94,6 +94,8 @@ final class OfflineTest {
             guard let videoId, let take = (message["take"] as? NSNumber)?.intValue,
                   var done = active["\(videoId)#\(take)"] else { return }
             done.reachedEnd = true
+            // The page may already be on the next song, so the length comes with the message.
+            if let duration = (message["duration"] as? NSNumber)?.doubleValue { done.notePosition(0, duration: duration) }
             active["\(videoId)#\(take)"] = done
             finish { $0.videoId == videoId && $0.take == take }
         case "wholeFileFailed":
@@ -104,11 +106,12 @@ final class OfflineTest {
         }
     }
 
-    /// Each state message: positions for the song playing; takes of other songs are finished.
+    /// Each state message: positions for the song playing; played copies of other songs are
+    /// finished (a whole file finishes by itself, whatever the page plays).
     func observe(_ state: PlaybackState) {
         guard !state.adShowing, let videoId = state.videoId else { return }
         update(videoId) { $0.notePosition(state.position, duration: state.duration) }
-        finish { $0.videoId != videoId }
+        finish { $0.videoId != videoId && !$0.isWholeFile }
     }
 
     private func chunk(videoId: String, take: Int, mime: String, index: Int, box: String, data: Data, state: PlaybackState) {
@@ -165,6 +168,11 @@ final class OfflineTest {
     /// nothing of them mixes with the next try.
     func abandon() {
         for key in Array(active.keys) { discard(key) }
+    }
+
+    /// Drops a song's unfinished takes: all of them, or only the copy made as it played.
+    func drop(_ videoId: String, playedOnly: Bool = false) {
+        for (key, take) in active where take.videoId == videoId && !(playedOnly && take.isWholeFile) { discard(key) }
     }
 
     private func update(_ videoId: String?, _ change: (inout OfflineTake) -> Void) {
@@ -224,7 +232,7 @@ final class OfflineTest {
     }
 
     /// A whole song whose file plays, about as long as the song, goes to Downloads; its WebM
-    /// copy is deleted, and so is the played copy a whole file overtook.
+    /// copy is deleted, and so are the song's unfinished takes.
     private func handOver(_ take: OfflineTake) {
         guard take.isWholeSong, take.playable == true, take.keptInDownloads != true,
               let length = take.fileDuration, take.matchesSong(length: length),
@@ -233,9 +241,7 @@ final class OfflineTest {
         guard FileManager.default.fileExists(atPath: file.path) else { return }
         onWholeSong(take, file, length)
         takes[index].keptInDownloads = true
-        if take.isWholeFile {
-            for (key, other) in active where other.videoId == take.videoId { discard(key) }
-        }
+        drop(take.videoId)
         if file != url(of: take) { try? FileManager.default.removeItem(at: url(of: take)) }
         save()
     }

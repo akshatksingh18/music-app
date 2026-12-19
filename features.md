@@ -42,7 +42,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Downloads:** Download in a song's menu, on album and playlist pages, and in Liked songs and
   phone playlists (the button cancels or removes). Library → Downloads shows progress, speed,
   the queue, why it waits, Cancel all, Try again. A hidden muted page fetches each song's whole
-  file in seconds (⚡), else plays it at up to 16× (app open, online; counts a play); it waits
+  file in about 1 s (⚡), else plays it at up to 16× (app open, online; counts a play); it waits
   for Wi-Fi (unless Settings → Offline allows mobile data) and 1 GB free. Downloaded lists stay
   in step (new songs download; ones removed by hand stay so). **Smart downloads** (Settings →
   Offline) keep On repeat; Keep songs played to the end (off at first) keeps those. Songs are
