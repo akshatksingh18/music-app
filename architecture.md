@@ -168,19 +168,18 @@ is in `MusicCore`, a package tested on Linux in CI.
   decoder plays a synthetic fixture (`scripts/check-opus.swift`).
 - **The queue:** Download queues songs not on the phone (`MusicService+Downloads`). `Downloader`
   runs the saved `DownloadQueue` (songs downloading first) on a hidden second `WKWebView` (same
-  sign-in; 320×568 behind the main page so WebKit runs it; smaller, its address loses the song)
-  with the main scripts plus `offline.js`, `download.js`, `wholefile.js` and `sabrtest.js`: the
-  first song opens `watch?v=`, later ones use the page's `play`. On each song's first own audio
+  sign-in; 320×568 behind the main page so WebKit runs it; smaller, it loses the song) with the
+  main scripts plus `offline.js`, `download.js`, `wholefile.js` and `sabrtest.js`: the first
+  song opens `watch?v=`, later ones use the page's `play`. On each song's first own audio
   request `wholefile.js` fetches it whole in 1–2 s: from the page's SABR stream (`sabrtest.js`,
   googlevideo's `SabrStream` with the page's token), else its plain address in 2 MB ranges;
-  every byte must come and the length match. A SABR fetch needs no page, which goes on to the
-  next song while up to three finish; one that fails then returns to the front, and the page
+  every byte must come and the length match. Meanwhile the page goes on to the next song (SABR
+  only; up to three finish); a song whose fetch then fails goes back first, and the page
   stays with it. `download.js` mutes and asks for 16× (less for a song that resets it): that
-  copy, done once buffered to the end, is the fallback. `OfflineTest` joins the pieces, judging
-  each song's fullest take; a failed song is retried once; page failures cost none
-  (`PageRecovery`). It moves only in front, online, off expensive paths unless allowed, with 1
-  GB free; retries after 45 s without progress or if the player drops the song. A stop drops
-  takes and page.
+  copy, done once buffered to the end, is the fallback. `OfflineTest` judges each song's fullest
+  take; a failed song is retried once; page failures cost none (`PageRecovery`). It runs only in
+  front, online, off expensive paths unless allowed, with 1 GB free; retries after 45 s without
+  progress or if the player drops the song. A stop drops takes and page.
 - **Kept songs:** a whole song whose CAF plays and is about as long as the song goes to
   `Downloads` (Application Support `Downloads/`, not backed up, with artwork (refetched if
   missing) and lyrics JSON (read first offline)). `OfflineLibrary` keeps the list, read entry by
