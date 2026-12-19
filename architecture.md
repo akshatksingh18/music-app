@@ -173,7 +173,7 @@ is in `MusicCore`, a package tested on Linux in CI.
   `watch?v=`, later ones use the page's `play`. `wholefile.js` refetches the page's first audio
   address per song whole (streaming parameters dropped, 2 MB ranges, takes from
   `OfflineTake.wholeFileBase`, kept only if as long as the song); meanwhile `download.js` mutes
-  and asks for 16× (less for a song that resets it), and that played copy is the fallback (SABR,
+  and asks for 16× (less for a song that resets it), and that copy is the fallback (SABR,
   no `clen`, a refused range, the Tests switch off), done once buffered to the end. On SABR,
   `sabrtest.js` times a whole-song fetch (the page's own address, googlevideo's `SabrStream`),
   keeping nothing; YouTube may send an unverified page only a minute. `OfflineTest`
