@@ -7,7 +7,8 @@ check gets a fix build before anything new.
 
 - Download a song from its menu, then an album, a playlist and Liked songs: rows show
   waiting, downloading, downloaded; Library → Downloads shows ⚡ (whole file) or the speed.
-  Report seconds per song and the log's "Whole file" and "SABR test" lines.
+  Report the log's "SABR test" and "gave up" lines. Cancel a song part way and download it
+  again: it comes whole.
 - While downloading, the song playing on the main page keeps playing without stutter or
   pauses ("used on another device" counts as a failure), and its lock screen stays.
 - Cancel all and a list's cancel stop the queue; going to the background pauses it with
@@ -18,7 +19,7 @@ check gets a fix build before anything new.
 - Offline mode: the banner shows, only downloads play, Turn off brings streaming back.
 - The log shows "Data saver: video set to the lowest quality" (or that the player has none).
 - Quick app switch: with music playing, open the app switcher or another app for a second and
-  come back; the music never stops (or "Music stopped as the app left; playing again" shows).
+  come back; the music never stops.
 - Seeking (build 175): dragging the player's bar to a later point plays from there, on a song
   and on a downloaded song; a long mix's ±15/30 s buttons jump; the log shows no "did not land".
   From build 178: the bar glides like the lock screen's and stays where it is let go, no jump back.

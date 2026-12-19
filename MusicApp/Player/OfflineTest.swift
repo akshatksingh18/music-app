@@ -163,6 +163,12 @@ final class OfflineTest {
         try? FileManager.default.removeItem(at: url(of: take))
     }
 
+    /// The page stopped for good (cancelled, paused or tried again): its unfinished takes go, so
+    /// nothing of them mixes with the next try.
+    func abandon() {
+        for key in Array(active.keys) { discard(key) }
+    }
+
     private func update(_ videoId: String?, _ change: (inout OfflineTake) -> Void) {
         guard let videoId else { return }
         for (key, var take) in active where take.videoId == videoId {
@@ -174,7 +180,12 @@ final class OfflineTest {
     private func finish(where matches: (OfflineTake) -> Bool) {
         let done = active.filter { matches($0.value) }
         guard !done.isEmpty else { return }
+        let superseded = OfflineTake.superseded(Array(done.values))
         for (key, var take) in done {
+            guard !superseded.contains(take.id) else {
+                discard(key)
+                continue
+            }
             active[key] = nil
             take.finished = true
             takes.insert(take, at: 0)

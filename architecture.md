@@ -174,13 +174,13 @@ is in `MusicCore`, a package tested on Linux in CI.
   address per song whole (streaming parameters dropped, 2 MB ranges, takes from
   `OfflineTake.wholeFileBase`, kept only if as long as the song); meanwhile `download.js` mutes
   and asks for 16× (less for a song that resets it), and that played copy is the fallback (SABR,
-  no `clen`, a refused range, the Tests switch off). On SABR, `sabrtest.js` times a whole-song
-  fetch with googlevideo's `SabrStream`, keeping nothing. Its own `OfflineTest`
-  (`DownloadTakes/`; unowned files go on launch) joins the pieces; a kept song goes to
-  Downloads, a failed take is retried once, then listed as failed; a failing page costs no try
-  (it waits out `PageRecovery`). It moves only in front, online, out of offline mode, off
-  expensive paths unless allowed and with 1 GB free (else the song returns to the front),
-  retries after 45 s without progress, blanks the page when done.
+  no `clen`, a refused range, the Tests switch off), done once buffered to the end. On SABR,
+  `sabrtest.js` times a whole-song fetch (the page's own address, googlevideo's `SabrStream`),
+  keeping nothing; YouTube may send an unverified page only a minute. `OfflineTest`
+  joins the pieces, judging each song's fullest take; a kept song goes to
+  Downloads, a failed one is retried once; page failures cost none (`PageRecovery`). It
+  moves only in front, online, off expensive paths unless allowed, with 1 GB free; retries after
+  45 s without progress or if the player drops the song. A stop drops takes and page.
 - **Kept songs:** a whole song whose CAF plays and is about as long as the song goes to
   `Downloads` (Application Support `Downloads/`, not backed up, with artwork (refetched if
   missing) and lyrics JSON (read first offline)). `OfflineLibrary` keeps the list, read entry by

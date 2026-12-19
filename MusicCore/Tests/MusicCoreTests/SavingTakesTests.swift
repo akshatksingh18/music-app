@@ -16,6 +16,17 @@ final class SavingTakesTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(LossyList<OfflineTake>.self, from: data).items, takes)
     }
 
+    func testOnlyTheFullestPlayedCopyOfASongIsJudged() {
+        var full = take("a", "audio/webm", at: 1_000), header = take("a", "audio/webm", at: 1_001)
+        var other = take("b", "audio/webm", at: 1_002)
+        let whole = OfflineTake(videoId: "a", take: OfflineTake.wholeFileBase, mime: "audio/webm", startedAt: Date(timeIntervalSince1970: 1_003))
+        full.add(index: 0, box: "ebml", size: 4_000)
+        header.add(index: 0, box: "ebml", size: 200)
+        other.add(index: 0, box: "ebml", size: 100)
+        XCTAssertEqual(OfflineTake.superseded([header, full, other, whole]), [header.id])
+        XCTAssertEqual(OfflineTake.superseded([full]), [])
+    }
+
     func testStrayFilesAreThoseNoTakeOwns() {
         let webm = take("a", "audio/webm", at: 1_000), mp4 = take("b", "audio/mp4", at: 2_000)
         let left = take("c", "audio/webm", at: 3_000)

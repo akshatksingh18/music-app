@@ -56,7 +56,9 @@ const MusicAppOffline = (() => {
   function install(win, api) {
     const doc = win.document;
     const buffers = new WeakMap();
-    let nextBuffer = 1;
+    // Take numbers differ from page to page, so pieces of a reloaded page never join a take the
+    // page before it left unfinished. Below wholefile.js's numbers (`TAKE_BASE`).
+    let nextBuffer = 1 + Math.floor(Math.random() * 9000) * 100;
     let probedVideo = null;
 
     const adShowing = () => {

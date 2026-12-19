@@ -123,6 +123,16 @@ public struct OfflineTake: Codable, Equatable, Identifiable, Sendable {
         return problems.isEmpty ? "Whole song" : problems.joined(separator: ", ")
     }
 
+    /// Of takes copied as a song played, the IDs of all but each song's fullest one. The page
+    /// starts a second buffer soon after the first, and a page reload can leave a piece behind;
+    /// judged on their own, those would make a good download look broken.
+    public static func superseded(_ takes: [OfflineTake]) -> Set<String> {
+        let played = Dictionary(grouping: takes.filter { !$0.isWholeFile }, by: \.videoId)
+        return Set(played.values.flatMap { group in
+            group.sorted { ($0.bytes, $0.startedAt) > ($1.bytes, $1.startedAt) }.dropFirst().map(\.id)
+        })
+    }
+
     /// Keeps the newest `limit` takes; returns the ones to delete.
     public static func trim(_ takes: inout [OfflineTake], limit: Int) -> [OfflineTake] {
         takes.sort { $0.startedAt > $1.startedAt }

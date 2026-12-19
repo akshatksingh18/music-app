@@ -367,6 +367,8 @@ test('the offline wrappers pass every buffer through and copy only audio', () =>
   const context = vm.createContext({ ArrayBuffer, Uint8Array });
   context.window = context;
   vm.runInContext(FAKE_PAGE, context, { filename: 'fake-page.js' });
+  // Each page numbers its takes from its own random start.
+  vm.runInContext('Math.random = () => 0.5;', context);
   vm.runInContext(`
     class SourceBuffer {}
     SourceBuffer.prototype.appendBuffer = function appendBuffer(data) { (this.appended ||= []).push(data.byteLength); };
@@ -391,7 +393,7 @@ test('the offline wrappers pass every buffer through and copy only audio', () =>
      chunks.map((c) => c.box).join(','), chunks[0].videoId, chunks[0].take, chunks[1].index,
      SourceBuffer.prototype.appendBuffer.toString().includes('appended')]
   `, context);
-  assert.deepEqual(Array.from(result), [2, 2, 1, 2, 'ftyp,moof', 'synthetic01', 1, 1, true]);
+  assert.deepEqual(Array.from(result), [2, 2, 1, 2, 'ftyp,moof', 'synthetic01', 450001, 1, true]);
 });
 
 test('the offline wrappers find methods iPhone hides on unnamed parent classes', () => {
@@ -460,6 +462,56 @@ test('the downloader page mutes, speeds up, steps down when refused and reports 
     [first, settled, nextSong, media.muted, window.__musicApp.stopDownload, events]
   `, context);
   assert.deepEqual(JSON.parse(JSON.stringify(result)), [[true, 16], 8, 16, true, true, ['downloadRate:16', 'downloadEnded:null']]);
+});
+
+// The downloader page's script with the last timers kept, to run by hand.
+function loadDownloadPage() {
+  const context = vm.createContext({});
+  context.window = context;
+  vm.runInContext(FAKE_PAGE + "\nwindow.__musicAppConfig = { downloader: true }; window.__timers = []; window.setTimeout = (fn, ms) => window.__timers.push([fn, ms]);",
+    context, { filename: 'fake-page.js' });
+  for (const file of ['core.js', 'download.js']) vm.runInContext(read(file), context, { filename: file });
+  return context;
+}
+
+test('the downloader page reports a song whole once its buffer reaches the end, and only once', () => {
+  const result = vm.runInContext(`
+    const on = document.listeners;
+    let end = 60;
+    const media = { muted: true, playbackRate: 1, currentTime: 12, duration: 203.3, buffered: { length: 1, end: () => end } };
+    on.loadedmetadata({ target: media });
+    on.timeupdate({ target: media });
+    const early = window.__events.filter((e) => e.kind === 'ended').length;
+    end = 203;
+    on.progress({ target: media });
+    on.timeupdate({ target: media });
+    on.emptied({ target: media });
+    [early, window.__events.filter((e) => e.kind === 'ended').map((e) => [e.type, e.videoId, e.position]), window.__timers.length]
+  `, loadDownloadPage());
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [0, [['offline', 'synthetic01', 12]], 0]);
+});
+
+test('the downloader page reports a song its player dropped part way, unless it comes back', () => {
+  const result = vm.runInContext(`
+    const on = document.listeners;
+    const media = { muted: true, playbackRate: 1, currentTime: 59, duration: 203.3, buffered: { length: 1, end: () => 60 } };
+    let found = media;
+    document.querySelector = (selector) => (selector === 'video, audio' ? found : null);
+    on.loadedmetadata({ target: media });
+    on.timeupdate({ target: media });
+    on.emptied({ target: media });
+    window.__timers.pop()[0]();
+    const back = window.__events.filter((e) => e.name === 'downloadGaveUp').length;
+    on.emptied({ target: media });
+    found = { duration: NaN };
+    const [fn, ms] = window.__timers.pop();
+    fn();
+    const gave = window.__events.filter((e) => e.name === 'downloadGaveUp').map((e) => e.detail);
+    window.__musicApp.stopDownload = true;
+    on.emptied({ target: media });
+    [back, ms, gave, window.__timers.length]
+  `, loadDownloadPage());
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [0, 3000, [{ videoId: 'synthetic01', position: 59, duration: 203.3 }], 0]);
 });
 
 test('the app speed script stays out of the downloader page, so downloads keep 16×', () => {
@@ -807,7 +859,7 @@ const sabrPlayer = () => ({
   playabilityStatus: { status: 'OK' },
   videoDetails: { videoId: 'synthetic01' },
   streamingData: {
-    serverAbrStreamingUrl: `${SABR_URL}&test=1`,
+    serverAbrStreamingUrl: `${SABR_URL}&scrambled=1`,
     adaptiveFormats: [
       { itag: 140, mimeType: 'audio/mp4; codecs="mp4a.40.2"', bitrate: 140000, lastModified: '1700000000000000', contentLength: '9000', approxDurationMs: '4000', audioQuality: 'AUDIO_QUALITY_MEDIUM', audioChannels: 2 },
       { itag: 251, mimeType: 'audio/webm; codecs="opus"', bitrate: 130000, lastModified: '1700000000000000', contentLength: '5120', approxDurationMs: '4000', audioQuality: 'AUDIO_QUALITY_MEDIUM', audioChannels: 2 },
@@ -834,10 +886,11 @@ function loadSabrPage({ player = sabrPlayer(), wholeFile } = {}) {
     window.setTimeout = window.__setTimeout;
     window.clearTimeout = window.__clearTimeout;
     window.__fetches = [];
-    // The test stream's requests carry test=1 and get UMP replies; the page's own gets nothing.
+    // The page's own request comes first and gets nothing; the test's then get UMP replies.
     window.fetch = function fetch(input, init) {
-      const url = String(input);
+      const url = String(input && input.url || input);
       window.__fetches.push({ url, credentials: init && init.credentials, headers: init && init.headers, body: init && init.body });
+      const test = window.__fetches.length > 1;
       const L = window.MusicAppSabrLib;
       const buffer = new L.CompositeBuffer();
       const writer = new L.UmpWriter(buffer);
@@ -849,12 +902,12 @@ function loadSabrPage({ player = sabrPlayer(), wholeFile } = {}) {
         writer.write(L.UMPPartId.MEDIA_END, new Uint8Array([headerId]));
       };
       const rn = Number((/[?&]rn=(\\d+)/.exec(url) || [])[1]);
-      if (/[?&]test=1/.test(url) && rn === 0) {
+      if (test && rn === 0) {
         writer.write(L.UMPPartId.FORMAT_INITIALIZATION_METADATA, L.FormatInitializationMetadata.encode({
           videoId: 'synthetic01', formatId, endTimeMs: '4000', endSegmentNum: '2', mimeType: 'audio/webm; codecs="opus"' }).finish());
         segment(0, 1024, { isInitializationSegment: true });
         segment(1, 2048, { segmentNum: 1, startMs: '0', durationMs: '2000' });
-      } else if (/[?&]test=1/.test(url) && rn === 1) {
+      } else if (test && rn === 1) {
         segment(2, 2048, { segmentNum: 2, startMs: '2000', durationMs: '2000' });
       }
       let size = 0;
@@ -919,15 +972,66 @@ test('sabrtest: the page\'s SABR request starts the stream with its token and fe
   const texts = await sabrReports(context);
   assert.deepEqual(texts, ['started (itag 251, with token)', texts[1]]);
   assert.match(texts[1], /^whole song, 5 KB of 5 KB \(100%\) in [\d.]+ s with 2 requests$/);
-  const sent = vm.runInContext(`window.__fetches.filter((f) => /test=1/.test(f.url)).map((f) => {
+  const sent = vm.runInContext(`window.__fetches.slice(1).map((f) => {
     const request = window.MusicAppSabrLib.VideoPlaybackAbrRequest.decode(f.body);
     return [f.credentials + (f.headers ? ' with headers' : ''), Array.from(request.streamerContext.poToken), request.streamerContext.clientInfo.clientName,
       request.selectedAudioFormatIds[0].itag, request.clientAbrState.playerTimeMs];
   })`, context);
   assert.deepEqual(JSON.parse(JSON.stringify(sent)), [['include', [1, 2, 3], 67, 251, '0'], ['include', [1, 2, 3], 67, 251, '2000']],
     'the page\'s own token and credentials; the second asks from where the first ended');
+  assert.equal(vm.runInContext('window.__fetches.some((f) => /scrambled/.test(f.url))', context), false,
+    'the page\'s own address, not the player response\'s');
   const whole = JSON.parse(vm.runInContext('JSON.stringify(window.__events.filter((e) => e.kind === "wholeFileFailed"))', context));
   assert.deepEqual(whole.map((m) => m.reason), ['the page streams with SABR'], 'the whole-file fetch still reports why not');
+});
+
+test('sabrtest: reads the body of a Request, copied before the page\'s fetch uses it up', async () => {
+  const context = loadSabrPage();
+  vm.runInContext(`
+    const body = ${SABR_BODY};
+    const request = { url: '${SABR_URL}&rn=1', credentials: 'include', copies: 0, used: false,
+      clone() {
+        if (this.used) throw new TypeError('used');
+        this.copies += 1;
+        return { arrayBuffer: () => Promise.resolve(body.slice().buffer) };
+      } };
+    window.__request = request;
+    window.fetch(request);
+    request.used = true;
+  `, context);
+  const texts = await sabrReports(context);
+  assert.equal(texts[0], 'started (itag 251, with token)');
+  assert.match(texts[1], /^whole song, 5 KB of 5 KB/);
+  assert.deepEqual(Array.from(vm.runInContext('[window.__request.copies, window.__fetches[1].credentials]', context)), [1, 'include']);
+});
+
+test('sabrtest: stops when nothing more comes, and says when YouTube holds the rest back', async () => {
+  const run = (status) => {
+    const { result: sabr } = load(['sabrtest.js'], 'MusicAppSabrTest');
+    let end;
+    const handlers = {};
+    const timers = [];
+    class SabrStream {
+      on(name, fn) { handlers[name] = fn; }
+      start() {
+        const parts = [{ done: false, value: new Uint8Array(1024) }];
+        const read = () => (parts.length ? Promise.resolve(parts.shift()) : new Promise((resolve) => {
+          end = resolve;
+          if (status) handlers.streamProtectionStatusUpdate({ status });
+          setImmediate(() => timers.filter((t) => t && t.ms === sabr.QUIET_MS).at(-1).fn());
+        }));
+        return { audioStream: { getReader: () => ({ read }) } };
+      }
+      abort() { end({ done: true }); }
+    }
+    return sabr.run({ SabrStream, EnabledTrackTypes: {} }, { audio: { contentLength: '4096' }, formats: [] }, {
+      videoId: 'synthetic01', fetchFn: null, now: () => 0, stopped: () => false,
+      setTimer: (fn, ms) => timers.push({ fn, ms }) - 1, clearTimer: (id) => { timers[id] = null; },
+    });
+  };
+  assert.match((await run(2)).error, /^YouTube holds the rest back .*\(status 2\)$/);
+  const quiet = await run(0);
+  assert.deepEqual([quiet.error, quiet.bytes], ['nothing more came', 1024]);
 });
 
 test('sabrtest: without the player response or with the switch off it does not run', async () => {

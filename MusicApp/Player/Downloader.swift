@@ -265,11 +265,22 @@ final class Downloader {
                 speed = rate
                 log?("Downloads: playing at \(rate)× speed")
             }
+            if message["name"] as? String == "downloadGaveUp", let detail = message["detail"] as? [String: Any] { gaveUp(detail) }
         case "log":
             log?("Download page: \(message["text"] as? String ?? "")")
         default:
             break
         }
+    }
+
+    /// The page's player dropped the song part way: tried again at once, on a fresh page. Not
+    /// when the report is the last of the page before this try, or the whole file is coming.
+    private func gaveUp(_ detail: [String: Any]) {
+        guard let current, detail["videoId"] as? String == current.videoId, !fetchingWholeFile,
+              Date().timeIntervalSince(startedAt) > 5 else { return }
+        let position = (detail["position"] as? NSNumber)?.intValue ?? 0
+        let duration = (detail["duration"] as? NSNumber)?.intValue ?? 0
+        retryCurrent(because: "YouTube's player gave up at \(position) of \(duration) s")
     }
 
     /// Presses play when the song has not started, and tries again when it stopped moving.
@@ -382,8 +393,11 @@ final class Downloader {
         startNext()
     }
 
-    /// Stops the hidden page's song (the queue already moved on).
+    /// Stops the hidden page's song (the queue already moved on) and drops what it had copied;
+    /// the next song starts on a fresh page, since this one may be stuck.
     private func stopPage() {
+        pageReady = false
+        capture.abandon()
         progress = 0
         speed = nil
         fetchingWholeFile = false

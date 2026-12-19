@@ -1,14 +1,17 @@
 // Runs only in the downloader's hidden page: a speed test beside the play-through download. When
 // the page's player opens its SABR stream (wholefile.js passes the request on), this reads the
 // request's client and proof-of-origin token, takes the song's audio formats from the page's
-// player response (adprune.js keeps them), and asks the same stream for the whole song with
+// player response (adprune.js keeps them), and asks the same address for the whole song with
 // googlevideo's SabrStream (sabrlib.js), which tells YouTube it has played up to what it already
 // has, so the next part comes at once. It reports how long that took and how much came; nothing
-// is saved, and the play-through copy carries on. One try per song per page.
+// is saved, and the play-through copy carries on. One try per song per page. YouTube holds back
+// all but the first minute until it has verified the page; the test then stops and says so.
 const MusicAppSabrTest = (() => {
   'use strict';
   // The test gives up after this long.
   const LIMIT_MS = 120000;
+  // Nothing new for this long: YouTube is holding the rest back.
+  const QUIET_MS = 8000;
   // Below this share of the format's length, the song did not all come.
   const WHOLE = 0.98;
   const CHUNK = 0x8000;
@@ -64,7 +67,9 @@ const MusicAppSabrTest = (() => {
     if (!ustreamer) return { ok: false, reason: 'no stream configuration' };
     return {
       ok: true,
-      url: streaming.serverAbrStreamingUrl || href,
+      // The page's own address: the one in the player response is refused (403) until the page's
+      // player has worked out its `n` parameter.
+      url: href,
       formats,
       audio: pick(formats),
       clientInfo: context.clientInfo,
@@ -99,7 +104,14 @@ const MusicAppSabrTest = (() => {
     });
     let error = '';
     stream.on('error', (failure) => { error = (failure && failure.message) || String(failure); });
-    const timer = setTimer(() => { error = error || 'over 2 minutes'; stream.abort(); }, LIMIT_MS);
+    let protection = 0;
+    stream.on('streamProtectionStatusUpdate', (update) => { protection = (update && update.status) || 0; });
+    const stop = (reason) => { error = error || reason; stream.abort(); };
+    const timer = setTimer(() => stop('over 2 minutes'), LIMIT_MS);
+    const wait = () => setTimer(() => stop(protection > 1
+      ? `YouTube holds the rest back until it has verified the page (status ${protection})`
+      : 'nothing more came'), QUIET_MS);
+    let quiet = wait();
     let bytes = 0;
     try {
       const { audioStream } = stream.start({
@@ -110,6 +122,8 @@ const MusicAppSabrTest = (() => {
         const { done, value } = await reader.read();
         if (done) break;
         bytes += value.length;
+        clearTimer(quiet);
+        quiet = wait();
         if (stopped()) {
           error = error || 'the page moved on';
           await stream.abort();
@@ -120,6 +134,7 @@ const MusicAppSabrTest = (() => {
       error = error || (failure && failure.message) || String(failure);
     }
     clearTimer(timer);
+    clearTimer(quiet);
     const length = Number(found.audio.contentLength) || 0;
     return { bytes, length, seconds: (now() - started) / 1000, requests, error };
   }
@@ -133,10 +148,16 @@ const MusicAppSabrTest = (() => {
       return match ? decodeURIComponent(match[1]) : null;
     };
 
-    // wholefile.js: the page opened its SABR stream for `videoId` with this request.
+    // wholefile.js: the page opened its SABR stream for `videoId` with this request; `body` may
+    // be a promise (a Request's body is read that way).
     api.sabrSeen = (videoId, href, body, credentials) => {
       if (!nativeFetch || !lib || tried.has(videoId)) return;
       tried.add(videoId);
+      Promise.resolve(body).catch(() => null).then((bytes) => start(videoId, href, bytes, credentials))
+        .catch((failure) => report(`failed (${failure && failure.message})`));
+    };
+
+    const start = (videoId, href, body, credentials) => {
       const player = api.playerResponses && api.playerResponses.get(videoId);
       const found = inputs(lib, { href, body, player, win });
       if (!found.ok) {
@@ -159,7 +180,7 @@ const MusicAppSabrTest = (() => {
     };
   }
 
-  return { LIMIT_MS, WHOLE, pick, inputs, summary, run, install };
+  return { LIMIT_MS, QUIET_MS, WHOLE, pick, inputs, summary, run, install };
 })();
 
 if (typeof window !== 'undefined' && window.__musicApp && window.__musicAppConfig && window.__musicAppConfig.downloader) {
