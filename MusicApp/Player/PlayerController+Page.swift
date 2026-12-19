@@ -48,9 +48,9 @@ extension PlayerController {
     }
 
     /// The hidden download page's scripts: the main page's, always with ad removal, plus the
-    /// audio copy (`offline.js`), the fast muted player (`download.js`), the SABR speed test
+    /// audio copy (`offline.js`), the fast muted player (`download.js`), the SABR fetch
     /// (`sabrlib.js`, `sabrtest.js`) and the whole-file fetch (`wholefile.js`; each song also gets
-    /// the Tests switch's current value). The test comes first, so it keeps the page's own fetch.
+    /// the Tests switch's current value). The SABR one comes first, so it keeps the page's own fetch.
     func downloaderScripts() -> (sources: [String], rules: WKContentRuleList?) {
         var sources = ["window.__musicAppConfig = { adRemoval: true, version: '\(Self.versionText)', downloader: true, wholeFile: \(settings.wholeFileDownloads) };"]
         for name in Self.scriptFiles + ["offline", "download", "sabrlib", "sabrtest", "wholefile"] {

@@ -832,6 +832,7 @@ function loadWholeFilePage({ status = 200, duration = 203, wholeFile } = {}) {
   vm.runInContext(`${FAKE_PAGE}
     window.__musicAppConfig = { downloader: true };
     window.__fetches = [];
+    window.setTimeout = (fn) => Promise.resolve().then(fn);
     window.fetch = function fetch(input, init) {
       const url = String(input);
       window.__fetches.push([url, init && init.credentials]);
@@ -898,8 +899,8 @@ test('wholefile: the script stays out of the main page', () => {
   assert.equal(name, 'undefined');
 });
 
-// The SABR speed test: googlevideo's stream client (sabrlib.js) against a fake stream that sends
-// an init segment and two media segments (1 KB, then 2 KB each) over two requests.
+// The SABR fetch: googlevideo's stream client (sabrlib.js) against a fake stream that sends an
+// init segment (a WebM header, 1 KB) and two media segments (2 KB each) over two requests.
 const SABR_NEEDS = { TextDecoder, TextEncoder, ReadableStream, ByteLengthQueuingStrategy, URL, URLSearchParams, performance, AbortController, atob, btoa };
 const SABR_URL = 'https://rr1---sn-synthetic.googlevideo.com/videoplayback?expire=1&id=o-synthetic&sabr=1';
 const sabrPlayer = () => ({
@@ -924,16 +925,18 @@ const SABR_BODY = `window.MusicAppSabrLib.VideoPlaybackAbrRequest.encode({
   streamerContext: { clientInfo: { clientName: 67, clientVersion: '1.20261201' }, poToken: new Uint8Array([1, 2, 3]), sabrContexts: [], unsentSabrContexts: [] },
 }).finish()`;
 
-function loadSabrPage({ player = sabrPlayer(), wholeFile } = {}) {
+function loadSabrPage({ player = sabrPlayer(), wholeFile, duration = 4 } = {}) {
   const context = vm.createContext({ ...SABR_NEEDS, __setTimeout: setTimeout, __clearTimeout: clearTimeout });
   context.window = context;
   vm.runInContext(`${FAKE_PAGE}
     window.__musicAppConfig = { downloader: true };
     // The stream client needs working timers.
-    window.setTimeout = window.__setTimeout;
+    window.setTimeout = (fn, ms) => window.__setTimeout(fn, ms === 250 ? 1 : ms);
     window.clearTimeout = window.__clearTimeout;
     window.__fetches = [];
-    // The page's own request comes first and gets nothing; the test's then get UMP replies.
+    window.__duration = ${duration};
+    Document.prototype.querySelector = (selector) => (selector === 'video, audio' ? { duration: window.__duration } : null);
+    // The page's own request comes first and gets nothing; the fetch's then get UMP replies.
     window.fetch = function fetch(input, init) {
       const url = String(input && input.url || input);
       window.__fetches.push({ url, credentials: init && init.credentials, headers: init && init.headers, body: init && init.body });
@@ -945,7 +948,7 @@ function loadSabrPage({ player = sabrPlayer(), wholeFile } = {}) {
       const segment = (headerId, size, fields) => {
         writer.write(L.UMPPartId.MEDIA_HEADER, L.MediaHeader.encode(Object.assign(
           { headerId, videoId: 'synthetic01', itag: 251, lmt: '1700000000000000', formatId, contentLength: String(size) }, fields)).finish());
-        writer.write(L.UMPPartId.MEDIA, new Uint8Array([headerId, ...new Array(size).fill(7)]));
+        writer.write(L.UMPPartId.MEDIA, new Uint8Array([headerId, ...(fields.isInitializationSegment ? [0x1a, 0x45, 0xdf, 0xa3] : []), ...new Array(size - (fields.isInitializationSegment ? 4 : 0)).fill(headerId)]));
         writer.write(L.UMPPartId.MEDIA_END, new Uint8Array([headerId]));
       };
       const rn = Number((/[?&]rn=(\\d+)/.exec(url) || [])[1]);
@@ -972,15 +975,14 @@ function loadSabrPage({ player = sabrPlayer(), wholeFile } = {}) {
   return context;
 }
 
-async function sabrReports(context, until = 'whole song|not the whole|not run|failed') {
-  const pattern = new RegExp(until);
-  for (let i = 0; i < 2000; i += 1) {
-    await new Promise((resolve) => setImmediate(resolve));
-    if (vm.runInContext('window.__events.some((e) => e.kind === "sabrTest")', context) &&
-        pattern.test(vm.runInContext('JSON.stringify(window.__events.filter((e) => e.kind === "sabrTest"))', context))) break;
-  }
-  return JSON.parse(vm.runInContext('JSON.stringify(window.__events.filter((e) => e.kind === "sabrTest").map((e) => e.text))', context));
+// The messages to Swift, once the fetch is done or given up.
+async function sabrMessages(context) {
+  const ended = 'window.__events.some((e) => e.kind === "wholeFileDone" || e.kind === "wholeFileFailed")';
+  for (let i = 0; i < 2000 && !vm.runInContext(ended, context); i += 1) await new Promise((resolve) => setTimeout(resolve, 1));
+  return JSON.parse(vm.runInContext('JSON.stringify(window.__events.filter((e) => e.type === "offline"))', context));
 }
+const openSabr = (context, then = '') => vm.runInContext(
+  `window.fetch('${SABR_URL}&rn=1', { method: 'POST', credentials: 'include', body: ${SABR_BODY} }); ${then}`, context);
 
 test('adprune keeps the download page\'s last player responses by song, through JSON.parse', () => {
   const context = vm.createContext({});
@@ -998,27 +1000,30 @@ test('adprune keeps the download page\'s last player responses by song, through 
   assert.equal(main, undefined, 'the main page keeps none');
 });
 
-test('sabrtest: picks plain Opus first and says whether the whole song came', () => {
-  const { result: sabr } = load(['sabrtest.js'], 'MusicAppSabrTest');
+test('sabrtest: picks plain Opus first, in the song\'s own language', () => {
+  const { result: sabr } = load(['sabrtest.js'], 'MusicAppSabr');
   const formats = [
     { itag: 140, mimeType: 'audio/mp4', bitrate: 140000 },
     { itag: 251, mimeType: 'audio/webm; codecs="opus"', bitrate: 130000 },
     { itag: 774, mimeType: 'audio/webm; codecs="opus"', bitrate: 160000, isDrc: true },
+    { itag: 252, mimeType: 'audio/webm; codecs="opus"', bitrate: 170000, isAutoDubbed: true },
   ];
   assert.equal(sabr.pick(formats).itag, 251);
   assert.equal(sabr.pick([formats[2]]).itag, 774, 'a compressed copy when nothing else is there');
-  assert.equal(sabr.summary({ bytes: 5120, length: 5120, seconds: 3.24, requests: 4, error: '' }),
-    'whole song, 5 KB of 5 KB (100%) in 3.2 s with 4 requests');
-  assert.equal(sabr.summary({ bytes: 1024, length: 4096, seconds: 120, requests: 9, error: 'over 2 minutes' }),
-    'not the whole song, 1 KB of 4 KB (25%) in 120.0 s with 9 requests; stopped: over 2 minutes');
 });
 
-test('sabrtest: the page\'s SABR request starts the stream with its token and fetches the whole song', async () => {
+test('sabrtest: the page\'s SABR request fetches the whole song as one whole-file take', async () => {
   const context = loadSabrPage();
-  vm.runInContext(`window.fetch('${SABR_URL}&rn=1', { method: 'POST', credentials: 'include', body: ${SABR_BODY} })`, context);
-  const texts = await sabrReports(context);
-  assert.deepEqual(texts, ['started (itag 251, with token)', texts[1]]);
-  assert.match(texts[1], /^whole song, 5 KB of 5 KB \(100%\) in [\d.]+ s with 2 requests$/);
+  openSabr(context);
+  const messages = await sabrMessages(context);
+  assert.deepEqual(messages.map((m) => m.kind), ['wholeFileStart', 'chunk', 'wholeFileProgress', 'wholeFileDone']);
+  assert.ok(messages.every((m) => m.take === 1000000 && m.videoId === 'synthetic01'));
+  assert.deepEqual([messages[0].bytes, messages[3].bytes, messages[2].fraction], [5120, 5120, 1]);
+  const [, chunk] = messages;
+  assert.deepEqual([chunk.index, chunk.box, chunk.mime], [0, 'ebml', 'audio/webm; codecs="opus"']);
+  const bytes = Buffer.from(chunk.data, 'base64');
+  assert.deepEqual([bytes.length, bytes[0], bytes[1023], bytes[1024], bytes[3071], bytes[3072], bytes[5119]],
+    [5120, 0x1a, 0, 1, 1, 2, 2], 'the header, then both segments in order');
   const sent = vm.runInContext(`window.__fetches.slice(1).map((f) => {
     const request = window.MusicAppSabrLib.VideoPlaybackAbrRequest.decode(f.body);
     return [f.credentials + (f.headers ? ' with headers' : ''), Array.from(request.streamerContext.poToken), request.streamerContext.clientInfo.clientName,
@@ -1028,8 +1033,6 @@ test('sabrtest: the page\'s SABR request starts the stream with its token and fe
     'the page\'s own token and credentials; the second asks from where the first ended');
   assert.equal(vm.runInContext('window.__fetches.some((f) => /scrambled/.test(f.url))', context), false,
     'the page\'s own address, not the player response\'s');
-  const whole = JSON.parse(vm.runInContext('JSON.stringify(window.__events.filter((e) => e.kind === "wholeFileFailed"))', context));
-  assert.deepEqual(whole.map((m) => m.reason), ['the page streams with SABR'], 'the whole-file fetch still reports why not');
 });
 
 test('sabrtest: reads the body of a Request, copied before the page\'s fetch uses it up', async () => {
@@ -1046,67 +1049,88 @@ test('sabrtest: reads the body of a Request, copied before the page\'s fetch use
     window.fetch(request);
     request.used = true;
   `, context);
-  const texts = await sabrReports(context);
-  assert.equal(texts[0], 'started (itag 251, with token)');
-  assert.match(texts[1], /^whole song, 5 KB of 5 KB/);
+  assert.equal((await sabrMessages(context)).at(-1).kind, 'wholeFileDone');
   assert.deepEqual(Array.from(vm.runInContext('[window.__request.copies, window.__fetches[1].credentials]', context)), [1, 'include']);
 });
 
-test('sabrtest: stops when nothing more comes, and says when YouTube holds the rest back', async () => {
-  const run = (status) => {
-    const { result: sabr } = load(['sabrtest.js'], 'MusicAppSabrTest');
-    let end;
-    const handlers = {};
-    const timers = [];
-    class SabrStream {
-      on(name, fn) { handlers[name] = fn; }
-      start() {
-        const parts = [{ done: false, value: new Uint8Array(1024) }];
-        const read = () => (parts.length ? Promise.resolve(parts.shift()) : new Promise((resolve) => {
-          end = resolve;
-          if (status) handlers.streamProtectionStatusUpdate({ status });
-          setImmediate(() => timers.filter((t) => t && t.ms === sabr.QUIET_MS).at(-1).fn());
-        }));
-        return { audioStream: { getReader: () => ({ read }) } };
-      }
-      abort() { end({ done: true }); }
+// `run` against a stream that gives `parts` and then nothing more.
+function runSabr(parts, { status = 0, length = 4096, send = () => true, stopped = () => false } = {}) {
+  const { result: sabr } = load(['sabrtest.js'], 'MusicAppSabr');
+  let end = () => {};
+  const handlers = {};
+  const timers = [];
+  class SabrStream {
+    on(name, fn) { handlers[name] = fn; }
+    start() {
+      const left = parts.map((value) => ({ done: false, value }));
+      const read = () => (left.length ? Promise.resolve(left.shift()) : new Promise((resolve) => {
+        end = resolve;
+        if (status) handlers.streamProtectionStatusUpdate({ status });
+        setImmediate(() => timers.filter((t) => t && t.ms === sabr.QUIET_MS).at(-1).fn());
+      }));
+      return { audioStream: { getReader: () => ({ read }) } };
     }
-    return sabr.run({ SabrStream, EnabledTrackTypes: {} }, { audio: { contentLength: '4096' }, formats: [] }, {
-      videoId: 'synthetic01', fetchFn: null, now: () => 0, stopped: () => false, pageSong: () => 'synthetic01',
-      setTimer: (fn, ms) => timers.push({ fn, ms }) - 1, clearTimer: (id) => { timers[id] = null; },
-    });
-  };
-  assert.match((await run(2)).error, /^YouTube holds the rest back .*\(status 2\)$/);
-  const quiet = await run(0);
-  assert.deepEqual([quiet.error, quiet.bytes], ['nothing more came', 1024]);
+    abort() { end({ done: true }); }
+  }
+  return sabr.run({ SabrStream, EnabledTrackTypes: {} }, { audio: { contentLength: String(length) }, formats: [] }, {
+    videoId: 'synthetic01', fetchFn: null, now: () => 0, stopped, send,
+    setTimer: (fn, ms) => timers.push({ fn, ms }) - 1, clearTimer: (id) => { timers[id] = null; },
+  });
+}
+
+test('sabrtest: a song that does not all come fails, and says when YouTube holds the rest back', async () => {
+  assert.match((await runSabr([new Uint8Array(1024)], { status: 2 })).error, /^YouTube holds the rest back .*\(status 2\), after 1 of 4 KB$/);
+  const quiet = await runSabr([new Uint8Array(1024)]);
+  assert.deepEqual([quiet.error, quiet.bytes], ['nothing more came, after 1 of 4 KB', 1024]);
 });
 
-test('sabrtest: a page that leaves the song does not end the test; a stopped download does', async () => {
-  const run = async (change) => {
-    const context = loadSabrPage();
-    vm.runInContext(`window.fetch('${SABR_URL}&rn=1', { method: 'POST', body: ${SABR_BODY} }); ${change}`, context);
-    return (await sabrReports(context))[1];
-  };
-  assert.match(await run("window.location.href = 'https://music.youtube.com/';"),
-    /^whole song, 5 KB of 5 KB \(100%\) in [\d.]+ s with 2 requests$/, 'an address without a song is no move');
-  assert.match(await run("window.location.href = 'https://music.youtube.com/watch?v=synthetic02';"), /^whole song.*; the page went to synthetic02 after/);
-  assert.match(await run('window.__musicApp.stopDownload = true;'), /^not the whole song.*; stopped: the download was stopped$/);
+test('sabrtest: bytes go on in order, 256 KB or more at a time, and stop when refused', async () => {
+  const piece = (value) => new Uint8Array(200 * 1024).fill(value);
+  const sent = [];
+  await runSabr([piece(1), piece(2), piece(3)], { length: 600 * 1024, send: (bytes) => { sent.push([bytes.length / 1024, bytes[0], bytes.at(-1)]); return true; } });
+  assert.deepEqual(sent, [[400, 1, 2]], 'the rest waits until the song is known to be whole');
+  assert.match((await runSabr([piece(1), piece(2)], { length: 600 * 1024, send: () => false })).error, /^the answer is not a media file/);
 });
 
-test('sabrtest: without the player response or with the switch off it does not run', async () => {
-  const bare = loadSabrPage({ player: null });
-  vm.runInContext(`window.fetch('${SABR_URL}&rn=1', { method: 'POST', body: ${SABR_BODY} })`, bare);
-  assert.deepEqual(await sabrReports(bare), ['not run (no audio formats in the page\'s player response)']);
-  const empty = loadSabrPage();
-  vm.runInContext(`window.fetch('${SABR_URL}&rn=1', { method: 'POST' })`, empty);
-  assert.deepEqual(await sabrReports(empty), ['not run (the SABR request had no body to read)']);
+test('sabrtest: a short song, another song or a page that moved on leaves the song to play through', async () => {
+  const last = async (context, then) => {
+    openSabr(context, then);
+    const messages = await sabrMessages(context);
+    assert.equal(messages.some((m) => m.kind === 'wholeFileDone'), false);
+    return messages.at(-1);
+  };
+  const player = sabrPlayer();
+  player.streamingData.adaptiveFormats[1].contentLength = '6144';
+  const short = await last(loadSabrPage({ player }));
+  assert.deepEqual([short.kind, short.take, short.reason], ['wholeFileFailed', 1000000, '5 of 6 KB came']);
+  assert.match((await last(loadSabrPage({ duration: 30 }))).reason, /^not this song \(4 s; the page plays 30 s\)$/);
+  assert.match((await last(loadSabrPage(), "window.location.href = 'https://music.youtube.com/watch?v=synthetic02';")).reason, /^the page moved on/);
+  assert.match((await last(loadSabrPage(), 'window.__musicApp.stopDownload = true;')).reason, /^the page moved on/);
+});
+
+test('sabrtest: a song fetched before the page has loaded it waits for its length', async () => {
+  for (const duration of ['NaN', 30]) {
+    const context = loadSabrPage({ duration });
+    openSabr(context, 'window.__setTimeout(() => { window.__duration = 4; }, 12);');
+    assert.equal((await sabrMessages(context)).at(-1).kind, 'wholeFileDone', `the page first said ${duration}`);
+  }
+});
+
+test('sabrtest: without the player response, the body or the switch it does not run', async () => {
+  const reason = async (context, body) => {
+    vm.runInContext(`window.fetch('${SABR_URL}&rn=1', { method: 'POST'${body} })`, context);
+    return (await sabrMessages(context)).map((m) => [m.kind, m.reason]);
+  };
+  const body = `, body: ${SABR_BODY}`;
+  assert.deepEqual(await reason(loadSabrPage({ player: null }), body), [['wholeFileFailed', 'no audio formats in the page\'s player response']]);
+  assert.deepEqual(await reason(loadSabrPage(), ''), [['wholeFileFailed', 'the SABR request had no body to read']]);
   const off = loadSabrPage({ wholeFile: false });
-  vm.runInContext(`window.fetch('${SABR_URL}&rn=1', { method: 'POST', body: ${SABR_BODY} })`, off);
+  openSabr(off);
   for (let i = 0; i < 20; i += 1) await new Promise((resolve) => setImmediate(resolve));
   assert.equal(vm.runInContext('window.__events.length', off), 0);
 });
 
 test('sabrtest: the scripts stay out of the main page', () => {
-  const kinds = loadPage(['core.js', 'sabrlib.js', 'sabrtest.js'], '[typeof window.__musicApp.sabrSeen, typeof MusicAppSabrTest]');
+  const kinds = loadPage(['core.js', 'sabrlib.js', 'sabrtest.js'], '[typeof window.__musicApp.sabrFetch, typeof MusicAppSabr]');
   assert.deepEqual(Array.from(kinds), ['undefined', 'object']);
 });

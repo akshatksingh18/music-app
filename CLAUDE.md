@@ -35,7 +35,7 @@ same. What is built: `features.md`.
   or synthetic fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
 - `Web/` — the scripts injected into the YouTube Music page (including `api.js`: catalogue
   requests with the page's session, starting songs, the app's up-next; `offline.js`,
-  `download.js` and `wholefile.js` for Downloads; `sabrtest.js`, a SABR speed test, with
+  `download.js` and `wholefile.js` for Downloads; `sabrtest.js`, the whole-song SABR fetch, with
   `sabrlib.js`, googlevideo's stream client bundled, MIT) and the request blocklist; bundled as
   a folder.
 - `Support/` — `Info.plist` (background audio, which Xcode cannot generate) and
@@ -80,8 +80,8 @@ same. What is built: `features.md`.
   whole-file downloads (approved; the download page refetches its own signed audio address),
   account sync (approved, when turned on in Settings; likes, playlists and saved lists written to
   the spare account through the page with the website's own like, playlist create, edit and
-  delete requests, paced) and the SABR speed test (approved; the download page asks the page's
-  own SABR stream for the whole song with its own token, through googlevideo, keeping nothing).
+  delete requests, paced) and whole-song SABR downloads (approved; the download page asks the
+  page's own SABR stream for the whole song with its own token, through googlevideo).
   Similar requests are each a decision.
 - Page-script changes keep `tests/web.test.mjs` passing and add tests for new logic. Every
   wrapper of a page function is tested by calling through it in the fake page there; a named

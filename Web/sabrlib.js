@@ -1,6 +1,6 @@
 // googlevideo 5.2.0 (https://github.com/LuanRT/googlevideo, MIT License, Copyright (c) 2024
 // LuanRT) with @bufbuild/protobuf 2.17.0 (Apache-2.0 and BSD-3-Clause), bundled and minified: the
-// SABR stream client the SABR speed test (sabrtest.js) uses. Loaded only in the downloader's
+// SABR stream client the SABR fetch (sabrtest.js) uses. Loaded only in the downloader's
 // hidden page. Rebuilt from scripts/sabrlib-entry.mjs (its header has the command); not edited by
 // hand.
 //

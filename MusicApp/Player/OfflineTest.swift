@@ -96,8 +96,6 @@ final class OfflineTest {
             done.reachedEnd = true
             active["\(videoId)#\(take)"] = done
             finish { $0.videoId == videoId && $0.take == take }
-        case "sabrTest":
-            log?("SABR test: \(message["text"] as? String ?? "?")")
         case "wholeFileFailed":
             log?("Whole file: not used (\(message["reason"] as? String ?? "unknown")); the song plays through instead")
             if let videoId, let take = (message["take"] as? NSNumber)?.intValue { discard("\(videoId)#\(take)") }
@@ -226,7 +224,7 @@ final class OfflineTest {
     }
 
     /// A whole song whose file plays, about as long as the song, goes to Downloads; its WebM
-    /// copy is deleted.
+    /// copy is deleted, and so is the played copy a whole file overtook.
     private func handOver(_ take: OfflineTake) {
         guard take.isWholeSong, take.playable == true, take.keptInDownloads != true,
               let length = take.fileDuration, take.matchesSong(length: length),
@@ -235,6 +233,9 @@ final class OfflineTest {
         guard FileManager.default.fileExists(atPath: file.path) else { return }
         onWholeSong(take, file, length)
         takes[index].keptInDownloads = true
+        if take.isWholeFile {
+            for (key, other) in active where other.videoId == take.videoId { discard(key) }
+        }
         if file != url(of: take) { try? FileManager.default.removeItem(at: url(of: take)) }
         save()
     }

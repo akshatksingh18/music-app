@@ -33,7 +33,7 @@ const MusicAppPrune = (() => {
   }
 
   // Keeps the latest player responses (with their streaming data) by song, the last `KEEP`, for
-  // the download page's SABR test (sabrtest.js): its audio formats and stream address.
+  // the download page's SABR fetch (sabrtest.js): its audio formats and stream address.
   const KEEP = 4;
   function remember(store, value, depth = 0) {
     if (!value || typeof value !== 'object' || depth > 3) return;

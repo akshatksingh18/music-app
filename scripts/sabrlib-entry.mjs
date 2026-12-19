@@ -1,4 +1,4 @@
-// Entry for Web/sabrlib.js: the parts of googlevideo (LuanRT, MIT) the SABR test uses, as one
+// Entry for Web/sabrlib.js: the parts of googlevideo (LuanRT, MIT) the SABR fetch uses, as one
 // script. Rebuild (outside the repository): npm install googlevideo@5.2.0 esbuild --ignore-scripts,
 // then npx esbuild sabrlib-entry.mjs --bundle --minify --format=iife --target=safari17
 // --legal-comments=none --outfile=sabrlib.body.js, and put the header of Web/sabrlib.js on top.

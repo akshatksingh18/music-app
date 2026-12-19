@@ -2,10 +2,11 @@
 // for the song's audio, this fetches that same address (signed by the page itself) for the whole
 // file in a few large ranges and sends it to Swift as one take, so a song downloads in seconds
 // instead of playing through. The page keeps playing meanwhile and offline.js keeps copying it:
-// when the address cannot be used (SABR streaming, no length, a refused range, not a media file,
-// another song) that copy is the fallback; a SABR request also goes to the SABR test
-// (sabrtest.js, `api.sabrSeen`) with its body, copied from the page's Request. One try per song
-// per page; Swift's switch (`api.wholeFile`, else the config's) turns it off.
+// when the address cannot be used (no length, a refused range, not a media file, another song)
+// that copy is the fallback. A SABR request has no whole-file address: its stream is fetched whole
+// instead (sabrtest.js, `api.sabrFetch`, given the request's body, copied from the page's
+// Request). One try per song per page; Swift's switch (`api.wholeFile`, else the config's) turns
+// it off.
 const MusicAppWholeFile = (() => {
   'use strict';
   // Bytes asked for per request, and sent to Swift per message.
@@ -16,6 +17,11 @@ const MusicAppWholeFile = (() => {
   // Parameters of a streaming request that a whole-file request leaves out.
   const STREAM_PARAMS = new Set(['range', 'rn', 'rbuf', 'ump', 'srfvp']);
   const CHUNK = 0x8000;
+  // How often and how many times to look for the length of the song the page plays, and how many
+  // times a length that does not match is looked at again (the song before may still be loaded).
+  const LENGTH_MS = 250;
+  const LENGTH_TRIES = 80;
+  const OTHER_TRIES = 20;
 
   function isMediaRequest(href) {
     return /^https:\/\/[^/?#]+\.googlevideo\.com\/videoplayback\?/.test(String(href || ''));
@@ -88,41 +94,96 @@ const MusicAppWholeFile = (() => {
       return Boolean(player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting')));
     };
 
-    async function fetchWhole(videoId, found, credentials) {
-      const take = nextTake;
-      nextTake += 1;
-      const fail = (reason) => report({ kind: 'wholeFileFailed', videoId, take, reason });
-      report({ kind: 'wholeFileStart', videoId, take, bytes: found.length });
+    const left = (videoId) => Boolean(api.stopDownload) || currentId() !== videoId;
+
+    // Sends a take's bytes to Swift in order; false when they do not start a media file.
+    const sender = (videoId, take, mime, length) => {
       let index = 0;
       let received = 0;
+      return (bytes) => {
+        const box = index === 0 ? header(bytes) : 'part';
+        if (!box) return false;
+        for (let at = 0; at < bytes.length; at += MESSAGE) {
+          report({
+            kind: 'chunk', take, videoId, mime, index, box: index === 0 ? box : 'part',
+            data: toBase64(bytes.subarray(at, Math.min(at + MESSAGE, bytes.length)), win.btoa),
+          });
+          index += 1;
+        }
+        received += bytes.length;
+        report({ kind: 'wholeFileProgress', videoId, take, fraction: Math.min(1, received / length) });
+        return true;
+      };
+    };
+
+    // Every byte came: the file must be the song the page plays, not an ad's or a song the page
+    // left. A fast fetch ends before the page knows that length, and Swift checks it too, so
+    // this waits for it. Returns why not, or null.
+    const mismatch = async (videoId, duration) => {
+      let others = 0;
+      for (let tries = 0; tries < LENGTH_TRIES; tries += 1) {
+        if (left(videoId)) return 'the page moved on';
+        const media = doc.querySelector('video, audio');
+        const playing = media && Number.isFinite(media.duration) && !adShowing() ? media.duration : 0;
+        if (playing > 0) {
+          if (!(duration > 0) || Math.abs(playing - duration) <= 2) return null;
+          others += 1;
+          if (others >= OTHER_TRIES) return `not this song (${Math.round(duration)} s; the page plays ${Math.round(playing)} s)`;
+        }
+        await new Promise((resolve) => { win.setTimeout(resolve, LENGTH_MS); });
+      }
+      return 'the page never gave the song\'s length';
+    };
+
+    const finish = async (videoId, take, bytes, duration, fail) => {
+      const reason = await mismatch(videoId, duration);
+      if (reason) return fail(reason);
+      if (typeof api.sendState === 'function') api.sendState();
+      return report({ kind: 'wholeFileDone', videoId, take, bytes });
+    };
+
+    const newTake = (videoId) => {
+      const take = nextTake;
+      nextTake += 1;
+      return { take, fail: (reason) => report({ kind: 'wholeFileFailed', videoId, take, reason }) };
+    };
+
+    async function fetchSabr(videoId, href, body, credentials) {
+      const { take, fail } = newTake(videoId);
+      let send = null;
+      try {
+        const result = await api.sabrFetch({
+          videoId, href, body, credentials,
+          stopped: () => left(videoId),
+          begin: (mime, length) => {
+            report({ kind: 'wholeFileStart', videoId, take, bytes: length });
+            send = sender(videoId, take, mime, length);
+          },
+          send: (bytes) => send(bytes),
+        });
+        if (result.error) return fail(result.error);
+        api.log(`Whole file: all ${Math.round(result.bytes / 1024)} KB in ${result.seconds.toFixed(1)} s, ${result.requests} requests`);
+        return await finish(videoId, take, result.bytes, result.duration, fail);
+      } catch (error) {
+        return fail(`the stream failed (${error && error.message ? error.message : String(error)})`);
+      }
+    }
+
+    async function fetchWhole(videoId, found, credentials) {
+      const { take, fail } = newTake(videoId);
+      report({ kind: 'wholeFileStart', videoId, take, bytes: found.length });
+      const send = sender(videoId, take, found.mime, found.length);
       try {
         for (const [start, end] of parts(found.length)) {
-          if (api.stopDownload || currentId() !== videoId) return fail('the page moved on');
+          if (left(videoId)) return fail('the page moved on');
           const response = await nativeFetch.call(win, partURL(found.base, start, end), { credentials, cache: 'no-store' });
           if (!response.ok) return fail(`YouTube answered ${response.status}`);
           const bytes = new Uint8Array(await response.arrayBuffer());
           if (bytes.length !== end - start + 1) return fail(`a part came back short (${bytes.length} of ${end - start + 1} bytes)`);
-          const box = start === 0 ? header(bytes) : 'part';
-          if (!box) return fail('the answer is not a media file');
-          if (currentId() !== videoId) return fail('the page moved on');
-          for (let at = 0; at < bytes.length; at += MESSAGE) {
-            report({
-              kind: 'chunk', take, videoId, mime: found.mime, index, box: index === 0 ? box : 'part',
-              data: toBase64(bytes.subarray(at, Math.min(at + MESSAGE, bytes.length)), win.btoa),
-            });
-            index += 1;
-          }
-          received += bytes.length;
-          report({ kind: 'wholeFileProgress', videoId, take, fraction: received / found.length });
+          if (left(videoId)) return fail('the page moved on');
+          if (!send(bytes)) return fail('the answer is not a media file');
         }
-        // The file must be the song the page plays, not an ad's or a song the page left.
-        const media = doc.querySelector('video, audio');
-        const playing = media && Number.isFinite(media.duration) ? media.duration : 0;
-        if (currentId() !== videoId) return fail('the page moved on');
-        if (found.duration > 0 && playing > 0 && Math.abs(playing - found.duration) > 2) {
-          return fail(`not this song (${Math.round(found.duration)} s; the page plays ${Math.round(playing)} s)`);
-        }
-        return report({ kind: 'wholeFileDone', videoId, take, bytes: received });
+        return await finish(videoId, take, found.length, found.duration, fail);
       } catch (error) {
         return fail(`the request failed (${error && error.message ? error.message : String(error)})`);
       }
@@ -136,7 +197,7 @@ const MusicAppWholeFile = (() => {
     };
 
     // A media request of the page: the first audio one of each song starts the whole-file fetch.
-    // `readBody` is called only for the request the SABR test uses.
+    // `readBody` is called only for the SABR request that is used.
     const consider = (href, credentials, readBody) => {
       if (!nativeFetch || !enabled() || api.stopDownload || adShowing()) return;
       const videoId = currentId();
@@ -144,9 +205,12 @@ const MusicAppWholeFile = (() => {
       const found = plan(href);
       if (!found.audio) return;
       tried.add(videoId);
+      if (found.sabr && typeof api.sabrFetch === 'function') {
+        fetchSabr(videoId, href, readBody(), credentials);
+        return;
+      }
       if (!found.ok) {
         report({ kind: 'wholeFileFailed', videoId, take: 0, reason: found.reason });
-        if (found.sabr && typeof api.sabrSeen === 'function') api.sabrSeen(videoId, href, readBody(), credentials);
         return;
       }
       fetchWhole(videoId, found, credentials);

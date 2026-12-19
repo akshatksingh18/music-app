@@ -7,7 +7,7 @@ check gets a fix build before anything new.
 
 - Download a song from its menu, then an album, a playlist and Liked songs: rows show
   waiting, downloading, downloaded; Library → Downloads shows ⚡ (whole file) or the speed.
-  Report the log's "SABR test" and "gave up" lines. Cancel a song part way and download it
+  Songs take seconds; report "Whole file: not used" log lines. Cancel a song part way and download it
   again: it comes whole.
 - While downloading, the song playing on the main page keeps playing without stutter or
   pauses ("used on another device" counts as a failure), and its lock screen stays.
