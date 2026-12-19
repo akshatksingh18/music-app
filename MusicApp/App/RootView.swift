@@ -14,6 +14,8 @@ struct RootView: View {
             // The download page, covered by the main page (Downloader.pageSize says why).
             WebViewContainer(webView: player.downloader.webView)
                 .frame(width: Downloader.pageSize.width, height: Downloader.pageSize.height)
+                // Takes no room, so it never stretches the app (a small phone, the keyboard).
+                .frame(width: 0, height: 0, alignment: .topLeading)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             WebViewContainer(webView: player.webView)

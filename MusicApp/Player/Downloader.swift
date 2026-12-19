@@ -59,7 +59,8 @@ final class Downloader {
     static let stallLimit: TimeInterval = 45
     /// The hidden page sits in the window behind the main one at a real size: WebKit may pause
     /// muted video it considers invisible, and it cannot see views covering it.
-    static let pageSize = CGSize(width: 320, height: 240)
+    /// Phone-shaped: in a small window YouTube Music closes its player view.
+    static let pageSize = CGSize(width: 320, height: 568)
 
     init(downloads: Downloads) {
         self.downloads = downloads

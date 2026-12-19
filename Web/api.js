@@ -103,7 +103,7 @@ const MusicAppApi = (() => {
       if (!target || (!target.videoId && !target.playlistId)) return false;
       const started = () => {
         const href = String(win.location.href);
-        return target.videoId ? href.includes(`v=${target.videoId}`) : href.includes(`list=${target.playlistId}`);
+        return target.videoId ? href.includes(`v=${target.videoId}`) || api.songId() === target.videoId : href.includes(`list=${target.playlistId}`);
       };
       const app = doc.querySelector('ytmusic-app');
       if (app) {

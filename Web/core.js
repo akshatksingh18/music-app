@@ -55,6 +55,45 @@
 
   Object.defineProperty(win, '__musicApp', { value: api, enumerable: false, configurable: false });
 
+  // The song the page is on, from its address. The download page also asks the player: YouTube
+  // Music closes its player view in a small window, and the address then names no song. The last
+  // ID the address gave holds until the player loads another song.
+  const doc = win.document;
+  let named = { id: null, player: null };
+  const addressSong = () => {
+    const match = /[?&]v=([^&#]+)/.exec(String((win.location && win.location.href) || ''));
+    return match ? decodeURIComponent(match[1]) : null;
+  };
+  const playerSong = () => {
+    const player = doc && doc.querySelector ? doc.querySelector('#movie_player') : null;
+    if (!player || typeof player.getVideoData !== 'function') return null;
+    if (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting')) return null;
+    try {
+      const data = player.getVideoData();
+      return (data && data.video_id) || null;
+    } catch (_) {
+      return null;
+    }
+  };
+  api.songId = () => {
+    const address = addressSong();
+    if (!api.config.downloader) return address;
+    const player = playerSong();
+    if (address) {
+      named = { id: address, player };
+      return address;
+    }
+    if (named.id && !named.player) named.player = player;
+    return !named.id || (player && player !== named.player) ? player : named.id;
+  };
+  // The page's address for Swift, always naming the song on the download page.
+  api.songURL = () => {
+    const href = String((win.location && win.location.href) || '');
+    const id = api.config.downloader && !addressSong() ? api.songId() : null;
+    return id ? `https://music.youtube.com/watch?v=${encodeURIComponent(id)}` : href;
+  };
+  api.songId();
+
   // The first page errors of each load go to the Tests log, so a broken page explains itself.
   let errorsSent = 0;
   const reportError = (text) => {

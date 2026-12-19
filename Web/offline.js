@@ -24,11 +24,6 @@ const MusicAppOffline = (() => {
     return 'file';
   }
 
-  function videoIdOf(href) {
-    const match = /[?&]v=([^&#]+)/.exec(String(href || ''));
-    return match ? decodeURIComponent(match[1]) : null;
-  }
-
   // Base64 in slices, so a large buffer never builds one huge argument list.
   function toBase64(bytes, btoaFn) {
     let text = '';
@@ -78,7 +73,7 @@ const MusicAppOffline = (() => {
         const buffer = originalAdd.call(this, mime);
         try {
           buffers.set(buffer, { id: nextBuffer++, mime: String(mime || ''), videoId: null, index: 0 });
-          api.post({ type: 'offline', kind: 'buffer', mime: String(mime || ''), videoId: videoIdOf(win.location.href) });
+          api.post({ type: 'offline', kind: 'buffer', mime: String(mime || ''), videoId: api.songId() });
         } catch (_) { /* never break the page */ }
         return buffer;
       }, originalAdd);
@@ -92,7 +87,7 @@ const MusicAppOffline = (() => {
       const bytes = bytesOf(data);
       if (!bytes || !bytes.length) return;
       // A buffer belongs to the song that was playing when its first piece arrived.
-      if (!info.videoId) info.videoId = videoIdOf(win.location.href);
+      if (!info.videoId) info.videoId = api.songId();
       if (!info.videoId) return;
       api.post({
         type: 'offline', kind: 'chunk', take: info.id, videoId: info.videoId, mime: info.mime,
@@ -114,11 +109,11 @@ const MusicAppOffline = (() => {
     const element = () => doc.querySelector('video, audio');
     const report = (kind) => {
       const media = element();
-      api.post({ type: 'offline', kind, videoId: videoIdOf(win.location.href), position: media ? media.currentTime || 0 : 0 });
+      api.post({ type: 'offline', kind, videoId: api.songId(), position: media ? media.currentTime || 0 : 0 });
     };
     doc.addEventListener('loadedmetadata', () => {
       const media = element();
-      const videoId = videoIdOf(win.location.href);
+      const videoId = api.songId();
       if (!media || videoId === probedVideo) return;
       probedVideo = videoId;
       api.post({
@@ -130,7 +125,7 @@ const MusicAppOffline = (() => {
     doc.addEventListener('ended', () => report('ended'), true);
   }
 
-  return { boxType, sourceKind, videoIdOf, toBase64, bytesOf, ownerOf, install };
+  return { boxType, sourceKind, toBase64, bytesOf, ownerOf, install };
 })();
 
 if (typeof window !== 'undefined' && window.__musicApp) {

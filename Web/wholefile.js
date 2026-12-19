@@ -65,11 +65,6 @@ const MusicAppWholeFile = (() => {
     return String.fromCharCode(bytes[4], bytes[5], bytes[6], bytes[7]) === 'ftyp' ? 'ftyp' : null;
   }
 
-  function videoIdOf(href) {
-    const match = /[?&]v=([^&#]+)/.exec(String(href || ''));
-    return match ? decodeURIComponent(match[1]) : null;
-  }
-
   // Base64 in slices, so a large part never builds one huge argument list.
   function toBase64(bytes, btoaFn) {
     let text = '';
@@ -86,7 +81,7 @@ const MusicAppWholeFile = (() => {
     let nextTake = TAKE_BASE;
 
     const enabled = () => (typeof api.wholeFile === 'boolean' ? api.wholeFile : api.config.wholeFile !== false);
-    const currentId = () => videoIdOf(win.location.href);
+    const currentId = () => api.songId();
     const report = (message) => api.post(Object.assign({ type: 'offline' }, message));
     const adShowing = () => {
       const player = doc.querySelector('#movie_player, .html5-video-player');

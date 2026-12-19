@@ -205,7 +205,7 @@ const MusicAppBridge = (() => {
         playing: Boolean(element && !element.paused && !element.ended),
         muted: Boolean(element && element.muted),
         adShowing: adShowing(),
-        url: String(win.location && win.location.href || ''),
+        url: api.songURL(),
         repeat: repeatMode(doc.querySelector('ytmusic-player-bar .repeat, .repeat')),
         loggedIn: Boolean(api.loggedIn && api.loggedIn()),
       };

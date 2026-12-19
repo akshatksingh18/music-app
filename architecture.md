@@ -168,19 +168,19 @@ is in `MusicCore`, a package tested on Linux in CI.
   decoder plays a synthetic fixture (`scripts/check-opus.swift`).
 - **The queue:** Download queues songs not on the phone (`MusicService+Downloads`). `Downloader`
   runs the saved `DownloadQueue` (current song first) on a hidden second `WKWebView` (same
-  sign-in; 320×240 behind the main page so WebKit runs it) with the main scripts plus
-  `offline.js`, `download.js`, `wholefile.js` and `sabrtest.js`: the first song opens
-  `watch?v=`, later ones use the page's `play`. `wholefile.js` refetches the page's first audio
-  address per song whole (streaming parameters dropped, 2 MB ranges, takes from
-  `OfflineTake.wholeFileBase`, kept only if as long as the song); meanwhile `download.js` mutes
-  and asks for 16× (less for a song that resets it), and that copy is the fallback (SABR,
-  no `clen`, a refused range, the Tests switch off), done once buffered to the end. On SABR,
-  `sabrtest.js` times a whole-song fetch (the page's own address, googlevideo's `SabrStream`),
-  keeping nothing; YouTube may send an unverified page only a minute. `OfflineTest`
-  joins the pieces, judging each song's fullest take; a kept song goes to
-  Downloads, a failed one is retried once; page failures cost none (`PageRecovery`). It
-  moves only in front, online, off expensive paths unless allowed, with 1 GB free; retries after
-  45 s without progress or if the player drops the song. A stop drops takes and page.
+  sign-in; 320×568 behind the main page so WebKit runs it; smaller, its address loses the song,
+  so `core.js`'s `songId` also asks the player) with the main scripts plus `offline.js`,
+  `download.js`, `wholefile.js` and `sabrtest.js`: the first song opens `watch?v=`, later ones
+  use the page's `play`. `wholefile.js` refetches the page's first audio address per song whole
+  (2 MB ranges, kept only if as long as the song); meanwhile `download.js` mutes and asks for
+  16× (less for a song that resets it), and that copy is the fallback (SABR, no `clen`, a
+  refused range, the Tests switch off), done once buffered to the end. On SABR, `sabrtest.js`
+  times a whole-song fetch (googlevideo's `SabrStream`), keeping nothing; an unverified page may
+  get only a minute. `OfflineTest` joins the pieces, judging each song's fullest take; a kept
+  song goes to Downloads, a failed one is retried once; page failures cost none
+  (`PageRecovery`). It moves only in front, online, off expensive paths unless allowed, with 1
+  GB free; retries after 45 s without progress or if the player drops the song. A stop drops
+  takes and page.
 - **Kept songs:** a whole song whose CAF plays and is about as long as the song goes to
   `Downloads` (Application Support `Downloads/`, not backed up, with artwork (refetched if
   missing) and lyrics JSON (read first offline)). `OfflineLibrary` keeps the list, read entry by

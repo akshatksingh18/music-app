@@ -356,8 +356,6 @@ test('offline helpers read containers, sources, song IDs and base64', () => {
   assert.equal(offline.sourceKind('blob:https://music.youtube.com/abc'), 'buffer');
   assert.equal(offline.sourceKind('https://example.test/manifest/hls_playlist/x.m3u8'), 'hls');
   assert.equal(offline.sourceKind(''), 'none');
-  assert.equal(offline.videoIdOf('https://music.youtube.com/watch?v=synthetic01&list=RD1'), 'synthetic01');
-  assert.equal(offline.videoIdOf('https://music.youtube.com/'), null);
   const bytes = new Uint8Array(70000).map((_, i) => i % 251);
   const encoded = offline.toBase64(bytes, (s) => Buffer.from(s, 'binary').toString('base64'));
   assert.deepEqual(Buffer.from(encoded, 'base64'), Buffer.from(bytes));
@@ -489,6 +487,55 @@ test('the downloader page reports a song whole once its buffer reaches the end, 
     [early, window.__events.filter((e) => e.kind === 'ended').map((e) => [e.type, e.videoId, e.position]), window.__timers.length]
   `, loadDownloadPage());
   assert.deepEqual(JSON.parse(JSON.stringify(result)), [0, [['offline', 'synthetic01', 12]], 0]);
+});
+
+// YouTube Music closes its player view in a small window: the address then names no song.
+test('the downloader page keeps track of its song when the address stops naming it', () => {
+  const result = vm.runInContext(`
+    const on = document.listeners;
+    let playerId = 'synthetic01';
+    let ad = false;
+    const player = { getVideoData: () => ({ video_id: playerId }), classList: { contains: (name) => ad && name === 'ad-showing' } };
+    document.querySelector = (selector) => (selector.startsWith('#movie_player') ? player : null);
+    const id = window.__musicApp.songId;
+    const named = id();
+    window.location.href = 'https://music.youtube.com/';
+    const kept = [id(), window.__musicApp.songURL()];
+    const media = { muted: true, playbackRate: 1, currentTime: 12, duration: 203.3, buffered: { length: 1, end: () => 203 } };
+    on.loadedmetadata({ target: media });
+    on.timeupdate({ target: media });
+    const whole = window.__events.filter((e) => e.kind === 'ended').map((e) => e.videoId);
+    playerId = 'advert00001';
+    ad = true;
+    const duringAd = id();
+    playerId = 'synthetic02';
+    ad = false;
+    [named, kept, whole, duringAd, id()]
+  `, loadDownloadPage());
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), ['synthetic01', ['synthetic01', 'https://music.youtube.com/watch?v=synthetic01'],
+    ['synthetic01'], 'synthetic01', 'synthetic02']);
+});
+
+test('a song the page swapped for its other version keeps the ID asked for', () => {
+  const result = vm.runInContext(`
+    let playerId = 'otherversion';
+    document.querySelector = () => ({ getVideoData: () => ({ video_id: playerId }), classList: { contains: () => false } });
+    window.location.href = 'https://music.youtube.com/';
+    const first = window.__musicApp.songId();
+    playerId = 'synthetic02';
+    [first, window.__musicApp.songId()]
+  `, loadDownloadPage());
+  assert.deepEqual(Array.from(result), ['synthetic01', 'synthetic02']);
+});
+
+test('the main page takes its song from the address only', () => {
+  const result = loadPage(['core.js'], `
+    document.querySelector = () => ({ getVideoData: () => ({ video_id: 'synthetic09' }), classList: { contains: () => false } });
+    const before = window.__musicApp.songId();
+    window.location.href = 'https://music.youtube.com/library';
+    [before, window.__musicApp.songId(), window.__musicApp.songURL()]
+  `);
+  assert.deepEqual(Array.from(result), ['synthetic01', null, 'https://music.youtube.com/library']);
 });
 
 test('the downloader page reports a song its player dropped part way, unless it comes back', () => {
@@ -1041,7 +1088,7 @@ test('sabrtest: a page that leaves the song does not end the test; a stopped dow
     return (await sabrReports(context))[1];
   };
   assert.match(await run("window.location.href = 'https://music.youtube.com/';"),
-    /^whole song, 5 KB of 5 KB \(100%\) in [\d.]+ s with 2 requests; the page went to no song after [\d.]+ s$/);
+    /^whole song, 5 KB of 5 KB \(100%\) in [\d.]+ s with 2 requests$/, 'an address without a song is no move');
   assert.match(await run("window.location.href = 'https://music.youtube.com/watch?v=synthetic02';"), /^whole song.*; the page went to synthetic02 after/);
   assert.match(await run('window.__musicApp.stopDownload = true;'), /^not the whole song.*; stopped: the download was stopped$/);
 });

@@ -149,10 +149,6 @@ const MusicAppSabrTest = (() => {
     const nativeFetch = typeof win.fetch === 'function' ? win.fetch : null;
     const tried = new Set();
     const report = (text) => api.post({ type: 'offline', kind: 'sabrTest', text });
-    const currentId = () => {
-      const match = /[?&]v=([^&#]+)/.exec(String(win.location.href || ''));
-      return match ? decodeURIComponent(match[1]) : null;
-    };
 
     // wholefile.js: the page opened its SABR stream for `videoId` with this request; `body` may
     // be a promise (a Request's body is read that way).
@@ -182,7 +178,7 @@ const MusicAppSabrTest = (() => {
         setTimer: (fn, ms) => win.setTimeout(fn, ms),
         clearTimer: (id) => win.clearTimeout(id),
         stopped: () => Boolean(api.stopDownload),
-        pageSong: currentId,
+        pageSong: () => api.songId(),
       }).then((result) => report(summary(result)), (failure) => report(`failed (${failure && failure.message})`));
     };
   }

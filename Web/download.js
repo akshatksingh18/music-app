@@ -21,11 +21,6 @@ const MusicAppDownload = (() => {
     return buffered.end(buffered.length - 1) >= duration - END_SLACK;
   }
 
-  function videoIdOf(href) {
-    const match = /[?&]v=([^&#]+)/.exec(String(href || ''));
-    return match ? decodeURIComponent(match[1]) : null;
-  }
-
   // The next speed down after the player kept refusing `rate`.
   function lower(rate) {
     const index = RATES.indexOf(rate);
@@ -39,7 +34,7 @@ const MusicAppDownload = (() => {
     let reported = null;
     // The song loaded: its ID, length, the furthest it played, and whether all of it came.
     let song = null;
-    const currentId = () => videoIdOf(win.location.href);
+    const currentId = () => api.songId();
 
     const adShowing = () => {
       const player = doc.querySelector('#movie_player, .html5-video-player');
