@@ -196,6 +196,11 @@ final class Downloads {
         saveLists()
     }
 
+    func remember(_ group: OfflineGroup) {
+        keptLists.remember(group)
+        saveLists()
+    }
+
     func dropList(_ listId: String) {
         if keptLists.drop(listId) { saveLists() }
     }

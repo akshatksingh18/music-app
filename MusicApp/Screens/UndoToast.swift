@@ -5,6 +5,7 @@ import SwiftUI
 struct UndoToast: View {
     @Environment(LibraryStore.self) private var library
 
+    @Environment(AppScreens.self) private var screens
     static let seconds = 6
 
     var body: some View {
@@ -12,6 +13,14 @@ struct UndoToast: View {
             HStack(spacing: 12) {
                 Text(note.message).font(.subheadline).lineLimit(2)
                 Spacer(minLength: 0)
+                if note.opensQueue && !screens.showQueue {
+                    Button("Open") {
+                        library.dismissUndo(note.id)
+                        screens.openQueue()
+                    }
+                    .accessibilityLabel("Open queue")
+                    .font(.subheadline.bold()).foregroundStyle(Color.appAccent)
+                }
                 if note.canUndo {
                     Button("Undo") { library.undoLast() }
                         .font(.subheadline.bold())
@@ -26,6 +35,7 @@ struct UndoToast: View {
             .id(note.id)
             .task(id: note.id) {
                 try? await Task.sleep(for: .seconds(Self.seconds))
+                guard !Task.isCancelled else { return }
                 withAnimation { library.dismissUndo(note.id) }
             }
             .onAppear {

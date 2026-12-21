@@ -8,6 +8,7 @@ struct QueueView: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
     @Environment(\.dismiss) private var dismiss
+    @State private var history = false
     @State private var naming = false
     @State private var name = ""
     @State private var saved = false
@@ -18,11 +19,23 @@ struct QueueView: View {
     var body: some View {
         NavigationStack {
             List(selection: $selection) {
-                if !editMode.isEditing { playedBefore }
-                nowPlaying
-                queued
-                if !editMode.isEditing { otherQueue }
-                after
+                if !editMode.isEditing {
+                    Picker("Queue view", selection: $history) {
+                        Text("Up next").tag(false)
+                        Text("History").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowSeparator(.hidden)
+                }
+                if history {
+                    playedBefore
+                } else {
+                    nowPlaying
+                    if !editMode.isEditing { modes.listRowSeparator(.hidden) }
+                    queued
+                    if !editMode.isEditing { otherQueue }
+                    after
+                }
             }
             .listStyle(.plain)
             .environment(\.editMode, $editMode)
@@ -37,7 +50,7 @@ struct QueueView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    if !music.upNext.queued.isEmpty {
+                    if !history, !music.upNext.queued.isEmpty {
                         Button(editMode.isEditing ? "Done" : "Edit") {
                             withAnimation { editMode = editMode.isEditing ? .inactive : .active }
                         }
@@ -63,7 +76,6 @@ struct QueueView: View {
                 Text("The song playing and everything after it, as a playlist on this phone.")
             }
             .alert("Saved in Library", isPresented: $saved) { Button("OK") {} }
-            .safeAreaInset(edge: .bottom) { modes }
             .task(id: player.state.videoId) { await music.loadQueue() }
         }
         .presentationDetents([.large])
@@ -109,12 +121,14 @@ struct QueueView: View {
         let recent = Array(library.library.history.map(\.item)
             .filter { $0.videoId.map { seen.insert($0).inserted } ?? false }
             .prefix(5).reversed())
-        if !recent.isEmpty {
+        if recent.isEmpty {
+            Text("No previous songs yet.").foregroundStyle(.secondary)
+        } else {
             Section("Played before") {
                 ForEach(recent) { item in
                     ItemRow(item: item) {
                         music.playNext(item)
-                        library.notify("\(item.title) plays next")
+                        history = false
                     }
                     .opacity(0.7)
                 }
@@ -128,14 +142,28 @@ struct QueueView: View {
         if !items.isEmpty {
             Section {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                    ItemRow(item: item) {}
-                        .tag(index)
+                    HStack(spacing: 4) {
+                        ItemRow(item: item) {}
+                        if !editMode.isEditing && items.count > 1 {
+                            Button {
+                                guard music.upNext.queued.indices.contains(index),
+                                      music.upNext.queued[index].id == item.id else { return }
+                                music.moveQueued(from: IndexSet(integer: index), to: index == 0 ? 2 : index - 1)
+                            } label: {
+                                Image(systemName: index == 0 ? "arrow.down" : "arrow.up")
+                                    .frame(width: 44, height: 44).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(index == 0 ? "Move \(item.title) down" : "Move \(item.title) up")
+                        }
+                    }
+                    .tag(index)
                 }
                 .onDelete { music.removeQueued(at: $0) }
                 .onMove { music.moveQueued(from: $0, to: $1) }
             } header: {
                 HStack {
-                    Text("Next from your queue")
+                    Text("Added by you")
                     Text("· \(items.lengthSummary)").foregroundStyle(.secondary).fixedSize()
                     Spacer()
                     // Shuffle and the sorts share one menu so the header fits a phone's width.
@@ -271,23 +299,26 @@ struct QueueView: View {
     }
 
     private var modes: some View {
-        HStack(spacing: 12) {
-            Button("Shuffle", systemImage: "shuffle") {
-                music.shuffleUpcoming()
-                Task {
-                    try? await Task.sleep(for: .seconds(1))
-                    await music.loadQueue()
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                Button("Shuffle", systemImage: "shuffle") {
+                    music.shuffleUpcoming()
+                    Task {
+                        try? await Task.sleep(for: .seconds(1))
+                        await music.loadQueue()
+                    }
                 }
+                Button(repeatTitle, systemImage: player.state.repeatMode == "one" ? "repeat.1" : "repeat") {
+                    player.command("repeat")
+                }
+                .tint(player.state.repeatMode == "off" ? Color.secondary : Color.appAccent)
+                Menu("Sleep timer", systemImage: "moon.zzz") { SleepOptions() }
+                    .tint(music.sleepTimer == nil ? Color.secondary : Color.appAccent)
             }
-            Button(repeatTitle, systemImage: player.state.repeatMode == "one" ? "repeat.1" : "repeat") {
-                player.command("repeat")
-            }
-            .tint(player.state.repeatMode == "off" ? Color.secondary : Color.appAccent)
+            .font(.subheadline)
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
         }
-        .buttonStyle(.bordered)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity)
-        .background(.bar)
     }
 
     private var repeatTitle: String {

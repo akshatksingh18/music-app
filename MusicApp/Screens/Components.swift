@@ -4,7 +4,7 @@ import SwiftUI
 
 extension Color {
     /// The one accent: teal, picked from the phase 1 mockups.
-    static let appAccent = Color(red: 0x14 / 255, green: 0xA3 / 255, blue: 0x8B / 255)
+    static let appAccent = Color(red: 0x36 / 255, green: 0xD3 / 255, blue: 0xB0 / 255)
     /// Tiles and cards on the soft black page (`appPage`): Spotify's #2a2a2a.
     static let surface = Color(white: 0.165)
     static let surfaceRaised = Color(white: 0.22)
@@ -22,6 +22,23 @@ final class AppScreens {
     var libraryPath: [Route] = []
     var showPlayer = false
     var showQueue = false
+    var pendingQueue = false
+
+    func openQueue() {
+        if !showPlayer || showRelated {
+            pendingQueue = true
+            showRelated = false
+            showPlayer = true
+        } else {
+            showQueue = true
+        }
+    }
+
+    func presentPendingQueue() {
+        guard pendingQueue else { return }
+        pendingQueue = false
+        showQueue = true
+    }
     /// The player's Related sheet.
     var showRelated = false
     var showSettings = false
@@ -47,6 +64,7 @@ final class AppScreens {
 
     /// Pushes a page on the tab in front, closing the player first when it is open.
     func open(_ route: Route) {
+        pendingQueue = false
         showQueue = false
         showRelated = false
         showPlayer = false
@@ -240,12 +258,7 @@ struct ItemRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            Menu {
-                ItemActions(item: item)
-            } label: {
-                Image(systemName: "ellipsis").foregroundStyle(.secondary).frame(width: 32, height: 40)
-            }
-            .accessibilityLabel("More for \(item.title)")
+            SongMoreButton(item: item)
         }
         .padding(.vertical, 4)
         // With no stream (offline, offline mode), songs not downloaded cannot play.

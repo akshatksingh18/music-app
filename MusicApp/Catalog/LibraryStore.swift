@@ -22,12 +22,13 @@ final class LibraryStore {
         /// Undo for something outside the library file (the cleared queue).
         var restore: (@MainActor () -> Void)?
 
+        var opensQueue = false
         var canUndo: Bool { change != nil || restore != nil }
     }
 
     /// Shows a short notice at the bottom of the screen.
-    func notify(_ message: String) {
-        undoNote = UndoNote(message: message, change: nil)
+    func notify(_ message: String, opensQueue: Bool = false) {
+        undoNote = UndoNote(message: message, change: nil, opensQueue: opensQueue)
     }
 
     /// A notice with Undo that runs `restore` (for changes outside the library file).

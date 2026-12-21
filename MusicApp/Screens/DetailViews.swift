@@ -89,7 +89,10 @@ struct CollectionView: View {
             Text([page.subtitle, page.detail, plays > 0 ? "you played it \(plays)×" : ""].filter { !$0.isEmpty }.joined(separator: " · "))
                 .font(.footnote).foregroundStyle(.secondary)
             HStack(spacing: 18) {
-                DownloadButton(tracks: music.downloadTracks(of: page))
+                DownloadButton(tracks: music.downloadTracks(of: page), collection: item.browseId.map {
+                    OfflineGroup(id: $0, title: page.title, kind: page.kind,
+                                 ids: page.tracks.compactMap(\.videoId), completeList: page.continuation == nil)
+                })
                 if let browseId = item.browseId {
                     let entry = page.listItem(browseId: browseId)
                     let saved = library.isSaved(entry)
@@ -177,12 +180,7 @@ private struct TrackRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            Menu {
-                ItemActions(item: track)
-            } label: {
-                Image(systemName: "ellipsis").foregroundStyle(.secondary).frame(width: 32, height: 40)
-            }
-            .accessibilityLabel("More for \(track.title)")
+            SongMoreButton(item: track)
         }
         .padding(.vertical, 4)
         .opacity(!player.canStream && !player.downloads.contains(track.videoId) ? 0.4 : 1)

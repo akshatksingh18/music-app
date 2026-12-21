@@ -3,6 +3,22 @@
 Open work, highest priority first. Install steps and the current build: `setup.md`. A failed
 check gets a fix build before anything new.
 
+## Listening flows
+
+Hold CI and all pushes until Akshat asks. Then run MusicCore tests and the iOS build.
+On the phone compare `mockups/listening-flows.html` with all nine views.
+
+- Verify tab retaps, back navigation, large text, VoiceOver, mini player swipes, default mixes
+  after the tiles and preservation of a custom Home order.
+- Search while offline and during a failed request. Change filters quickly. The latest results
+  win, alternate recordings remain, private searches leave no history.
+- Library All, grid, type filters, tools, pins and Downloaded. Try partial and complete lists,
+  individual files and old album tags. Play a private downloaded list and check history.
+- From the player, queue, Related and a search row, try +, check, add to two playlists, create,
+  cancel, remove and Undo. Check automatic likes, collected likes, downloads and account sync.
+- Play next and Add to queue show Open. Verify order, History, arrows, Edit, time, sleep,
+  shuffle, repeat, queue switching, lyrics, sharing, Related and the player’s extra actions.
+
 ## 1. Downloads (Akshat, on the phone)
 
 - Download a song from its menu, then an album, a playlist and Liked songs: rows show
@@ -20,12 +36,12 @@ check gets a fix build before anything new.
 - The log shows "Data saver: video set to the lowest quality" (or that the player has none).
 - Quick app switch: with music playing, open the app switcher or another app for a second and
   come back; the music never stops.
-- Seeking (build 175): dragging the player's bar to a later point plays from there, on a song
+- Seeking: dragging the player's bar to a later point plays from there, on a song
   and on a downloaded song; a long mix's ±15/30 s buttons jump; the log shows no "did not land".
-  From build 178: the bar glides like the lock screen's and stays where it is let go, no jump back.
-- Redesign (builds 176–177): the player's bar and play button; lyrics light line by line;
-  the player's tabs and the cards when scrolled down; Library's grid view.
-- Spotify look (build 178): soft black pages; the teal button on each tab opens Settings;
+  The bar glides like the lock screen's and stays where it is let go, no jump back.
+- Player: the player's bar and play button; lyrics light line by line;
+  the player's buttons and cards when scrolled down; Library's grid view.
+- Spotify look: soft black pages; the teal button on each tab opens Settings;
   the mini player, player fade and lyrics card take the song's colour and change with it
   (grey artwork: grey); Home's All chip, eight tiles and mix cards; Search's white field;
   download, save and ⋯ on album and playlist pages; text stays readable on light artwork.
@@ -56,8 +72,7 @@ check gets a fix build before anything new.
   artist from a menu and the player; Save to Library on an album shows it in Library → Albums;
   Follow two artists and see their new releases on Home (pull to refresh); Never play this
   song skips it in a radio and Library → Hidden unhides it; Don't play an artist skips their
-  songs (also "A feat. B"); a song's Add to playlist ticks its playlists and a tick takes it
-  out; in airplane mode Home starts with Your downloads; Undo after unliking, removing a
+  songs (also "A feat. B"); Add to playlist shows membership and Done applies changes; in airplane mode Home starts with Your downloads; Undo after unliking, removing a
   playlist's song or deleting a playlist puts it back; Share lyrics makes a card of the lines
   picked (try a bright and a dark cover) and shares it to Photos or Messages; Keep On repeat
   downloaded (Settings → Offline) downloads the On repeat songs on Wi-Fi, and a song played a
@@ -112,63 +127,25 @@ check gets a fix build before anything new.
   add Play or Pause, Next, Previous and Like to Control Center and the lock screen, and try
   each with the app playing and after closing it.
 
-## 4. Build loop
+## 4. Additional phone checks
 
-What the build loop has done; it is stopped after build 174 (Akshat's choice) while he tests
-on the phone. New features wait for what he finds using the app; this section is the roadmap.
-Builds are tested in CI and staged (`setup.md` → Staging). Each bullet's checks are for the
-phone.
+The automatic build loop is stopped. New feature work follows phone feedback.
 
-- **Iterations 1–21 (built, builds 34–54):** folders, queue picking, bulk editing, pins, play
-  counts, Replay, speed, history CSV export, Recently played sorts, month changes, Your week
-  on Home, Discover, Recently liked and New finds, queue Undo, artist ranks, playlist
-  descriptions, Siri's mixes, Picture in Picture; clean-ups split files out. Rejected:
-  landscape player, Audio Twin, Prompted Playlist, Your Year as a Book, Listening Place,
-  Friends playlist, widgets, Spotify's Messages, Jams, Mixing and Studio (no visual check,
-  social, AI, location, app slots or no audio access).
-- **Iterations 22–27 (built, builds 56–61):** Keep plays private, Home section hiding, Share
-  receipt, CSV playlist import and export, lyrics staying open, Don't suggest this song.
-  Checks: a private list's plays miss Recently played; hide Home sections; CSV out and back
-  in; Don't suggest a Discover song, then Suggest again.
-- **Iterations 28–42 (built, builds 62–78):** All time, Songs you skip, smart playlists (Title
-  contains, Downloaded only, Duplicate), Bookmarks, the Next line, lit lyrics, QR codes, Share
-  from a moment, Wake-up alarm. Checks: skip a song three times and find it in Stats; a smart
-  playlist plays by Siri; bookmark a chorus and play it; lyrics stay lit; scan a QR code; an
-  alarm two minutes ahead rings while locked.
-- **Iterations 43–54 (built, builds 80–91):** Year by year, Milestones, Pitch follows speed,
-  Discover's New picks, the queue's Ends at and Sort, Add songs I like here too, Remove from
-  Jump back in. Checks: All time lists each year; 1.25× sounds higher; New picks gives other
-  songs; Ends at matches; sort, then Undo; a liked song joins the playlist; Remove, then Undo.
-- **Iterations 55–98 (built, builds 92–135):** Don't suggest <artist>, Listen later, song
-  notes, play a folder, Like songs you add to playlists, Move to top or bottom, Settings →
-  Library, busiest day, top song month by month, Played from most, artist cards,
-  artwork-tinted pages, artist bio, Recently deleted, 20 pins with Edit pins, listening quiz,
-  Related, radio tuning, Home order, Speed dial, Your month, Remember searches, Grow Discover,
-  Pick of the day, M3U import, a second queue, Undo a skip, private songs, queue albums.
-  Checks: a marked artist leaves Discover; Listen later clears once played; an added song is
-  liked; Months shows busiest days; Your year charts its top song; a playlist played from
-  shows in Your stats; an album page is tinted; delete a playlist, then Restore; reorder pins;
-  take the quiz; open Related; tune a radio to Deep cuts; move Made for you to Home's top;
-  Speed dial leads with this week's songs; Your month shows on the 1st; Remember searches off
-  keeps no recent; Grow Discover names its song first; Pick of the day stays all day; an .m3u8
-  file imports; set a queue aside, queue others, switch back; skip midway, Undo, it carries on
-  there and is not in Songs you skip; a private song played 30 s+ misses Recently played;
-  queue two albums, Albums together, remove one. Clean-ups every third iteration.
-- **Hardening from 100 (builds 137–174):** damaged library files and list entries are kept
-  aside or dropped alone; files no download or save owns are removed; the library saves off
-  the main thread; the catalogue skips rows nothing can open; a failed page load retries by
-  itself; a crashing page reloads at most three times in five minutes; download page failures
-  cost songs no try; missing download artwork is fetched again; an unplayable download is
-  skipped; one refused listen no longer loses its batch; a failed library save is kept and
-  shown; waiting listens send on reconnecting; whatever the app saves, unreadable before the
-  first unlock, is read later, never lost; a song downloaded again keeps its old file if the
-  swap fails; a song paused before a call stays paused; an audio services reset rebuilds the
-  silent loop and a saved song; page scripts update from Akshat's GitHub, checked by hash, and
-  a daily CI check plays a song (both approved); song menus nest hiding and queue removals.
-  Lists stay capped except Akshat's own; no file passes 500 lines. No phone checks; next items
-  would come from a survey.
-- **Rejected:** a separate `ROADMAP.md` (this file is the roadmap); anything needing a new
-  service without approval; the items under "Checked and not possible here".
+- Verify speed and pitch, CSV history export, playlist descriptions, Siri mixes and Picture in Picture.
+- Check private playlists, Home section hiding, CSV round trips and Don't suggest / Suggest again.
+- Skip a song three times and find it in Stats. Play a smart playlist by Siri, bookmark a
+  chorus, check lit lyrics and a shared QR code, and test an alarm while locked.
+- All time lists each year. New picks gives other songs. Check Ends at, queue sort and Undo,
+  collecting likes and removing a Jump back in entry with Undo.
+- A marked artist leaves Discover. Listen later clears after play. Check playlist auto-likes,
+  busiest days, monthly top songs and source lists. Verify album tint, artist bio, Recently
+  deleted, pins, quiz, Related, radio tuning, Home order, Speed dial, Your month, private
+  searches, Discover seed, daily pick and M3U import.
+- Switch between queues, undo a skip at the same position, check private plays and remove
+  a queued album after sorting by album.
+
+Outside scope: landscape player, Audio Twin, Prompted Playlist, Your Year as a Book, Listening
+Place, Friends playlist, Spotify Messages, Jams, Mixing and Studio. This file owns the roadmap.
 
 ## 5. Next candidates (ranked)
 

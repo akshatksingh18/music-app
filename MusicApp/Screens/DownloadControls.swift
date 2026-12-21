@@ -7,6 +7,7 @@ import SwiftUI
 struct DownloadButton: View {
     let tracks: [MediaItem]
     var listId: String?
+    var collection: OfflineGroup? = nil
     @Environment(MusicService.self) private var music
     @State private var confirmRemove = false
 
@@ -14,7 +15,9 @@ struct DownloadButton: View {
         let status = music.downloadStatus(of: tracks)
         Button {
             switch status {
-            case .none, .some: music.download(tracks, listId: listId)
+            case .none, .some:
+                if let collection { music.player.downloads.remember(collection) }
+                music.download(tracks, listId: listId)
             case .queued: music.cancelDownloads(tracks, listId: listId)
             case .done: confirmRemove = true
             }
@@ -80,6 +83,7 @@ struct DownloadMark: View {
 struct DownloadingSection: View {
     @Environment(PlayerController.self) private var player
     @Environment(MusicService.self) private var music
+    @State private var details = false
 
     var body: some View {
         let downloader = player.downloader
@@ -89,6 +93,15 @@ struct DownloadingSection: View {
                     if downloader.isActive {
                         Button("Cancel all", role: .destructive) { downloader.cancelAll() }.font(.subheadline)
                     }
+                }
+                if downloader.isActive {
+                    Button {
+                        withAnimation { details.toggle() }
+                    } label: {
+                        Label(details ? "Hide details" : "\(MusicService.songs(downloader.state.saved.count)) remaining · Details",
+                              systemImage: details ? "chevron.up" : "chevron.down")
+                    }
+                    .font(.subheadline)
                 }
                 if let item = downloader.shown {
                     HStack(spacing: 12) {
@@ -105,6 +118,17 @@ struct DownloadingSection: View {
                         }
                         Button("Cancel downloading \(item.title)", systemImage: "xmark") { downloader.cancel(item.videoId ?? "") }
                             .labelStyle(.iconOnly).foregroundStyle(.secondary)
+                    }
+                }
+                if details {
+                    ForEach(downloader.state.saved.filter { $0.videoId != downloader.shown?.videoId }) { track in
+                        HStack {
+                            DownloadMark(videoId: track.videoId)
+                            Text(track.title).font(.subheadline).lineLimit(1)
+                            Spacer()
+                            Button("Cancel \(track.title)", systemImage: "xmark") { downloader.cancel(track.videoId ?? "") }
+                                .labelStyle(.iconOnly).frame(width: 44, height: 44)
+                        }
                     }
                 }
                 if !downloader.queue.isEmpty {

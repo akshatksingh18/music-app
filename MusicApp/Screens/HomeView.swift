@@ -162,7 +162,7 @@ struct HomeView: View {
                             Text(item.title).font(.footnote.bold()).lineLimit(2).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                         }
-                        .frame(height: 56)
+                        .frame(minHeight: 50)
                         .background(Color.surface, in: RoundedRectangle(cornerRadius: 5))
                         .clipShape(RoundedRectangle(cornerRadius: 5))
                         .contentShape(Rectangle())
@@ -239,11 +239,11 @@ struct HomeView: View {
     @ViewBuilder
     private func tileArt(_ item: MediaItem) -> some View {
         if item.browseId == LocalLibrary.likedListId {
-            LikedCover(size: 56)
+            LikedCover(size: 50)
         } else if let id = item.phonePlaylistId, let playlist = library.playlist(id) {
-            PlaylistCover(items: playlist.items, cover: playlist.cover, size: 56)
+            PlaylistCover(items: playlist.items, cover: playlist.cover, size: 50)
         } else {
-            Artwork(url: item.artwork(size: 200), size: 56, corner: 0, circle: false)
+            Artwork(url: item.artwork(size: 200), size: 50, corner: 0, circle: false)
         }
     }
 

@@ -93,9 +93,11 @@ struct PhonePlaylistRow: View {
     @State private var naming = false
     @State private var folderName = ""
 
+    @Environment(PlayerController.self) private var player
     /// A row says more than a tile has room for.
     private var subtitle: String {
-        let songs = MusicService.songs(playlist.items.count)
+        let ready = Set(playlist.items.compactMap(\.videoId)).intersection(player.downloads.songs.map(\.videoId)).count
+        let songs = ready > 0 ? "\(ready) of \(playlist.items.count) downloaded" : MusicService.songs(playlist.items.count)
         guard side == nil else { return songs }
         return (playlist.pinned ? "Pinned · " : "") + songs + " · your playlist" + (playlist.playsPrivate ? " · private plays" : "")
     }

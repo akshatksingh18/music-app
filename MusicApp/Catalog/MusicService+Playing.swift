@@ -209,12 +209,14 @@ extension MusicService {
         guard item.videoId != nil else { return }
         upNext.playNext(item)
         syncUpNext()
+        library.notify("\(item.title) plays next", opensQueue: true)
     }
 
     func addToQueue(_ item: MediaItem) {
         guard item.videoId != nil else { return }
         upNext.add(item)
         syncUpNext()
+        library.notify("Added \(item.title) to queue", opensQueue: true)
     }
 
     func removeQueued(at offsets: IndexSet) {

@@ -8,17 +8,45 @@ struct ItemActions: View {
     @Environment(LibraryStore.self) private var library
     @Environment(AppScreens.self) private var screens
 
+    @Environment(SongActions.self) private var actions
+    var editLists: (() -> Void)? = nil
+    var finish: () -> Void = {}
+
     var body: some View {
         // How often it played here (the 90 days of history kept), as the menu's first line.
         if item.isTrack, let line = PlayCount(of: item.videoId, in: library.library.history).line(now: Date()) {
             Section { Text(line) }
         }
+        if item.isTrack {
+            Section {
+                Button("Add to playlist", systemImage: "plus.circle") {
+                    if let editLists { editLists() } else { actions.saving = item }
+                }
+                let liked = library.isLiked(item.videoId)
+                Button(liked ? "Remove from liked songs" : "Like", systemImage: liked ? "heart.slash" : "heart") {
+                    if liked {
+                        library.toggleLike(item)
+                    } else {
+                        library.saveToLikes(item)
+                    }
+                    finish()
+                }
+            }
+            Section {
+                queueButton(next: true)
+                queueButton(next: false)
+            }
+            Section {
+                download
+                laterAndShare
+            }
+        }
         if item.kind != .artist {
-            Button("Play", systemImage: "play.fill") { music.play(item) }
+            Button("Play", systemImage: "play.fill") { music.play(item); finish() }
         }
         if item.isTrack {
             ForEach(library.library.bookmarks(of: item.videoId).prefix(3)) { bookmark in
-                Button("Play from \(formatTime(bookmark.position))", systemImage: "bookmark") { music.play(bookmark: bookmark) }
+                Button("Play from \(formatTime(bookmark.position))", systemImage: "bookmark") { music.play(bookmark: bookmark); finish() }
             }
         }
         if !item.isTrack, item.kind != .artist {
@@ -26,19 +54,19 @@ struct ItemActions: View {
         }
         if item.isTrack, let albumId = item.albumId {
             Button("Go to album", systemImage: "square.stack") {
+                finish()
                 screens.open(.collection(MediaItem(kind: .album, title: item.album, artist: item.artist, browseId: albumId)))
             }
         }
         if let artistId = item.artistId, item.kind != .artist {
             Button("Go to artist", systemImage: "person") {
+                finish()
                 screens.open(.artist(MediaItem(kind: .artist, title: item.artist, artist: item.artist, browseId: artistId)))
             }
         } else if item.isTrack, !item.artist.isEmpty {
-            Button("More by \(item.artist)", systemImage: "person") { screens.open(.artistSongs(item.artist)) }
+            Button("More by \(item.artist)", systemImage: "person") { finish(); screens.open(.artistSongs(item.artist)) }
         }
         if item.isTrack {
-            Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") { music.playNext(item) }
-            Button("Add to queue", systemImage: "text.append") { music.addToQueue(item) }
             let artist = LocalLibrary.mainArtist(of: item)
             let queuedByArtist = artist.isEmpty ? 0 : music.upNext.queued.filter {
                 LocalLibrary.mainArtist(of: $0).caseInsensitiveCompare(artist) == .orderedSame
@@ -55,30 +83,11 @@ struct ItemActions: View {
                     }
                 }
             }
-            Button("Start radio", systemImage: "dot.radiowaves.left.and.right") { music.startRadio(item) }
+            Button("Start radio", systemImage: "dot.radiowaves.left.and.right") { music.startRadio(item); finish() }
             let hidden = library.isHidden(item.videoId)
             if !hidden, item.videoId != nil, !library.library.isUnsuggested(item.videoId), music.player.canStream {
                 Button("Grow Discover from this", systemImage: "sparkles") {
                     Task { await music.loadDiscover(fresh: true, from: item) }
-                }
-            }
-            let liked = library.isLiked(item.videoId)
-            Button(liked ? "Remove from liked songs" : "Like", systemImage: liked ? "heart.slash" : "heart") {
-                library.toggleLike(item)
-            }
-            Menu("Add to playlist", systemImage: "text.badge.plus") {
-                Button("New playlist", systemImage: "plus") {
-                    let id = library.createPlaylist(named: item.title)
-                    library.add(item, toPlaylist: id)
-                }
-                // A checkmark marks playlists that have the song; tapping one takes it out.
-                ForEach(library.library.orderedPlaylists) { playlist in
-                    if library.playlist(playlist.id, contains: item.videoId), let videoId = item.videoId {
-                        Button(playlist.name, systemImage: "checkmark") { library.remove(videoId, fromPlaylist: playlist.id) }
-                            .accessibilityValue("Added")
-                    } else {
-                        Button(playlist.name) { library.add(item, toPlaylist: playlist.id) }
-                    }
                 }
             }
             // Rarely used: hiding, snoozing, suggestions and private plays, one submenu deep.
@@ -105,34 +114,58 @@ struct ItemActions: View {
                 }
                 hideArtistButton
             }
-            if let videoId = item.videoId {
-                if music.player.downloads.contains(videoId) {
-                    Button("Remove download", systemImage: "arrow.down.circle.dotted", role: .destructive) {
-                        music.removeDownloads([item])
-                    }
-                } else if music.player.downloader.isQueued(videoId) {
-                    Button("Cancel download", systemImage: "stop.circle") { music.player.downloader.cancel(videoId) }
-                } else {
-                    Button("Download", systemImage: "arrow.down.circle") { music.download(item) }
-                }
-            }
         } else if item.kind == .album || item.kind == .playlist {
             ListActions(item: item)
-            Button("Download", systemImage: "arrow.down.circle") { music.download(item) }
+            Button("Download", systemImage: "arrow.down.circle") { music.download(item); finish() }
         } else if item.kind == .artist {
             hideArtistButton
         }
         if !item.isTrack, item.browseId != nil {
             PinButton(item: item)
         }
+        if !item.isTrack { laterAndShare }
+    }
+
+    private func queueButton(next: Bool) -> some View {
+        Button {
+            if next { music.playNext(item) } else { music.addToQueue(item) }
+            finish()
+        } label: {
+            Label {
+                VStack(alignment: .leading) {
+                    Text(next ? "Play next" : "Add to queue")
+                    if editLists != nil {
+                        Text(next ? "First in your queue" : "After your other additions")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+            } icon: { Image(systemName: next ? "text.line.first.and.arrowtriangle.forward" : "text.append") }
+        }
+    }
+
+    @ViewBuilder private var download: some View {
+        if let videoId = item.videoId {
+            if music.player.downloads.contains(videoId) {
+                Button("Remove download", systemImage: "arrow.down.circle.dotted", role: .destructive) {
+                    music.removeDownloads([item]); finish()
+                }
+            } else if music.player.downloader.isQueued(videoId) {
+                Button("Cancel download", systemImage: "stop.circle") { music.player.downloader.cancel(videoId); finish() }
+            } else {
+                Button("Download", systemImage: "arrow.down.circle") { music.download(item); finish() }
+            }
+        }
+    }
+
+    @ViewBuilder private var laterAndShare: some View {
         if item.kind != .artist, !item.isTrack || item.videoId != nil {
             let later = library.library.isLater(item)
             Button(later ? "Remove from Listen later" : "Listen later",
-                   systemImage: later ? "clock.badge.xmark" : "clock.badge.plus") { library.toggleLater(item) }
+                   systemImage: later ? "clock.badge.xmark" : "clock.badge.plus") { library.toggleLater(item); finish() }
         }
         if let link = item.shareLink {
             ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }
-            Button("QR code", systemImage: "qrcode") { screens.open(.qrCode(item)) }
+            Button("QR code", systemImage: "qrcode") { finish(); screens.open(.qrCode(item)) }
         }
     }
 

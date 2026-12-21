@@ -31,6 +31,7 @@ struct RelatedView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
             }
+            .overlay(alignment: .bottom) { UndoToast().padding(.bottom, 16) }
             .navigationTitle(item.map { "Related to \($0.title)" } ?? "Related")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() }.fontWeight(.bold) }

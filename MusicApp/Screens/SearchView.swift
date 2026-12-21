@@ -18,27 +18,49 @@ struct SearchView: View {
     @State private var problem: String?
     @State private var suggestions = SearchSuggestions()
     @FocusState private var fieldFocused: Bool
+    @Environment(PlayerController.self) private var player
+    @State private var request = UUID()
+
+    private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var typing: Bool { term != submitted }
+
+    private var local: LibrarySearchResults {
+        let files = player.downloads.songs
+        let matching = files.filter {
+            $0.title.localizedCaseInsensitiveContains(term) || $0.artist.localizedCaseInsensitiveContains(term)
+                || $0.album.localizedCaseInsensitiveContains(term)
+        }.map { player.downloads.item(of: $0) }
+        return library.library.search(term, downloads: matching, songLimit: player.canStream ? 50 : .max)
+            .matching(typing ? .all : filter, offline: !player.canStream, downloaded: Set(files.map(\.videoId)))
+    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+            LazyVStack(alignment: .leading, spacing: 0) {
                 TabHeader(title: "Search") { EmptyView() }
                 field
-                if fieldFocused, !query.isEmpty, query != submitted {
-                    suggestionList
-                } else if submitted.isEmpty {
+                if term.isEmpty {
                     recent
-                    moodGrid
+                    if player.canStream { moodGrid } else { offlineNotice(empty: false) }
                 } else {
-                    chips
-                    if loading {
-                        ProgressView().frame(maxWidth: .infinity).padding(.vertical, 40)
+                    let hits = local
+                    if !typing { chips }
+                    onThisPhone(hits)
+                    if !player.canStream {
+                        offlineNotice(empty: hits.isEmpty)
+                    } else if typing {
+                        suggestionList(hits)
+                    } else if loading {
+                        ProgressView().frame(maxWidth: .infinity).padding(.vertical, 30)
                     } else if let problem {
-                        LoadProblem(message: problem) { run() }
-                    } else if filter == .all {
-                        allResults
+                        LoadProblem(message: problem) { retry() }
+                    } else if filter == .all, let results {
+                        allResults(results.excluding(hits.displayedIDs), hasLocal: !hits.isEmpty)
                     } else {
-                        ForEach(filtered) { item in row(item, in: filtered) }
+                        let displayed = hits.displayedIDs
+                        let remaining = filtered.filter { !displayed.contains($0.id) }
+                        if remaining.isEmpty && hits.isEmpty { Text("No matches.").padding(.vertical, 30) }
+                        ForEach(remaining) { item in row(item, in: remaining) }
                     }
                 }
             }
@@ -48,28 +70,48 @@ struct SearchView: View {
         .resetsOnRetap(.search) {
             query = ""
             submitted = ""
+            filter = .all
+            retry()
             fieldFocused = false
         }
         .scrollDismissesKeyboard(.immediately)
         // Spotify's top: the profile button (Settings) and the title, no title bar.
         .navigationTitle("Search")
         .toolbar(.hidden, for: .navigationBar)
-        .task { if moods.isEmpty { moods = (try? await loadWithRetry { try await music.moods() }) ?? [] } }
-        .task(id: query) {
-            let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !text.isEmpty else {
-                suggestions = SearchSuggestions()
-                return
+        .task(id: player.canStream) {
+            if player.canStream, moods.isEmpty { moods = (try? await loadWithRetry { try await music.moods() }) ?? [] }
+        }
+        .onChange(of: player.canStream) { _, _ in retry() }
+        .onChange(of: query) { _, _ in
+            if typing {
+                filter = .all
+                submitted = ""
+                retry()
             }
+        }
+        .task(id: request) { await loadResults() }
+        .task(id: term + (player.canStream ? " online" : " offline") + submitted) {
+            suggestions = SearchSuggestions()
+            guard typing, player.canStream, !term.isEmpty else { return }
+            let text = term
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled, let found = try? await music.suggestions(text) else { return }
-            if query.trimmingCharacters(in: .whitespacesAndNewlines) == text { suggestions = found }
+            if !Task.isCancelled, term == text { suggestions = found }
         }
+    }
+
+    private func offlineNotice(empty: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(empty ? "No local matches. Try a different title or artist." : "Only music on this phone is available.")
+                .font(.subheadline).foregroundStyle(.secondary)
+            Button("Browse downloads", systemImage: "arrow.down.circle") { screens.open(.downloads) }
+        }
+        .padding(.vertical, 20)
     }
 
     /// YouTube Music's suggestions while typing: searches first, then songs, artists and lists.
     @ViewBuilder
-    private var suggestionList: some View {
+    private func suggestionList(_ hits: LibrarySearchResults) -> some View {
         ForEach(suggestions.queries, id: \.self) { text in
             Button {
                 query = text
@@ -86,9 +128,11 @@ struct SearchView: View {
             }
             .buttonStyle(.plain)
         }
-        if !suggestions.items.isEmpty {
+        let displayed = hits.displayedIDs
+        let items = suggestions.items.filter { !displayed.contains($0.id) }
+        if !items.isEmpty {
             Divider().padding(.vertical, 6)
-            ForEach(suggestions.items) { item in
+            ForEach(items) { item in
                 ItemRow(item: item) {
                     fieldFocused = false
                     screens.openOrPlay(item, music)
@@ -113,6 +157,8 @@ struct SearchView: View {
                 Button("Clear", systemImage: "xmark.circle.fill") {
                     query = ""
                     submitted = ""
+                    filter = .all
+                    retry()
                 }
                 .labelStyle(.iconOnly)
                 .foregroundStyle(Color.black.opacity(0.5))
@@ -204,10 +250,10 @@ struct SearchView: View {
 
     /// Matches among the phone's own songs and playlists, above YouTube Music's results.
     @ViewBuilder
-    private var onThisPhone: some View {
-        let playlists = library.library.playlists(matching: submitted)
-        let songs = library.library.songs(matching: submitted, limit: 4)
-        if !playlists.isEmpty || !songs.isEmpty {
+    private func onThisPhone(_ hits: LibrarySearchResults) -> some View {
+        let playlists = hits.playlists
+        let songs = hits.songs
+        if !hits.isEmpty {
             SectionHeader("In your library")
             ForEach(playlists) { playlist in
                 NavigationLink(value: Route.localPlaylist(playlist.id)) {
@@ -224,20 +270,21 @@ struct SearchView: View {
                 }
                 .buttonStyle(.plain)
             }
+            ForEach(hits.smartPlaylists) { smart in SmartPlaylistRow(smart: smart) }
+            ForEach(hits.lists) { item in row(item, in: hits.lists) }
             ForEach(Array(songs.enumerated()), id: \.element.id) { index, item in
                 ItemRow(item: item, showsDuration: true) {
-                    music.play(list: songs, startingAt: index, name: "Your library: \(submitted)")
+                    music.play(list: songs, startingAt: index, name: "Your library: \(term)")
                 }
             }
         }
     }
 
     @ViewBuilder
-    private var allResults: some View {
-        onThisPhone
-        if let results, results.isEmpty {
+    private func allResults(_ results: SearchResults, hasLocal: Bool) -> some View {
+        if results.isEmpty && !hasLocal {
             Text("Nothing found.").foregroundStyle(.secondary).padding(.vertical, 30)
-        } else if let results {
+        } else {
             if let top = results.top {
                 SectionHeader("Top result")
                 TopResult(item: top)
@@ -283,26 +330,40 @@ struct SearchView: View {
     }
 
     private func run() {
-        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
+        guard !term.isEmpty else { return }
         fieldFocused = false
-        submitted = text
-        library.recordSearch(text)
-        loading = true
+        if term != submitted { filter = .all }
+        submitted = term
+        library.recordSearch(term)
+        retry()
+    }
+
+    private func retry() {
+        results = nil
+        filtered = []
         problem = nil
-        let chosen = filter
-        Task {
-            do {
-                if chosen == .all {
-                    results = try await music.search(text)
-                } else {
-                    filtered = try await music.search(text, filter: chosen)
-                }
-            } catch {
-                problem = "Search did not work: \(PlayerController.describe(error))"
+        loading = !submitted.isEmpty && player.canStream
+        request = UUID()
+    }
+
+    private func loadResults() async {
+        let token = request, text = submitted, chosen = filter
+        guard loading, player.canStream, !text.isEmpty else { return }
+        do {
+            if chosen == .all || chosen == .videos {
+                let response = try await music.search(text)
+                guard token == request, !Task.isCancelled else { return }
+                if chosen == .all { results = response } else { filtered = response.videos }
+            } else {
+                let response = try await music.search(text, filter: chosen)
+                guard token == request, !Task.isCancelled else { return }
+                filtered = response
             }
-            loading = false
+        } catch {
+            guard token == request, !Task.isCancelled else { return }
+            problem = "Search did not work: \(PlayerController.describe(error))"
         }
+        loading = false
     }
 }
 

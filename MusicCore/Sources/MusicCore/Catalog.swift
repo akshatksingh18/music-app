@@ -120,7 +120,7 @@ public struct SearchResults: Hashable, Sendable {
 /// The search filters YouTube Music offers, with the request parameters its own app sends
 /// (the values Kaset uses, MIT licence).
 public enum SearchFilter: String, CaseIterable, Sendable {
-    case all, songs, albums, artists, playlists
+    case all, songs, albums, artists, playlists, videos
 
     public var title: String {
         switch self {
@@ -129,12 +129,13 @@ public enum SearchFilter: String, CaseIterable, Sendable {
         case .albums: "Albums"
         case .artists: "Artists"
         case .playlists: "Playlists"
+        case .videos: "Videos"
         }
     }
 
     public var params: String? {
         switch self {
-        case .all: nil
+        case .all, .videos: nil
         case .songs: "EgWKAQIIAWoMEA4QChADEAQQCRAF"
         case .albums: "EgWKAQIYAWoMEA4QChADEAQQCRAF"
         case .artists: "EgWKAQIgAWoMEA4QChADEAQQCRAF"

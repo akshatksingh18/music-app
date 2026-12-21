@@ -56,7 +56,10 @@ extension MusicService {
                     player.record("Downloads: \(item.title) did not load, so nothing was queued")
                     return
                 }
-                download(downloadTracks(of: page))
+                let tracks = downloadTracks(of: page)
+                player.downloads.remember(OfflineGroup(id: browseId, title: page.title, kind: page.kind,
+                    ids: tracks.compactMap(\.videoId), completeList: page.continuation == nil))
+                download(tracks)
             }
         }
     }

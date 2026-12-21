@@ -8,14 +8,24 @@ public struct DownloadedLists: Codable, Equatable, Sendable {
     /// List ID → the songs (video IDs) it had when last compared.
     public private(set) var known: [String: Set<String>] = [:]
 
+    /// Ordered snapshots, separate from the live list IDs used for automatic downloads.
+    public private(set) var collections: [OfflineGroup] = []
+
+    public mutating func remember(_ group: OfflineGroup) {
+        guard !group.ids.isEmpty else { return }
+        collections.removeAll { $0.id == group.id }
+        collections.insert(group, at: 0)
+    }
+
     public init() {}
 
-    private enum CodingKeys: String, CodingKey { case known }
+    private enum CodingKeys: String, CodingKey { case known, collections }
 
     /// Read list by list: a damaged list drops alone (its songs download again when it is
     /// downloaded again); the others keep their songs.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        collections = container.lossyArray(of: OfflineGroup.self, forKey: .collections)
         guard let lists = try? container.nestedContainer(keyedBy: ListKey.self, forKey: .known) else { return }
         for key in lists.allKeys {
             if let songs = try? lists.decode(Set<String>.self, forKey: key) { known[key.stringValue] = songs }
@@ -27,6 +37,7 @@ public struct DownloadedLists: Codable, Equatable, Sendable {
     public func recovered(_ saved: DownloadedLists) -> DownloadedLists {
         var result = saved
         for (listId, songs) in known where result.known[listId] == nil { result.known[listId] = songs }
+        for group in collections.reversed() { result.remember(group) }
         return result
     }
 
@@ -58,6 +69,7 @@ public struct DownloadedLists: Codable, Equatable, Sendable {
 
     public mutating func removeAll() {
         known = [:]
+        collections = []
     }
 
     /// The songs added to a kept list since it was last compared; the list's songs now become

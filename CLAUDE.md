@@ -5,8 +5,8 @@ runs YouTube Music's own web player inside the app, removes the ads and keeps pl
 background the way Brave does, and (from phase 1) draws its own native screens on top. Sideloaded
 with a free Apple ID; for Akshat's own use only, never distributed.
 
-**Status:** in daily use (`setup.md`). Downloads and account sync are built (`features.md`)
-and await phone checks (`todo.md`). The listening flow mockup awaits Akshat’s choices.
+**Status:** daily driver in `setup.md`. The nine listening views are implemented locally.
+CI is on hold at Akshat’s request. Verification and phone checks are in `todo.md`.
 
 ## Files
 
@@ -21,7 +21,9 @@ and await phone checks (`todo.md`). The listening flow mockup awaits Akshat’s 
 - `MusicApp/` — Swift source: `App/` (entry, shared model, tabs, Siri and Shortcuts actions,
   quick actions, Tests panel), `Catalog/` (catalogue requests, playing, up-next, the phone
   library store, the LRCLIB lyrics client, the ListenBrainz scrobbler, account sync), `Screens/`
-  (Home, Search, Library, player, car mode, queue, settings, shared components), `Player/` (web
+  (Home, Search, Library, player, car mode, queue, settings, shared components,
+  `MixedLibrary`, `PlayShuffleButtons`, `PlaylistAvailability`, `OfflineLists`, `SongOptions`,
+  `SaveSongView` and `SleepOptions`), `Player/` (web
   player, bridge, lock screen, keep-alive, crash recorder, test counters, saving songs, the
   download queue and its hidden page, downloads and their player, SponsorBlock skips).
 - `Shared/` — the remote-control App Intents (play/pause, next, previous, like), compiled into
@@ -29,7 +31,8 @@ and await phone checks (`todo.md`). The listening flow mockup awaits Akshat’s 
 - `MusicControls/` — the Control Center and lock-screen controls extension (WidgetKit).
 - `MusicCore/` — Swift package of pure logic (playback intent, keep-alive policy, background
   watchdog, restore point, YouTube Music response parser, phone library, its backup and merge,
-  up-next, account sync, offline takes and the WebM-to-CAF repackager); its tests and anonymous
+  up-next, account sync, `ListeningSearch`, `SongMembership`, `OfflineGroup`, offline takes and
+  the WebM-to-CAF repackager, with `ListeningFlowTests` for the new views’ rules); its tests and anonymous
   or synthetic fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
 - `Web/` — the scripts injected into the YouTube Music page (including `api.js`: catalogue
   requests with the page's session, starting songs, the app's up-next; `offline.js`,
@@ -40,11 +43,11 @@ and await phone checks (`todo.md`). The listening flow mockup awaits Akshat’s 
   `ControlsInfo.plist` (the controls extension point).
 - `mockups/phase1.html` — phase 1 screen mockups with synthetic data and switchable choices; open
   it in a browser. `mockups/redesign.html` — the redesign (all main screens, synthetic data,
-  switches), built with the chosen options. `mockups/spotify-look.html` — build 177 beside a
+  switches), built with the chosen options. `mockups/spotify-look.html` — the prior look beside a
   Spotify-style colour and layout pass (Home, Library, player, album), built with the chosen
   options. The current-page screenshot beside them stays in untracked `local/`.
 - `mockups/listening-flows.html` — interactive comparison of nine current and proposed views,
-  with synthetic data, offline simulation, design notes and research links. No app changes yet.
+  with synthetic data, offline simulation, design notes and research links. The first choices and teal are approved.
 - `scripts/check-app.py` — bundle and IPA check (`--controls` for the IPA with the extension); runs in CI.
 - `scripts/check-docs.py` — fails on history in the standard docs, warns about source files over
   500 lines; runs on every push (`.github/workflows/docs.yml`).

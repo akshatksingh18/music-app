@@ -89,7 +89,7 @@ extension MusicService {
         }
         let added = next ? upNext.playNext(songs) : upNext.add(songs)
         syncUpNext()
-        library.notify(next ? "\(Self.songs(added)) play next" : "Added \(Self.songs(added)) to the queue")
+        library.notify(next ? "\(Self.songs(added)) play next" : "Added \(Self.songs(added)) to the queue", opensQueue: true)
     }
 
     /// Adds a list's songs to a phone playlist, or to a new one named after it (`playlist` nil).

@@ -10,6 +10,7 @@ struct DownloadsView: View {
     @Environment(MusicService.self) private var music
     @Environment(PlayerController.self) private var player
     @Environment(LibraryStore.self) private var library
+    @State private var lists = true
     @State private var filter = ""
     @State private var order: Order = .recent
 
@@ -19,6 +20,8 @@ struct DownloadsView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 let items = shown
+                Text("\(MusicService.songs(downloads.songs.count)) ready")
+                    .font(.title2.bold()).padding(.bottom, 8)
                 DownloadingSection()
                 HStack(alignment: .firstTextBaseline) {
                     Text(summary).font(.footnote).foregroundStyle(.secondary)
@@ -32,6 +35,11 @@ struct DownloadsView: View {
                     Text("Tap Download on a song's menu, an album, a playlist or Liked songs. Downloaded songs play here with no connection.")
                         .foregroundStyle(.secondary).padding(.vertical, 30)
                 } else {
+                    Picker("View downloads", selection: $lists) {
+                        Text("Lists").tag(true)
+                        Text("Songs").tag(false)
+                    }
+                    .pickerStyle(.segmented).padding(.bottom, 10)
                     HStack(spacing: 8) {
                         FindField(prompt: "Find in downloads", text: $filter)
                         Menu {
@@ -51,13 +59,20 @@ struct DownloadsView: View {
                             .buttonStyle(.bordered)
                     }
                     .padding(.bottom, 10)
-                    ForEach(items) { item in
+                    if lists {
+                        OfflineLists(filter: filter)
+                        SectionHeader(filter.isEmpty && order == .recent ? "Recently downloaded" : "Songs")
+                    }
+                    ForEach(lists && filter.isEmpty ? Array(items.prefix(8)) : items) { item in
                         ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
                             music.playDownloads(startingWith: item.videoId)
                         }
                     }
+                    if lists && items.count > 8 && filter.isEmpty {
+                        Button("See all songs") { lists = false }.padding(.vertical, 12)
+                    }
                     if items.isEmpty {
-                        Text("No downloads match.").foregroundStyle(.secondary).padding(.vertical, 20)
+                        Text("No matching songs.").foregroundStyle(.secondary).padding(.vertical, 20)
                     }
                 }
             }

@@ -1,9 +1,7 @@
 import MusicCore
 import SwiftUI
 
-/// The full player: the artwork blurred behind (Apple Music's), big artwork that eases back
-/// while paused, title and like, the bar, a big round play button (Spotify's), Up next · Lyrics ·
-/// Related tabs (YouTube Music's); scrolled down, cards for the lyrics, queue and artist.
+/// Playback, saving and quick controls above the lyrics, queue and artist cards.
 struct PlayerView: View {
     @Environment(PlayerController.self) private var player
     @Environment(MusicService.self) private var music
@@ -16,6 +14,10 @@ struct PlayerView: View {
     @AppStorage("playerLyrics") private var showLyrics = false
     @AppStorage(PlaybackSpeed.pitchKey) private var pitchFollows = false
     @State private var carMode = false
+    @State private var options: MediaItem?
+    @State private var pendingCar = false
+    @State private var pendingPage = false
+    @Environment(SongActions.self) private var actions
     /// Bumped by a like from a double tap, for the haptic and the heart that flashes.
     @State private var likeTaps = 0
     @State private var heartFlash = false
@@ -28,7 +30,7 @@ struct PlayerView: View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 page(state)
-                    .containerRelativeFrame(.vertical)
+                    .containerRelativeFrame(.vertical) { height, _ in max(705, height) }
                 PlayerCards(item: nowPlaying, lyricsShown: showLyrics)
                     .padding(.bottom, 32)
             }
@@ -37,8 +39,14 @@ struct PlayerView: View {
         .background { PlayerBackdrop() }
         // The app's notices (Undo a skip, a like) sit under this sheet; at the top, clear of the controls.
         .overlay(alignment: .top) { UndoToast().padding(.top, 52) }
-        .sheet(isPresented: $screens.showQueue) { QueueView() }
-        .sheet(isPresented: $screens.showRelated) { RelatedView(item: nowPlaying) }
+        .onAppear { screens.presentPendingQueue() }
+        .sheet(item: $options, onDismiss: finishOptions) { item in
+            SongOptions(item: item) { Section { playerOptions(item) } }
+        }
+        .sheet(isPresented: $screens.showQueue) { QueueView().songSheets() }
+        .sheet(isPresented: $screens.showRelated, onDismiss: screens.presentPendingQueue) {
+            RelatedView(item: nowPlaying).songSheets()
+        }
         .fullScreenCover(isPresented: $carMode) { CarModeView() }
         .sensoryFeedback(.impact(weight: .light), trigger: likeTaps)
     }
@@ -53,12 +61,15 @@ struct PlayerView: View {
             } else {
                 artwork(state)
             }
-            Spacer(minLength: 20)
+            Spacer(minLength: 10)
             titleRow(state)
             scrubber(state)
             controls(state)
-            nextUp
             bottomRow
+            nextUp
+            Button("Related music") { screens.showRelated = true }
+                .buttonStyle(.bordered).buttonBorderShape(.capsule)
+                .disabled(state.videoId == nil).frame(maxWidth: .infinity, alignment: .leading)
             statusLine
         }
         .padding(.horizontal, 24)
@@ -104,44 +115,55 @@ struct PlayerView: View {
                 Text(music.playingFrom ?? "YouTube Music").font(.footnote.bold()).lineLimit(1)
             }
             Spacer()
-            Menu {
-                if let item = nowPlaying { ItemActions(item: item) }
-                if let item = nowPlaying, item.videoId != nil {
-                    let position = player.state.position
-                    Button("Bookmark \(formatTime(position))", systemImage: "bookmark") { library.addBookmark(item, at: position) }
-                    if let link = item.shareLink(at: position) {
-                        ShareLink(item: link) { Label("Share from \(formatTime(position))", systemImage: "square.and.arrow.up") }
-                    }
-                }
-                sleepMenu
-                Menu("Speed: \(PlaybackSpeed.label(player.speed))", systemImage: "gauge.with.dots.needle.67percent") {
-                    Picker("Speed", selection: Binding(get: { player.speed }, set: { player.setSpeed($0) })) {
-                        ForEach(PlaybackSpeed.choices, id: \.self) { Text(PlaybackSpeed.label($0)).tag($0) }
-                    }
-                    Toggle("Pitch follows speed", systemImage: "waveform.path",
-                           isOn: Binding(get: { pitchFollows }, set: { player.setPitchFollows($0) }))
-                }
-                Button("Car mode", systemImage: "car") { carMode = true }
-                Button(music.isPrivate ? "End private session" : "Private session", systemImage: music.isPrivate ? "eye" : "eye.slash") {
-                    music.setPrivate(!music.isPrivate)
-                }
-                Button("Show the YouTube Music page", systemImage: "safari") {
-                    dismiss()
-                    screens.showPage = true
-                }
-            } label: {
-                Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44)
+            if let item = nowPlaying {
+                Button { options = item } label: { moreIcon }.accessibilityLabel("More")
+            } else {
+                Menu { playerOptions(nil) } label: { moreIcon }.accessibilityLabel("More")
             }
-            .accessibilityLabel("More")
         }
         .padding(.top, 8)
+    }
+
+    private var moreIcon: some View {
+        Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44)
+    }
+
+    private func finishOptions() {
+        if pendingCar { pendingCar = false; carMode = true }
+        if pendingPage { pendingPage = false; dismiss(); screens.showPage = true }
+    }
+
+    @ViewBuilder private func playerOptions(_ item: MediaItem?) -> some View {
+        if let item, item.videoId != nil {
+            let position = player.state.position
+            Button("Bookmark \(formatTime(position))", systemImage: "bookmark") { library.addBookmark(item, at: position) }
+            if let link = item.shareLink(at: position) {
+                ShareLink(item: link) { Label("Share from \(formatTime(position))", systemImage: "square.and.arrow.up") }
+            }
+        }
+        Menu("Sleep timer", systemImage: "moon.zzz") { SleepOptions() }
+        Menu("Speed: \(PlaybackSpeed.label(player.speed))", systemImage: "gauge.with.dots.needle.67percent") {
+            Picker("Speed", selection: Binding(get: { player.speed }, set: { player.setSpeed($0) })) {
+                ForEach(PlaybackSpeed.choices, id: \.self) { Text(PlaybackSpeed.label($0)).tag($0) }
+            }
+            Toggle("Pitch follows speed", systemImage: "waveform.path",
+                   isOn: Binding(get: { pitchFollows }, set: { player.setPitchFollows($0) }))
+        }
+        Button("Car mode", systemImage: "car") { if options == nil { carMode = true } else { pendingCar = true; options = nil } }
+        Button(music.isPrivate ? "End private session" : "Private session", systemImage: music.isPrivate ? "eye" : "eye.slash") {
+            music.setPrivate(!music.isPrivate)
+        }
+        Button("Show the YouTube Music page", systemImage: "safari") {
+            pendingPage = true
+            if options == nil { finishOptions() } else { options = nil }
+        }
     }
 
     private func artwork(_ state: PlaybackState) -> some View {
         GeometryReader { geometry in
             let side = min(geometry.size.width, geometry.size.height)
             let resting = !state.isPlaying && !state.adShowing && !state.title.isEmpty
-            Artwork(url: state.artworkURL, size: side, corner: 12)
+            Artwork(url: state.artworkURL, size: side, corner: 7)
                 .shadow(color: .black.opacity(0.45), radius: 22, y: 14)
                 .scaleEffect(resting ? 0.86 : 1)
                 .animation(.spring(response: 0.45, dampingFraction: 0.75), value: resting)
@@ -159,7 +181,7 @@ struct PlayerView: View {
     /// A double tap on the artwork likes the song (never unlikes it) and flashes a heart.
     private func likeFromArtwork() {
         guard let item = nowPlaying else { return }
-        if !library.isLiked(item.videoId) { library.toggleLike(item) }
+        if !library.isLiked(item.videoId) { library.saveToLikes(item) }
         likeTaps += 1
         withAnimation(.easeOut(duration: 0.15)) { heartFlash = true }
         Task {
@@ -178,14 +200,20 @@ struct PlayerView: View {
             }
             Spacer(minLength: 0)
             if let item = nowPlaying {
-                let liked = library.isLiked(item.videoId)
-                Button(liked ? "Remove from liked songs" : "Like", systemImage: liked ? "heart.fill" : "heart") {
-                    library.toggleLike(item)
-                    likeTaps += 1
+                let membership = SongMembership(item, in: library.library)
+                Button {
+                    if membership.saved {
+                        actions.saving = item
+                    } else {
+                        library.saveToLikes(item)
+                        likeTaps += 1
+                    }
+                } label: {
+                    Image(systemName: membership.saved ? "checkmark.circle.fill" : "plus.circle")
+                        .font(.title).frame(width: 44, height: 44)
+                        .foregroundStyle(membership.saved ? Color.appAccent : Color.primary)
                 }
-                .labelStyle(.iconOnly)
-                .font(.title2)
-                .foregroundStyle(liked ? Color.appAccent : .primary)
+                .accessibilityLabel(membership.saved ? "Edit saved playlists" : "Save to Liked songs")
             }
         }
     }
@@ -261,77 +289,41 @@ struct PlayerView: View {
     }
 
     private var bottomRow: some View {
-        let state = player.state
-        return HStack {
+        HStack(spacing: 0) {
             OutputPicker().frame(width: 44, height: 44)
-            Spacer()
-            HStack(spacing: 20) {
-                tab("Up next", on: false) { screens.showQueue = true }
-                tab("Lyrics", on: showLyrics) { showLyrics.toggle() }
-                    .disabled(state.videoId == nil)
-                tab("Related", on: false) { screens.showRelated = true }
-                    .disabled(state.videoId == nil)
+            Spacer(minLength: 0)
+            Button { showLyrics.toggle() } label: {
+                ViewThatFits(in: .horizontal) {
+                    Label("Lyrics", systemImage: "quote.bubble").font(.subheadline.bold()).fixedSize()
+                    Image(systemName: "quote.bubble")
+                }
+                .frame(minWidth: 44, minHeight: 44)
             }
-            Spacer()
-            Menu { sleepOptions } label: {
+            .accessibilityLabel("Lyrics")
+            .accessibilityValue(showLyrics ? "On" : "Off")
+            .foregroundStyle(showLyrics ? Color.appAccent : Color.primary)
+            .disabled(player.state.videoId == nil)
+            Spacer(minLength: 0)
+            Menu { SleepOptions() } label: {
                 Image(systemName: music.sleepTimer == nil ? "moon.zzz" : "moon.zzz.fill")
                     .foregroundStyle(music.sleepTimer == nil ? Color.primary : Color.appAccent)
+                    .frame(width: 44, height: 44)
             }
             .accessibilityLabel("Sleep timer")
             .accessibilityValue(music.sleepTimer == nil ? "Off" : "On")
-            .frame(width: 44, height: 44)
+            if let link = nowPlaying?.shareLink {
+                Spacer(minLength: 0)
+                ShareLink(item: link) { Image(systemName: "square.and.arrow.up").frame(width: 44, height: 44) }
+                    .accessibilityLabel("Share")
+            }
+            Spacer(minLength: 0)
+            Button { screens.showQueue = true } label: {
+                Image(systemName: "list.bullet").frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Open queue")
         }
-        .labelStyle(.iconOnly)
-        .font(.title3)
         .buttonStyle(.plain)
-    }
-
-    /// One of the Up next · Lyrics · Related tabs (YouTube Music's); Lyrics stays underlined while open.
-    private func tab(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title.uppercased())
-                .font(.caption.weight(.bold))
-                .tracking(0.5)
-                .foregroundStyle(on ? Color.white : Color.white.opacity(0.6))
-                .padding(.vertical, 8)
-                .overlay(alignment: .bottom) {
-                    Capsule().fill(Color.white).frame(height: 2).opacity(on ? 1 : 0)
-                }
-        }
-        .accessibilityLabel(title)
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-
-    private var sleepMenu: some View {
-        Menu("Sleep timer", systemImage: "moon.zzz") { sleepOptions }
-    }
-
-    @ViewBuilder
-    private var sleepOptions: some View {
-        Section("Pause music after") {
-            ForEach([15, 30, 45, 60, 90], id: \.self) { minutes in
-                Button("\(minutes) minutes") { music.setSleepTimer(.at(Date().addingTimeInterval(Double(minutes) * 60))) }
-            }
-            Button("End of this song") { music.setSleepTimer(.songs(1)) }
-            ForEach([3, 5], id: \.self) { count in
-                Button("After \(count) songs") { music.setSleepTimer(.songs(count)) }
-            }
-            if music.upNext.isPhoneList {
-                Button("End of \(music.upNext.contextName ?? "this list")") { music.setSleepTimer(.endOfList) }
-            }
-            // A running timer can be stretched without starting over.
-            switch music.sleepTimer {
-            case .at(let date):
-                Button("Add 10 minutes", systemImage: "plus") { music.setSleepTimer(.at(max(date, Date()).addingTimeInterval(600))) }
-            case .songs:
-                Button("One more song", systemImage: "plus") { music.setSleepTimer(.songs((music.sleepSongsLeft ?? 1) + 1)) }
-            case .endOfList, nil:
-                EmptyView()
-            }
-            if music.sleepTimer != nil {
-                Button("Turn off", role: .destructive) { music.setSleepTimer(nil) }
-            }
-        }
+        .font(.title3)
     }
 
     /// Shown only while a sleep timer or a private session is on.

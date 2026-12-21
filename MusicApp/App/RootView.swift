@@ -42,7 +42,8 @@ struct RootView: View {
             }
         }
         .overlay(alignment: .bottom) { UndoToast().padding(.bottom, 124) }
-        .sheet(isPresented: $screens.showPlayer) { PlayerView() }
+        .songSheets()
+        .sheet(isPresented: $screens.showPlayer) { PlayerView().songSheets() }
         .sheet(isPresented: $screens.showSettings) { SettingsView() }
         // The song's artist and album links and lyrics tab, for its menus and the player.
         .task(id: player.state.videoId) { await music.loadQueue() }
@@ -55,15 +56,18 @@ struct RootView: View {
         return TabView(selection: picked) {
             SwiftUI.Tab("Home", systemImage: "house", value: AppScreens.Tab.home) {
                 NavigationStack(path: $screens.homePath) { HomeView().appPage(glow: true).withRoutes() }
+                    .toolbar(.hidden, for: .tabBar)
             }
             SwiftUI.Tab("Search", systemImage: "magnifyingglass", value: AppScreens.Tab.search) {
                 NavigationStack(path: $screens.searchPath) { SearchView().appPage(glow: true).withRoutes() }
+                    .toolbar(.hidden, for: .tabBar)
             }
-            SwiftUI.Tab("Library", systemImage: "books.vertical", value: AppScreens.Tab.library) {
+            SwiftUI.Tab("Your Library", systemImage: "books.vertical", value: AppScreens.Tab.library) {
                 NavigationStack(path: $screens.libraryPath) { LibraryView().appPage(glow: true).withRoutes() }
+                    .toolbar(.hidden, for: .tabBar)
             }
         }
-        .tabViewBottomAccessory { MiniPlayer() }
+        .safeAreaInset(edge: .bottom, spacing: 0) { ListeningDock() }
         .background(Color.appPage)
     }
 

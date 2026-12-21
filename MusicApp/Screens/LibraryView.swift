@@ -4,14 +4,18 @@ import SwiftUI
 /// Library: liked songs and history (on the phone), playlists (on the phone and saved in the
 /// YouTube Music account), saved albums and the artists played most.
 struct LibraryView: View {
-    enum Part: String, CaseIterable { case playlists = "Playlists", songs = "Songs", albums = "Albums", artists = "Artists" }
+    enum Part: String, CaseIterable {
+        case all = "All", playlists = "Playlists", downloaded = "Downloaded", albums = "Albums"
+        case artists = "Artists", songs = "Songs", tools = "Library tools"
+    }
 
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
     @Environment(PlayerController.self) private var player
     @Environment(AppScreens.self) private var screens
 
-    @State private var section: Part = .playlists
+    @State private var section: Part = .all
+    @AppStorage("mixedByName") private var byName = false
     @AppStorage("playlistOrder") private var playlistOrder: PlaylistOrder = .custom
     @AppStorage("albumOrder") private var albumOrder: AlbumOrder = .saved
     /// Only phone playlists kept downloaded (Spotify's Downloaded filter); folders stay.
@@ -53,6 +57,28 @@ struct LibraryView: View {
                 }
                 chips
                 switch section {
+                case .all:
+                    pinnedAndLiked
+                    MixedLibrary(side: tileSide, byName: byName, account: savedPlaylists + savedAlbums)
+                    SectionHeader("Library tools")
+                    tools
+                case .downloaded:
+                    NavigationLink(value: Route.downloads) {
+                        LibraryRow(title: "Downloads", subtitle: "\(MusicService.songs(player.downloads.songs.count)) ready") {
+                            IconTile(systemName: "arrow.down.circle")
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    OfflineLists(side: tileSide)
+                    if !player.downloads.songs.isEmpty {
+                        SectionHeader("Ready to play")
+                        ForEach(player.downloads.items) { item in
+                            ItemRow(item: item, isCurrent: player.state.videoId == item.videoId) {
+                                music.playDownloads(startingWith: item.videoId)
+                            }
+                        }
+                    }
+                case .tools: tools
                 case .playlists: playlists
                 case .songs: likedSongs
                 case .albums: albums
@@ -62,7 +88,7 @@ struct LibraryView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
-        .resetsOnRetap(.library) { section = .playlists }
+        .resetsOnRetap(.library) { section = .all }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         // Spotify's top: the profile button (Settings), the title and its buttons, no title bar.
         .navigationTitle("Library")
@@ -75,17 +101,20 @@ struct LibraryView: View {
             Button("Create") { library.createPlaylist(named: newName) }
         }
         .task(id: player.state.loggedIn) {
-            guard player.state.loggedIn else { return }
-            savedPlaylists = (try? await loadWithRetry { try await music.libraryPlaylists() }) ?? []
+            guard player.state.loggedIn else { savedPlaylists = []; savedAlbums = []; return }
+            let lists = (try? await loadWithRetry { try await music.libraryPlaylists() }) ?? []
+            guard !Task.isCancelled else { return }
+            savedPlaylists = lists
+            if section == .all { await loadAlbums() }
         }
     }
 
     private var chips: some View {
-        HStack(spacing: 8) {
+        VStack(spacing: 4) {
             // One line each, scrolling sideways when larger text does not fit them all (Spotify's).
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(Part.allCases, id: \.self) { option in
+                    ForEach(Part.allCases.filter { $0 != .tools }, id: \.self) { option in
                         Button(option.rawValue) { section = option }
                             .font(.subheadline.weight(.semibold))
                             .lineLimit(1)
@@ -100,21 +129,38 @@ struct LibraryView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-            if section != .songs {
-                Button(grid ? "List view" : "Grid view", systemImage: grid ? "list.bullet" : "square.grid.2x2") {
-                    withAnimation(.easeInOut(duration: 0.2)) { grid.toggle() }
+            HStack {
+                if section == .all {
+                    Menu {
+                        Picker("Sort", selection: $byName) {
+                            Text("Recents").tag(false)
+                            Text("Name").tag(true)
+                        }
+                    } label: {
+                        Label(byName ? "Name" : "Recents", systemImage: "arrow.up.arrow.down")
+                    }
                 }
-                .labelStyle(.iconOnly)
-                .font(.title3)
-                .foregroundStyle(.secondary)
-                .buttonStyle(.plain)
+                Spacer()
+                Button("Library tools") { section = section == .tools ? .all : .tools }
+                    .foregroundStyle(section == .tools ? Color.appAccent : Color.secondary)
+                if section != .songs && section != .tools {
+                    Button(grid ? "List view" : "Grid view", systemImage: grid ? "list.bullet" : "square.grid.2x2") {
+                        withAnimation(.easeInOut(duration: 0.2)) { grid.toggle() }
+                    }
+                    .labelStyle(.iconOnly)
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+                    .buttonStyle(.plain)
+                    .frame(width: 44, height: 44)
+                }
             }
+            .font(.subheadline).frame(minHeight: 44)
         }
-        .padding(.bottom, 12)
+        .padding(.bottom, 4)
     }
 
     @ViewBuilder
-    private var playlists: some View {
+    private var pinnedAndLiked: some View {
         PinnedRow()
         if let progress = music.importProgress {
             Button { importing = true } label: {
@@ -136,6 +182,37 @@ struct LibraryView: View {
             }
         }
         .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var playlists: some View {
+        pinnedAndLiked
+        if library.library.playlists.count > 1 {
+            HStack {
+                Text("Your playlists").font(.subheadline.bold())
+                Spacer()
+                Menu {
+                    Picker("Sort playlists", selection: $playlistOrder) {
+                        ForEach(PlaylistOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
+                } label: {
+                    Label(playlistOrder.rawValue + (downloadedOnly ? ", downloaded" : ""), systemImage: "arrow.up.arrow.down").font(.footnote)
+                }
+                .accessibilityLabel("Sort playlists: \(playlistOrder.rawValue)" + (downloadedOnly ? ", downloaded only" : ""))
+            }
+            .padding(.top, 12)
+        }
+        if let side = tileSide {
+            LazyVGrid(columns: LibraryGrid.columns, alignment: .leading, spacing: 18) { playlistEntries(side: side) }
+                .padding(.top, 8)
+        } else {
+            playlistEntries(side: nil)
+        }
+    }
+
+    @ViewBuilder
+    private var tools: some View {
         // Settings → Library can hide these shortcut rows.
         let shortcutsHidden = LibraryShortcut.hidden(in: hiddenRows)
         if !shortcutsHidden.contains(.downloads) {
@@ -169,28 +246,6 @@ struct LibraryView: View {
                 LibraryRow(title: "Bookmarks", subtitle: count == 1 ? "1 moment" : "\(count) moments") { IconTile(systemName: "bookmark") }
             }
             .buttonStyle(.plain)
-        }
-        if library.library.playlists.count > 1 {
-            HStack {
-                Text("Your playlists").font(.subheadline.bold())
-                Spacer()
-                Menu {
-                    Picker("Sort playlists", selection: $playlistOrder) {
-                        ForEach(PlaylistOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                    }
-                    Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
-                } label: {
-                    Label(playlistOrder.rawValue + (downloadedOnly ? ", downloaded" : ""), systemImage: "arrow.up.arrow.down").font(.footnote)
-                }
-                .accessibilityLabel("Sort playlists: \(playlistOrder.rawValue)" + (downloadedOnly ? ", downloaded only" : ""))
-            }
-            .padding(.top, 12)
-        }
-        if let side = tileSide {
-            LazyVGrid(columns: LibraryGrid.columns, alignment: .leading, spacing: 18) { playlistEntries(side: side) }
-                .padding(.top, 8)
-        } else {
-            playlistEntries(side: nil)
         }
         // Last: the songs and artists kept from playing (the Artists tab has the ones played most).
         if !library.library.hidden.isEmpty || !library.library.hiddenArtists.isEmpty || !library.library.snoozed.isEmpty
@@ -400,7 +455,9 @@ struct LibraryView: View {
 
     private func loadAlbums() async {
         do {
-            savedAlbums = try await music.libraryAlbums()
+            let albums = try await music.libraryAlbums()
+            guard !Task.isCancelled, player.state.loggedIn else { return }
+            savedAlbums = albums
             albumsProblem = nil
         } catch {
             albumsProblem = "Albums did not load: \(PlayerController.describe(error))"
@@ -419,53 +476,5 @@ extension LibraryStore {
         let quiet = library.unsuggested.count + library.unsuggestedArtists.count
         let unsuggested = quiet == 0 ? "" : "\(quiet) not suggested"
         return [never.isEmpty ? "" : never + " never played", resting, unsuggested].filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-}
-
-struct PlayShuffleButtons: View {
-    let list: [MediaItem]
-    let name: String
-    /// The list itself, noted for Home's Jump back in.
-    var source: MediaItem?
-    @Environment(MusicService.self) private var music
-    @Environment(LibraryStore.self) private var library
-
-    var body: some View {
-        let playable = library.library.playable(list)
-        VStack(alignment: .leading, spacing: 8) {
-            // Spotify's row: download and Smart shuffle on the left, shuffle and a big play button
-            // on the right.
-            HStack(spacing: 18) {
-                DownloadButton(tracks: list, listId: source?.browseId)
-                if source?.browseId?.hasPrefix("phone:") ?? false {
-                    Button("Smart shuffle", systemImage: "sparkles") { music.smartShuffle.toggle() }
-                        .labelStyle(.iconOnly)
-                        .font(.title2)
-                        .buttonStyle(.plain)
-                        .foregroundStyle(music.smartShuffle ? Color.appAccent : Color.secondary)
-                        .accessibilityValue(music.smartShuffle ? "On" : "Off")
-                        .accessibilityHint("Mixes suggested songs into shuffles")
-                }
-                Spacer()
-                Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: list, name: name, source: source) }
-                    .labelStyle(.iconOnly)
-                    .font(.title2)
-                    .foregroundStyle(Color.appAccent)
-                    .buttonStyle(.plain)
-                PlayCircleButton { music.play(list: playable, startingAt: 0, name: name, source: source) }
-            }
-            // A phone list played in order part way: carry on from the song it was at.
-            if let index = music.listProgress.continueIndex(inList: source?.browseId, items: playable) {
-                Button {
-                    music.play(list: playable, startingAt: index, name: name, source: source)
-                } label: {
-                    Label("Continue: \(playable[index].title)", systemImage: "arrow.uturn.forward").lineLimit(1)
-                }
-                .font(.subheadline)
-                .foregroundStyle(Color.appAccent)
-            }
-        }
-        .padding(.bottom, 10)
-        .disabled(list.isEmpty)
     }
 }

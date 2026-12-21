@@ -20,15 +20,15 @@ struct MiniPlayer: View {
 
     var body: some View {
         let state = player.state
-        HStack(spacing: 10) {
-            Artwork(url: resume?.thumbnail ?? state.artworkURL, size: 32, corner: 5)
+        HStack(spacing: 6) {
+            Artwork(url: resume?.thumbnail ?? state.artworkURL, size: 40, corner: 4)
             VStack(alignment: .leading, spacing: 0) {
                 Text(state.adShowing ? "Skipping an ad…" : (resume.map { "Resume: \($0.title)" } ?? (state.title.isEmpty ? "Not playing" : state.title)))
-                    .font(.footnote.bold()).lineLimit(1)
+                    .font(.subheadline.bold()).lineLimit(1)
                 if let resume, !resume.artist.isEmpty {
-                    Text(resume.artist).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    Text(resume.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 } else if !state.artist.isEmpty, !state.adShowing {
-                    Text(state.artist).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    Text(state.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             // VoiceOver: the song is one button that opens the player; the swipes are actions.
@@ -46,18 +46,16 @@ struct MiniPlayer: View {
                     player.control(.toggle)
                 }
             }
-            .font(.title3)
+            .font(.title3).frame(minWidth: 44, minHeight: 44)
             Button("Next", systemImage: "forward.fill") { music.skipToNext() }
-                .font(.body)
+                .font(.body).frame(minWidth: 44, minHeight: 44)
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.plain)
-        .padding(.horizontal, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, minHeight: 56)
         .background {
-            if let card = colors.card {
-                Capsule().fill(card.opacity(0.92)).accessibilityHidden(true)
-            }
+            RoundedRectangle(cornerRadius: 9).fill(colors.card ?? Color.surface).accessibilityHidden(true)
         }
         .overlay(alignment: .bottom) { progress(state) }
         // The song's colours, for this bar, the player and the pages' glow.
@@ -90,8 +88,43 @@ struct MiniPlayer: View {
             .frame(height: 2)
             .accessibilityHidden(true)
         }
-        .padding(.horizontal, 22)
+        .padding(.horizontal, 10)
         .padding(.bottom, 1)
         .opacity(state.duration > 0 && !state.adShowing ? 1 : 0)
+    }
+}
+
+/// Keep the three native navigation stacks, with the player and tab labels on
+/// one flat surface. A second tap routes through the same reset as before.
+struct ListeningDock: View {
+    @Environment(AppScreens.self) private var screens
+
+    var body: some View {
+        VStack(spacing: 4) {
+            MiniPlayer().padding(.horizontal, 8)
+            HStack(spacing: 0) {
+                tab(.home, "Home", screens.tab == .home ? "house.fill" : "house")
+                tab(.search, "Search", "magnifyingglass")
+                tab(.library, "Your Library", screens.tab == .library ? "books.vertical.fill" : "books.vertical")
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Tabs")
+        }
+        .padding(.top, 4)
+        .background(Color.appPage)
+    }
+
+    private func tab(_ tab: AppScreens.Tab, _ title: String, _ icon: String) -> some View {
+        Button { screens.select(tab) } label: {
+            VStack(spacing: 3) {
+                Image(systemName: icon).font(.title3)
+                Text(title).font(.caption2.weight(.semibold)).multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(screens.tab == tab ? Color.white : Color.white.opacity(0.68))
+        .accessibilityAddTraits(screens.tab == tab ? .isSelected : [])
     }
 }

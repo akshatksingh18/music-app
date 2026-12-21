@@ -72,6 +72,8 @@ struct LocalPlaylistView: View {
                 }
                 PlayShuffleButtons(list: shown, name: playlist.name, source: .phoneList(playlist))
                     .listRowSeparator(.hidden)
+                PlaylistAvailability(tracks: playlist.items, downloadedOnly: $downloadedOnly)
+                    .listRowSeparator(.hidden)
                 if playlist.items.count > 8 {
                     HStack(spacing: 8) {
                         FindField(prompt: "Find in playlist", text: $filter)
@@ -113,6 +115,7 @@ struct LocalPlaylistView: View {
             .safeAreaInset(edge: .top) {
                 if editMode.isEditing { selectionBar(playlist, movable: editable) }
             }
+            .onChange(of: downloadedOnly) { _, _ in selection = [] }
             .onChange(of: editMode.isEditing) { _, editing in if !editing { selection = [] } }
             // A photo from the library (no permission needed), cropped square and kept small.
             .photosPicker(isPresented: $pickingCover, selection: $coverPick, matching: .images)

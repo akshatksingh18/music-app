@@ -187,8 +187,8 @@ is in `MusicCore`, a package tested on Linux in CI.
   the limit (unliked, least recently played first, never the song playing). On launch an entry
   without its file drops and a file no entry owns goes (`strayFiles`), but never when the list
   was not read or over three songs' audio would go. A downloaded list records its songs
-  (`DownloadedLists`); each library save downloads new ones. Smart downloads keep On repeat so
-  (`Mixes.onRepeatListId`).
+  (`DownloadedLists`). Phone lists and On repeat follow library saves. Catalogue downloads
+  keep ordered IDs separately (`OfflineGroup`). Album tags alone never prove completeness.
 
 ## Approved outside requests
 
@@ -236,7 +236,7 @@ phone except YouTube Music's page and the artwork it names.
   so iOS runs them in the app's process; the extension's copy is built with `MUSIC_CONTROLS`
   and does nothing. CI ad-hoc signs both, then packages the app with the extension
   (`-controls.ipa`) and a copy without `PlugIns/`.
-- **Look** (`mockups/spotify-look.html`): soft black (`Color.appPage`), teal accent
+- **Look** (`mockups/listening-flows.html`): soft black (`Color.appPage`), teal accent
   (`Color.appAccent`). `SongColors` (`AppLook.swift`) shades the song's artwork (`ArtworkTint`)
   for the mini player, the player's fade (`PlayerBackdrop`), its lyrics card and a glow atop
   tabs; list pages fade from their own.
@@ -244,6 +244,10 @@ phone except YouTube Music's page and the artwork it names.
   a picked one browses Home with them. **Player:** fills the sheet (`containerRelativeFrame`)
   in a scroll view, cards below (lazy; the artist's page once per artist). **Library grid:**
   `LibraryEntry` is a row, or a tile given a cover side, so the rows' menus stay one.
+
+- `ListeningDock` selects the native tab stacks. Each sheet hosts its own song actions.
+  `SongMembership` applies a draft in one library save and reverses just its changes.
+  Search shows local matches independently and accepts only the current request’s response.
 
 ## Decisions
 
