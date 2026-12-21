@@ -5,8 +5,8 @@ runs YouTube Music's own web player inside the app, removes the ads and keeps pl
 background the way Brave does, and (from phase 1) draws its own native screens on top. Sideloaded
 with a free Apple ID; for Akshat's own use only, never distributed.
 
-**Status:** daily driver in `setup.md`. The nine listening views are implemented locally.
-CI is on hold at Akshat’s request. Verification and phone checks are in `todo.md`.
+**Status:** nine views, grouped Settings and shortcuts implemented locally. CI on hold.
+Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
 
 ## Files
 
@@ -23,7 +23,7 @@ CI is on hold at Akshat’s request. Verification and phone checks are in `todo.
   library store, the LRCLIB lyrics client, the ListenBrainz scrobbler, account sync), `Screens/`
   (Home, Search, Library, player, car mode, queue, settings, shared components,
   `MixedLibrary`, `PlayShuffleButtons`, `PlaylistAvailability`, `OfflineLists`, `SongOptions`,
-  `SaveSongView` and `SleepOptions`), `Player/` (web
+  `SaveSongView`, `QuickLinks`, `LibraryBackupSection` and `SleepOptions`), `Player/` (web
   player, bridge, lock screen, keep-alive, crash recorder, test counters, saving songs, the
   download queue and its hidden page, downloads and their player, SponsorBlock skips).
 - `Shared/` — the remote-control App Intents (play/pause, next, previous, like), compiled into
@@ -31,7 +31,7 @@ CI is on hold at Akshat’s request. Verification and phone checks are in `todo.
 - `MusicControls/` — the Control Center and lock-screen controls extension (WidgetKit).
 - `MusicCore/` — Swift package of pure logic (playback intent, keep-alive policy, background
   watchdog, restore point, YouTube Music response parser, phone library, its backup and merge,
-  up-next, account sync, `ListeningSearch`, `SongMembership`, `OfflineGroup`, `OfflineCheck`, offline takes and
+  up-next, account sync, `ListeningSearch`, `ListeningShortcuts`, `SongMembership`, `OfflineGroup`, `OfflineCheck`, offline takes and
   the WebM-to-CAF repackager, with `ListeningFlowTests` for the new views’ rules); its tests and anonymous
   or synthetic fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
 - `Web/` — the scripts injected into the YouTube Music page (including `api.js`: catalogue
@@ -49,8 +49,8 @@ CI is on hold at Akshat’s request. Verification and phone checks are in `todo.
 - `mockups/listening-flows.html` — nine interactive comparisons with fictional music, offline
   simulation and research links. The first choices, teal and Offline check (`#ideas`) are
   approved. Play once and Finish on time are out of scope.
-- `mockups/shorter-paths.html` — proposed Settings, Home, Search, Your Library and Now Playing
-  shortcuts awaiting selection. Both comparisons use `mockups/listening.css` for layout and
+- `mockups/shorter-paths.html` — Settings, Home, Search, Your Library and Now Playing
+  shortcuts, all first choices in teal. Both comparisons use `mockups/listening.css` for layout and
   `mockups/listening-ui.js` for shared icons, sample music and screen components.
 - `scripts/check-app.py` — bundle and IPA check (`--controls` for the IPA with the extension); runs in CI.
 - `scripts/check-docs.py` — fails on history in the standard docs, warns about source files over

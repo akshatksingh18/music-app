@@ -7,6 +7,43 @@ final class ListeningFlowTests: XCTestCase {
     private let track = MediaItem(kind: .song, title: "Blue Hour", videoId: "one")
     private let second = MediaItem(kind: .song, title: "Blue Hour", videoId: "two")
 
+    func testShortcutsNeedAnExplicitNameAndNeverReplaceMusicMatches() {
+        for link in ListeningShortcut.allCases {
+            XCTAssertEqual(ListeningShortcut.match(link.rawValue.uppercased()), link)
+        }
+        XCTAssertEqual(ListeningShortcut.match("  offline "), .offline)
+        XCTAssertEqual(ListeningShortcut.match("backup"), .backup)
+        XCTAssertEqual(ListeningShortcut.match("stats"), .stats)
+        XCTAssertNil(ListeningShortcut.match("Private Dancer"))
+        XCTAssertNil(ListeningShortcut.match("lyrics for"))
+        XCTAssertNil(ListeningShortcut.match(""))
+    }
+
+    func testSettingsSearchFindsControlsAndPreservesSpecificDestinations() {
+        func matches(_ query: String) -> [SettingsTopic] {
+            SettingsTopic.allCases.filter { $0.matches(query) }
+        }
+        XCTAssertEqual(matches("HEADPHONES"), [.playback])
+        XCTAssertEqual(matches("mobile data"), [.storage])
+        XCTAssertEqual(matches("backup"), [.backup])
+        XCTAssertEqual(matches("Back up to Files"), [.backup])
+        XCTAssertEqual(matches("Time-synced lyrics from LRCLIB"), [.lyrics])
+        XCTAssertEqual(matches("Private session"), [.privacy])
+        XCTAssertEqual(matches("Offline mode"), [.offline])
+        XCTAssertEqual(matches("lyrics"), [.lyrics])
+        XCTAssertEqual(matches("Tests and log"), [.diagnostics])
+        XCTAssertEqual(matches("clear history"), [.history])
+        XCTAssertTrue(SettingsTopic.playback.includes(.headphones, query: "bluetooth"))
+        XCTAssertFalse(SettingsTopic.playback.includes(.ads, query: "bluetooth"))
+        XCTAssertTrue(SettingsTopic.storage.includes(.cellular, query: "wifi"))
+        XCTAssertFalse(SettingsTopic.storage.includes(.files, query: "wifi"))
+        XCTAssertFalse(SettingsTopic.history.includes(.plays, query: "remember searches"))
+        XCTAssertTrue(SettingsTopic.playback.includes(.longMixes, query: ""))
+        XCTAssertTrue(matches("...").isEmpty)
+        for section in HomeSection.allCases { XCTAssertTrue(SettingsTopic.home.matches(section.title)) }
+        for link in LibraryShortcut.allCases { XCTAssertTrue(SettingsTopic.library.matches(link.title)) }
+    }
+
     func testMixesMoveUpOnlyInTheDefaultOrder() {
         let order = HomeSection.ordered(in: "")
         XCTAssertEqual(Array(order.prefix(3)), [.jumpBackIn, .madeForYou, .speedDial])

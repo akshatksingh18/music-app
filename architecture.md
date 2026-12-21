@@ -239,18 +239,16 @@ phone except YouTube Music's page and the artwork it names.
   so iOS runs them in the app's process; the extension's copy is built with `MUSIC_CONTROLS`
   and does nothing. CI ad-hoc signs both, then packages the app with the extension
   (`-controls.ipa`) and a copy without `PlugIns/`.
-- **Look** (`mockups/listening-flows.html`): soft black (`Color.appPage`), teal accent
-  (`Color.appAccent`). `SongColors` (`AppLook.swift`) shades the song's artwork (`ArtworkTint`)
-  for the mini player, the player's fade (`PlayerBackdrop`), its lyrics card and a glow atop
-  tabs; list pages fade from their own.
+- **Look** — soft black tabs and teal controls. `SongColors` tints the mini player,
+  `PlayerBackdrop` and lyrics. Lists use their own artwork.
 - **Home moods:** `CatalogParser.homeChips` keeps Home's chips that browse it with `params`;
   a picked one browses Home with them. **Player:** fills the sheet (`containerRelativeFrame`)
   in a scroll view, cards below (lazy; the artist's page once per artist). **Library grid:**
   `LibraryEntry` is a row, or a tile given a cover side, so the rows' menus stay one.
 
-- `ListeningDock` selects the native tab stacks. Each sheet hosts its own song actions.
-  `SongMembership` applies a draft in one library save and reverses just its changes.
-  Search shows local matches independently and accepts only the current request’s response.
+- `ListeningDock` preserves tab stacks. Queue returns to its caller. Each sheet hosts song actions.
+  `SongMembership` saves or undoes a draft in one write. Search combines local matches with
+  the current response. Settings groups and local search share `SettingsTopic` controls.
 
 ## Decisions
 
@@ -296,7 +294,7 @@ phone except YouTube Music's page and the artwork it names.
 | `MusicApp/App/MusicIntents.swift`, `MusicIntentEntities.swift` | Siri and Shortcuts actions, phrases, choices |
 | `MusicApp/App/QuickActions.swift` | The icon's quick actions and the app and scene delegates that receive them |
 | `MusicApp/App/WakeAlarm.swift` | The AlarmKit wake-up alarm and its Play intent (Settings section: `Screens/WakeAlarmSection.swift`) |
-| `MusicApp/App/TestPanel.swift` | The phase 0 checks, counters, switches and the on-phone log (Settings → Tests and log) |
+| `MusicApp/App/TestPanel.swift` | Checks, counters and log (Settings → About & diagnostics) |
 | `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page and parsing; `+Playing` (what to play and from where, sleep timer, the app's up-next), `+Lists` (a whole album's or playlist's menu), `+Skip` (Next with Undo), `+Shortcuts` (Siri), `+Discovery` (suggestions, releases, Spotify import), `+Downloads` (a list's downloads) |
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON; `+Playlists` organizes them, `+Hiding` keeps songs out |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |

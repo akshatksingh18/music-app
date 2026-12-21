@@ -17,7 +17,6 @@ struct PlayerView: View {
     @State private var options: MediaItem?
     @State private var pendingCar = false
     @State private var pendingPage = false
-    @Environment(SongActions.self) private var actions
     /// Bumped by a like from a double tap, for the haptic and the heart that flashes.
     @State private var likeTaps = 0
     @State private var heartFlash = false
@@ -194,30 +193,42 @@ struct PlayerView: View {
     }
 
     private func titleRow(_ state: PlaybackState) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(state.adShowing ? "Skipping an ad…" : (state.title.isEmpty ? "Nothing playing" : state.title))
-                    .font(.title2.weight(.heavy)).lineLimit(1)
-                Text(state.adShowing ? "Muted until it ends" : state.artist)
-                    .font(.body).foregroundStyle(Color.white.opacity(0.7)).lineLimit(1)
-            }
-            Spacer(minLength: 0)
-            if let item = nowPlaying {
-                let membership = SongMembership(item, in: library.library)
-                Button {
-                    if membership.saved {
-                        actions.saving = item
-                    } else {
-                        library.saveToLikes(item)
-                        likeTaps += 1
+        let item = nowPlaying
+        let title = state.adShowing ? "Skipping an ad…" : (state.title.isEmpty ? "Nothing playing" : state.title)
+        let artist = state.adShowing ? "Muted until it ends" : (state.artist.isEmpty ? (item?.artist ?? "") : state.artist)
+        return HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                if let item, let albumID = item.albumId, !albumID.isEmpty, player.canStream {
+                    Button {
+                        screens.open(.collection(MediaItem(kind: .album, title: item.album, artist: item.artist, browseId: albumID)))
+                    } label: {
+                        Text(title).font(.title2.weight(.heavy)).lineLimit(1)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
                     }
-                } label: {
-                    Image(systemName: membership.saved ? "checkmark.circle.fill" : "plus.circle")
-                        .font(.title).frame(width: 44, height: 44)
-                        .foregroundStyle(membership.saved ? Color.appAccent : Color.primary)
+                    .accessibilityHint(item.album.isEmpty ? "Open album" : "Open album \(item.album)")
+                } else {
+                    Text(title).font(.title2.weight(.heavy)).lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .accessibilityLabel(membership.saved ? "Edit saved playlists" : "Save to Liked songs")
+                if let item, !artist.isEmpty, player.canStream {
+                    Button {
+                        let name = item.artist.isEmpty ? artist : item.artist
+                        screens.openOrPlay(MediaItem(kind: .artist, title: name, artist: name, browseId: item.artistId), music)
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(artist).lineLimit(1)
+                            Image(systemName: "chevron.right").font(.caption).accessibilityHidden(true)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                        .foregroundStyle(Color.white.opacity(0.75))
+                    }
+                    .accessibilityHint(item.artistId == nil ? "More by this artist" : "Open artist")
+                } else {
+                    Text(artist).foregroundStyle(Color.white.opacity(0.75)).lineLimit(1)
+                }
             }
+            .buttonStyle(.plain)
+            if let item { SavePlayingSong(item: item, font: .title) }
         }
     }
 

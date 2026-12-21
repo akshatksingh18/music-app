@@ -87,8 +87,8 @@ songs, cover photos and the Next line await the checks in `todo.md`.
 1. Install `MusicApp-…ipa` from Downloads\IPAs with Sideloadly (same Apple ID as WHOOP), keep
    automatic refresh on, and say when it is installed so that copy is cleared.
 2. Open Music App, sign in on the page with the spare Google account.
-3. Run the open checks in `todo.md` (Settings → Tests and log); each panel section names its
-   passing condition.
+3. Run the open checks in `todo.md`. Tests and log is in Settings → About & diagnostics
+   (directly in Settings through build 185). Each panel section names its passing condition.
 4. Report the counters (and the log, if something failed); no screenshot of account details.
 
 **Core checks** (all pass on the current build; rerun after an iOS update or a change to the

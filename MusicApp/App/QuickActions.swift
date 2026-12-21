@@ -41,6 +41,13 @@ enum QuickActions {
         case .search:
             model.screens.showPlayer = false
             model.screens.showQueue = false
+            model.screens.showDockQueue = false
+            model.screens.playerAfterQueue = false
+            model.screens.pendingQueue = false
+            model.screens.showRelated = false
+            model.screens.settingsRequest = nil
+            model.screens.showPage = false
+            model.screens.searchPath = []
             model.screens.tab = .search
         case .liked, .resume, .mix:
             Task {

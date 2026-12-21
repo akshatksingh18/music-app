@@ -27,9 +27,9 @@ extension PlayerController {
         downloader.wholeFileAllowed = { [weak self] in self?.settings.wholeFileDownloads ?? true }
         downloader.blocker = { [weak self] in
             guard let self else { return "The app is closing" }
-            if settings.offlineMode { return "Offline mode is on (Settings → Offline)" }
+            if settings.offlineMode { return "Offline mode is on (turn off in Settings)" }
             if !isOnline { return "Waiting for a connection" }
-            if onMobileData, !settings.downloadOnMobileData { return "Waiting for Wi-Fi (Settings → Offline can allow mobile data)" }
+            if onMobileData, !settings.downloadOnMobileData { return "Waiting for Wi-Fi (allow mobile data in Settings → Downloads & storage)" }
             if let free = Downloads.freeBytes, free < Downloads.minimumFreeBytes {
                 return "Less than 1 GB free on the phone"
             }

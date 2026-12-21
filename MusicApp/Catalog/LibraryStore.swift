@@ -69,8 +69,8 @@ final class LibraryStore {
             library = LocalLibrary()
             keepsFileAsIs = kept == nil
             notify(kept == nil
-                ? "Your library could not be read, so changes are not saved this time. Restore a backup in Settings → Your library."
-                : "Your library could not be read; it was kept aside. Restore a backup in Settings → Your library.")
+                ? "Your library could not be read, so changes are not saved this time. Open Settings → Backup & restore."
+                : "Your library could not be read; it was kept aside. Open Settings → Backup & restore.")
         }
         library.dropEndedSnoozes(now: Date())
         saver.onFailure = { [weak self] reason in
@@ -98,7 +98,7 @@ final class LibraryStore {
         case .unreadable(let kept):
             fileUnread = false
             keepsFileAsIs = kept == nil
-            notify("Your library could not be read; it was kept aside. Restore a backup in Settings → Your library.")
+            notify("Your library could not be read; it was kept aside. Open Settings → Backup & restore.")
             save()
             return
         }
@@ -233,7 +233,7 @@ final class LibraryStore {
         save()
     }
 
-    /// Off in Settings → Your library: searches are neither kept nor shown.
+    /// Off in Settings → Privacy & history: searches are neither kept nor shown.
     static let rememberSearchesKey = "rememberSearches"
 
     /// Keeps a search unless searches are not remembered or a private session is on.

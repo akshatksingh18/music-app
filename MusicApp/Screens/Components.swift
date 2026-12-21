@@ -23,15 +23,24 @@ final class AppScreens {
     var showPlayer = false
     var showQueue = false
     var pendingQueue = false
+    var showDockQueue = false
+    var playerAfterQueue = false
 
     func openQueue() {
-        if !showPlayer || showRelated {
+        if !showPlayer {
+            showDockQueue = true
+        } else if showRelated {
             pendingQueue = true
             showRelated = false
-            showPlayer = true
         } else {
             showQueue = true
         }
+    }
+
+    func dockQueueClosed() {
+        guard playerAfterQueue else { return }
+        playerAfterQueue = false
+        showPlayer = true
     }
 
     func presentPendingQueue() {
@@ -41,7 +50,7 @@ final class AppScreens {
     }
     /// The player's Related sheet.
     var showRelated = false
-    var showSettings = false
+    var settingsRequest: SettingsRequest?
     /// The YouTube Music page itself, in front of the app's screens.
     var showPage = false
     /// How often each tab was tapped while already in front (`select`); its main page watches it.
@@ -64,6 +73,8 @@ final class AppScreens {
 
     /// Pushes a page on the tab in front, closing the player first when it is open.
     func open(_ route: Route) {
+        showDockQueue = false
+        playerAfterQueue = false
         pendingQueue = false
         showQueue = false
         showRelated = false

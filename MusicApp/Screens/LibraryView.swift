@@ -22,7 +22,7 @@ struct LibraryView: View {
     @AppStorage("downloadedPlaylistsOnly") private var downloadedOnly = false
     /// Followed artists by name instead of newest follow first.
     @AppStorage("followedByName") private var followedByName = false
-    /// Settings → Library's hidden rows.
+    /// Settings → Home & Library's hidden rows.
     static let hiddenKey = "libraryHiddenRows"
     @AppStorage(hiddenKey) private var hiddenRows = ""
     /// Playlists, albums and artists as a grid of covers (Apple Music's) instead of rows.
@@ -58,9 +58,9 @@ struct LibraryView: View {
                 chips
                 switch section {
                 case .all:
+                    LibraryQuickLinks(hidden: LibraryShortcut.hidden(in: hiddenRows))
                     pinnedAndLiked
                     MixedLibrary(side: tileSide, byName: byName, account: savedPlaylists + savedAlbums)
-                    SectionHeader("Library tools")
                     tools
                 case .downloaded:
                     NavigationLink(value: Route.downloads) {
@@ -90,7 +90,7 @@ struct LibraryView: View {
         }
         .resetsOnRetap(.library) { section = .all }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        // Spotify's top: the profile button (Settings), the title and its buttons, no title bar.
+        // Spotify's top: the Settings gear, the title and its buttons, no title bar.
         .navigationTitle("Library")
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $importing) { SpotifyImportView() }
@@ -214,9 +214,9 @@ struct LibraryView: View {
 
     @ViewBuilder
     private var tools: some View {
-        // Settings → Library can hide these shortcut rows.
+        // Settings → Home & Library can hide these shortcut rows.
         let shortcutsHidden = LibraryShortcut.hidden(in: hiddenRows)
-        if !shortcutsHidden.contains(.downloads) {
+        if section == .tools, !shortcutsHidden.contains(.downloads) {
             NavigationLink(value: Route.downloads) {
                 let waiting = player.downloader.state.saved.count
                 LibraryRow(title: "Downloads", subtitle: "\(MusicService.songs(player.downloads.songs.count)) · "
@@ -226,7 +226,7 @@ struct LibraryView: View {
             }
             .buttonStyle(.plain)
         }
-        if !shortcutsHidden.contains(.stats) {
+        if section == .tools, !shortcutsHidden.contains(.stats) {
             NavigationLink(value: Route.stats) {
                 LibraryRow(title: "Your stats", subtitle: statsLine) { IconTile(systemName: "chart.bar") }
             }
@@ -241,7 +241,7 @@ struct LibraryView: View {
             }
             .buttonStyle(.plain)
         }
-        if !shortcutsHidden.contains(.bookmarks), !library.library.bookmarks.isEmpty {
+        if section == .tools, !shortcutsHidden.contains(.bookmarks), !library.library.bookmarks.isEmpty {
             NavigationLink(value: Route.bookmarks) {
                 let count = library.library.bookmarks.count
                 LibraryRow(title: "Bookmarks", subtitle: count == 1 ? "1 moment" : "\(count) moments") { IconTile(systemName: "bookmark") }

@@ -1,51 +1,203 @@
 import MusicCore
 import SwiftUI
-import UniformTypeIdentifiers
 
-/// Settings: account, the page itself, playback switches, the tests and log, version.
+struct SettingsRequest: Identifiable {
+    let id = UUID()
+    var query = ""
+}
+
+private enum SettingsGroup: String {
+    case playback = "Playback & lyrics", downloads = "Downloads & storage"
+    case library = "Home & Library", privacy = "Privacy & history"
+    case backup = "Backup & restore", account = "Account & sync"
+    case alarm = "Wake-up alarm", about = "About & diagnostics"
+
+    var details: (icon: String, hint: String, topics: [SettingsTopic]) {
+        switch self {
+        case .playback: ("play.circle", "Headphones, lock screen, lyrics", [.playback, .lyrics])
+        case .downloads: ("arrow.down.circle", "Wi-Fi, offline mode, storage", [.offline, .storage])
+        case .library: ("books.vertical", "Sections, order, playlists", [.playlistLikes, .home, .library])
+        case .privacy: ("lock", "Private session, searches, exports", [.privacy, .history])
+        case .backup: ("icloud", "Files and daily copies", [.backup])
+        case .account: ("person.circle", "YouTube Music, ListenBrainz", [.account, .sync, .scrobbling])
+        case .alarm: ("alarm", "Schedule and playlist", [.alarm])
+        case .about: ("info.circle", "Version, tests and log", [.diagnostics])
+        }
+    }
+}
+
 struct SettingsView: View {
     @Environment(PlayerController.self) private var player
+    @Environment(MusicService.self) private var music
+    @Environment(LibraryStore.self) private var library
     @Environment(AppScreens.self) private var screens
     @Environment(\.dismiss) private var dismiss
     @AppStorage(LRCLIBClient.settingKey) private var syncedLyrics = true
+    @AppStorage(LibraryStore.likeAddsKey) private var likeAdds = false
+    @AppStorage(LibraryStore.rememberSearchesKey) private var rememberSearches = true
+    @State private var confirmingClear = false
+    @State private var query: String
+
+    init(query: String = "") {
+        _query = State(initialValue: query)
+    }
 
     var body: some View {
         NavigationStack {
             Form {
-                account
-                playback
-                WakeAlarmSection()
-                OfflineSection()
-                LibraryBackupSection()
-                ScrobbleSection()
-                AccountSyncSection()
-                ShownSectionsSection<HomeSection>(key: HomeView.hiddenKey, orderKey: HomeView.orderKey, header: "Home",
-                    footer: "Hidden sections leave Home; New from artists you follow is not loaded while hidden. Order of sections moves them. Your downloads still comes first offline.")
-                ShownSectionsSection<LibraryShortcut>(key: LibraryView.hiddenKey, header: "Library",
-                    footer: "Hidden rows leave Library only; Liked songs, playlists and Hidden always show.")
-                Section {
-                    Toggle("Time-synced lyrics from LRCLIB", isOn: $syncedLyrics)
-                } header: {
-                    Text("Lyrics")
-                } footer: {
-                    Text("Asks lrclib.net for lyrics that follow the song, sending only the song's title, artist, album and length. Off: YouTube Music's own plain lyrics only.")
+                HStack {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                    TextField("Search settings", text: $query)
+                        .autocorrectionDisabled().textInputAutocapitalization(.never)
+                    if !query.isEmpty {
+                        Button("Clear", systemImage: "xmark.circle.fill") { query = "" }
+                            .labelStyle(.iconOnly).buttonStyle(.borderless)
+                    }
                 }
-                Section {
-                    let today = player.adTally.counts(on: Date())
-                    LabeledContent("Ads removed today", value: "\(today.removed)")
-                    LabeledContent("Ads that still started today", value: "\(today.played)")
-                    NavigationLink("Tests and log") { TestPanel(player: player) }
-                    Button("Reload the page") { player.reload() }
-                    LabeledContent("Version", value: PlayerController.versionText)
-                } footer: {
-                    Text("Ad counts, the phase 0 checks, their counters and the log kept on this phone.")
+                if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Section {
+                        offlineMode
+                        privateSession
+                    }
+                    Section("Listening") { groups([.playback, .downloads, .library, .privacy]) }
+                    Section("Account & app") { groups([.backup, .account, .alarm, .about]) }
+                } else {
+                    let matches = SettingsTopic.allCases.filter { $0.matches(query) }
+                    if matches.isEmpty {
+                        ContentUnavailableView.search(text: query)
+                    } else {
+                        controls(matches)
+                    }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
+            .appPage()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } }
             }
+        }
+        .tint(Color.appAccent)
+    }
+
+    private func groups(_ items: [SettingsGroup]) -> some View {
+        ForEach(items, id: \.self) { group in
+            NavigationLink {
+                Form { controls(group.details.topics) }
+                    .appPage()
+                    .navigationTitle(group.rawValue)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } }
+                    }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: group.details.icon).frame(width: 24).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(group.rawValue).font(.body.weight(.semibold))
+                        Text(group.details.hint).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(minHeight: 44)
+            }
+        }
+    }
+
+    private var offlineMode: some View {
+        Toggle("Offline mode", isOn: binding(\.offlineMode))
+            .accessibilityHint("Plays saved songs only and pauses downloads")
+    }
+
+    private var privateSession: some View {
+        Toggle("Private session", isOn: Binding(get: { music.isPrivate }, set: { music.setPrivate($0) }))
+            .accessibilityHint("Ends six hours after the last song")
+    }
+
+    @ViewBuilder
+    private func controls(_ topics: [SettingsTopic]) -> some View {
+        ForEach(topics, id: \.self) { topic in
+            switch topic {
+            case .playback: playback
+            case .lyrics: lyrics
+            case .offline:
+                Section {
+                    offlineMode
+                } footer: {
+                    Text("Play saved songs only and pause downloads, even with a connection.")
+                }
+            case .storage: OfflineSection(query: query)
+            case .playlistLikes:
+                Section { Toggle("Like songs you add to playlists", isOn: $likeAdds) }
+            case .home:
+                ShownSectionsSection<HomeSection>(key: HomeView.hiddenKey, orderKey: HomeView.orderKey, header: "Home",
+                    footer: "Hidden sections leave Home. New from artists you follow is not loaded while hidden. Your downloads still comes first offline.")
+            case .library:
+                ShownSectionsSection<LibraryShortcut>(key: LibraryView.hiddenKey, header: "Library",
+                    footer: "Hide shortcuts in Library. Liked songs, playlists and Hidden always show.")
+            case .privacy:
+                Section {
+                    privateSession
+                } footer: {
+                    Text("Keep plays out of listening history, stats, mixes and ListenBrainz. Ends six hours after the last song.")
+                }
+            case .history: history
+            case .backup: LibraryBackupSection()
+            case .account: account
+            case .sync: AccountSyncSection()
+            case .scrobbling: ScrobbleSection()
+            case .alarm: WakeAlarmSection()
+            case .diagnostics: diagnostics
+            }
+        }
+    }
+
+    private var history: some View {
+        Section {
+            if SettingsTopic.history.includes(.searches, query: query) {
+                Toggle("Remember searches", isOn: $rememberSearches)
+            }
+            if SettingsTopic.history.includes(.plays, query: query) {
+                if !library.library.history.isEmpty {
+                    ShareLink(item: CSVFile(name: "listening-history", content: .history(library.library.history)),
+                              preview: SharePreview("Listening history (\(library.library.history.count) plays)")) {
+                        Text("Export listening history")
+                    }
+                }
+                // The History page is hidden (Home's Recently played shows the same); clearing stays here.
+                Button("Clear listening history", role: .destructive) { confirmingClear = true }
+                    .disabled(library.library.history.isEmpty)
+                    .confirmationDialog("Clear all \(library.library.history.count) plays" + (library.library.months.isEmpty ? "?" : " and past months?"), isPresented: $confirmingClear, titleVisibility: .visible) {
+                        Button("Clear history", role: .destructive) { library.clearHistory() }
+                    } message: {
+                        Text("Stats, skips, Recently played and the mixes start again from nothing. Likes and playlists stay. A library backup can bring the history back.")
+                    }
+            }
+        } header: {
+            Text("History")
+        }
+    }
+
+    private var lyrics: some View {
+        Section {
+            Toggle("Time-synced lyrics from LRCLIB", isOn: $syncedLyrics)
+        } header: {
+            Text("Lyrics")
+        } footer: {
+            Text("Asks lrclib.net for lyrics that follow the song, sending only the song's title, artist, album and length. Off: YouTube Music's own plain lyrics only.")
+        }
+    }
+
+    private var diagnostics: some View {
+        Section {
+            let today = player.adTally.counts(on: Date())
+            LabeledContent("Ads removed today", value: "\(today.removed)")
+            LabeledContent("Ads that still started today", value: "\(today.played)")
+            NavigationLink("Tests and log") { TestPanel(player: player) }
+            Button("Reload the page") { player.reload() }
+            LabeledContent("Version", value: PlayerController.versionText)
+        } footer: {
+            Text("Ad counts, the phase 0 checks, their counters and the log kept on this phone.")
         }
     }
 
@@ -72,21 +224,33 @@ struct SettingsView: View {
 
     private var playback: some View {
         Section {
-            Toggle("Remove ads", isOn: binding(\.adRemoval))
-            Toggle("Keep playing when locked", isOn: binding(\.keepAlive))
-            Toggle(isOn: binding(\.resumeOnReconnect)) {
-                Text("Resume when headphones reconnect")
-                Text("Also Bluetooth and the car, within 10 minutes of the pause")
+            if SettingsTopic.playback.includes(.ads, query: query) {
+                Toggle("Remove ads", isOn: binding(\.adRemoval))
             }
-            Toggle(isOn: binding(\.rememberLongPlaces)) {
-                Text("Carry on long mixes where you left off")
-                Text("Tracks of 20 minutes or more")
+            if SettingsTopic.playback.includes(.background, query: query) {
+                Toggle("Keep playing when locked", isOn: binding(\.keepAlive))
             }
-            Toggle(isOn: binding(\.skipNonMusic)) {
-                Text("Skip non-music parts of videos")
-                Text("Intros and talking in music videos, as marked on SponsorBlock")
+            if SettingsTopic.playback.includes(.headphones, query: query) {
+                Toggle(isOn: binding(\.resumeOnReconnect)) {
+                    Text("Resume when headphones reconnect")
+                    Text("Also Bluetooth and the car, within 10 minutes of the pause")
+                }
             }
-            Toggle("App's own lock-screen controls", isOn: binding(\.ownLockScreen))
+            if SettingsTopic.playback.includes(.longMixes, query: query) {
+                Toggle(isOn: binding(\.rememberLongPlaces)) {
+                    Text("Carry on long mixes where you left off")
+                    Text("Tracks of 20 minutes or more")
+                }
+            }
+            if SettingsTopic.playback.includes(.skip, query: query) {
+                Toggle(isOn: binding(\.skipNonMusic)) {
+                    Text("Skip non-music parts of videos")
+                    Text("Intros and talking in music videos, as marked on SponsorBlock")
+                }
+            }
+            if SettingsTopic.playback.includes(.lockScreen, query: query) {
+                Toggle("App's own lock-screen controls", isOn: binding(\.ownLockScreen))
+            }
         } header: {
             Text("Playback")
         } footer: {
@@ -105,7 +269,7 @@ struct SettingsView: View {
     }
 }
 
-/// Settings → Home and Settings → Library: which sections or rows show (all by default).
+/// Settings → Home & Library: which sections or rows show (all by default).
 struct ShownSectionsSection<Item: HideableSection>: View {
     let header: String
     let footer: String
@@ -169,185 +333,5 @@ private struct SectionOrderView<Item: HideableSection>: View {
         .toolbar {
             if !order.isEmpty { Button("Reset") { order = "" } }
         }
-    }
-}
-
-/// Saves the phone library to Files, keeps a daily copy in a chosen folder, and merges a saved
-/// copy back in.
-struct LibraryBackupSection: View {
-    enum Picking { case restore, folder }
-
-    @Environment(LibraryStore.self) private var library
-    @AppStorage("lastLibraryBackup") private var lastBackup: Double = 0
-    @AppStorage(AutoBackup.folderNameKey) private var autoFolder: String?
-    @AppStorage(AutoBackup.lastKey) private var lastAuto: Double = 0
-    @AppStorage(AutoBackup.problemKey) private var autoProblem: String?
-    @State private var exporting = false
-    @State private var picking: Picking?
-    @State private var file: LibraryBackupFile?
-    @State private var message: String?
-    @State private var confirmingClear = false
-    @AppStorage(LibraryStore.likeAddsKey) private var likeAdds = false
-    @AppStorage(LibraryStore.rememberSearchesKey) private var rememberSearches = true
-
-    var body: some View {
-        Section {
-            Button("Back up to Files") {
-                do {
-                    file = LibraryBackupFile(data: try library.backupData())
-                    exporting = true
-                } catch {
-                    message = "Could not make the backup: \(error.localizedDescription)"
-                }
-            }
-            Button("Restore from a backup") { picking = .restore }
-            LabeledContent("Last backup", value: Self.when(lastBackup))
-            if !LibraryFile.kept(beside: LibraryStore.fileURL).isEmpty {
-                Text("A copy of a damaged library file is kept on the phone. Restore a backup to bring back what is missing.")
-                    .font(.footnote).foregroundStyle(.orange)
-            }
-            if !library.library.history.isEmpty {
-                ShareLink(item: CSVFile(name: "listening-history", content: .history(library.library.history)),
-                          preview: SharePreview("Listening history (\(library.library.history.count) plays)")) {
-                    Text("Export listening history")
-                }
-            }
-            Toggle("Like songs you add to playlists", isOn: $likeAdds)
-            Toggle("Remember searches", isOn: $rememberSearches)
-            // The History page is hidden (Home's Recently played shows the same); clearing stays here.
-            Button("Clear listening history", role: .destructive) { confirmingClear = true }
-                .disabled(library.library.history.isEmpty)
-                .confirmationDialog("Clear all \(library.library.history.count) plays" + (library.library.months.isEmpty ? "?" : " and past months?"), isPresented: $confirmingClear, titleVisibility: .visible) {
-                    Button("Clear history", role: .destructive) { library.clearHistory() }
-                } message: {
-                    Text("Stats, skips, Recently played and the mixes start again from nothing. Likes and playlists stay. A library backup can bring the history back.")
-                }
-        } header: {
-            Text("Your library")
-        } footer: {
-            Text("Likes, playlists and history live only on this phone. A sideloaded app can be deleted when its signing lapses, so keep a copy in Files or iCloud Drive. Restoring adds to what is here and removes nothing.")
-        }
-        Section {
-            if let autoFolder {
-                LabeledContent("Folder", value: autoFolder)
-                LabeledContent("Last copy", value: Self.when(lastAuto))
-                if let autoProblem {
-                    Text(autoProblem).font(.footnote).foregroundStyle(.orange)
-                }
-                Button("Back up now") {
-                    do {
-                        try AutoBackup.write(library)
-                        message = "Saved to \(autoFolder)."
-                    } catch {
-                        message = "Not saved: \(error.localizedDescription)"
-                    }
-                }
-                Button("Change folder") { picking = .folder }
-                Button("Turn off", role: .destructive) { AutoBackup.turnOff() }
-            } else {
-                Button("Choose a folder for daily copies") { picking = .folder }
-            }
-        } header: {
-            Text("Automatic backup")
-        } footer: {
-            Text("Once a day, when you leave the app, it saves \"\(AutoBackup.fileName)\" in this folder, replacing the last copy. Pick a folder in iCloud Drive so the copy outlives the app.")
-        }
-        .fileExporter(isPresented: $exporting, document: file, contentType: .json,
-                      defaultFilename: "music-app-library-\(Date().formatted(.iso8601.year().month().day()))") { result in
-            switch result {
-            case .success:
-                lastBackup = Date().timeIntervalSince1970
-                message = "Saved: \(library.library.liked.count) liked songs, \(library.library.playlists.count) playlists, \(library.library.history.count) plays."
-            case .failure(let error):
-                message = "Not saved: \(error.localizedDescription)"
-            }
-            file = nil
-        }
-        // One importer for both jobs: two importers on one view do not both work.
-        .fileImporter(isPresented: Binding(get: { picking != nil }, set: { if !$0 { picking = nil } }),
-                      allowedContentTypes: picking == .folder ? [.folder] : [.json]) { result in
-            let job = picking
-            picking = nil
-            switch job {
-            case .folder: message = chooseFolder(result)
-            default: message = restore(result)
-            }
-        }
-        .alert("Library", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
-            Button("OK") { message = nil }
-        } message: {
-            Text(message ?? "")
-        }
-    }
-
-    private static func when(_ time: Double) -> String {
-        time == 0 ? "Never" : Date(timeIntervalSince1970: time).formatted(date: .abbreviated, time: .shortened)
-    }
-
-    private func chooseFolder(_ result: Result<URL, Error>) -> String {
-        do {
-            let url = try result.get()
-            try AutoBackup.setFolder(url, library: library)
-            return "A copy is in \(url.lastPathComponent) now, and a fresh one is saved there each day."
-        } catch {
-            return "That folder did not work: \(error.localizedDescription)"
-        }
-    }
-
-    private func restore(_ result: Result<URL, Error>) -> String {
-        do {
-            let url = try result.get()
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            let summary = try library.restore(from: Data(contentsOf: url))
-            if summary.isEmpty { return "Everything in that backup is already here." }
-            return "Added \(summary.liked) liked songs, \(summary.playlists) playlists and \(summary.plays) plays."
-        } catch {
-            return error.localizedDescription
-        }
-    }
-}
-
-/// The plays kept on the phone as a CSV file for Share (written only when shared).
-/// A CSV file to share, written when shared: the listening history (Settings) or a song list
-/// (a phone playlist's or Liked songs' Export as CSV).
-struct CSVFile: Transferable {
-    enum Content {
-        case history([Play])
-        case songs([MediaItem])
-    }
-
-    let name: String
-    let content: Content
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .commaSeparatedText) { file in
-            let safe = file.name.map { "/:\\".contains($0) ? "-" : $0 }
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent(String(safe) + ".csv")
-            let text = switch file.content {
-            case .history(let plays): HistoryExport.csv(plays)
-            case .songs(let items): PlaylistCSV.csv(items)
-            }
-            try Data(text.utf8).write(to: url, options: .atomic)
-            return SentTransferredFile(url)
-        }
-    }
-}
-
-struct LibraryBackupFile: FileDocument {
-    static let readableContentTypes: [UTType] = [.json]
-
-    var data: Data
-
-    init(data: Data) {
-        self.data = data
-    }
-
-    init(configuration: ReadConfiguration) throws {
-        data = configuration.file.regularFileContents ?? Data()
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
     }
 }

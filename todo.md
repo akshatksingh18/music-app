@@ -6,8 +6,15 @@ check gets a fix build before anything new.
 ## Listening flows
 
 Hold CI and all pushes until Akshat asks. Then run MusicCore tests and the iOS build.
-On the phone compare `mockups/listening-flows.html` with all nine views.
+Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths.html`.
 
+- Open the gear on all three tabs. Check both switches, all eight groups, search for
+  headphones and mobile data, the backup pickers, sign-in and About & diagnostics → Tests
+  and log. Cancel history and download removal dialogs and verify data stays intact.
+- Check Save, Edit, Undo, Next and Queue on the mini player. Done should return to the
+  original tab. Tap the current row for Now Playing, then try the album and artist links.
+- Enter Search with an empty field, switch tabs with results visible and try the eight
+  tool names. Check that hiding Library shortcuts hides the matching tiles too.
 - Verify tab retaps, back navigation, large text, VoiceOver, mini player swipes, default mixes
   after the tiles and preservation of a custom Home order.
 - Search while offline and during a failed request. Change filters quickly. The latest results
@@ -41,7 +48,8 @@ On the phone compare `mockups/listening-flows.html` with all nine views.
 - Cancel all and a list's cancel stop the queue; going to the background pauses it with
   "Open the app to carry on downloading", and coming back carries on.
 - Downloaded songs play in airplane mode, with their lyrics; songs not downloaded are dimmed.
-- On mobile data, downloads wait for Wi-Fi until Settings → Offline allows mobile data.
+- On mobile data, downloads wait for Wi-Fi until Downloads & storage allows mobile data
+  (Offline through build 185).
 - Like a new song after downloading Liked songs: it downloads by itself.
 - Offline mode: the banner shows, only downloads play, Turn off brings streaming back.
 - The log shows "Data saver: video set to the lowest quality" (or that the player has none).
@@ -52,7 +60,7 @@ On the phone compare `mockups/listening-flows.html` with all nine views.
   The bar glides like the lock screen's and stays where it is let go, no jump back.
 - Player: the player's bar and play button; lyrics light line by line;
   the player's buttons and cards when scrolled down; Library's grid view.
-- Spotify look: soft black pages; the teal button on each tab opens Settings;
+- Spotify look: soft black pages, teal accents and a Settings gear on each tab,
   the mini player, player fade and lyrics card take the song's colour and change with it
   (grey artwork: grey); Home's All chip, eight tiles and mix cards; Search's white field;
   download, save and ⋯ on album and playlist pages; text stays readable on light artwork.
@@ -68,7 +76,7 @@ On the phone compare `mockups/listening-flows.html` with all nine views.
   songs or Recently played plays, a list plays only its downloaded songs, and Next skips the
   rest.
 - After a call or Siri, a saved song resumes; headphones out pause it.
-- Settings → Offline: the storage limit and Remove all; a song's menu has Remove download.
+- Downloads & storage has the limit and Remove all. A song's menu has Remove download.
 - If the lock screen still shows WebKit's controls during a saved song, report it.
 
 ## 2. Feature checks (Akshat, on the phone, as he uses it)
@@ -86,7 +94,7 @@ On the phone compare `mockups/listening-flows.html` with all nine views.
   songs (also "A feat. B"); Add to playlist shows membership and Done applies changes; in airplane mode Home starts with Your downloads; Undo after unliking, removing a
   playlist's song or deleting a playlist puts it back; Share lyrics makes a card of the lines
   picked (try a bright and a dark cover) and shares it to Photos or Messages; Keep On repeat
-  downloaded (Settings → Offline) downloads the On repeat songs on Wi-Fi, and a song played a
+  downloaded (Downloads & storage) downloads the On repeat songs on Wi-Fi, and a song played a
   second time this month downloads too; AirPods in the case pause and out within 10 minutes
   play again, also locked; play a phone playlist, queue a song, swipe the app away, reopen and
   tap Resume: the song carries on, the queued song comes next, then the playlist; sleep timer
@@ -110,8 +118,8 @@ On the phone compare `mockups/listening-flows.html` with all nine views.
   top songs plays; Smart shuffle on Liked songs puts a marked suggestion after every three
   songs, + likes it; the Recognize and play Shortcut (`setup.md`) plays a song heard nearby; a
   music video with a marked intro starts after it, and the log says SponsorBlock
-  skipped it; Settings → Scrobbling connects a ListenBrainz token and a finished song shows on
-  the profile; Settings → Account sync on: a like, a new phone playlist and a saved album show
+  skipped it. In Account & sync, connect ListenBrainz and check a finished song shows on
+  the profile. With account sync on, a like, a new phone playlist and a saved album show
   in YouTube Music on the laptop within a minute, a laptop like reaches Liked songs within 5
   minutes (or Sync now), and the first catch-up's waiting count falls.
 - **Lyrics:** each line lights as sung, sung lines fade, tap jumps, expand goes full screen, the
@@ -124,7 +132,7 @@ On the phone compare `mockups/listening-flows.html` with all nine views.
   and an artist (cards at the top); sort saved albums; in the queue, Edit, pick two and Play
   next; search and sort liked songs; pin, duplicate, sort and search a playlist; Suggested
   songs + adds one; swipe right on a playlist song (Play next); a private session keeps songs
-  out of Recently played; Settings → Your library → Clear listening history; Stats shows Your
+  out of Recently played; Privacy & history → Clear listening history; Stats shows Your
   week and the listening clock; Save as playlist from the queue; import a Spotify export (or
   one playlist file) and check the misses.
 - **Siri and backup:** "Play my liked songs in Music App" (also with the app closed); Shortcuts

@@ -4,6 +4,7 @@ import SwiftUI
 /// The queue: the song playing, the songs queued in the app (reorder, remove, clear), then what
 /// plays after them (the rest of a phone list, or YouTube Music's own queue).
 struct QueueView: View {
+    @Environment(AppScreens.self) private var screens
     @Environment(PlayerController.self) private var player
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
@@ -88,8 +89,11 @@ struct QueueView: View {
     private var nowPlaying: some View {
         Section {
             if let item = music.nowPlayingItem {
-                ItemRow(item: item, isCurrent: true) { dismiss() }
-                    .accessibilityHint("Returns to Now Playing")
+                ItemRow(item: item, isCurrent: true) {
+                    if screens.showDockQueue { screens.playerAfterQueue = true }
+                    dismiss()
+                }
+                .accessibilityHint("Opens Now Playing")
             } else {
                 Text(player.state.adShowing ? "Skipping an ad…" : "Nothing playing").foregroundStyle(.secondary)
             }

@@ -105,9 +105,10 @@ struct DownloadsView: View {
     }
 }
 
-/// Settings → Offline: also keeping songs played to the end, their storage limit, and removing
+/// Settings → Downloads & storage: also keeping songs played to the end, their storage limit, and removing
 /// downloads.
 struct OfflineSection: View {
+    let query: String
     @Environment(PlayerController.self) private var player
     @Environment(MusicService.self) private var music
     @State private var confirmRemove = false
@@ -123,33 +124,40 @@ struct OfflineSection: View {
     var body: some View {
         let downloads = player.downloads
         Section {
-            Toggle("Offline mode", isOn: setting(\.offlineMode))
-            Toggle(isOn: Binding(get: { music.keepsOnRepeat }, set: { music.setKeepsOnRepeat($0) })) {
-                Text("Keep On repeat downloaded")
-                Text("Your most played songs of the last 30 days, kept up to date")
-            }
-            Toggle("Download using mobile data", isOn: setting(\.downloadOnMobileData))
-            Toggle("Also keep songs played to the end", isOn: setting(\.keepPlayedSongs))
-            Picker("Limit for those", selection: Binding(get: { downloads.limitMB }, set: { downloads.setLimit($0) })) {
-                ForEach(OfflineLibrary.limitChoices, id: \.self) { megabytes in
-                    Text(DownloadsView.size(megabytes * 1_000_000)).tag(megabytes)
+            if SettingsTopic.storage.includes(.onRepeat, query: query) {
+                Toggle(isOn: Binding(get: { music.keepsOnRepeat }, set: { music.setKeepsOnRepeat($0) })) {
+                    Text("Keep On repeat downloaded")
+                    Text("Your most played songs of the last 30 days, kept up to date")
                 }
             }
-            LabeledContent("Downloaded", value: "\(MusicService.songs(downloads.songs.count)) · \(DownloadsView.size(downloads.totalBytes))")
-            if !downloads.songs.isEmpty {
-                Button("Remove all downloads", role: .destructive) { confirmRemove = true }
-                    .confirmationDialog("Remove all \(downloads.songs.count) downloads from this phone?", isPresented: $confirmRemove, titleVisibility: .visible) {
-                        Button("Remove all", role: .destructive) {
-                            player.stopSaved()
-                            player.downloader.cancelAll()
-                            downloads.removeAll()
-                        }
+            if SettingsTopic.storage.includes(.cellular, query: query) {
+                Toggle("Download using mobile data", isOn: setting(\.downloadOnMobileData))
+            }
+            if SettingsTopic.storage.includes(.cache, query: query) {
+                Toggle("Also keep songs played to the end", isOn: setting(\.keepPlayedSongs))
+                Picker("Limit for those", selection: Binding(get: { downloads.limitMB }, set: { downloads.setLimit($0) })) {
+                    ForEach(OfflineLibrary.limitChoices, id: \.self) { megabytes in
+                        Text(DownloadsView.size(megabytes * 1_000_000)).tag(megabytes)
                     }
+                }
+            }
+            if SettingsTopic.storage.includes(.files, query: query) {
+                LabeledContent("Downloaded", value: "\(MusicService.songs(downloads.songs.count)) · \(DownloadsView.size(downloads.totalBytes))")
+                if !downloads.songs.isEmpty {
+                    Button("Remove all downloads", role: .destructive) { confirmRemove = true }
+                        .confirmationDialog("Remove all \(downloads.songs.count) downloads from this phone?", isPresented: $confirmRemove, titleVisibility: .visible) {
+                            Button("Remove all", role: .destructive) {
+                                player.stopSaved()
+                                player.downloader.cancelAll()
+                                downloads.removeAll()
+                            }
+                        }
+                }
             }
         } header: {
-            Text("Offline")
+            Text("Downloads & storage")
         } footer: {
-            Text("Offline mode plays only downloads, even with a connection, and pauses downloading. Without mobile data, downloads wait for Wi-Fi. Downloads are the songs, albums and playlists you download; they stay until you remove them. Keeping On repeat downloads songs as they join it. Kept songs are copied from what the page already received (no extra downloading); past their limit, the ones you have not liked go first, least recently played first. Changing keeping reloads the page.")
+            Text("Without mobile data, downloads wait for Wi-Fi. Downloads stay until you remove them. On repeat downloads new additions automatically. Songs played to the end use audio already received. Changing that switch reloads the page. Past the limit, unliked songs go first, least recently played first.")
         }
     }
 }

@@ -39,7 +39,7 @@ struct HomeView: View {
             .padding(.bottom, 24)
         }
         .resetsOnRetap(.home) { mood = nil }
-        // Spotify's top: the profile button (Settings) and the chips, no title bar.
+        // Spotify's top: the Settings gear and the chips, no title bar.
         .navigationTitle("Home")
         .toolbar(.hidden, for: .navigationBar)
         .refreshable {

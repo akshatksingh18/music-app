@@ -43,11 +43,13 @@ struct SearchView: View {
                     recent
                     if player.canStream { moodGrid } else { offlineNotice(empty: false) }
                 } else {
+                    let shortcut = typing || filter == .all ? ListeningShortcut.match(term) : nil
+                    if let shortcut { SearchQuickLink(shortcut: shortcut) { fieldFocused = false } }
                     let hits = local
                     if !typing { chips }
                     onThisPhone(hits)
                     if !player.canStream {
-                        offlineNotice(empty: hits.isEmpty)
+                        offlineNotice(empty: hits.isEmpty && shortcut == nil)
                     } else if typing {
                         suggestionList(hits)
                     } else if loading {
@@ -55,7 +57,7 @@ struct SearchView: View {
                     } else if let problem {
                         LoadProblem(message: problem) { retry() }
                     } else if filter == .all, let results {
-                        allResults(results.excluding(hits.displayedIDs), hasLocal: !hits.isEmpty)
+                        allResults(results.excluding(hits.displayedIDs), hasLocal: !hits.isEmpty || shortcut != nil)
                     } else {
                         let displayed = hits.displayedIDs
                         let remaining = SearchResults.unique(filtered, excluding: displayed)
@@ -72,10 +74,12 @@ struct SearchView: View {
             submitted = ""
             filter = .all
             retry()
-            fieldFocused = false
+            fieldFocused = true
         }
+        .onAppear { if screens.tab == .search && term.isEmpty { fieldFocused = true } }
+        .onDisappear { fieldFocused = false }
         .scrollDismissesKeyboard(.immediately)
-        // Spotify's top: the profile button (Settings) and the title, no title bar.
+        // Spotify's top: the Settings gear and the title, no title bar.
         .navigationTitle("Search")
         .toolbar(.hidden, for: .navigationBar)
         .task(id: player.canStream) {
@@ -158,6 +162,7 @@ struct SearchView: View {
                     query = ""
                     submitted = ""
                     filter = .all
+                    fieldFocused = true
                     retry()
                 }
                 .labelStyle(.iconOnly)

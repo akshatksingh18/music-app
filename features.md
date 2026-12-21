@@ -5,8 +5,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Playing
 
 - Native Home, Search and Your Library over YouTube Music (spare account). Retap to reset.
-  Soft black, teal Settings button, artwork tint on tabs, player and lyrics. The mini player
-  above the tabs shows progress, resumes, swipes to skip and opens a menu on long press.
+  Soft black tabs, teal accents. The artwork-tinted mini player shows progress, resumes,
+  saves, opens Queue, swipes to skip and opens a menu on long press.
 - **Ads removed** in four layers (`architecture.md`); switchable to compare.
 - **Audio only:** the page's player uses its lowest video quality, since no video shows.
 - **Speed** (player menu): 0.75–2×; Pitch follows speed (kept) gives sped-up or slowed sound.
@@ -20,8 +20,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   seeked into; not downloads).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing.
-- **Full player:** the song's colour fading down behind it, playing-from, big artwork that eases
-  back while paused (double tap likes with a heart flash and haptic), + to like (Edit or Undo), a bar that thickens
+- **Full player:** song tint, source, title and artist links when available online. Artwork
+  shrinks on pause (double tap likes with heart and haptic), + to like (Edit or Undo), a bar that thickens
   while dragged, shuffle, previous, a big round play/pause, next, repeat (off, all, one), output
   picker, Lyrics, share, queue, next three songs (opens queue), Related music, a line
   while a sleep timer or private session is on (a small pill), sleep timer (15–90 minutes, end
@@ -41,11 +41,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   the queue, why it waits, Cancel all, Try again. Play follows the song filter and sort.
   Downloaded groups play local files even online. A hidden muted page fetches each song's whole
   file in about 1 s (⚡), else plays it at up to 16× (app open, online; counts a play); it waits
-  for Wi-Fi (unless Settings → Offline allows mobile data) and 1 GB free. Downloaded lists stay
-  in step (new songs download; ones removed by hand stay so). **Smart downloads** (Settings →
-  Offline) keep On repeat; Keep songs played to the end (off at first) keeps those. Songs are
-  kept as CAF (repackaged WebM/Opus) with artwork and lyrics; one that won't play is skipped.
-  **Offline mode** (Settings → Offline, banner to undo) plays only downloads and pauses
+  for Wi-Fi (unless Downloads & storage allows mobile data) and 1 GB free. Lists download new
+  songs and respect manual removals. **Smart downloads** keep On repeat. Keeping songs played
+  to the end defaults off. Songs use CAF (repackaged WebM/Opus) with artwork and lyrics.
+  Playback skips unplayable files.
+  **Offline mode** (Settings, banner to undo) plays only downloads and pauses
   downloading; offline, lists play only downloaded songs (others dimmed). Storage shows list
   sizes, free space, and removes downloads unplayed in 90 days. A limit (500 MB–10 GB, 2 GB
   default) removes unliked, least recently played songs first; Remove download (song menu) or
@@ -101,7 +101,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (cards; See all), Recently played, Your week, Your month (in a month's first week, last
   month's minutes, top artist and song; long press plays or shares), New from
   artists you follow (about a year of albums and singles), the account's shelves (song lists as
-  rows, else cards) and Your playlists (pins first). Settings → Home hides any (Show all) or
+  rows, else cards) and Your playlists (pins first). Home & Library hides any (Show all) or
   reorders them. It reloads after 30 minutes or a sign-in change; signed out, asks to sign in.
 - **Made for you** (big cards, the name on the cover, a colour band), from history: On repeat, a
   mix per top artist, Rediscover, a time-of-day mix (songs played around this hour in 30 days),
@@ -110,9 +110,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (weekly: radios of three top songs, none played or liked; long press names them and offers New
   picks; a song's menu → Grow Discover from this leads with it), New finds (first heard in 30
   days). Long press: shuffle, queue or save.
-- **Search:** local matches first (downloads offline), suggestions, removable recent searches
-  (Settings → Remember searches), moods and genres. Filter songs, albums, artists, playlists
-  and videos. Repeated results collapse by ID. Top result offers Play and Radio.
+- **Search** focuses an empty field and keeps results across tabs. Exact tool names add
+  shortcuts above local matches (downloads offline). Suggestions, removable recents (Privacy
+  & history), moods, genres, song, album, artist, playlist and video filters. Deduplicate by ID.
+  Top result offers Play and Radio.
 - **Album and playlist pages:** artwork, artist link, year, length and your plays, download,
   save and ⋯, Shuffle, Play, the track list (up to 5,000; Find from 15 tracks), the shelves
   under it. Its menu anywhere: Play next and Add to queue for all (up to 500), Add songs to
@@ -128,7 +129,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Library (on the phone)
 
-- **All** mixes lists, albums and artists by recency or name. Library tools opens shortcuts.
+- **All** puts Downloads, Bookmarks and Your stats above lists, albums and artists sorted by
+  recency or name. Library tools keeps the full list.
   Filter by type or Downloaded. List or three-column grid is remembered. Phone playlists show
   ready counts and a Downloaded filter. Offline check on phone playlists totals saved audio.
   Missing shows the gaps and queues just those songs, even offline. Cancel affects only
@@ -150,8 +152,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   notes (swipe right → Note; shown under it, shared), Combine with another, Suggested songs
   (from its three newest; + adds, Refresh). More → Add songs I like here too (liked songs join
   it, not imports; unliking leaves them), Share song list, Remove duplicates (same song, or
-  title and main artist; Undo). Settings → Like songs you add to playlists (off at first; not
-  Save as playlist).
+  title and main artist; Undo). Home & Library can auto-like additions (off by default,
+  excludes Save as playlist).
 - **Smart playlists** (Library → +): liked, played or both with playlists, by artist, title
   words, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept
   current. Edit, Duplicate, Save as playlist, Delete; long press plays; in search, Siri,
@@ -168,10 +170,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   songs as one list, also on a long press, without private playlists). Up to 20 albums,
   playlists or artists pin as cards at the top (Pin to Library; a card's long press → Edit
   pins reorders or unpins). Saved albums sort by title or artist, followed artists by name or
-  follow date; a played-most artist's long press plays your top songs by them. **Settings →
-  Library** hides Downloads, Your stats, Listen later or Bookmarks.
+  follow date; a played-most artist's long press plays your top songs by them.
+  **Home & Library** hides Downloads, Your stats, Listen later or Bookmarks.
 - **Plays** are kept 90 days for Recently played, stats, mixes and Resume (no History page);
-  Settings → Your library exports them as CSV or clears them, the months and skips (asks).
+  Privacy & history exports CSV or clears plays, months and skips after confirmation.
 - **Saved and account lists:** albums and playlists saved here, then the account's; artists
   played most and followed.
 - **Your stats** (7, 30 or 90 days): minutes, plays, streak, artists, a bar per day, the
@@ -197,8 +199,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   its months); each month's top ten songs are found to play. **CSV and M3U playlists** (same
   screen): Exportify's, other players' or this app's Export as CSV become playlists named after
   the file; a `video_id` column or YouTube link picks that exact song.
-- **Backup** (Settings → Your library): the library as a JSON file in Files or iCloud Drive;
-  restoring adds what is missing, removing nothing (reads older files). **Automatic backup:**
+- **Backup & restore** saves library JSON in Files or iCloud Drive.
+  Restore only adds missing items and reads older files. **Automatic backup:**
   a daily copy in a folder picked once, made when the app goes to the background. A damaged
   entry drops alone; a damaged library file is kept aside, never just saved over; anything
   saved that is locked after a restart is read once the phone is unlocked; a failed save
@@ -206,7 +208,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Scrobbling and sync
 
-- **ListenBrainz** (Settings → Scrobbling, off until a user token is set): a song counts once
+- **ListenBrainz** (Account & sync, off until a token is set): a song counts once
   half of it, or 4 minutes, has played (over 30 s), downloads included; it sends title,
   artist, album, length, start time and the YouTube Music link, plus Playing now; not private
   plays or hidden songs. Offline, up to 1,000 listens wait, sent when back online; a refused
@@ -237,8 +239,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   unplayable songs say why.
 - Notices: no connection (reloads once back), "YouTube Music did not load" (retried three times,
   then Try again).
-- **Settings:** account and sign-in, playback switches, Offline, Your library, Scrobbling,
-  Account sync, Home, Library, lyrics, Tests and log.
+- **Settings** (gear on each tab) has local search, Offline mode and Private session above
+  eight groups. Search results use the same controls. About & diagnostics holds Tests and log.
 - **Tests panel:** counters (songs, ads, background play, keep-alive, resumes, unmute fixes,
   watchdog, lock-screen presses, reloads), switches for ad removal, lock-screen controls,
   keep-alive and page-script updates, a phone-only log, and **Offline test** (the last six

@@ -7,14 +7,12 @@ extension Color {
 }
 
 /// The playing song's colours, from its artwork (Spotify's way): the mini player, the player and
-/// its lyrics card are painted in `card`; the tabs' pages glow faintly in `page` at the top.
+/// its lyrics card use `card`. The three main tabs stay neutral.
 @MainActor
 @Observable
 final class SongColors {
     /// A mid shade of the artwork (grey for grey artwork); nil with no artwork.
     private(set) var card: Color?
-    /// A dark shade for the pages' glow; nil for grey artwork or none.
-    private(set) var page: Color?
     @ObservationIgnored private var url: URL?
 
     /// Takes the colours of `url`'s artwork; the old ones stay until the new are ready.
@@ -23,76 +21,49 @@ final class SongColors {
         self.url = url
         guard let url else {
             card = nil
-            page = nil
             return
         }
         guard let image = await ArtworkLoader.shared.image(url, pixels: 120), let average = image.averageColor,
               self.url == url else { return }
         let card = ArtworkTint.cardColor(red: average.red, green: average.green, blue: average.blue)
-        let page = ArtworkTint.pageColor(red: average.red, green: average.green, blue: average.blue)
         withAnimation(.easeInOut(duration: 0.6)) {
             self.card = Color(red: card.red, green: card.green, blue: card.blue)
-            self.page = page.map { Color(red: $0.red, green: $0.green, blue: $0.blue) }
         }
     }
 }
 
-/// A tab's page: soft black, and on a tab's first page a faint glow at the top in the colour of
-/// the song playing.
-private struct AppPage: ViewModifier {
-    let glow: Bool
-    @Environment(SongColors.self) private var colors
-
-    func body(content: Content) -> some View {
-        content
-            .scrollContentBackground(.hidden)
-            .background(alignment: .top) {
-                if glow, let tint = colors.page {
-                    LinearGradient(colors: [tint, tint.opacity(0)], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 320)
-                        .ignoresSafeArea(edges: .top)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-            }
+extension View {
+    func appPage() -> some View {
+        scrollContentBackground(.hidden)
             .containerBackground(Color.appPage, for: .navigation)
     }
 }
 
-extension View {
-    /// Soft black behind the page; `glow` adds the song's colour at the top (the tabs' first pages).
-    func appPage(glow: Bool = false) -> some View {
-        modifier(AppPage(glow: glow))
-    }
-}
-
-/// The round button at the top left of each tab (Spotify's profile picture): opens Settings.
-struct ProfileButton: View {
+struct SettingsButton: View {
     @Environment(AppScreens.self) private var screens
 
     var body: some View {
         Button {
-            screens.showSettings = true
+            screens.settingsRequest = SettingsRequest()
         } label: {
-            Image(systemName: "person.fill")
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Color.black)
-                .frame(width: 34, height: 34)
-                .background(Color.appAccent, in: Circle())
+            Image(systemName: "gearshape")
+                .font(.title2)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Settings")
     }
 }
 
-/// A tab's top row (Spotify's): the profile button, the title in heavy type, and its buttons.
+/// A tab's top row (Spotify's): the Settings gear, the title in heavy type, and its buttons.
 struct TabHeader<Trailing: View>: View {
     let title: String
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
         HStack(spacing: 12) {
-            ProfileButton()
+            SettingsButton()
             Text(title).font(.title2.weight(.heavy)).lineLimit(1)
             Spacer(minLength: 0)
             trailing().font(.title3).labelStyle(.iconOnly).buttonStyle(.plain)

@@ -14,7 +14,7 @@ struct UndoToast: View {
             HStack(spacing: 12) {
                 Text(note.message).font(.subheadline).lineLimit(2)
                 Spacer(minLength: 0)
-                if note.opensQueue && !screens.showQueue {
+                if note.opensQueue && !screens.showQueue && !screens.showDockQueue {
                     Button("Open") {
                         library.dismissUndo(note.id)
                         screens.openQueue()
