@@ -53,6 +53,7 @@ extension MusicService {
         } else if let browseId = item.browseId {
             Task {
                 guard let page = try? await fullCollection(browseId) else {
+                    library.notify("Couldn’t load \(item.title). Try Download again.")
                     player.record("Downloads: \(item.title) did not load, so nothing was queued")
                     return
                 }

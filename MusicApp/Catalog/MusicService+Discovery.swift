@@ -78,12 +78,11 @@ extension MusicService {
     /// its first three songs, mixed in one after every three songs (`SmartShuffle`).
     func mixSuggestions(into list: [MediaItem], seeds: [MediaItem], name: String, listId: String) {
         smartShuffleTask?.cancel()
-        smartShuffleList = (listId, name)
         smartShuffleTask = Task { [weak self] in
             guard let self else { return }
             let exclude = Set(list.compactMap(\.videoId))
             guard let found = try? await radioSuggestions(seeds: seeds, excluding: exclude, limit: SmartShuffle.limit),
-                  !Task.isCancelled, upNext.contextName == name else { return }
+                  !Task.isCancelled, upNext.sourceID == listId, upNext.contextName == name else { return }
             let added = upNext.mixIn(found)
             guard added > 0 else { return }
             syncUpNext()

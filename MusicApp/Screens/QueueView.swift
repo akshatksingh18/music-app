@@ -43,7 +43,11 @@ struct QueueView: View {
                 if editMode.isEditing { selectionBar }
             }
             .onChange(of: editMode.isEditing) { _, editing in if !editing { selection = [] } }
-            .onChange(of: music.upNext.queued.isEmpty) { _, empty in if empty { editMode = .inactive } }
+            .onChange(of: music.upNext.queued) { _, items in
+                // Positions change as music advances, is sorted or is dragged.
+                selection = []
+                if items.isEmpty { editMode = .inactive }
+            }
             // The app's toast sits under this sheet; Undo for the queue shows here too.
             .overlay(alignment: .bottom) { UndoToast().padding(.bottom, 16) }
             .navigationTitle("Queue")
@@ -76,7 +80,6 @@ struct QueueView: View {
                 Text("The song playing and everything after it, as a playlist on this phone.")
             }
             .alert("Saved in Library", isPresented: $saved) { Button("OK") {} }
-            .task(id: player.state.videoId) { await music.loadQueue() }
         }
         .presentationDetents([.large])
     }
@@ -84,8 +87,9 @@ struct QueueView: View {
     @ViewBuilder
     private var nowPlaying: some View {
         Section {
-            if let item = player.state.item {
-                ItemRow(item: item, isCurrent: true) {}
+            if let item = music.nowPlayingItem {
+                ItemRow(item: item, isCurrent: true) { dismiss() }
+                    .accessibilityHint("Returns to Now Playing")
             } else {
                 Text(player.state.adShowing ? "Skipping an ad…" : "Nothing playing").foregroundStyle(.secondary)
             }
@@ -104,7 +108,7 @@ struct QueueView: View {
         let state = player.state
         let upcoming = music.upNext.queued + music.upNext.context
         guard state.item != nil, state.duration > 0, !upcoming.isEmpty, music.upNext.isPhoneList,
-              state.repeatMode != "all" else { return nil }
+              state.repeatMode == "off" else { return nil }
         let now = Date()
         guard let end = upcoming.endTime(leftOfSong: state.duration - player.position(at: now), now: now) else { return nil }
         // A faster speed ends everything sooner.
@@ -143,7 +147,9 @@ struct QueueView: View {
             Section {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                     HStack(spacing: 4) {
-                        ItemRow(item: item) {}
+                        ItemRow(item: item) {
+                            if !editMode.isEditing { music.playQueued(at: index, item: item) }
+                        }
                         if !editMode.isEditing && items.count > 1 {
                             Button {
                                 guard music.upNext.queued.indices.contains(index),
@@ -159,8 +165,10 @@ struct QueueView: View {
                     }
                     .tag(index)
                 }
-                .onDelete { music.removeQueued(at: $0) }
-                .onMove { music.moveQueued(from: $0, to: $1) }
+                .onDelete { if music.upNext.queued == items { music.removeQueued(at: $0) } }
+                .onMove { from, to in
+                    if music.upNext.queued == items { music.moveQueued(from: from, to: to) }
+                }
             } header: {
                 HStack {
                     Text("Added by you")
@@ -211,7 +219,7 @@ struct QueueView: View {
             Section {
                 ForEach(Array(context.enumerated()), id: \.offset) { index, item in
                     HStack(spacing: 8) {
-                        ItemRow(item: item) { music.playContext(at: index) }
+                        ItemRow(item: item) { music.playContext(at: index, item: item) }
                         // Smart shuffle's suggestions: + keeps one in the list.
                         if music.upNext.isSuggested(item) {
                             if music.canKeepSuggestions {
@@ -235,7 +243,7 @@ struct QueueView: View {
                     Text("· \(context.lengthSummary)").foregroundStyle(.secondary).fixedSize()
                 }
             }
-        } else if let page = music.queuePage, !page.upcoming.isEmpty {
+        } else if !player.playsSavedFile, let page = music.queuePage, !page.upcoming.isEmpty {
             if page.tunings.count > 1, player.canStream { tunings(page.tunings) }
             Section("Next from \(music.playingFrom ?? "YouTube Music")") {
                 ForEach(page.upcoming) { entry in
@@ -243,7 +251,7 @@ struct QueueView: View {
                         .queueSwipes(entry.item, music)
                 }
             }
-        } else if let error = music.queueError {
+        } else if !player.playsSavedFile, let error = music.queueError {
             Section {
                 LoadProblem(message: "The queue did not load: \(error)") { Task { await music.loadQueue() } }
             }

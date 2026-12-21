@@ -6,6 +6,7 @@ struct UndoToast: View {
     @Environment(LibraryStore.self) private var library
 
     @Environment(AppScreens.self) private var screens
+    @Environment(SongActions.self) private var actions
     static let seconds = 6
 
     var body: some View {
@@ -19,6 +20,14 @@ struct UndoToast: View {
                         screens.openQueue()
                     }
                     .accessibilityLabel("Open queue")
+                    .font(.subheadline.bold()).foregroundStyle(Color.appAccent)
+                }
+                if let song = note.editSong {
+                    Button("Edit") {
+                        library.dismissUndo(note.id)
+                        actions.saving = song
+                    }
+                    .accessibilityLabel("Edit playlists for \(song.title)")
                     .font(.subheadline.bold()).foregroundStyle(Color.appAccent)
                 }
                 if note.canUndo {

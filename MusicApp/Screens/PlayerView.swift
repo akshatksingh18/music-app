@@ -80,7 +80,7 @@ struct PlayerView: View {
     /// (Qobuz's queue peek); opens the queue.
     @ViewBuilder
     private var nextUp: some View {
-        let upcoming = music.upNext.upcoming(3)
+        let upcoming = music.upcoming(3)
         if let next = upcoming.first {
             let then = upcoming.dropFirst().map(\.title).joined(separator: ", ")
             Button { screens.showQueue = true } label: {
@@ -134,9 +134,12 @@ struct PlayerView: View {
     }
 
     @ViewBuilder private func playerOptions(_ item: MediaItem?) -> some View {
-        if let item, item.videoId != nil {
+        if let item, let id = item.videoId, id == player.state.videoId {
             let position = player.state.position
-            Button("Bookmark \(formatTime(position))", systemImage: "bookmark") { library.addBookmark(item, at: position) }
+            Button("Bookmark \(formatTime(position))", systemImage: "bookmark") {
+                library.addBookmark(item, at: position)
+                options = nil
+            }
             if let link = item.shareLink(at: position) {
                 ShareLink(item: link) { Label("Share from \(formatTime(position))", systemImage: "square.and.arrow.up") }
             }

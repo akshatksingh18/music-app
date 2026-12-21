@@ -30,7 +30,7 @@ struct SearchView: View {
             $0.title.localizedCaseInsensitiveContains(term) || $0.artist.localizedCaseInsensitiveContains(term)
                 || $0.album.localizedCaseInsensitiveContains(term)
         }.map { player.downloads.item(of: $0) }
-        return library.library.search(term, downloads: matching, songLimit: player.canStream ? 50 : .max)
+        return library.library.search(term, downloads: matching, songLimit: player.canStream && (typing || filter == .all) ? 4 : .max)
             .matching(typing ? .all : filter, offline: !player.canStream, downloaded: Set(files.map(\.videoId)))
     }
 
@@ -58,7 +58,7 @@ struct SearchView: View {
                         allResults(results.excluding(hits.displayedIDs), hasLocal: !hits.isEmpty)
                     } else {
                         let displayed = hits.displayedIDs
-                        let remaining = filtered.filter { !displayed.contains($0.id) }
+                        let remaining = SearchResults.unique(filtered, excluding: displayed)
                         if remaining.isEmpty && hits.isEmpty { Text("No matches.").padding(.vertical, 30) }
                         ForEach(remaining) { item in row(item, in: remaining) }
                     }
@@ -129,7 +129,7 @@ struct SearchView: View {
             .buttonStyle(.plain)
         }
         let displayed = hits.displayedIDs
-        let items = suggestions.items.filter { !displayed.contains($0.id) }
+        let items = SearchResults.unique(suggestions.items, excluding: displayed)
         if !items.isEmpty {
             Divider().padding(.vertical, 6)
             ForEach(items) { item in
@@ -321,7 +321,7 @@ struct SearchView: View {
     @ViewBuilder
     private func row(_ item: MediaItem, in list: [MediaItem]) -> some View {
         ItemRow(item: item, showsDuration: true) {
-            if item.isTrack, let index = list.firstIndex(of: item), filter == .songs {
+            if item.isTrack, let index = list.firstIndex(of: item), filter == .songs || filter == .videos {
                 music.play(list: list, startingAt: index, name: "Search: \(submitted)")
             } else {
                 screens.openOrPlay(item, music)

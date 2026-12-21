@@ -23,6 +23,7 @@ final class LibraryStore {
         var restore: (@MainActor () -> Void)?
 
         var opensQueue = false
+        var editSong: MediaItem?
         var canUndo: Bool { change != nil || restore != nil }
     }
 
@@ -32,8 +33,8 @@ final class LibraryStore {
     }
 
     /// A notice with Undo that runs `restore` (for changes outside the library file).
-    func notify(_ message: String, undo restore: @escaping @MainActor () -> Void) {
-        undoNote = UndoNote(message: message, change: nil, restore: restore)
+    func notify(_ message: String, editSong: MediaItem? = nil, undo restore: @escaping @MainActor () -> Void) {
+        undoNote = UndoNote(message: message, change: nil, restore: restore, editSong: editSong)
     }
 
     @ObservationIgnored private let fileURL: URL

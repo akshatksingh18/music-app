@@ -98,10 +98,11 @@ is in `MusicCore`, a package tested on Linux in CI.
   songs, history, local playlists, shelves) are kept in Swift (`UpNext`); the first one is
   handed to the page, which swaps it in during a song's last 0.8 s or on any next press; then
   the page's own queue carries on.
-- **Phone lists:** a list from the phone is a "phone list" in `UpNext` (it keeps the full list
-  and the songs already played), so Previous steps back inside it, Shuffle shuffles what is left
-  and Repeat all refills it at its end; other lists leave Previous, Shuffle and Repeat to the
-  page. Played lists are noted for Jump back in, and in order for Continue (`ListProgress`).
+- **Phone lists.** `UpNext` keeps Previous, the remaining songs for Shuffle and the original
+  order for Repeat all. Queue jumps and Resume keep the playlist ID for privacy and the saved
+  file flag for offline groups. Only older queues infer file playback from the name Downloads.
+  Other lists use page controls. Private sessions and private playlists skip Jump back in.
+  Ordered plays feed Continue (`ListProgress`).
 - **What is kept while playing:** a play is recorded once per start after `ListenRule` (30 s,
   or half a short song); every 10 s and on pause the position is saved as a `ResumePoint`
   (UserDefaults) for Resume, and a long track's as a `LongPlaces` entry.

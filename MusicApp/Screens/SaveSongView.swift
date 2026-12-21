@@ -145,11 +145,12 @@ extension LibraryStore {
         let original = SongMembership(item, in: library)
         var draft = original
         draft.liked = true
-        commitSong(item, from: original, to: draft)
+        commitSong(item, from: original, to: draft, offerEdit: true)
     }
 
     func commitSong(_ item: MediaItem, from original: SongMembership, to draft: SongMembership,
-                    name: String = "", likeAdds: Bool = false) {
+                    name: String = "", likeAdds: Bool = false, offerEdit: Bool = false) {
+        guard draft != original || !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         let edit = update { $0.applyMembership(item, from: original, to: draft, newName: name,
                                                likeAdds: likeAdds, at: Date()) }
         guard let edit else { return }
@@ -157,7 +158,7 @@ extension LibraryStore {
         let count = saved.playlists.count
         let message = count > 0 ? "Saved in \(count) playlist\(count == 1 ? "" : "s")" +
             (saved.liked ? " and Liked songs" : "") : (saved.liked ? "Saved to Liked songs" : "Removed from your lists")
-        notify(message) { [weak self] in
+        notify(message, editSong: offerEdit ? item : nil) { [weak self] in
             self?.update { $0.undoMembership(edit, at: Date()) }
         }
     }

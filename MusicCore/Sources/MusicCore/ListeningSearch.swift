@@ -15,7 +15,7 @@ extension LibrarySearchResults {
         if filter != .all && filter != .songs && filter != .videos {
             found.songs = []
         } else {
-            let tracks = songs.filter { filter != .videos || $0.kind == .video }
+            let tracks = songs.filter { filter == .all || (filter == .videos ? $0.kind == .video : $0.kind != .video) }
             found.songs = offline ? tracks.filter { downloaded.contains($0.id) } :
                 Array(tracks.prefix(filter == .all ? 4 : 50))
         }
@@ -26,6 +26,11 @@ extension LibrarySearchResults {
 }
 
 extension SearchResults {
+    public static func unique(_ items: [MediaItem], excluding local: Set<String>) -> [MediaItem] {
+        var seen = local
+        return items.filter { seen.insert($0.id).inserted }
+    }
+
     /// Keep alternate recordings with different IDs, even if the titles match.
     public func excluding(_ local: Set<String>) -> Self {
         var seen = local

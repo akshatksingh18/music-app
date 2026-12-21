@@ -75,11 +75,11 @@ struct ItemActions: View {
             if queuedByArtist > 0 || queuedFromAlbum > 1 {
                 Menu("Remove from queue", systemImage: "text.badge.minus") {
                     if queuedByArtist > 0 {
-                        Button("\(queuedByArtist) by \(artist)", systemImage: "person") { music.removeQueued(byArtist: artist) }
+                        Button("\(queuedByArtist) by \(artist)", systemImage: "person") { music.removeQueued(byArtist: artist); finish() }
                     }
                     if queuedFromAlbum > 1 {
                         Button("\(queuedFromAlbum) from \(item.album.isEmpty ? "its album" : item.album)",
-                               systemImage: "square.stack.3d.down.forward") { music.removeQueued(fromAlbumOf: item) }
+                               systemImage: "square.stack.3d.down.forward") { music.removeQueued(fromAlbumOf: item); finish() }
                     }
                 }
             }
@@ -87,6 +87,7 @@ struct ItemActions: View {
             let hidden = library.isHidden(item.videoId)
             if !hidden, item.videoId != nil, !library.library.isUnsuggested(item.videoId), music.player.canStream {
                 Button("Grow Discover from this", systemImage: "sparkles") {
+                    finish()
                     Task { await music.loadDiscover(fresh: true, from: item) }
                 }
             }
@@ -96,21 +97,23 @@ struct ItemActions: View {
                     library.toggleHidden(item)
                     // Hiding the song playing skips it at once.
                     if !hidden, item.videoId == music.player.state.videoId { music.player.control(.next) }
+                    finish()
                 }
                 if !hidden {
                     let snoozed = library.library.isSnoozed(item.videoId)
                     Button(snoozed ? "Unsnooze" : "Snooze for 30 days", systemImage: snoozed ? "moon.zzz.fill" : "moon.zzz") {
                         if snoozed { library.unsnooze(item.videoId) } else { library.snooze(item) }
                         if !snoozed, item.videoId == music.player.state.videoId { music.player.control(.next) }
+                        finish()
                     }
                 }
                 if !hidden, item.videoId != nil {
                     let unsuggested = library.library.isUnsuggested(item.videoId)
                     Button(unsuggested ? "Suggest this song again" : "Don't suggest this song",
-                           systemImage: unsuggested ? "hand.thumbsup" : "hand.thumbsdown") { music.toggleDontSuggest(item) }
+                           systemImage: unsuggested ? "hand.thumbsup" : "hand.thumbsdown") { music.toggleDontSuggest(item); finish() }
                     let kept = library.library.isPrivateSong(item.videoId)
                     Button(kept ? "Count its plays again" : "Keep its plays private",
-                           systemImage: kept ? "eye" : "eye.slash.circle") { library.togglePrivateSong(item) }
+                           systemImage: kept ? "eye" : "eye.slash.circle") { library.togglePrivateSong(item); finish() }
                 }
                 hideArtistButton
             }
@@ -181,12 +184,14 @@ struct ItemActions: View {
                 library.toggleHiddenArtist(name, id: id, thumbnail: item.kind == .artist ? item.thumbnail : nil)
                 // Hiding the artist playing skips the song at once.
                 if !hidden, let state = music.player.state.item, library.isBlocked(state) { music.player.control(.next) }
+                finish()
             }
             if !hidden {
                 let unsuggested = library.library.isArtistUnsuggested(name: name, id: id)
                 Button(unsuggested ? "Suggest \(name) again" : "Don't suggest \(name)",
                        systemImage: unsuggested ? "hand.thumbsup" : "hand.thumbsdown") {
                     music.toggleDontSuggestArtist(name, id: id, thumbnail: item.kind == .artist ? item.thumbnail : nil)
+                    finish()
                 }
             }
         }

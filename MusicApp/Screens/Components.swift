@@ -153,6 +153,7 @@ enum Route: Hashable {
     case recentlyDeleted
     case liked
     case downloads
+    case offlineGroup(OfflineGroup)
     /// A shelf in full: its "More" page from YouTube Music, or all of its own items.
     case seeAll(Shelf)
     /// A Library folder of phone playlists, by name.
@@ -258,6 +259,7 @@ struct ItemRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .disabled(unplayable)
             SongMoreButton(item: item)
         }
         .padding(.vertical, 4)
@@ -332,7 +334,6 @@ struct LoadProblem: View {
 }
 
 extension View {
-    /// Swipe right on a song in a list: Play next (full swipe) or Add to queue.
     /// Play next and Add to queue on a right swipe, and Note when `note` is given (phone playlists).
     func queueSwipes(_ item: MediaItem, _ music: MusicService, note: (() -> Void)? = nil) -> some View {
         swipeActions(edge: .leading, allowsFullSwipe: true) {

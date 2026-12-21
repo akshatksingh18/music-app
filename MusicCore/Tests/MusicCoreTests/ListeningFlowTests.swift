@@ -14,6 +14,60 @@ final class ListeningFlowTests: XCTestCase {
         XCTAssertEqual(Array(HomeSection.ordered(in: HomeSection.storing(order: custom)).prefix(3)), custom)
     }
 
+    func testQueueJumpAndResumeKeepPrivateDownloadedSourceAndRepeatOrder() throws {
+        var library = LocalLibrary()
+        let id = library.createPlaylist(named: "Private", items: [track, second], at: now)
+        library.playlists[0].playsPrivate = true
+        let source = LocalLibrary.phoneListId(id)
+        var queue = UpNext()
+        queue.startContext([second], name: "Private", first: track, sourceID: source, usesSavedFiles: true)
+        queue.nowPlaying(track)
+        XCTAssertNil(queue.jump(to: 0, expecting: track.id))
+        XCTAssertEqual(queue.jump(to: 0, expecting: second.id), second)
+        queue.nowPlaying(second)
+        let data = try JSONEncoder().encode(queue)
+        let saved = try JSONDecoder().decode(UpNext.self, from: data)
+        var resumed = UpNext()
+        XCTAssertTrue(resumed.restore(saved, resuming: second.id))
+        XCTAssertEqual(resumed.previous, [track])
+        XCTAssertTrue(resumed.usesSavedFiles)
+        XCTAssertTrue(library.keepsPlayPrivate(second, inList: resumed.sourceID))
+        XCTAssertTrue(resumed.loopIfFinished())
+        XCTAssertEqual(resumed.context, [track, second])
+        resumed.endContext()
+        XCTAssertFalse(resumed.usesSavedFiles)
+        XCTAssertNil(resumed.sourceID)
+    }
+
+    func testOlderDownloadsQueueAndSameNamedPlaylistAreDistinct() throws {
+        let legacy = Data(#"{"contextName":"Downloads"}"#.utf8)
+        var queue = try JSONDecoder().decode(UpNext.self, from: legacy)
+        XCTAssertTrue(queue.usesSavedFiles)
+        queue.startContext([second], name: "Downloads", first: track)
+        let data = try JSONEncoder().encode(queue)
+        XCTAssertFalse(try JSONDecoder().decode(UpNext.self, from: data).usesSavedFiles)
+    }
+
+    func testQueueTapKeepsDuplicatesAndRejectsStalePositions() {
+        var queue = UpNext()
+        queue.add([track, second, track])
+        queue.moveQueued(from: IndexSet(integer: 3), to: 0)
+        XCTAssertNil(queue.takeQueued(at: 1, expecting: track.id))
+        XCTAssertEqual(queue.takeQueued(at: 2, expecting: track.id), track)
+        XCTAssertEqual(queue.queued, [track, second])
+        XCTAssertNil(queue.takeQueued(at: 2, expecting: track.id))
+    }
+
+    func testVideoFilterAndDuplicateSuggestions() {
+        let video = MediaItem(kind: .video, title: track.title, videoId: "live")
+        var library = LocalLibrary()
+        library.liked = [video, track, second]
+        let matches = library.search(track.title)
+        XCTAssertEqual(matches.matching(.songs, offline: false, downloaded: []).songs, [track, second])
+        XCTAssertEqual(matches.matching(.videos, offline: true, downloaded: [video.id]).songs, [video])
+        XCTAssertEqual(SearchResults.unique([track, video, video, second], excluding: [track.id]), [video, second])
+    }
+
     func testPlaylistOnlySaveIsCheckedAndUnlikingKeepsLists() throws {
         var library = LocalLibrary()
         let id = library.createPlaylist(named: "One", at: now)
@@ -133,5 +187,18 @@ final class ListeningFlowTests: XCTestCase {
         XCTAssertEqual(groups.map(\.kind), [.playlist, .album])
         XCTAssertEqual(groups.first?.id, LocalLibrary.phoneListId(id))
         XCTAssertTrue(groups.allSatisfy { !$0.complete(in: ["one", "two"]) })
+    }
+
+    func testLoadingFirstPageDoesNotEraseTheRestOfADownloadedPlaylist() {
+        let start = OfflineGroup(id: "list", title: "A", kind: .playlist, ids: ["one"], completeList: false)
+        let full = OfflineGroup(id: "list", title: "A", kind: .playlist, ids: ["one", "two"])
+        var lists = DownloadedLists()
+        lists.remember(start)
+        XCTAssertFalse(start.complete(in: ["one"]))
+        lists.remember(full)
+        lists.remember(start)
+        XCTAssertEqual(lists.collections, [full])
+        XCTAssertFalse(lists.collections[0].complete(in: ["one"]))
+        XCTAssertTrue(lists.collections[0].complete(in: ["one", "two"]))
     }
 }

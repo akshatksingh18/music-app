@@ -1,8 +1,7 @@
 import MusicCore
 import SwiftUI
 
-/// Home: YouTube Music's own home shelves for the signed-in account, then the playlists from
-/// the phone and from the account's library.
+/// Home combines phone lists and mixes with the account's shelves in the chosen order.
 struct HomeView: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
@@ -44,17 +43,19 @@ struct HomeView: View {
         .navigationTitle("Home")
         .toolbar(.hidden, for: .navigationBar)
         .refreshable {
+            guard player.canStream else { return }
             await load()
             if !hidden.contains(.newReleases) { await music.loadReleases(force: true) }
         }
-        .task(id: library.library.followed.map(\.id)) {
+        .task(id: player.canStream && !hidden.contains(.newReleases) ? library.library.followed.map(\.id) : nil) {
             // Hidden, the followed artists' releases are not asked for.
-            if !hidden.contains(.newReleases) { await music.loadReleases() }
+            if player.canStream, !hidden.contains(.newReleases) { await music.loadReleases() }
         }
         .task(id: player.canStream) { await music.loadDiscover() }
         // Again after signing in (the shelves become the account's own) or after half an hour;
         // not each time Home comes back into view.
-        .task(id: player.state.loggedIn) {
+        .task(id: player.canStream ? player.state.loggedIn : nil) {
+            guard player.canStream else { return }
             if let loaded, loaded.signedIn == player.state.loggedIn, Date().timeIntervalSince(loaded.at) < 1800, !shelves.isEmpty { return }
             await load()
         }
@@ -365,15 +366,20 @@ struct HomeView: View {
     private func load() async {
         do {
             let feed = try await loadWithRetry { try await music.home() }
+            guard !Task.isCancelled else { return }
             shelves = feed.shelves
             moods = feed.chips
             problem = nil
             loaded = (Date(), player.state.loggedIn)
         } catch {
+            guard !Task.isCancelled else { return }
             problem = "YouTube Music did not load: \(PlayerController.describe(error))"
         }
         if player.state.loggedIn {
-            savedPlaylists = (try? await music.libraryPlaylists()) ?? []
+            let lists = (try? await music.libraryPlaylists()) ?? []
+            if !Task.isCancelled, player.state.loggedIn { savedPlaylists = lists }
+        } else {
+            savedPlaylists = []
         }
     }
 }

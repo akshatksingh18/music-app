@@ -12,12 +12,18 @@ struct DownloadButton: View {
     @State private var confirmRemove = false
 
     var body: some View {
-        let status = music.downloadStatus(of: tracks)
+        let loaded = music.downloadStatus(of: tracks)
+        let status: MusicService.DownloadStatus = collection?.completeList == false && loaded == .done ? .some : loaded
         Button {
             switch status {
             case .none, .some:
-                if let collection { music.player.downloads.remember(collection) }
-                music.download(tracks, listId: listId)
+                if let collection, !collection.completeList {
+                    // The first page can appear before the final tracks arrive.
+                    music.download(MediaItem(kind: collection.kind, title: collection.title, browseId: collection.id))
+                } else {
+                    if let collection { music.player.downloads.remember(collection) }
+                    music.download(tracks, listId: listId)
+                }
             case .queued: music.cancelDownloads(tracks, listId: listId)
             case .done: confirmRemove = true
             }
@@ -82,7 +88,6 @@ struct DownloadMark: View {
 /// and the songs that failed.
 struct DownloadingSection: View {
     @Environment(PlayerController.self) private var player
-    @Environment(MusicService.self) private var music
     @State private var details = false
 
     var body: some View {

@@ -8,6 +8,9 @@ public struct UpNext: Codable, Equatable, Sendable {
     /// The rest of the phone list playing, and its name.
     public private(set) var context: [MediaItem] = []
     public private(set) var contextName: String?
+    /// Keep the list's identity through queue jumps and Resume, including private playlists.
+    public private(set) var sourceID: String?
+    public private(set) var usesSavedFiles = false
     /// The whole phone list as it started (for Repeat all), in play order.
     public private(set) var fullContext: [MediaItem] = []
     /// Songs played before the current one while a phone list plays, oldest first (for Previous).
@@ -36,7 +39,7 @@ public struct UpNext: Codable, Equatable, Sendable {
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case queued, context, contextName, fullContext, previous, playing, suggestedIds, asideStore
+        case queued, context, contextName, sourceID, usesSavedFiles, fullContext, previous, playing, suggestedIds, asideStore
     }
 
     /// Read entry by entry, each field with a default: a damaged song drops alone and the
@@ -46,6 +49,8 @@ public struct UpNext: Codable, Equatable, Sendable {
         queued = container.lossyArray(of: MediaItem.self, forKey: .queued)
         context = container.lossyArray(of: MediaItem.self, forKey: .context)
         contextName = try? container.decodeIfPresent(String.self, forKey: .contextName)
+        sourceID = try? container.decode(String.self, forKey: .sourceID)
+        usesSavedFiles = (try? container.decode(Bool.self, forKey: .usesSavedFiles)) ?? (contextName == "Downloads")
         fullContext = container.lossyArray(of: MediaItem.self, forKey: .fullContext)
         previous = container.lossyArray(of: MediaItem.self, forKey: .previous)
         playing = try? container.decodeIfPresent(MediaItem.self, forKey: .playing)
@@ -91,7 +96,13 @@ public struct UpNext: Codable, Equatable, Sendable {
         queued = queued.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
     }
 
+    public mutating func takeQueued(at index: Int, expecting id: String) -> MediaItem? {
+        guard queued.indices.contains(index), queued[index].id == id else { return nil }
+        return queued.remove(at: index)
+    }
+
     public mutating func moveQueued(from source: IndexSet, to destination: Int) {
+        guard source.allSatisfy(queued.indices.contains), (0...queued.count).contains(destination) else { return }
         let moving = source.sorted().map { queued[$0] }
         var rest = queued.enumerated().filter { !source.contains($0.offset) }.map(\.element)
         let before = source.filter { $0 < destination }.count
@@ -168,8 +179,11 @@ public struct UpNext: Codable, Equatable, Sendable {
     }
 
     /// Starts a phone list: the songs after the one starting now play next.
-    public mutating func startContext(_ items: [MediaItem], name: String, first: MediaItem? = nil) {
+    public mutating func startContext(_ items: [MediaItem], name: String, first: MediaItem? = nil,
+                                      sourceID: String? = nil, usesSavedFiles: Bool = false) {
         suggestedIds = nil
+        self.sourceID = sourceID
+        self.usesSavedFiles = usesSavedFiles
         context = items
         contextName = name
         fullContext = (first.map { [$0] } ?? []) + items
@@ -177,8 +191,19 @@ public struct UpNext: Codable, Equatable, Sendable {
         playing = nil
     }
 
+    /// Jump without rebuilding the list. Previous, Repeat all and smart suggestions survive.
+    public mutating func jump(to index: Int, expecting id: String) -> MediaItem? {
+        guard context.indices.contains(index), context[index].id == id else { return nil }
+        let item = context[index]
+        context.removeFirst(index + 1)
+        return item
+    }
+
     /// A page list (album, playlist, radio) took over: the phone list stops.
     public mutating func endContext() {
+        sourceID = nil
+        usesSavedFiles = false
+        suggestedIds = nil
         context = []
         contextName = nil
         fullContext = []

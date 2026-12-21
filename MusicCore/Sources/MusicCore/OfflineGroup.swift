@@ -2,7 +2,7 @@ import Foundation
 
 /// A catalogue list at the time Download was tapped. A phone playlist instead uses
 /// its live membership. A file's album name alone cannot prove we have the album.
-public struct OfflineGroup: Codable, Equatable, Sendable, Identifiable {
+public struct OfflineGroup: Codable, Hashable, Sendable, Identifiable {
     public let id: String
     public let title: String
     public let kind: ItemKind

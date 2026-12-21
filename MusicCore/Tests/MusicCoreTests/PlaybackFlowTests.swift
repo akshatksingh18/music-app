@@ -96,10 +96,10 @@ final class PlaybackFlowTests: XCTestCase {
         library.liked = [song("a", artist: "Mira"), song("b", artist: "Lune")]
         library.createPlaylist(named: "Morning runs", items: [song("c", album: "Mira Live"), song("a")], at: Date())
         library.history = [Play(item: song("d", artist: "mira"), at: Date())]
-        XCTAssertEqual(library.songs(matching: "mira").compactMap(\.videoId), ["a", "c", "d"])
-        XCTAssertEqual(library.songs(matching: "mira", limit: 2).count, 2)
-        XCTAssertEqual(library.songs(matching: "  "), [])
-        XCTAssertEqual(library.playlists(matching: "RUN").map(\.name), ["Morning runs"])
+        XCTAssertEqual(library.search("mira").songs.compactMap(\.videoId), ["a", "c", "d"])
+        XCTAssertEqual(library.search("mira", songLimit: 2).songs.count, 2)
+        XCTAssertEqual(library.search("  ").songs, [])
+        XCTAssertEqual(library.search("RUN").playlists.map(\.name), ["Morning runs"])
     }
 
     /// The full player's peek: queued songs, then the phone list's, three at most.

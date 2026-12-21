@@ -88,6 +88,10 @@ extension MusicService {
             return
         }
         let added = next ? upNext.playNext(songs) : upNext.add(songs)
+        guard added > 0 else {
+            library.notify("Queue is full", opensQueue: true)
+            return
+        }
         syncUpNext()
         library.notify(next ? "\(Self.songs(added)) play next" : "Added \(Self.songs(added)) to the queue", opensQueue: true)
     }

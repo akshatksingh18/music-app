@@ -40,9 +40,7 @@ struct OfflineLists: View {
             let ready = group.ready(in: available)
             let song = player.downloads.song(ready.first)
             let count = group.completeList ? "\(ready.count) of \(group.ids.count) ready" : "\(ready.count) saved"
-            NavigationLink {
-                OfflineGroupView(group: group)
-            } label: {
+            NavigationLink(value: Route.offlineGroup(group)) {
                 LibraryEntry(title: group.title, subtitle: (group.kind == .album ? "Album · " : "Playlist · ") + count, side: side) { size in
                     if group.id == LocalLibrary.likedListId {
                         LikedCover(size: size, corner: 5)
@@ -56,7 +54,7 @@ struct OfflineLists: View {
     }
 }
 
-private struct OfflineGroupView: View {
+struct OfflineGroupView: View {
     let group: OfflineGroup
     @Environment(MusicService.self) private var music
     @Environment(PlayerController.self) private var player
@@ -65,7 +63,8 @@ private struct OfflineGroupView: View {
     var body: some View {
         let downloads = player.downloads
         let byID = Dictionary(downloads.songs.map { ($0.videoId, $0) }, uniquingKeysWith: { first, _ in first })
-        let ids = music.phoneTracks(ofList: group.id)?.compactMap(\.videoId) ?? group.ids
+        let ids = music.phoneTracks(ofList: group.id)?.compactMap(\.videoId)
+            ?? downloads.keptLists.collections.first(where: { $0.id == group.id })?.ids ?? group.ids
         let tracks = ids.compactMap { byID[$0] }.map { downloads.item(of: $0) }
         let source = MediaItem(kind: group.kind, title: group.title, browseId: group.id)
         List {
@@ -83,7 +82,7 @@ private struct OfflineGroupView: View {
                 Button("Play", systemImage: "play.fill") { play(library.library.playable(tracks), source) }
                     .buttonStyle(.borderedProminent)
                 Button("Shuffle", systemImage: "shuffle") {
-                    play(SpreadShuffle.shuffled(library.library.playable(tracks)), source)
+                    play(SpreadShuffle.shuffled(library.library.playable(tracks)), source, inOrder: false)
                 }
                 .buttonStyle(.bordered)
             }
@@ -99,9 +98,10 @@ private struct OfflineGroupView: View {
         .navigationTitle(group.title)
     }
 
-    private func play(_ tracks: [MediaItem], _ source: MediaItem, index: Int = 0) {
+    private func play(_ tracks: [MediaItem], _ source: MediaItem, index: Int = 0, inOrder: Bool = true) {
         // Keep the phone source for private playlists, but always use saved files.
-        music.play(list: tracks, startingAt: index, name: MusicService.downloadsName,
-                   source: source.browseId?.hasPrefix("phone:") == true ? source : nil)
+        music.play(list: tracks, startingAt: index, name: group.title,
+                   source: source.browseId?.hasPrefix("phone:") == true ? source : nil,
+                   savedFiles: true, inOrder: inOrder)
     }
 }

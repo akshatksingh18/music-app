@@ -182,32 +182,6 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         }
     }
 
-    /// Songs on the phone (liked, playlists, history) whose title, artist or album matches,
-    /// liked ones first, each once.
-    public func songs(matching query: String, limit: Int = 5) -> [MediaItem] {
-        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return [] }
-        var seen = Set<String>()
-        var found: [MediaItem] = []
-        let all = liked + playlists.flatMap(\.items) + history.map(\.item)
-        for item in all {
-            guard let id = item.videoId, !seen.contains(id) else { continue }
-            guard item.title.localizedCaseInsensitiveContains(text) || item.artist.localizedCaseInsensitiveContains(text)
-                || item.album.localizedCaseInsensitiveContains(text) else { continue }
-            seen.insert(id)
-            found.append(item)
-            if found.count == limit { break }
-        }
-        return found
-    }
-
-    /// Phone playlists whose name matches.
-    public func playlists(matching query: String) -> [LocalPlaylist] {
-        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return [] }
-        return orderedPlaylists.filter { $0.name.localizedCaseInsensitiveContains(text) }
-    }
-
     public func isFollowing(_ browseId: String?) -> Bool {
         guard let browseId else { return false }
         return followed.contains { $0.browseId == browseId }

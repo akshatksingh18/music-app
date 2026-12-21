@@ -100,12 +100,13 @@ struct LibraryView: View {
             Button("Cancel", role: .cancel) {}
             Button("Create") { library.createPlaylist(named: newName) }
         }
-        .task(id: player.state.loggedIn) {
-            guard player.state.loggedIn else { savedPlaylists = []; savedAlbums = []; return }
+        .task(id: player.canStream ? player.state.loggedIn : nil) {
+            guard player.state.loggedIn else { savedPlaylists = []; savedAlbums = []; albumsProblem = nil; return }
+            guard player.canStream else { return }
             let lists = (try? await loadWithRetry { try await music.libraryPlaylists() }) ?? []
             guard !Task.isCancelled else { return }
             savedPlaylists = lists
-            if section == .all { await loadAlbums() }
+            await loadAlbums()
         }
     }
 
@@ -249,7 +250,8 @@ struct LibraryView: View {
         }
         // Last: the songs and artists kept from playing (the Artists tab has the ones played most).
         if !library.library.hidden.isEmpty || !library.library.hiddenArtists.isEmpty || !library.library.snoozed.isEmpty
-            || !library.library.unsuggested.isEmpty || !library.library.unsuggestedArtists.isEmpty {
+            || !library.library.unsuggested.isEmpty || !library.library.unsuggestedArtists.isEmpty
+            || !library.library.privateSongs.isEmpty {
             NavigationLink(value: Route.hidden) {
                 LibraryRow(title: "Hidden", subtitle: library.hiddenSummary) { IconTile(systemName: "eye.slash") }
             }
@@ -341,12 +343,13 @@ struct LibraryView: View {
                  ? "Save an album with + on its page. Albums saved in your YouTube Music account appear here once you are signed in."
                  : "Albums saved in your YouTube Music account appear here once you are signed in.")
                 .foregroundStyle(.secondary).padding(.vertical, 30)
+        } else if !player.canStream && savedAlbums.isEmpty {
+            Text("Connect to load account albums.").foregroundStyle(.secondary).padding(.vertical, 24)
         } else if let albumsProblem {
             LoadProblem(message: albumsProblem) { Task { await loadAlbums() } }
         } else if savedAlbums.isEmpty {
             Text(phoneAlbums.isEmpty ? "No saved albums yet. Save one with + on its page." : "")
                 .foregroundStyle(.secondary).padding(.vertical, phoneAlbums.isEmpty ? 30 : 0)
-                .task { await loadAlbums() }
         } else {
             if !phoneAlbums.isEmpty { SectionHeader("In your YouTube Music account") }
             entries(albumOrder.sorted(savedAlbums)) { item in ItemActions(item: item) }
@@ -454,12 +457,14 @@ struct LibraryView: View {
     }
 
     private func loadAlbums() async {
+        guard player.canStream else { return }
         do {
             let albums = try await music.libraryAlbums()
             guard !Task.isCancelled, player.state.loggedIn else { return }
             savedAlbums = albums
             albumsProblem = nil
         } catch {
+            guard !Task.isCancelled else { return }
             albumsProblem = "Albums did not load: \(PlayerController.describe(error))"
         }
     }
@@ -475,6 +480,8 @@ extension LibraryStore {
         let resting = snoozed > 0 ? "\(snoozed) snoozed" : ""
         let quiet = library.unsuggested.count + library.unsuggestedArtists.count
         let unsuggested = quiet == 0 ? "" : "\(quiet) not suggested"
-        return [never.isEmpty ? "" : never + " never played", resting, unsuggested].filter { !$0.isEmpty }.joined(separator: " · ")
+        let keptPrivate = library.privateSongs.isEmpty ? "" : "\(library.privateSongs.count) private"
+        return [never.isEmpty ? "" : never + " never played", resting, unsuggested, keptPrivate]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

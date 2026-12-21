@@ -20,12 +20,12 @@ extension MusicService {
                upNext.restore(saved, resuming: videoId) {
                 // A phone list steps on by itself; queued songs alone come before the page's list.
                 let pageList = upNext.isPhoneList ? nil : point.playlistId ?? point.item.radioPlaylistId
-                player.play(videoId: videoId, playlistId: pageList, startAt: nearEnd ? 0 : point.position)
+                resumeTrack(videoId, playlist: pageList, at: nearEnd ? 0 : point.position)
                 playingFrom = upNext.contextName ?? "Where you left off"
                 player.record("Resumed with \(upNext.contextName ?? "the queue") (\(upNext.queued.count + upNext.context.count) songs after)")
             } else {
                 upNext.endContext()
-                player.play(videoId: videoId, playlistId: point.playlistId ?? point.item.radioPlaylistId, startAt: nearEnd ? 0 : point.position)
+                resumeTrack(videoId, playlist: point.playlistId ?? point.item.radioPlaylistId, at: nearEnd ? 0 : point.position)
                 playingFrom = "Where you left off"
             }
             syncUpNext()
@@ -34,6 +34,14 @@ extension MusicService {
         guard let last = library.library.history.first?.item else { return nil }
         play(last, from: "Recently played")
         return last.title
+    }
+
+    private func resumeTrack(_ videoId: String, playlist: String?, at position: Double) {
+        if playsSaved(videoId), player.playSaved(videoId) {
+            if position > 3 { player.send(.seek(position)) }
+        } else {
+            player.play(videoId: videoId, playlistId: playlist, startAt: position)
+        }
     }
 
     /// The song playing when the app last closed, for Resume (nil once something plays).
@@ -71,7 +79,12 @@ extension MusicService {
     func play(bookmark: Bookmark) {
         guard let videoId = bookmark.item.videoId else { return }
         guard player.canStream else {
-            play(bookmark.item)
+            guard player.downloads.contains(videoId) else {
+                library.notify("Download this song to play the bookmark offline")
+                return
+            }
+            playDownloads(startingWith: videoId)
+            player.send(.seek(bookmark.position))
             return
         }
         upNext.endContext()

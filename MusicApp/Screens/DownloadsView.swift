@@ -53,11 +53,12 @@ struct DownloadsView: View {
                     }
                     .padding(.bottom, 10)
                     HStack(spacing: 10) {
-                        Button("Play", systemImage: "play.fill") { music.playDownloads() }
+                        Button("Play", systemImage: "play.fill") { music.playDownloads(within: items) }
                             .buttonStyle(.borderedProminent)
-                        Button("Shuffle", systemImage: "shuffle") { music.playDownloads(shuffled: true) }
+                        Button("Shuffle", systemImage: "shuffle") { music.playDownloads(shuffled: true, within: items) }
                             .buttonStyle(.bordered)
                     }
+                    .disabled(items.isEmpty)
                     .padding(.bottom, 10)
                     if lists {
                         OfflineLists(filter: filter)
@@ -65,7 +66,7 @@ struct DownloadsView: View {
                     }
                     ForEach(lists && filter.isEmpty ? Array(items.prefix(8)) : items) { item in
                         ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
-                            music.playDownloads(startingWith: item.videoId)
+                            music.playDownloads(startingWith: item.videoId, within: items)
                         }
                     }
                     if lists && items.count > 8 && filter.isEmpty {

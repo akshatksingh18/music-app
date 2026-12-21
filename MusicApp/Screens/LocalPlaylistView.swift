@@ -74,7 +74,7 @@ struct LocalPlaylistView: View {
                     .listRowSeparator(.hidden)
                 PlaylistAvailability(tracks: playlist.items, downloadedOnly: $downloadedOnly)
                     .listRowSeparator(.hidden)
-                if playlist.items.count > 8 {
+                if playlist.items.count > 8 || !filter.isEmpty || order != .custom {
                     HStack(spacing: 8) {
                         FindField(prompt: "Find in playlist", text: $filter)
                         Menu {
@@ -109,6 +109,12 @@ struct LocalPlaylistView: View {
                 if editable, !playlist.items.isEmpty {
                     suggestionsSection(playlist)
                 }
+                if playlist.items.isEmpty {
+                    Text("Choose Add to playlist from a song’s menu.").foregroundStyle(.secondary)
+                } else if shown.isEmpty {
+                    Text(downloadedOnly && filter.isEmpty ? "No songs downloaded yet." : "No songs match.")
+                        .foregroundStyle(.secondary)
+                }
             }
             .listStyle(.plain)
             .environment(\.editMode, $editMode)
@@ -116,6 +122,7 @@ struct LocalPlaylistView: View {
                 if editMode.isEditing { selectionBar(playlist, movable: editable) }
             }
             .onChange(of: downloadedOnly) { _, _ in selection = [] }
+            .onChange(of: filter) { _, _ in selection = [] }
             .onChange(of: editMode.isEditing) { _, editing in if !editing { selection = [] } }
             // A photo from the library (no permission needed), cropped square and kept small.
             .photosPicker(isPresented: $pickingCover, selection: $coverPick, matching: .images)
@@ -130,13 +137,6 @@ struct LocalPlaylistView: View {
             }
             .task(id: playlist.items.isEmpty) {
                 if suggestions.isEmpty, !playlist.items.isEmpty { await loadSuggestions(playlist) }
-            }
-            .overlay {
-                if playlist.items.isEmpty {
-                    Text("Add songs from any song's menu: Add to playlist.").foregroundStyle(.secondary).padding()
-                } else if shown.isEmpty {
-                    Text("No songs match.").foregroundStyle(.secondary).padding()
-                }
             }
             .navigationTitle(playlist.name)
             .navigationBarTitleDisplayMode(.inline)

@@ -18,6 +18,14 @@ On the phone compare `mockups/listening-flows.html` with all nine views.
   cancel, remove and Undo. Check automatic likes, collected likes, downloads and account sync.
 - Play next and Add to queue show Open. Verify order, History, arrows, Edit, time, sleep,
   shuffle, repeat, queue switching, lyrics, sharing, Related and the player’s extra actions.
+- Jump in a private downloaded playlist, relaunch and Resume. Check Previous, Repeat all,
+  scrobbles and saved playback. Try a streaming playlist named Downloads and an offline bookmark.
+- With only one private song and nothing hidden, open Library tools → Hidden. Check Edit
+  immediately after liking, Undo after hiding, and a song change while its menu is open.
+- Queue the same song twice. Tap one copy. Sort or advance during a selection. Verify that
+  stale positions cannot remove other songs and that the player preview agrees with Queue.
+- Reconnect from Home and Library. Download a long playlist while its first page loads.
+  Check the final count, filtered playback order and back navigation from a downloaded group.
 
 ## 1. Downloads (Akshat, on the phone)
 

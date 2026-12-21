@@ -21,7 +21,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing.
 - **Full player:** the song's colour fading down behind it, playing-from, big artwork that eases
-  back while paused (double tap likes, with a heart flash and haptic), + to like, a bar that thickens
+  back while paused (double tap likes with a heart flash and haptic), + to like (Edit or Undo), a bar that thickens
   while dragged, shuffle, previous, a big round play/pause, next, repeat (off, all, one), output
   picker, Lyrics, share, queue, next three songs (opens queue), Related music, a line
   while a sleep timer or private session is on (a small pill), sleep timer (15–90 minutes, end
@@ -38,7 +38,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   to 30, none in the list); the queue marks them, + adds one, Repeat all skips them.
 - **Downloads:** Download in a song's menu, on album and playlist pages, and in Liked songs and
   phone playlists (cancel or remove there). Downloads has Lists and Songs, ready counts, speed,
-  the queue, why it waits, Cancel all, Try again. A hidden muted page fetches each song's whole
+  the queue, why it waits, Cancel all, Try again. Play follows the song filter and sort.
+  Downloaded groups play local files even online. A hidden muted page fetches each song's whole
   file in about 1 s (⚡), else plays it at up to 16× (app open, online; counts a play); it waits
   for Wi-Fi (unless Settings → Offline allows mobile data) and 1 GB free. Downloaded lists stay
   in step (new songs download; ones removed by hand stay so). **Smart downloads** (Settings →
@@ -50,7 +51,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   default) removes unliked, least recently played songs first; Remove download (song menu) or
   all (Settings).
 - **Queue:** Up next shows the current song, sleep and modes, then Added by you
-  (reorder, remove, clear with Undo, Sort: shuffle, title, artist, Albums together, length or
+  (tap to play one and keep the others in order, reorder, remove, clear with Undo, Sort: shuffle, title, artist, Albums together, length or
   reverse; Edit picks several to play next or remove; a song's menu → Remove from queue takes
   its artist's or album's), then the rest of the phone list or YouTube Music's queue (tap to
   jump). History keeps the last five (tap to play next). Lengths and Ends at; Save as playlist; **Set this queue aside** (switch back

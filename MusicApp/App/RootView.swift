@@ -46,7 +46,7 @@ struct RootView: View {
         .sheet(isPresented: $screens.showPlayer) { PlayerView().songSheets() }
         .sheet(isPresented: $screens.showSettings) { SettingsView() }
         // The song's artist and album links and lyrics tab, for its menus and the player.
-        .task(id: player.state.videoId) { await music.loadQueue() }
+        .task(id: player.canStream ? player.state.videoId : nil) { await music.loadQueue() }
     }
 
     private var tabs: some View {
@@ -140,6 +140,7 @@ private extension View {
         case .recentlyDeleted: RecentlyDeletedView()
         case .liked: LikedSongsPage()
         case .downloads: DownloadsView()
+        case .offlineGroup(let group): OfflineGroupView(group: group)
         case .seeAll(let shelf): SeeAllView(shelf: shelf)
         case .folder(let name): PlaylistFolderView(name: name)
         case .librarySearch: LibrarySearchView()

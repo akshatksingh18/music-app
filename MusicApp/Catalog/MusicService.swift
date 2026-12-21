@@ -24,8 +24,9 @@ final class MusicService {
     var upNext = UpNext()
     /// The list or radio the music is playing from, when the app started it.
     var playingFrom: String?
-    /// The page's queue for the song playing, loaded by the Queue screen.
+    /// The page's queue for the song playing, shared by the player and Queue.
     private(set) var queuePage: QueuePage?
+    @ObservationIgnored private var queueRequest = UUID()
     private(set) var queueError: String?
     /// The song playing with its artist and album links, once the page's queue for it loaded.
     private(set) var current: MediaItem?
@@ -40,8 +41,11 @@ final class MusicService {
     var smartShuffle = UserDefaults.standard.bool(forKey: "smartShuffle") {
         didSet { UserDefaults.standard.set(smartShuffle, forKey: "smartShuffle") }
     }
-    /// The phone list smart shuffle last mixed into (`phone:…`), where + keeps a suggestion.
-    @ObservationIgnored var smartShuffleList: (id: String, name: String)?
+    /// Keep the target of + with the queue, including after Resume.
+    var smartShuffleList: (id: String, name: String)? {
+        guard let id = upNext.sourceID, let name = upNext.contextName else { return nil }
+        return (id, name)
+    }
     @ObservationIgnored var smartShuffleTask: Task<Void, Never>?
 
     enum SleepTimer: Equatable {
@@ -105,8 +109,6 @@ final class MusicService {
     @ObservationIgnored let savedResumePoint = ResumePoint.load()
     /// The phone list playing in its own order (not shuffled): its ID and the name UpNext shows.
     @ObservationIgnored var listInOrder: (id: String, name: String)?
-    /// The phone list playing, in order or shuffled (for a list whose plays are private).
-    @ObservationIgnored var listPlaying: (id: String, name: String)?
     /// The song started last and whether it has counted as a play: left uncounted for another
     /// song, it was skipped (`trackStarted`).
     @ObservationIgnored var lastStarted: (item: MediaItem, counted: Bool, quiet: Bool)?
@@ -332,7 +334,6 @@ final class MusicService {
         return result
     }
 
-    /// Loads the page's queue for the song playing, and with it the song's artist and album links.
     /// Retunes the radio playing (Popular, Discover, Deep cuts…): the song carries on from its
     /// place with that list after it, then the queue reloads.
     func tune(_ tuning: RadioTuning) {
@@ -345,7 +346,14 @@ final class MusicService {
     }
 
     func loadQueue() async {
-        guard let videoId = player.state.videoId else {
+        let request = UUID()
+        queueRequest = request
+        queueError = nil
+        if queuePage?.current?.videoId != player.state.videoId {
+            queuePage = nil
+            current = nil
+        }
+        guard player.canStream, let videoId = player.state.videoId else {
             queuePage = nil
             current = nil
             return
@@ -354,7 +362,7 @@ final class MusicService {
         if let list = player.state.playlistId { body["playlistId"] = list }
         do {
             let page = try await fetch("next", body) { CatalogParser.queue(in: $0) }
-            guard player.state.videoId == videoId else { return }
+            guard request == queueRequest, !Task.isCancelled, player.state.videoId == videoId else { return }
             queuePage = page
             queueError = nil
             if let playing = page?.current, playing.videoId == videoId {
@@ -364,6 +372,7 @@ final class MusicService {
                 current = nil
             }
         } catch {
+            guard request == queueRequest, !Task.isCancelled, player.state.videoId == videoId, queuePage == nil else { return }
             queueError = PlayerController.describe(error)
         }
     }

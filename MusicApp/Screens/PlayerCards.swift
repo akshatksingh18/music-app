@@ -27,7 +27,7 @@ struct PlayerCards: View {
 
     @ViewBuilder
     private var nextCard: some View {
-        let upcoming = music.upNext.upcoming(5)
+        let upcoming = music.upcoming(5)
         if !upcoming.isEmpty {
             PlayerCard(title: "Next in queue", actionTitle: "Open queue", action: { screens.showQueue = true }) {
                 VStack(spacing: 10) {

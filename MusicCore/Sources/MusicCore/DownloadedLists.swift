@@ -13,6 +13,8 @@ public struct DownloadedLists: Codable, Equatable, Sendable {
 
     public mutating func remember(_ group: OfflineGroup) {
         guard !group.ids.isEmpty else { return }
+        // A partial page cannot replace a known track list for the same download.
+        if !group.completeList, collections.contains(where: { $0.id == group.id && $0.completeList }) { return }
         collections.removeAll { $0.id == group.id }
         collections.insert(group, at: 0)
     }
