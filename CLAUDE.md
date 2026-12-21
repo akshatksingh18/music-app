@@ -49,6 +49,9 @@ CI is on hold at Akshat’s request. Verification and phone checks are in `todo.
 - `mockups/listening-flows.html` — nine interactive comparisons with fictional music, offline
   simulation and research links. The first choices, teal and Offline check (`#ideas`) are
   approved. Play once and Finish on time are out of scope.
+- `mockups/shorter-paths.html` — proposed Settings, Home, Search, Your Library and Now Playing
+  shortcuts awaiting selection. Both comparisons use `mockups/listening.css` for layout and
+  `mockups/listening-ui.js` for shared icons, sample music and screen components.
 - `scripts/check-app.py` — bundle and IPA check (`--controls` for the IPA with the extension); runs in CI.
 - `scripts/check-docs.py` — fails on history in the standard docs, warns about source files over
   500 lines; runs on every push (`.github/workflows/docs.yml`).

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+
+<title>Music App · Shorter paths</title>
+<link rel="stylesheet" href="listening.css">
+<style>
+.paths #right .phone{--accent:#36d3b0;--dim:#bdbdbd;background:#111;--tint:#204f5a}
+.paths #right .phone.playerbg{background:linear-gradient(var(--tint),#111 760px)}
+.paths.green #right .phone{--accent:#1ed760}
+.paths #right .profile{background:none;color:#eee}
+.paths .crumb{min-height:49px;font-size:16px;display:grid;grid-template-columns:50px 1fr 50px;align-items:center;text-align:center}
+.paths .crumb b{font-size:17px}.paths .crumb button{min-height:44px}
+.paths .setting{width:100%;min-height:52px;display:flex;align-items:center;gap:13px;font-size:15px;padding:8px 2px;text-align:left;line-height:1.25}
+.paths .setting .txt b{font-size:15px;font-weight:610}.paths .setting small{font-size:12px;white-space:normal;color:var(--dim)}
+.paths .chev{transform:rotate(180deg);color:#999}.paths .setting>svg:first-child{color:#eee}
+.paths .sectionname{font-size:13px;font-weight:690;color:#c4c4c4;margin:18px 0 6px}
+.paths .pref{background:#242424;padding:0 13px;border-radius:10px}.paths .pref .setting+.setting{border-top:1px solid #383838}
+.paths #left .pref .setting{min-height:45px;font-size:15px}
+.paths .state{width:43px;height:26px;border-radius:18px;display:block;background:#505050;flex:none;padding:3px}
+.paths .state:before{content:"";display:block;border-radius:50%;width:20px;height:20px;background:white}
+.paths .state.on{background:var(--accent)}.paths .state.on:before{background:#111;transform:translateX(17px)}
+.paths .note{color:#aaa;font-size:12px;line-height:1.45;margin:7px 10px 16px}
+.paths .linktext{color:var(--accent)}.paths .caution{color:#ff897e}.paths .sfield{margin:4px 0 15px;min-height:45px}
+.paths .direct{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 16px}.paths .direct button{display:flex;align-items:center;gap:5px;background:#292929;border-radius:7px;font-size:13px;font-weight:640;padding:0 10px;min-height:43px;flex:none}
+.paths .direct svg{color:var(--accent)}.paths #right .mini{gap:0}.paths #right .mini .line{gap:7px}
+.paths .setting .txt b{white-space:normal}.paths #right .setting:active,.paths .direct button:active{background:#303030}
+.paths .foot{padding:10px 0;font-size:13px;color:#aaa}.paths #right .chiprow{display:flex;gap:6px;margin:8px 0 12px}
+.paths #right .chiprow button{padding:9px 12px}
+.paths #right .pref+.pref{margin-top:16px}.paths .taps{margin:12px 0 16px;font-weight:600;font-size:13px;line-height:1.45}
+.paths .taps b{display:block;font-size:19px;color:#006148;margin-bottom:4px}
+.paths .pref .setting{font-size:15px}.paths .preset{font-size:14px;color:#c0c0c0;text-align:right;max-width:46%}
+.paths .phone .menuhead{font-size:24px;letter-spacing:-.6px;margin:12px 0 14px}
+.paths .righticon{margin-left:auto}.paths #right .new .item .hit{width:44px}
+.paths .scroll .sfield input{font-size:16px}.paths .scroll .sfield{padding:0 12px}
+.paths .status{margin-bottom:3px}.paths .pref .setting .state{margin-left:6px}
+.paths .new .crumb .hit{margin:0;justify-content:start}.paths .phone .setting>span:first-child{flex:1}
+.paths .pill{min-height:36px}.paths .closeup{outline:2px solid var(--accent);outline-offset:2px}
+.paths #left .setting>span{overflow-wrap:anywhere}.paths #left .phone{--accent:#36d3b0}
+.paths .mobilehint{display:none}
+@media(max-width:990px){.paths .taps{margin:5px 0}.paths .taps b{display:inline;margin-right:7px}}
+</style>
+<header><div class="flex"><b>Music App</b><small>Settings &amp; shortcuts</small></div>
+<div class="flex"><div id="mobile" class="opt"></div><div class="opt" id="mode"></div><div class="opt" id="color"></div>
+<button class="tool" data-do="reset">Reset</button><a class="tool" href="listening-flows.html">Listening flows</a></div></header>
+<main>
+<aside><div class="kicker">Explore the changes</div><nav></nav><select aria-label="Screen" id="pages"></select>
+<div class="kicker" id="count"></div><h1></h1><p id="why"></p><div class="taps"></div><p id="try"></p><div class="opt" id="choice"></div>
+<footer>Current screens are approximated from SwiftUI. Use Full length to compare both to the end. Tap counts start on the named screen and exclude typing. The example settings, account and music stay on this page. No data is saved.</footer></aside>
+<section id="left"><div class="cap">Current layout <span>Local design</span></div><div class="phone new"></div></section>
+<section id="right"><div class="cap">Recommended <span>Interactive preview</span></div><div class="phone new"></div></section>
+</main>
+<script src="listening-ui.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const studies=[
+ ['Settings','A shorter Settings page','Keep two useful switches visible. Put the rest in eight clearly named groups, with search that brings controls directly into the results.','1 tap + scrolling → 1 tap','Offline mode from Settings','Search for “headphones”, “history” or “backup”. Open a section and try a switch.',['Quick switches','Groups only']],
+ ['Home','Make the next action visible','Keep the music first. A gear replaces the profile silhouette. Save and Queue join Play and Next in the mini player.','2 taps → 1 tap','Open Queue or like a song from Home','Tap + beside the song. Tap its check to change playlists. Compare the simpler bar.',['Save + queue','Queue only']],
+ ['Search','Find controls alongside music','Focus the field on a fresh visit. An exact shortcut match opens its destination directly. Existing results stay put when returning to the tab.','2 taps → 1 tap','Start typing from another tab','Try “offline”, “bookmarks”, “lyrics” or “blue”. Ordinary music searches stay music-first.',['Music + tools','Music only']],
+ ['Your Library','Keep favourites in reach','Put Downloads, Bookmarks and Stats above your music. Keep Downloaded for filtering, and Library tools for the complete list.','2 taps → 1 tap','Open Bookmarks from the top of Library','Open Downloads or use the Downloaded filter. Switch the grid on and off.',['Shortcuts','Compact']],
+ ['Now Playing','Use the title and artist','Open the album from the title or the artist from the byline. Keep both links in the song menu too.','2 taps → 1 tap','Open the artist from Now Playing','Tap the artist name, then go back. Open Queue or try the original menu.',['Linked names','Menu only']]
+];
+const screenIDs=[9,0,1,2,4],choices=studies.map(()=>0);
+const sections=[
+ ['Playback & lyrics','play','Headphones, lock screen, lyrics'],
+ ['Downloads & storage','@download','Wi-Fi, offline mode, storage'],
+ ['Home & Library','grid','Sections, order, playlists'],
+ ['Privacy & history','lock','Private session, searches, exports'],
+ ['Backup & restore','backup','Files and daily copies'],
+ ['Account & sync','user','YouTube Music, ListenBrainz'],
+ ['Wake-up alarm','@time','Schedule and playlist'],
+ ['About & diagnostics','info','Version, tests and log']
+];
+Object.assign(paths,{
+ lock:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3',
+ gear:'M9 3l.5-1h5L15 5l2 1 3-1 2 4-2 2v2l2 2-2 4-3-1-2 1-.5 3h-5L9 19l-2-1-3 1-2-4 2-2v-2L2 9l2-4 3 1 2-1z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+ backup:'M5 18a4.5 4.5 0 1 1 1-9 6 6 0 0 1 12 0 4.5 4.5 0 1 1 1 9 M12 21V10m-4 4 4-4 4 4',
+ info:'M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20 M12 11v6m0-10v.1'
+});
+// label, group, sample value or action, optional search terms
+const prefs=[
+ ['YouTube Music',5,'Signed in'],['Show the YouTube Music page',5,'open','sign in account'],
+ ['Remove ads',0,true],['Keep playing when locked',0,true],['Resume when headphones reconnect',0,true,'bluetooth car'],
+ ['Carry on long mixes where you left off',0,true,'resume'],['Skip non-music parts of videos',0,true,'SponsorBlock intros'],
+ ['App’s own lock-screen controls',0,false],
+ ['Time',6,'7:00 AM'],['Repeat',6,'Weekdays'],['Playlist',6,'Morning mix'],['Shuffle',6,false],['Set alarm',6,'open'],
+ ['Offline mode',1,false,'airplane travel'],['Keep On repeat downloaded',1,true,'smart downloads'],
+ ['Download using mobile data',1,false,'cellular wi-fi'],['Also keep songs played to the end',1,false,'cache'],
+ ['Limit for those',1,'2 GB','storage'],['Downloaded',1,'7 songs · 24 MB','storage'],['Remove all downloads',1,'danger'],
+ ['Back up to Files',4,'open','backup iCloud'],['Restore from a backup',4,'open'],['Last backup',4,'Yesterday'],
+ ['Export listening history',3,'open','CSV'],['Like songs you add to playlists',2,false],['Remember searches',3,true],
+ ['Clear listening history',3,'danger'],['Choose a folder for daily copies',4,'open','automatic backup'],
+ ['ListenBrainz user token',5,'••••••','scrobbling'],['Connect',5,'open','ListenBrainz'],
+ ['Sync likes and playlists with the account',5,true,'YouTube Music'],['Waiting to send',5,'0'],['In step',5,'9:30 AM'],['Sync now',5,'open'],['Start over',5,'danger','account sync'],
+ ...['Jump back in','Made for you','Speed dial','Pick of the day','Listen later','Recently played','Your week','Your month','New from artists you follow','YouTube Music’s shelves','Your playlists'].map(t=>[t,2,true,'Home']),
+ ['Order of sections',2,'open','Home reorder'],
+ ...['Downloads','Your stats','Listen later','Bookmarks'].map(t=>[t,2,true,'Library']),
+ ['Time-synced lyrics from LRCLIB',0,true,'karaoke'],
+ ['Ads removed today',7,'12'],['Ads that still started today',7,'0'],['Tests and log',7,'open','diagnostics'],
+ ['Reload the page',7,'open','troubleshoot'],['Version',7,'0.126.0'],
+ ['Private session',3,false,'six hours']
+];
+const sectionsNow=[
+ ['Account',0,2,'Use the spare Google account only. Sign in or out from the page’s profile button.'],
+ ['Playback',2,8,'Changing ad removal reloads the page. Background playback uses silent audio. Skipping uses SponsorBlock.'],
+ ['Wake-up alarm (experimental)',8,13,'An alarm opens the app to play a playlist.'],
+ ['Offline',13,20,'Only saved songs play in offline mode. Downloads wait for Wi-Fi unless mobile data is allowed.'],
+ ['Your library',20,27,'Keep a copy in Files or iCloud Drive. Restoring adds to your library.'],
+ ['Automatic backup',27,28,'Daily copies replace the previous backup in this folder.'],
+ ['Scrobbling',28,30,'Connect ListenBrainz to send completed listens. Private plays stay on this phone.'],
+ ['Account sync',30,35,'Send likes, playlists and saved albums to the signed-in account. Playlists with private plays stay on this phone.'],
+ ['Home',35,47,'Hide or reorder sections. Downloads still appear first when offline.'],
+ ['Library',47,51,'Choose the rows that appear in Library.'],
+ ['Lyrics',51,52,'LRCLIB receives song, artist, album and length.'],
+ ['About',52,57,'Playback checks and logs are stored on this phone.']
+];
+let study=0,section=-1,term='',visited=[],mobile=1,initial=prefs.map(r=>r[2]),state=[...initial],detail='';
+const sw=on=>'<i class="state '+(on?'on':'')+'" aria-hidden="true"></i>';
+const chevron='<span class="chev">'+ic('back',17)+'</span>';
+const groupName=t=>'<div class="sectionname">'+t+'</div>';
+const crumb=(name,left='back',right='')=>'<div class="crumb">'+(left?hit('back',left,'Back'):'<span></span>')+'<b>'+name+'</b>'+right+'</div>';
+const done=()=>btn('done','Done','accent');
+const input=(value,prompt)=>'<label class="field sfield">'+ic('search',20)+'<input aria-label="'+prompt+'" placeholder="'+prompt+'" value="'+esc(value)+'">'+(value?hit('@close','clear','Clear search',18):'')+'</label>';
+function pref(i,base=false,showGroup=false){
+ const [label,grp,,tags]=prefs[i],value=base?initial[i]:state[i],toggle=typeof value==='boolean',act=['open','danger'].includes(value);
+ const hint=showGroup?(tags==='Home'||tags==='Library'?tags:sections[grp][0]):'';
+ const caption=hint?'<small>'+hint+'</small>':'';
+ const cls='setting '+(value==='danger'?'caution':act?'linktext':'');
+ const inside='<span>'+label+caption+'</span>'+(toggle?sw(value):act?'':'<span class="preset">'+value+'</span>');
+ if(toggle)return '<button role="switch" aria-checked="'+value+'" class="'+cls+'" data-do="toggle'+i+'">'+inside+'</button>';
+ return btn('pref'+i,inside,cls);
+}
+const block=s=>'<div class="pref">'+s+'</div>';
+function settings(base){
+ if(base)return crumb('Settings','',done())+sectionsNow.map(([name,a,b,note])=>groupName(name)+block(prefs.slice(a,b).map((_,i)=>pref(a+i,true)).join(''))+'<div class="note">'+note+'</div>').join('');
+ if(section>=0){
+  const groups=sectionsNow.map(([name,a,b,note])=>{
+   const ids=prefs.map((r,i)=>i>=a&&i<b&&r[1]===section?i:-1).filter(i=>i>=0);
+   if(!ids.length)return '';
+   return groupName(name==='Your library'?sections[section][0]:name)+block(ids.map(i=>pref(i)).join(''))+(name==='Your library'&&section!==4?'':'<div class="note">'+note+'</div>');
+  }).join('');
+  return crumb(sections[section][0],'sections',done())+(section===3?block(pref(57)):'')+groups;
+ }
+ let html=crumb('Settings',visited.length?'back':'',done())+input(term,'Search settings');
+ if(term.trim()){
+  const matches=prefs.map(([t,g,,tags],i)=>[t+' '+(tags||'')+' '+sections[g][0],i]).filter(([t])=>t.toLowerCase().includes(term.trim().toLowerCase()));
+  return html+groupName('Results')+(matches.length?block(matches.map(([,i])=>pref(i,false,true)).join('')):'<p>Try “lyrics”, “mobile data” or “backup”.</p>');
+ }
+ if(!choices[0])html+=block(pref(13)+pref(57));
+ return html+sections.map(([t,k,s],i)=>(i===0?groupName('Listening'):i===4?groupName('Account & app'):'')+btn('section'+i,ic(k,22)+txt(t,s)+chevron,'setting')).join('');
+}
+const shortcuts=[
+ ['Downloads','@download','page8','offline saved songs storage'],
+ ['Bookmarks','save','Bookmarks','moments'],
+ ['Your stats','stats','Stats','statistics'],
+ ['Listen later','time','Later','saved for later'],
+ ['Lyrics settings','lyrics','settingsLyrics','lyrics LRCLIB'],
+ ['Backup & restore','backup','settingsBackup','backup files restore'],
+ ['Private session','lock','settingsPrivate','private history'],
+ ['Offline mode','@download','settingsOffline','offline mode airplane']
+];
+const toolRow=()=>'<div class="direct">'+shortcuts.slice(0,3).map(([t,k,a])=>btn(a,ic(k,17)+t)).join('')+'</div>';
+function renderScreen(before){
+ if(p===9)return settings(before);
+ if(p===10)return crumb(detail)+title(detail)+(detail==='Your stats'?'<div class="box"><b>326 minutes this week</b><small>93 songs · 27 artists</small></div>':'')+rows(detail==='Bookmarks'?[3,0,6]:detail==='Listen later'?[7,3,2]:[current,6,10]);
+ let content=views[p]();
+ if(before)return content;
+ content=content.replaceAll(profile(),hit('gear','Settings','Settings',23,'start'));
+ if(p===1&&!choices[2]&&query.trim()){
+  const matched=shortcuts.filter(([t,k,a,tags])=>(t+' '+tags).toLowerCase().includes(query.toLowerCase().trim()));
+  if(matched.length){
+   const pos=content.indexOf('</label>')+8;
+   content=content.slice(0,pos)+groupName('Shortcuts')+matched.map(([t,k,a])=>btn(a,ic(k)+txt(t)+chevron,'setting')).join('')+content.slice(pos);
+  }
+ }
+ if(p===2&&!choices[3]&&(!filter||filter==='0')){
+  const pos=content.indexOf('<button class="item"');
+  if(pos>=0)content=content.slice(0,pos)+toolRow()+content.slice(pos);
+  content=content.replace(entry('@download','Downloads','7 songs ready · 3 downloading','page8'),'').replace(entry('stats','Your stats','326 minutes this week','Stats'),'').replace(entry('save','Bookmarks','3 moments','Bookmarks'),'');
+ }
+ if(p===4&&!choices[4]){
+  const [t,s]=data[current];
+  content=content.replace('<div class="title ellipsis">'+t+'</div>',btn('Album',t,'title ellipsis','Open album for '+t))
+   .replace('<small style="font-size:16px">'+s+'</small>',btn('Artist',s+'  ›','foot','Open '+s));
+ }
+ return content;
+}
+function paint(before,keep){
+ const el=$(before?'#left .phone':'#right .phone');
+ const pos=keep?el.querySelector('.scroll')?.scrollTop:0;
+ const prior=p;
+ if(before)p=screenIDs[study];
+ el.className='phone new'+(p===4?' playerbg':'')+(before&&p<3?' tabbg':'')+([4,5,6,7,9].includes(p)?' sheet':'');
+ el.style.setProperty('--tint',tints[current]);
+ const content=renderScreen(before);
+ let bar=[0,1,2,3,8,10].includes(p)?dock():'';
+ if(!before&&bar){
+  const next=hit('next','next','Next song');
+  const like=hit(saved(current)?'@check':'@plus','save',saved(current)?'Edit playlists':'Save to Liked Songs',22,saved(current)?'accent':'');
+  const toggle=hit(paused?'play':'pause','pause',paused?'Play':'Pause');
+  bar=bar.replace(toggle,(choices[1]?'':like)+toggle).replace(next,next+hit('queue','page7','Open queue'));
+ }
+ el.innerHTML=statusBar()+'<div class="scroll">'+content+'</div>'+(!before&&toast?'<div class="snack between" role="status">'+toast+'</div>':'')+bar+'<div class="handle"></div>';
+ el.inert=before;
+ if(pos)el.querySelector('.scroll').scrollTop=pos;
+ p=prior;
+}
+function display(keep=false){
+ document.body.className='paths '+(green?'green ':'')+(full?'full ':'')+(mobile?'':'compare');
+ const [name,h,why,gain,desc,tip,opts]=studies[study];
+ $('nav').innerHTML=studies.map(([t],i)=>btn('study'+i,'<span>0'+(i+1)+'</span>'+t,i===study?'chosen':'')).join('');
+ $('#pages').value=study;$('#count').textContent='0'+(study+1)+' / 05';$('h1').textContent=h;
+ $('#why').textContent=why;$('#try').textContent=tip;
+ $('.taps').innerHTML='<b>'+gain+'</b>'+desc;
+ $('#choice').innerHTML=seg(opts,choices[study],'choice');$('#mode').innerHTML=seg(['Phone','Full length'],+full,'mode');
+ $('#color').innerHTML=seg(['Teal','Green'],+green,'color');$('#mobile').innerHTML=seg(['Current','Proposed'],mobile,'mobile');
+ paint(true,keep);paint(false,keep);fit();
+}
+function focusField(){
+ const el=$('#right input');if(el){el.focus({preventScroll:true});el.setSelectionRange(el.value.length,el.value.length)}
+}
+let searchFilter='';
+function selectStudy(i,fromTab=false){
+ if(!fromTab){query='';searchFilter=''}
+ else if(p===1)searchFilter=filter;
+ study=i;p=screenIDs[i];tab=p<3?p:0;section=-1;visited=[];filter=p===1?searchFilter:'';mood=0;term='';toast='';mobile=1;grid=false;
+ display();if(p===1&&!query)focusField()
+}
+function go(n){
+ visited.push({p,section,term,detail,filter,scroll:$('#right .scroll').scrollTop});
+ p=n;section=-1;filter='';term='';toast='';
+ if(n===6)draft=[...(members[target]||[])];
+ if(n===7)historyOpen=false;
+ display();
+}
+function pop(){
+ const prior=visited.pop();
+ if(!prior)return selectStudy(1);
+ ({p,section,term,detail,filter}=prior);
+ display();$('#right .scroll').scrollTop=prior.scroll;
+}
+function notice(t,act='close',label='Dismiss'){toast='<span class="fill">'+esc(t)+'</span>'+btn(act,label);display(true)}
+function preview(a){
+ const n=Number(a.match(/\d+$/)?.[0]||0),key=a.replace(/\d+$/,'');toast='';
+ switch(key){
+ case 'study':return selectStudy(n);
+ case 'page':
+  if(n<3)return selectStudy(n+1,true);
+  return go(n);
+ case 'mode':full=!!n;break;
+ case 'color':green=!!n;break;
+ case 'mobile':mobile=n;break;
+ case 'choice':choices[study]=n;return selectStudy(study);
+ case 'reset':return location.reload();
+ case 'Settings':return go(9);
+ case 'sections':section=-1;term='';return display();
+ case 'section':section=n;return display();
+ case 'settingsLyrics':case 'settingsPrivate':case 'settingsOffline':case 'settingsBackup':
+  go(9);term={settingsLyrics:'lyrics',settingsPrivate:'Private session',settingsOffline:'offline mode',settingsBackup:'backup'}[key];return display();
+ case 'toggle':state[n]=!state[n];break;
+ case 'pref':return notice(prefs[n][0]+' · Preview only');
+ case 'done':case 'dismiss':case 'back':return pop();
+ case 'clear':if(p===9)term='';else query='';display();return focusField();
+ case 'query':query=['Blue','Sora Vale','First Train'][n];return display();
+ case 'pause':paused=!paused;break;
+ case 'next':current=q.shift()??(current+1)%data.length;break;
+ case 'prev':current=(current+data.length-1)%data.length;break;
+ case 'lyrics':lyrics=!lyrics;break;
+ case 'list':which=n;partial=false;return go(3);
+ case 'filter':if(p===7)historyOpen=!!n;else if(p===0)mood=mood===n?0:n;else if(p===3)partial=!!n;else filter=String(n);return display();
+ case 'grid':grid=!grid;break;
+ case 'tools':filter='tools';break;
+ case 'play':case 'mix':case 'browse':current=n;paused=false;return notice('Playing '+data[n][0]);
+ case 'menu':target=n;returnPage=p;return go(5);
+ case 'Artist':case 'Go to artist':case 'Album':case 'Go to album':case 'Bookmarks':case 'Stats':case 'Later':
+  {const label=key.includes('rtist')?data[current][1]:key.includes('lbum')?'Blue Hour EP':key==='Stats'?'Your stats':key==='Later'?'Listen later':key;
+  go(10);detail=label;return display()}
+ case 'save':target=current;if(saved(target))return go(6);
+  members[target]=[0];return notice('Saved to Liked Songs','edit','Edit');
+ case 'like':members[target]=likes(target)?members[target].filter(i=>i!==0):[...(members[target]||[]),0];return pop();
+ case 'edit':return go(6);
+ case 'pick':draft=draft.includes(n)?draft.filter(i=>i!==n):draft.concat(n);break;
+ case 'commit':members[target]=[...draft];pop();if(p===5)pop();return notice('Saved changes');
+ case 'front':case 'append':key==='front'?q.unshift(target):q.push(target);pop();return notice('Added to queue','page7','Open');
+ case 'move':if(q.length>1){let j=n?n-1:1;[q[n],q[j]]=[q[j],q[n]]}break;
+ case 'again':q.unshift(n);historyOpen=false;break;
+ case 'empty':q=[];break;
+ case 'info':info=!info;break;
+ case 'close':break;
+ default:return notice(a+' · Preview only');
+ }
+ display(true)
+}
+$('#pages').innerHTML=studies.map(([s],i)=>'<option value="'+i+'">'+s+'</option>').join('');
+$('#pages').onchange=e=>selectStudy(Number(e.target.value));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b&&!b.closest('#left'))preview(b.dataset.do)});
+document.addEventListener('input',e=>{
+ if(!e.target.matches('#right input'))return;
+ const pos=e.target.selectionStart;
+ if(p===9)term=e.target.value;else {query=e.target.value;filter=''}
+ display();focusField();$('#right input').setSelectionRange(pos,pos)
+});
+window.addEventListener('resize',fit);
+selectStudy(0);
+</script>
+</html>
