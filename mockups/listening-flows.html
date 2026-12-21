@@ -91,7 +91,7 @@ summary{cursor:pointer;font-weight:650}details li,details p{margin:12px 0;max-wi
 .full header{position:sticky;top:0;z-index:9}.full aside{position:sticky;top:90px}.full .cap{position:sticky;top:63px;background:#eff0ed;padding:6px 0;width:100%;justify-content:center;z-index:6}#picks{max-width:450px;width:92%;border:none;padding:24px;border-radius:16px;color:#182e28}#picks::backdrop{background:#12181588}#picks ul{padding:0;list-style:none}#picks li{padding:9px 0;border-bottom:1px solid #ddd;font-size:14px}#picks p{font-size:13px;color:#526357}.new .action,.new .item{touch-action:manipulation}@media(max-width:990px){.full aside,.full header,.full .cap{position:static}.phone .scroll{overscroll-behavior:auto}}@media(max-width:730px){.cap{display:none}.opt button,.tool{min-height:35px}header small{font-size:12px}header .flex:last-child{flex-wrap:wrap}aside footer{font-size:11px}} </style>
 <header><div class="flex"><b>Music App</b><small>Listening flows</small></div>
 <div class="flex"><div class="opt" id="mobile"></div><div class="opt" id="mode"></div><div class="opt" id="color"></div>
-<button class="tool" id="net" data-do="offline">Offline</button><button class="tool" data-do="picks">My picks</button><button class="tool" data-do="reset">Reset</button></div></header><dialog id="picks"><div class="between"><h2>My picks</h2><button class="tool" data-do="closePicks">Close</button></div><ul></ul><p>The first option on each screen is the recommendation. Copy these choices into chat or say “Use the defaults.” Nothing is sent or saved when you close this page.</p></dialog>
+<button class="tool" id="ideas" data-do="ideas">Try 3 ideas</button><button class="tool" id="net" data-do="offline">Offline</button><button class="tool" data-do="picks">My picks</button><button class="tool" data-do="reset">Reset</button></div></header><dialog id="picks"><div class="between"><h2>My picks</h2><button class="tool" data-do="closePicks">Close</button></div><ul></ul><p>The first option on each screen is the recommendation. Copy these choices into chat or say “Use the defaults.” Nothing is sent or saved when you close this page.</p></dialog>
 <main>
 <aside><div class="kicker">Screen comparison</div><nav></nav><select aria-label="Screen" id="pages"></select>
 <div class="kicker" id="count"></div><h1></h1><p id="why"></p><p id="try"></p><div class="opt" id="choice"></div>
@@ -275,15 +275,68 @@ function downloads(){
 }
 let info=false,downloadsFrom=2;
 const views=[home,search,library,playlist,player,menu,saveSheet,queue,downloads],seg=(items,pick,prefix)=>items.map((t,i)=>btn(prefix+i,t,i===pick?'chosen':'')).join('');
+// Optional experiments reuse the approved screen on the left. Each starts with a fixed example.
+const concepts=[
+ [5,'Play once','A one-song detour','Hear a request now, then go back to the exact spot in your playlist. Keep the queue, shuffle order and private session intact.','Tap Play once, then return. Try Next or Return now to resume Blue Hour at 1:18.'],
+ [3,'Offline check','Know what will play','Seven of ten songs are ready. See the actual listening time and exactly which songs still need a connection.','Open Missing, then try Download missing. Toggle Offline to see the waiting state.'],
+ [7,'Finish on time','Stop between songs','For a short walk or a train ride, set a time budget. Stop at the last song that fits. Keep the rest for next time.','Choose a duration. The end point follows queue changes. Move a song with the arrows or turn the limit off.']
+];
+let extras=location.hash==='#ideas',example=0,experiment=false,detour=false,returned=false,missing=false,queuedMissing=false,minutes=0;
+const seconds=i=>{const [m,s]=data[i][2].split(':').map(Number);return 60*m+s};
+const duration=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+function chooseIdea(i){
+ example=i;p=concepts[i][0];which=1;current=0;target=2;tab=2;q=[1,2];minutes=0;source='Night drive';
+ detour=returned=missing=queuedMissing=partial=historyOpen=lyrics=paused=false;toast='';filter='';
+}
+function ideaView(){
+ if(!experiment)return views[concepts[example][0]]();
+ if(example===0){
+  if(returned)return player().replace('<div class="transport">','<div class="between msg"><span>Resumed <strong>Night drive</strong></span>'+btn('idea0','Try again','accent')+'</div><div class="transport">');
+  if(detour)return player().replace('<div class="transport">','<div class="between msg"><span>Back to <strong>Blue Hour</strong> at 1:18</span>'+btn('returnNow','Return now','accent')+'</div><div class="transport">').replace('1:18</span><span>','0:00</span><span>').replace(track(),track(0));
+  return menu().replace(action('Add to playlist','@plus','page6'),action('Play once, then return','play','detour','Resume Blue Hour at 1:18')+action('Add to playlist','@plus','page6'));
+ }
+ if(example===1){
+  const ready=listSongs.filter(has),absent=listSongs.filter(i=>!has(i)),time=ready.reduce((n,i)=>n+seconds(i),0);
+  const status=queuedMissing?(offline?'Waiting for connection':'Queued for download'):'Missing';
+  const summary='<div class="box"><div class="between"><b>'+duration(time)+' offline</b>'+btn('missing',missing?'Show all':status+' · '+absent.length,'accent')+'</div>'+track(ready.length/listSongs.length*100)+
+   (missing?'<small>'+(queuedMissing?status+' · 3 songs':'These songs need a connection')+'</small>'+rows(absent)+(queuedMissing?btn('retryMissing','Cancel downloads','accent'):pill(offline?'Queue for later':'Download missing','retryMissing',true)):'')+'</div>';
+  const page=playlist();
+  return page.slice(0,page.indexOf('<button class="line accent"'))+summary+(missing?'':page.slice(page.indexOf('<div class="chips">')));
+ }
+ const rest=q.concat([3,4,6,7,8]).filter(i=>!offline||has(i));
+ let left=seconds(0)-78,end=0;
+ for(const i of rest){if(left+seconds(i)>minutes*60)break;left+=seconds(i);end=i}
+ const result=minutes?'Pause after <strong>'+data[end][0]+'</strong> · '+duration(left)+' left':'Pick a limit to pause after a whole song.';
+ const card='<div class="box"><b>Finish within</b><div class="chips" style="margin:12px 0">'+[0,6,10,15].map(n=>pill(n?n+' min':'Off','limit'+n,minutes===n)).join('')+'</div><div class="msg">'+result+'</div></div>';
+ let page=queue().replace('<small>Ends at 10:16</small>',card);
+ if(minutes){
+  const chosen='data-do="play'+end+'"',pos=page.indexOf(chosen);
+  if(pos>=0){const cut=page.indexOf('</div>',pos)+6;page=page.slice(0,cut)+'<div class="accent" style="padding:8px 0;border-top:1px solid currentColor">Ⅱ &nbsp; Pause here</div>'+page.slice(cut)}
+ }
+ return page;
+}
+function ideaAction(key,n){
+ if(key==='idea'){chooseIdea(n);$('#mobile').dataset.pick='1';draw();return}
+ if(key==='detour'){detour=true;current=target;source='Play once';q=[0,1,2];p=4}
+ else if(detour&&['returnNow','next','back'].includes(key)){chooseIdea(0);returned=true;p=4;draw();return}
+ else if(key==='limit')minutes=n;
+ else if(key==='missing')missing=!missing;
+ else if(key==='retryMissing')queuedMissing=!queuedMissing;
+ else if(key==='move'&&q.length>1)q.reverse();
+ else if(key==='filter'&&example===1)partial=!!n;
+ else if(key==='pause')paused=!paused;
+ else return notice('Illustrative control · Try the steps beside the phones');
+ draw(!detour);
+}
 function phone(before){
- old=before;
+ old=before&&!extras;experiment=extras&&!before;
  const el=$(before?'#left .phone':'#right .phone');
- el.classList.toggle('sheet',p>=4&&p<=7);el.classList.toggle('playerbg',p===4);el.classList.toggle('tabbg',p<3);
+ el.classList.toggle('sheet',p>=4&&p<=7);el.classList.toggle('playerbg',p===4&&(!extras||experiment));el.classList.toggle('tabbg',p<3);
  el.style.setProperty('--tint',tints[current]);
  const status='<div class="status">9:41<i></i><span>'+(offline?'✈ &nbsp;':'<svg width="39" height="14" viewBox="0 0 39 14"><path fill="white" d="M0 13V9h3v4zm5 0V7h3v6zm5 0V4h3v9zm5 0V1h3v12zM22 4Q30 -2 38 4l-2 2q-6-5-12 0zm3 3q5-4 10 0l-2 2q-3-2-6 0zm3 3q2-2 4 0l-2 3z"/></svg> ' )+'<svg width="24" height="14"><rect x="1" y="2" width="20" height="10" rx="3" stroke="#aaa" fill="none"/><rect x="3" y="4" width="15" height="6" rx="1" fill="white"/></svg></span></div>';
  const banner=offline&&![4,5,6,7].includes(p)?'<div class="msg alert between">No internet connection '+btn('page8','Downloads','accent')+'</div>':'';
- el.innerHTML=status+banner+'<div class="scroll">'+views[p]()+'</div>'+(!old&&toast?'<div class="snack between" role="status">'+toast+'</div>':'')+([0,1,2,3,8].includes(p)?dock():'')+'<div class="handle"></div>';
- if(old){el.querySelectorAll('button,input').forEach(b=>{b.tabIndex=-1;b.style.pointerEvents='none'})}
+ el.innerHTML=status+banner+'<div class="scroll">'+(extras?ideaView():views[p]())+'</div>'+(!before&&toast?'<div class="snack between" role="status">'+toast+'</div>':'')+([0,1,2,3,8].includes(p)?dock():'')+'<div class="handle"></div>';
+ if(before){el.querySelectorAll('button,input').forEach(b=>{b.tabIndex=-1;b.style.pointerEvents='none'})}
 }
 function fit(){
  const w=$('#right').clientWidth||$('#left').clientWidth;
@@ -298,6 +351,13 @@ function draw(keep=false){
  $('#choice').innerHTML=seg(opts,v(),'choice');$('#mode').innerHTML=seg(['Phone','Full length'],+full,'mode');
  $('#color').innerHTML=seg(['Teal','Green'],+green,'color');$('#mobile').innerHTML=seg(['Current','Proposed'],Number($('#mobile').dataset.pick??1),'mobile');
  $('#net').setAttribute('aria-pressed',offline);$('#net').textContent=offline?'Offline ✓':'Offline';
+ if(extras){
+  const [,label,h,why,tip]=concepts[example];
+  $('nav').innerHTML=concepts.map(([,label],i)=>btn('idea'+i,'<span>0'+(i+1)+'</span>'+label,i===example?'chosen':'')).join('');
+  $('#count').textContent='0'+(example+1)+' / 03';$('#pages').value=example;
+  $('h1').textContent=h;$('#why').textContent=why;$('#try').textContent=tip;
+  $('#mobile').innerHTML=seg(['Approved','Idea'],Number($('#mobile').dataset.pick??1),'mobile');
+ }
  phone(true);phone(false);fit();if(keep)document.querySelectorAll('.scroll').forEach((s,i)=>s.scrollTop=y[i]||0)
 }
 let libraryFilter=''; function go(n){if(p===2&&n!==2)libraryFilter=filter;
@@ -310,6 +370,8 @@ function notice(msg,act='close',label='Dismiss'){toast='<span class="fill">'+msg
 function activate(a){
  const n=Number(a.match(/\d+$/)?.[0]||0), key=a.replace(/\d+$/,'');
  toast='';
+ if(key==='ideas'){location.hash=extras?'':'ideas';return}
+ if(extras&&!['offline','mode','mobile','color','reset','close'].includes(key))return ideaAction(key,n);
  if(key==='page'){
  if(n===6&&p!==5&&p!==6){target=current;returnPage=p}
  if(n===5&&p!==5&&p!==6){target=current;returnPage=4}
@@ -362,8 +424,19 @@ function activate(a){
 }
 let previousQueue=[],lastEdit=[];
 $('#pages').innerHTML=pages.map(([s],i)=>'<option value="'+i+'">'+s+'</option>').join('');
-$('#pages').onchange=e=>activate('page'+e.target.value);
-$('#learn').onclick=()=>{$('#notes').open=true};
+if(extras){
+ chooseIdea(0);
+ $('#pages').innerHTML=concepts.map(([,s],i)=>'<option value="'+i+'">'+s+'</option>').join('');
+ $('#ideas').textContent='All nine screens';
+ $('#choice').style.display=$('[data-do="picks"]').style.display=$('#notes').style.display='none';
+ $('header small').textContent='Optional ideas';$('aside .kicker').textContent='Try a new flow';
+ $('#left .cap').innerHTML='Approved <span>Design preview</span>';$('#left .phone').classList.add('new');
+ $('#right .cap').innerHTML='Optional idea <span>Interactive</span>';
+ $('aside footer').textContent='Fictional music. These three experiments only run here. No audio, downloads or changes to the app.';
+}
+window.addEventListener('hashchange',()=>{if((location.hash==='#ideas')!==extras)location.reload()});
+$('#pages').onchange=e=>activate((extras?'idea':'page')+e.target.value);
+if(!extras)$('#learn').onclick=()=>{$('#notes').open=true};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b&&!b.closest('#left'))activate(b.dataset.do)});
 document.addEventListener('input',e=>{if(!e.target.matches('#right input'))return;const pos=e.target.selectionStart;query=e.target.value;filter='';draw();const input=$('#right input');input.focus({preventScroll:true});input.setSelectionRange(pos,pos)});
 window.addEventListener('resize',fit);draw()

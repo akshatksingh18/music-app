@@ -46,8 +46,9 @@ CI is on hold at Akshat’s request. Verification and phone checks are in `todo.
   switches), built with the chosen options. `mockups/spotify-look.html` — the prior look beside a
   Spotify-style colour and layout pass (Home, Library, player, album), built with the chosen
   options. The current-page screenshot beside them stays in untracked `local/`.
-- `mockups/listening-flows.html` — interactive comparison of nine current and proposed views,
-  with synthetic data, offline simulation, design notes and research links. The first choices and teal are approved.
+- `mockups/listening-flows.html` — nine interactive comparisons with fictional music, offline
+  simulation and research links. The first choices and teal are approved. “Try 3 ideas”
+  (`#ideas`) previews optional flows separately. None of those three is in the app.
 - `scripts/check-app.py` — bundle and IPA check (`--controls` for the IPA with the extension); runs in CI.
 - `scripts/check-docs.py` — fails on history in the standard docs, warns about source files over
   500 lines; runs on every push (`.github/workflows/docs.yml`).
