@@ -190,6 +190,8 @@ is in `MusicCore`, a package tested on Linux in CI.
   was not read or over three songs' audio would go. A downloaded list records its songs
   (`DownloadedLists`). Phone lists and On repeat follow library saves. Catalogue downloads
   keep ordered IDs separately (`OfflineGroup`). Album tags alone never prove completeness.
+  `OfflineCheck` compares playlist IDs to saved durations and queued IDs. Filling gaps once
+  leaves automatic downloads unchanged.
 
 ## Approved outside requests
 

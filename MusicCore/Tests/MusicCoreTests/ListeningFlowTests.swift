@@ -201,4 +201,44 @@ final class ListeningFlowTests: XCTestCase {
         XCTAssertFalse(lists.collections[0].complete(in: ["one"]))
         XCTAssertTrue(lists.collections[0].complete(in: ["one", "two"]))
     }
+
+    func testOfflineCheckUsesSavedDurationAndDistinctPlayableIDs() {
+        let file = SavedSong(videoId: track.id, title: track.title, artist: "", duration: 197,
+                             bytes: 20, fileName: "song", savedAt: now)
+        let unrelated = MediaItem(kind: .album, title: "Album", videoId: "album")
+        let unknown = MediaItem(kind: .song, title: "No ID")
+        let check = OfflineCheck(tracks: [track, second, track, unrelated, unknown, second],
+                                 library: OfflineLibrary(songs: [file]), queue: DownloadQueue())
+        XCTAssertEqual(check.total, 2)
+        XCTAssertEqual(check.ready, 1)
+        XCTAssertEqual(check.seconds, 197)
+        XCTAssertEqual(check.missing, [second])
+        XCTAssertEqual(check.toDownload, [second])
+    }
+
+    func testOfflineCheckSkipsExistingQueueAndCancelsOnlyNewRequests() {
+        var queue = DownloadQueue(saved: [second])
+        let list = [track, second]
+        let first = OfflineCheck(tracks: list, library: OfflineLibrary(), queue: queue)
+        XCTAssertEqual(first.toDownload, [track])
+        let submitted = Set(queue.add(first.toDownload).map(\.id))
+        let waiting = OfflineCheck(tracks: list, library: OfflineLibrary(), queue: queue)
+        XCTAssertEqual(waiting.ready, 0)
+        XCTAssertEqual(waiting.missing, list)
+        XCTAssertEqual(waiting.toDownload, [])
+        let cancel = waiting.cancellable(from: submitted)
+        XCTAssertEqual(cancel, [track])
+        _ = queue.cancel(Set(cancel.map(\.id)))
+        XCTAssertEqual(queue.saved, [second])
+    }
+
+    func testOfflineCheckDoesNotGuessAnUnknownLength() {
+        let file = SavedSong(videoId: second.id, title: second.title, artist: "", duration: 0,
+                             bytes: 20, fileName: "song", savedAt: now)
+        let check = OfflineCheck(tracks: [second], library: OfflineLibrary(songs: [file]), queue: DownloadQueue())
+        XCTAssertEqual(check.unknownDurations, 1)
+        XCTAssertEqual(check.ready, 1)
+        XCTAssertTrue(check.missing.isEmpty)
+        XCTAssertTrue(check.toDownload.isEmpty)
+    }
 }

@@ -31,7 +31,7 @@ CI is on hold at Akshat’s request. Verification and phone checks are in `todo.
 - `MusicControls/` — the Control Center and lock-screen controls extension (WidgetKit).
 - `MusicCore/` — Swift package of pure logic (playback intent, keep-alive policy, background
   watchdog, restore point, YouTube Music response parser, phone library, its backup and merge,
-  up-next, account sync, `ListeningSearch`, `SongMembership`, `OfflineGroup`, offline takes and
+  up-next, account sync, `ListeningSearch`, `SongMembership`, `OfflineGroup`, `OfflineCheck`, offline takes and
   the WebM-to-CAF repackager, with `ListeningFlowTests` for the new views’ rules); its tests and anonymous
   or synthetic fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
 - `Web/` — the scripts injected into the YouTube Music page (including `api.js`: catalogue
@@ -47,8 +47,8 @@ CI is on hold at Akshat’s request. Verification and phone checks are in `todo.
   Spotify-style colour and layout pass (Home, Library, player, album), built with the chosen
   options. The current-page screenshot beside them stays in untracked `local/`.
 - `mockups/listening-flows.html` — nine interactive comparisons with fictional music, offline
-  simulation and research links. The first choices and teal are approved. “Try 3 ideas”
-  (`#ideas`) previews optional flows separately. None of those three is in the app.
+  simulation and research links. The first choices, teal and Offline check (`#ideas`) are
+  approved. Play once and Finish on time are out of scope.
 - `scripts/check-app.py` — bundle and IPA check (`--controls` for the IPA with the extension); runs in CI.
 - `scripts/check-docs.py` — fails on history in the standard docs, warns about source files over
   500 lines; runs on every push (`.github/workflows/docs.yml`).

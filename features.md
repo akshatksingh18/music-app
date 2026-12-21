@@ -130,7 +130,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **All** mixes lists, albums and artists by recency or name. Library tools opens shortcuts.
   Filter by type or Downloaded. List or three-column grid is remembered. Phone playlists show
-  ready counts and a Downloaded filter. Saved lists open offline, including partial lists.
+  ready counts and a Downloaded filter. Offline check on phone playlists totals saved audio.
+  Missing shows the gaps and queues just those songs, even offline. Cancel affects only
+  requests from that check. Saved lists open offline, including partial lists.
 - **Liked songs:** length, artist chips (3+ liked songs), search and sort (most or recently
   played too); the sort menu has Select songs (as a playlist's Edit; remove unlikes, Undo),
   Share song list, Remove duplicates and Not played yet (no play in history or months).

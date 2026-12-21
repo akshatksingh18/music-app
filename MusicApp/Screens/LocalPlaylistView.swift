@@ -25,6 +25,7 @@ struct LocalPlaylistView: View {
     @State private var filter = ""
     @State private var order: Order = .custom
     @State private var downloadedOnly = false
+    @State private var showingMissing = false
     @State private var suggestions: [MediaItem] = []
     @State private var suggestionsNote: String?
     @State private var loadingSuggestions = false
@@ -72,49 +73,9 @@ struct LocalPlaylistView: View {
                 }
                 PlayShuffleButtons(list: shown, name: playlist.name, source: .phoneList(playlist))
                     .listRowSeparator(.hidden)
-                PlaylistAvailability(tracks: playlist.items, downloadedOnly: $downloadedOnly)
+                PlaylistAvailability(tracks: playlist.items, downloadedOnly: $downloadedOnly, showingMissing: $showingMissing)
                     .listRowSeparator(.hidden)
-                if playlist.items.count > 8 || !filter.isEmpty || order != .custom {
-                    HStack(spacing: 8) {
-                        FindField(prompt: "Find in playlist", text: $filter)
-                        Menu {
-                            Picker("Sort", selection: $order) {
-                                ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                            }
-                            Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
-                        } label: {
-                            Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
-                                .accessibilityLabel("Sort and filter")
-                        }
-                    }
-                    .listRowSeparator(.hidden)
-                }
-                ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
-                    ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true,
-                            note: item.videoId.flatMap { playlist.notes[$0] }) {
-                        // While editing, a tap picks the row (the list's own selection).
-                        if !editMode.isEditing {
-                            music.play(list: shown, startingAt: index, name: playlist.name, source: .phoneList(playlist))
-                        }
-                    }
-                    .tag(item.id)
-                    .opacity(library.isBlocked(item) ? 0.45 : 1)
-                    .queueSwipes(item, music, note: noteAction(item, in: playlist))
-                }
-                // Removing and moving use the saved order, so they work only while it is shown whole.
-                .onDelete(perform: editable ? { (offsets: IndexSet) in library.removeItems(at: offsets, fromPlaylist: id) } : nil)
-                .onMove(perform: editable ? { (source: IndexSet, destination: Int) in
-                    library.moveItems(from: source, to: destination, inPlaylist: id)
-                } : nil)
-                if editable, !playlist.items.isEmpty {
-                    suggestionsSection(playlist)
-                }
-                if playlist.items.isEmpty {
-                    Text("Choose Add to playlist from a song’s menu.").foregroundStyle(.secondary)
-                } else if shown.isEmpty {
-                    Text(downloadedOnly && filter.isEmpty ? "No songs downloaded yet." : "No songs match.")
-                        .foregroundStyle(.secondary)
-                }
+                if !showingMissing { songRows(playlist, shown: shown, editable: editable) }
             }
             .listStyle(.plain)
             .environment(\.editMode, $editMode)
@@ -143,6 +104,7 @@ struct LocalPlaylistView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(editMode.isEditing ? "Done" : "Edit") {
+                        showingMissing = false
                         withAnimation { editMode = editMode.isEditing ? .inactive : .active }
                     }
                     .fontWeight(editMode.isEditing ? .bold : .regular)
@@ -231,6 +193,51 @@ struct LocalPlaylistView: View {
             }
         } else {
             Text("This playlist was deleted.").foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private func songRows(_ playlist: LocalPlaylist, shown: [MediaItem], editable: Bool) -> some View {
+        if playlist.items.count > 8 || !filter.isEmpty || order != .custom {
+            HStack(spacing: 8) {
+                FindField(prompt: "Find in playlist", text: $filter)
+                Menu {
+                    Picker("Sort", selection: $order) {
+                        ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
+                } label: {
+                    Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
+                        .accessibilityLabel("Sort and filter")
+                }
+            }
+            .listRowSeparator(.hidden)
+        }
+        ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
+            ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true,
+                    note: item.videoId.flatMap { playlist.notes[$0] }) {
+                // While editing, a tap picks the row (the list's own selection).
+                if !editMode.isEditing {
+                    music.play(list: shown, startingAt: index, name: playlist.name, source: .phoneList(playlist))
+                }
+            }
+            .tag(item.id)
+            .opacity(library.isBlocked(item) ? 0.45 : 1)
+            .queueSwipes(item, music, note: noteAction(item, in: playlist))
+        }
+        // Removing and moving use the saved order, so they work only while it is shown whole.
+        .onDelete(perform: editable ? { (offsets: IndexSet) in library.removeItems(at: offsets, fromPlaylist: id) } : nil)
+        .onMove(perform: editable ? { (source: IndexSet, destination: Int) in
+            library.moveItems(from: source, to: destination, inPlaylist: id)
+        } : nil)
+        if editable, !playlist.items.isEmpty {
+            suggestionsSection(playlist)
+        }
+        if playlist.items.isEmpty {
+            Text("Choose Add to playlist from a song’s menu.").foregroundStyle(.secondary)
+        } else if shown.isEmpty {
+            Text(downloadedOnly && filter.isEmpty ? "No songs downloaded yet." : "No songs match.")
+                .foregroundStyle(.secondary)
         }
     }
 

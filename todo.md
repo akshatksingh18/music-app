@@ -26,6 +26,9 @@ On the phone compare `mockups/listening-flows.html` with all nine views.
   stale positions cannot remove other songs and that the player preview agrees with Queue.
 - Reconnect from Home and Library. Download a long playlist while its first page loads.
   Check the final count, filtered playback order and back navigation from a downloaded group.
+- Offline check on a phone playlist with a filter active. Compare the saved duration with
+  the whole playlist. Queue missing songs in airplane mode with another download waiting.
+  Cancel just this batch, queue again, reconnect and watch the missing list empty.
 
 ## 1. Downloads (Akshat, on the phone)
 
