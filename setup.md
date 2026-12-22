@@ -1,10 +1,11 @@
 # Setup
 
-Current: build 185 (0.125.0) from `8dc365e`, release `build-185`, in
+Installed build 185 (0.125.0) from `8dc365e`, release `build-185`, cached in
 `../final-ipas/music-app/testing/`: `MusicApp-0.125.0-185-8dc365ebfcca.ipa` (SHA-256
-`639c4a9e…126d7f3`, staged in Downloads) and `…-controls.ipa` (`78882e53…68de6e2`), dSYM UUID
+`639c4a9e…126d7f3`, plain IPA installed) and `…-controls.ipa` (`78882e53…68de6e2`), dSYM UUID
 `92E70E6A-AD57-379B-BDD3-0A4B5270CA94`; CI checks (including Apple's decoder playing the
-repackaged Opus fixture) and the downloaded checksums pass. On the phone (iOS 27), with earlier
+repackaged Opus fixture) and the downloaded checksums pass. Overlapping playlist downloads
+still need phone verification. On the phone (iOS 27), with earlier
 builds: the page loads, the spare account signs in, songs keep playing with *Silent keep-alive
 audio* on, the core checks (ads, locked playback, lock-screen buttons, staying signed in) pass,
 and whole songs saved from the page, repackaged as CAF, play in airplane mode (build 16).
