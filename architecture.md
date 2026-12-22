@@ -288,14 +288,14 @@ phone except YouTube Music's page and the artwork it names.
 
 | Path | Job |
 |---|---|
-| `MusicApp/App/MusicApp.swift` | App entry: `AppModel`'s objects into the environment; dark, teal tint; checks for page scripts in front |
-| `MusicApp/App/AppModel.swift` | The one shared player, library, music service and screen state; reads what launch could not |
-| `MusicApp/App/RootView.swift` | Tabs (Home, Search, Library) with the mini player, the page behind them, player and settings sheets |
+| `MusicApp/App/MusicApp.swift` | Injects `AppModel` objects, sets dark mode and teal tint, checks scripts on foreground |
+| `MusicApp/App/AppModel.swift` | Shared player, library, service and navigation. Retries failed launch reads |
+| `MusicApp/App/RootView.swift` | Tabs over the web page, mini player, player, queue and Settings sheets |
 | `MusicApp/App/MusicIntents.swift`, `MusicIntentEntities.swift` | Siri and Shortcuts actions, phrases, choices |
-| `MusicApp/App/QuickActions.swift` | The icon's quick actions and the app and scene delegates that receive them |
+| `MusicApp/App/QuickActions.swift` | Icon actions and their app and scene delegates |
 | `MusicApp/App/WakeAlarm.swift` | The AlarmKit wake-up alarm and its Play intent (Settings section: `Screens/WakeAlarmSection.swift`) |
 | `MusicApp/App/TestPanel.swift` | Checks, counters and log (Settings → About & diagnostics) |
-| `MusicApp/Catalog/MusicService.swift` | Catalogue requests through the page and parsing; `+Playing` (what to play and from where, sleep timer, the app's up-next), `+Lists` (a whole album's or playlist's menu), `+Skip` (Next with Undo), `+Shortcuts` (Siri), `+Discovery` (suggestions, releases, Spotify import), `+Downloads` (a list's downloads) |
+| `MusicApp/Catalog/MusicService.swift` | Page requests and parsing, `+Playing` (source, sleep timer, queue), `+Lists` (album and playlist menus), `+Skip` (Next with Undo), `+Shortcuts` (Siri), `+Discovery` (suggestions, releases, Spotify import), `+Downloads` (lists) |
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON; `+Playlists` organizes them, `+Hiding` keeps songs out |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/ArtworkLoader.swift` | Artwork in memory and on disk |

@@ -1,11 +1,16 @@
 # Setup
 
-Installed build 185 (0.125.0) from `8dc365e`, release `build-185`, cached in
-`../final-ipas/music-app/testing/`: `MusicApp-0.125.0-185-8dc365ebfcca.ipa` (SHA-256
-`639c4a9e…126d7f3`, plain IPA installed) and `…-controls.ipa` (`78882e53…68de6e2`), dSYM UUID
-`92E70E6A-AD57-379B-BDD3-0A4B5270CA94`; CI checks (including Apple's decoder playing the
-repackaged Opus fixture) and the downloaded checksums pass. Overlapping playlist downloads
-still need phone verification. On the phone (iOS 27), with earlier
+Current: build 186 (0.126.0) from `1174425`, release `build-186`, in
+`../final-ipas/music-app/testing/`: `MusicApp-0.126.0-186-117442534d88.ipa` (SHA-256
+`3ea4c0e0…16df1e1`, staged in Downloads) and `…-controls.ipa` (`12adaa1d…e0bed6d`), dSYM UUID
+`20D18E5A-E625-3E4B-A0F8-4E5D7FCCBC95`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51095431508)
+passed with 387 MusicCore tests, 64 web tests, the Apple decoder check and both IPA checks.
+The downloaded archives match the draft checksums. Installation and phone checks are pending.
+
+Installed build 185 (0.125.0, `8dc365e`) remains recoverable from draft `build-185`
+(plain SHA-256 `639c4a9e…126d7f3`, controls `78882e53…68de6e2`, dSYM
+`92E70E6A-AD57-379B-BDD3-0A4B5270CA94`). Overlapping downloads still need phone checks.
+On the phone (iOS 27), with earlier
 builds: the page loads, the spare account signs in, songs keep playing with *Silent keep-alive
 audio* on, the core checks (ads, locked playback, lock-screen buttons, staying signed in) pass,
 and whole songs saved from the page, repackaged as CAF, play in airplane mode (build 16).
@@ -92,8 +97,8 @@ songs, cover photos and the Next line await the checks in `todo.md`.
    (directly in Settings through build 185). Each panel section names its passing condition.
 4. Report the counters (and the log, if something failed); no screenshot of account details.
 
-**Core checks** (all pass on the current build; rerun after an iOS update or a change to the
-page scripts, audio or lock-screen code):
+**Core checks** (repeat on the new build and after changes to iOS, page scripts, audio or
+lock-screen code):
 
 1. **No ads:** about 30 songs across playlists and radios; *Ads that still started* stays at 0,
    or each ended muted and skipped.
