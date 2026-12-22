@@ -5,7 +5,7 @@ runs YouTube Music's own web player inside the app, removes the ads and keeps pl
 background the way Brave does, and (from phase 1) draws its own native screens on top. Sideloaded
 with a free Apple ID; for Akshat's own use only, never distributed.
 
-**Status:** nine views, grouped Settings and shortcuts implemented locally. CI on hold.
+**Status:** nine views, grouped Settings and shortcuts ready for build and device checks.
 Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
 
 ## Files

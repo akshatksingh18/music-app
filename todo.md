@@ -5,7 +5,6 @@ check gets a fix build before anything new.
 
 ## Listening flows
 
-Hold CI and all pushes until Akshat asks. Then run MusicCore tests and the iOS build.
 Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths.html`.
 
 - Open the gear on all three tabs. Check both switches, all eight groups, search for
