@@ -58,19 +58,19 @@ struct RootView: View {
         let picked = Binding(get: { screens.tab }, set: { screens.select($0) })
         return TabView(selection: picked) {
             SwiftUI.Tab("Home", systemImage: "house", value: AppScreens.Tab.home) {
-                NavigationStack(path: $screens.homePath) { HomeView().appPage().withRoutes() }
+                NavigationStack(path: $screens.homePath) { HomeView().appPage().aboveDock().withRoutes() }
                     .toolbar(.hidden, for: .tabBar)
             }
             SwiftUI.Tab("Search", systemImage: "magnifyingglass", value: AppScreens.Tab.search) {
-                NavigationStack(path: $screens.searchPath) { SearchView().appPage().withRoutes() }
+                NavigationStack(path: $screens.searchPath) { SearchView().appPage().aboveDock().withRoutes() }
                     .toolbar(.hidden, for: .tabBar)
             }
             SwiftUI.Tab("Your Library", systemImage: "books.vertical", value: AppScreens.Tab.library) {
-                NavigationStack(path: $screens.libraryPath) { LibraryView().appPage().withRoutes() }
+                NavigationStack(path: $screens.libraryPath) { LibraryView().appPage().aboveDock().withRoutes() }
                     .toolbar(.hidden, for: .tabBar)
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { ListeningDock() }
+        .overlay(alignment: .bottom) { ListeningDock() }
         .background(Color.appPage)
     }
 
@@ -121,7 +121,7 @@ private extension View {
     /// The pages a tab can push.
     func withRoutes() -> some View {
         navigationDestination(for: Route.self) { route in
-            routeView(route).appPage()
+            routeView(route).appPage().aboveDock()
         }
     }
 

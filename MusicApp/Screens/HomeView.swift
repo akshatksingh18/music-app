@@ -7,7 +7,9 @@ struct HomeView: View {
     @Environment(LibraryStore.self) private var library
     @Environment(PlayerController.self) private var player
     @Environment(AppScreens.self) private var screens
+    @Environment(SongColors.self) private var colors
 
+    @State private var width: CGFloat = 390
     @State private var shelves: [Shelf] = []
     /// YouTube Music's mood chips over Home, and the one picked (Home shows only its shelves).
     @State private var moods: [HomeChip] = []
@@ -37,7 +39,10 @@ struct HomeView: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
+            // The song's colour, or a blue until one has played.
+            .pageWash(colors.hue ?? TileHue.home)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .resetsOnRetap(.home) { mood = nil }
         // Spotify's top: the Settings gear and the chips, no title bar.
         .navigationTitle("Home")
@@ -117,11 +122,9 @@ struct HomeView: View {
             }
             .tint(Color.appAccent)
             .padding(.bottom, 12)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(items.prefix(12)) { item in
-                        ItemCard(item: item, size: 110) { music.playDownloads(startingWith: item.videoId) }
-                    }
+            SideShelf {
+                ForEach(items.prefix(12)) { item in
+                    ItemCard(item: item) { music.playDownloads(startingWith: item.videoId) }
                 }
             }
         }
@@ -158,14 +161,15 @@ struct HomeView: View {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(tiles) { item in
                     Button { openList(item) } label: {
-                        HStack(spacing: 9) {
+                        HStack(spacing: 10) {
                             tileArt(item)
                             Text(item.title).font(.footnote.bold()).lineLimit(2).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                         }
-                        .frame(minHeight: 50)
-                        .background(Color.surface, in: RoundedRectangle(cornerRadius: 5))
-                        .clipShape(RoundedRectangle(cornerRadius: 5))
+                        .foregroundStyle(.white)
+                        .frame(minHeight: 52)
+                        .background { tilePaint(item) }
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -182,16 +186,17 @@ struct HomeView: View {
         }
     }
 
-    /// Speed dial (YouTube Music's): up to nine songs gone back to lately, three to a row; a tap
-    /// plays one with its radio, a long press opens its menu.
+    /// Speed dial (YouTube Music's): up to nine songs gone back to lately, three to a row in
+    /// whole rows; a tap plays one with its radio, a long press opens its menu.
     @ViewBuilder
     private var speedDial: some View {
         let songs = library.library.playable(Mixes.speedDial(history: library.library.history, now: Date()))
         if songs.count >= 3 {
             SectionHeader("Speed dial")
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), alignment: .leading, spacing: 12) {
-                ForEach(songs) { item in
-                    ItemCard(item: item, size: 104) { music.play(item, from: "Speed dial") }
+            let side = max(((width - 32 - 24) / 3).rounded(.down), 80)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), alignment: .leading, spacing: 16) {
+                ForEach(songs.prefix(songs.count / 3 * 3)) { item in
+                    ItemCard(item: item, size: side) { music.play(item, from: "Speed dial") }
                 }
             }
         }
@@ -205,7 +210,7 @@ struct HomeView: View {
         let liked = library.library.playable(library.library.liked)
         if let song = Mixes.pickOfTheDay(liked: liked, history: library.library.history, now: Date()) {
             SectionHeader("Pick of the day")
-            ItemRow(item: song, note: "One of your liked songs, a new one each day") {
+            PickCard(song: song, note: "One of your liked songs, new each day") {
                 music.play(song, from: "Pick of the day")
             }
         }
@@ -220,11 +225,9 @@ struct HomeView: View {
             SectionHeader(title: "Listen later") {
                 Button("See all") { screens.open(.later) }
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(items.prefix(12)) { item in
-                        ItemCard(item: item, size: 140) { screens.openOrPlay(item, music) }
-                    }
+            SideShelf {
+                ForEach(items.prefix(12)) { item in
+                    ItemCard(item: item) { screens.openOrPlay(item, music) }
                 }
             }
         }
@@ -240,11 +243,23 @@ struct HomeView: View {
     @ViewBuilder
     private func tileArt(_ item: MediaItem) -> some View {
         if item.browseId == LocalLibrary.likedListId {
-            LikedCover(size: 50)
+            LikedCover(size: 52, corner: 0)
         } else if let id = item.phonePlaylistId, let playlist = library.playlist(id) {
-            PlaylistCover(items: playlist.items, cover: playlist.cover, size: 50)
+            PlaylistCover(items: playlist.items, cover: playlist.cover, size: 52, corner: 0)
         } else {
-            Artwork(url: item.artwork(size: 200), size: 50, corner: 0, circle: false)
+            Artwork(url: item.artwork(size: 200), size: 52, corner: 0, circle: false)
+        }
+    }
+
+    /// A tile's fill: the colour of its own cover.
+    @ViewBuilder
+    private func tilePaint(_ item: MediaItem) -> some View {
+        if item.browseId == LocalLibrary.likedListId {
+            TilePaint(hue: TileHue.liked)
+        } else if let id = item.phonePlaylistId, let playlist = library.playlist(id) {
+            CoverPaint(url: playlist.items.lazy.compactMap(\.thumbnail).first, photo: playlist.cover, name: playlist.name)
+        } else {
+            CoverPaint(url: item.artwork(size: 200), name: item.title)
         }
     }
 
@@ -264,11 +279,9 @@ struct HomeView: View {
         let recent = Mixes.recentlyPlayed(history: library.library.history, limit: 12)
         if !recent.isEmpty {
             SectionHeader("Recently played")
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(recent) { item in
-                        ItemCard(item: item, size: 110) { music.play(item, from: "Recently played") }
-                    }
+            SideShelf {
+                ForEach(recent) { item in
+                    ItemCard(item: item) { music.play(item, from: "Recently played") }
                 }
             }
         }
@@ -280,19 +293,8 @@ struct HomeView: View {
         let recap = WeeklyRecap(history: library.library.history, now: Date())
         if recap.plays > 0 {
             NavigationLink(value: Route.stats) {
-                HStack(spacing: 12) {
-                    IconTile(systemName: "chart.bar.fill", filled: true, tint: .appAccent)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Your week").font(.headline)
-                        Text("\(recap.minutes) min"
-                             + (recap.change.map { " (\($0.changeLabel))" } ?? "")
-                             + (recap.topArtist.map { " · most \($0.name)" } ?? ""))
-                            .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                }
-                .padding(.top, 20)
+                RecapCard(title: "Your week", minutes: recap.minutes, change: recap.change,
+                          artist: recap.topArtist?.name, hue: 300)
             }
             .buttonStyle(.plain)
         }
@@ -308,22 +310,8 @@ struct HomeView: View {
         if let month = MonthSummary.recap(in: months, now: now) {
             let songs = library.library.playable(month.songs.map(\.item).filter { $0.videoId != nil })
             NavigationLink(value: Route.stats) {
-                HStack(spacing: 12) {
-                    IconTile(systemName: "calendar", filled: true, tint: .appAccent)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Your \(month.name)").font(.headline)
-                        Text("\(month.minutes.formatted()) min"
-                             + (month.change(in: months).map { " (\($0.changeLabel))" } ?? "")
-                             + (month.artists.first.map { " · most \($0.name)" } ?? ""))
-                            .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                        if let top = month.songs.first {
-                            Text("Top song: \(top.item.title)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                }
-                .padding(.top, 20)
+                RecapCard(title: "Your \(month.name)", minutes: month.minutes, change: month.change(in: months),
+                          artist: month.artists.first?.name, song: month.songs.first?.item.title, hue: 262)
             }
             .buttonStyle(.plain)
             .contextMenu {
@@ -342,22 +330,20 @@ struct HomeView: View {
         let local = library.library.orderedPlaylists
         if !local.isEmpty || !savedPlaylists.isEmpty {
             SectionHeader("Your playlists")
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(local) { playlist in
-                        NavigationLink(value: Route.localPlaylist(playlist.id)) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                PlaylistCover(items: playlist.items, cover: playlist.cover, size: 120)
-                                Text(playlist.name).font(.subheadline).lineLimit(1)
-                                Text(MusicService.songs(playlist.items.count)).font(.caption).foregroundStyle(.secondary)
-                            }
-                            .frame(width: 120, alignment: .leading)
+            SideShelf {
+                ForEach(local) { playlist in
+                    NavigationLink(value: Route.localPlaylist(playlist.id)) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            PlaylistCover(items: playlist.items, cover: playlist.cover, size: 148)
+                            Text(playlist.name).font(.subheadline).lineLimit(1)
+                            Text(MusicService.songs(playlist.items.count)).font(.caption).foregroundStyle(.secondary)
                         }
-                        .buttonStyle(.plain)
+                        .frame(width: 148, alignment: .leading)
                     }
-                    ForEach(savedPlaylists) { item in
-                        ItemCard(item: item, size: 120) { screens.openOrPlay(item, music) }
-                    }
+                    .buttonStyle(.plain)
+                }
+                ForEach(savedPlaylists) { item in
+                    ItemCard(item: item) { screens.openOrPlay(item, music) }
                 }
             }
         }
@@ -409,11 +395,9 @@ struct ShelfView: View {
                     Button("See all") { screens.openAll(shelf) }
                 }
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(shelf.items) { item in
-                        ItemCard(item: item, size: 140) { open(item) }
-                    }
+            SideShelf {
+                ForEach(shelf.items) { item in
+                    ItemCard(item: item) { open(item) }
                 }
             }
         }

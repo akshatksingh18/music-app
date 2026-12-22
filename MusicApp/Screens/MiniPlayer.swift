@@ -18,19 +18,35 @@ struct MiniPlayer: View {
         return music.resumePoint?.item ?? library.library.history.first?.item
     }
 
+    /// Resume's cover: the downloaded copy, else the web address kept with the song or its last play.
+    private func cover(of song: MediaItem) -> URL? {
+        if let saved = player.downloads.song(song.videoId), let copy = player.downloads.artworkURL(of: saved) ?? saved.artworkURL {
+            return copy
+        }
+        if let kept = song.thumbnail, !kept.isFileURL { return kept }
+        return library.library.history.first { $0.item.videoId == song.videoId && $0.item.thumbnail?.isFileURL == false }?.item.thumbnail
+    }
+
+    private var artwork: URL? {
+        if let resume { return cover(of: resume) }
+        return player.state.artworkURL
+    }
+
     var body: some View {
         let state = player.state
+        let resume = resume
+        let artwork = artwork
         HStack(spacing: 0) {
             Button { screens.showPlayer = true } label: {
                 HStack(spacing: 8) {
-                    Artwork(url: resume?.thumbnail ?? state.artworkURL, size: 40, corner: 4)
+                    Artwork(url: artwork, size: 40, corner: 4)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(state.adShowing ? "Skipping an ad…" : (resume.map { "Resume: \($0.title)" } ?? (state.title.isEmpty ? "Not playing" : state.title)))
+                        Text(state.adShowing ? "Skipping an ad…" : (resume?.title ?? (state.title.isEmpty ? "Not playing" : state.title)))
                             .font(.subheadline.bold()).lineLimit(1)
-                        if let resume, !resume.artist.isEmpty {
-                            Text(resume.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        if let resume {
+                            Text(resume.artist.isEmpty ? "Resume" : "Resume · \(resume.artist)").font(.caption).foregroundStyle(Color.onTile).lineLimit(1)
                         } else if !state.artist.isEmpty, !state.adShowing {
-                            Text(state.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            Text(state.artist).font(.caption).foregroundStyle(Color.onTile).lineLimit(1)
                         }
                     }
                     Spacer(minLength: 0)
@@ -42,7 +58,7 @@ struct MiniPlayer: View {
             .accessibilityAction(named: "Previous song") { player.control(.previous) }
             .accessibilityAction(named: "Next song") { music.skipToNext() }
             if let item = music.nowPlayingItem {
-                SavePlayingSong(item: item, font: .title2)
+                SavePlayingSong(item: item, font: .title2, savedTint: .white)
             }
             Button {
                 if resume != nil {
@@ -68,11 +84,15 @@ struct MiniPlayer: View {
         .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, minHeight: 56)
         .background {
-            RoundedRectangle(cornerRadius: 9).fill(colors.card ?? Color.surface).accessibilityHidden(true)
+            RoundedRectangle(cornerRadius: 8).fill(colors.hue.map { Color.tile($0, darker: 0.05) } ?? Color.surface)
+                .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
+                .accessibilityHidden(true)
         }
         .overlay(alignment: .bottom) { progress(state) }
         // The song's colours, for this bar and the player.
-        .task(id: resume?.thumbnail ?? state.artworkURL) { await colors.update(resume?.thumbnail ?? state.artworkURL) }
+        .task(id: [artwork?.absoluteString ?? "", resume?.title ?? state.title]) {
+            await colors.update(artwork, name: resume?.title ?? state.title)
+        }
         .contentShape(Rectangle())
         // Long-press for the song's menu (like, add to playlist, go to album…) without opening the player.
         .contextMenu {
@@ -110,6 +130,8 @@ struct MiniPlayer: View {
 struct SavePlayingSong: View {
     let item: MediaItem
     let font: Font
+    /// The check's colour: teal, white on the mini player's painted bar.
+    var savedTint = Color.appAccent
     @Environment(LibraryStore.self) private var library
     @Environment(SongActions.self) private var actions
     @State private var taps = 0
@@ -127,7 +149,7 @@ struct SavePlayingSong: View {
             Image(systemName: membership.saved ? "checkmark.circle.fill" : "plus.circle")
                 .font(font).frame(width: 44, height: 44)
                 .contentShape(Rectangle())
-                .foregroundStyle(membership.saved ? Color.appAccent : Color.primary)
+                .foregroundStyle(membership.saved ? savedTint : Color.primary)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(membership.saved ? "Edit saved playlists" : "Save to Liked songs")
@@ -135,8 +157,9 @@ struct SavePlayingSong: View {
     }
 }
 
-/// Keep the three native navigation stacks, with the player and tab labels on
-/// one flat surface. A second tap routes through the same reset as before.
+/// Keep the three native navigation stacks, with the player and tab labels over the page, which
+/// fades out behind them. It tells the pages its height, so their last row stops above it
+/// (`aboveDock`). A second tap routes through the same reset as before.
 struct ListeningDock: View {
     @Environment(AppScreens.self) private var screens
 
@@ -152,8 +175,28 @@ struct ListeningDock: View {
             .accessibilityLabel("Tabs")
         }
         .padding(.top, 4)
-        .background(Color.appPage)
+        // Taps between the buttons stay here instead of reaching the page behind.
+        .background { Color.clear.contentShape(Rectangle()).onTapGesture {}.accessibilityHidden(true) }
+        .background {
+            VStack(spacing: 0) {
+                LinearGradient(stops: [
+                    .init(color: Color.appPage.opacity(0), location: 0),
+                    .init(color: Color.appPage.opacity(0.91), location: 0.61),
+                    .init(color: Color.appPage, location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 92)
+                Color.appPage
+            }
+            .padding(.top, -Self.fade)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { screens.dockHeight = $0 }
     }
+
+    /// How far above the player the page starts to fade.
+    private static let fade: CGFloat = 30
 
     private func tab(_ tab: AppScreens.Tab, _ title: String, _ icon: String) -> some View {
         Button { screens.select(tab) } label: {
@@ -167,5 +210,19 @@ struct ListeningDock: View {
         .buttonStyle(.plain)
         .foregroundStyle(screens.tab == tab ? Color.white : Color.white.opacity(0.68))
         .accessibilityAddTraits(screens.tab == tab ? .isSelected : [])
+    }
+}
+
+extension View {
+    /// Ends a tab's page above the player and tabs, which lie over it. Set on each page: an inset
+    /// around the tabs does not reach the scroll views inside their navigation stacks.
+    func aboveDock() -> some View { modifier(AboveDock()) }
+}
+
+private struct AboveDock: ViewModifier {
+    @Environment(AppScreens.self) private var screens
+
+    func body(content: Content) -> some View {
+        content.safeAreaPadding(.bottom, screens.dockHeight + 8)
     }
 }

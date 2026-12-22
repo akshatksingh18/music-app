@@ -340,6 +340,7 @@ struct PlaylistCover: View {
     /// The playlist's own photo, shown instead of the artworks.
     var cover: Data?
     let size: CGFloat
+    var corner: CGFloat = 6
 
     /// Decoded covers, so lists do not decode the JPEG on every redraw.
     private static let decoded = NSCache<NSNumber, UIImage>()
@@ -350,7 +351,7 @@ struct PlaylistCover: View {
                 .resizable()
                 .scaledToFill()
                 .frame(width: size, height: size)
-                .clipShape(RoundedRectangle(cornerRadius: size > 60 ? 10 : 6))
+                .clipShape(RoundedRectangle(cornerRadius: corner))
                 .accessibilityHidden(true)
         } else {
             artworks
@@ -382,9 +383,9 @@ struct PlaylistCover: View {
                 }
             }
             .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: size > 60 ? 10 : 6))
+            .clipShape(RoundedRectangle(cornerRadius: corner))
         } else {
-            Artwork(url: art.first, size: size, corner: size > 60 ? 10 : 6)
+            Artwork(url: art.first, size: size, corner: corner)
         }
     }
 }

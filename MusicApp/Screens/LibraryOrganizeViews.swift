@@ -26,24 +26,22 @@ struct PinnedRow: View {
     var body: some View {
         let pins = library.library.pins
         if !pins.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(pins) { item in
-                        Button { screens.openOrPlay(item, music) } label: {
-                            VStack(alignment: item.kind == .artist ? .center : .leading, spacing: 6) {
-                                Artwork(url: item.thumbnail, size: 96, corner: 8, circle: item.kind == .artist)
-                                Text(item.title).font(.caption).lineLimit(1)
-                            }
-                            .frame(width: 96)
+            SideShelf {
+                ForEach(pins) { item in
+                    Button { screens.openOrPlay(item, music) } label: {
+                        VStack(alignment: item.kind == .artist ? .center : .leading, spacing: 6) {
+                            Artwork(url: item.thumbnail, size: 96, corner: 6, circle: item.kind == .artist)
+                            Text(item.title).font(.caption).lineLimit(1)
                         }
-                        .buttonStyle(.plain)
-                        .contextMenu {
-                            ItemActions(item: item)
-                            Button("Edit pins", systemImage: "pin.circle") { editing = true }
-                        }
-                        .accessibilityLabel("\(item.title), pinned")
-                        .accessibilityAction(named: "Edit pins") { editing = true }
+                        .frame(width: 96)
                     }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        ItemActions(item: item)
+                        Button("Edit pins", systemImage: "pin.circle") { editing = true }
+                    }
+                    .accessibilityLabel("\(item.title), pinned")
+                    .accessibilityAction(named: "Edit pins") { editing = true }
                 }
             }
             .padding(.bottom, 12)

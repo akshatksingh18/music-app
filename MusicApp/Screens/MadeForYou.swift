@@ -7,6 +7,9 @@ struct MadeForYouShelf: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
 
+    /// The artist mixes' colours in turn, so no two neighbours match.
+    private static let radioHues: [Double] = [192, 262, 8, 168, 285]
+
     var body: some View {
         let history = library.library.history
         let now = Date()
@@ -25,55 +28,53 @@ struct MadeForYouShelf: View {
         if !radios.isEmpty || onRepeat.count >= 3 || rediscover.count >= 3 || timeMix != nil || forgotten.count >= 5
             || !yearsAgo.isEmpty || recentlyLiked.count >= 5 || discover.count >= 5 || newFinds.count >= 5 {
             SectionHeader("Made for you")
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
-                    if let timeMix {
-                        MixCard(title: timeMix.title, subtitle: "What you play around this time", items: timeMix.items) {
-                            music.shuffle(list: timeMix.items, name: timeMix.title)
-                        }
+            SideShelf {
+                if let timeMix {
+                    MixCard(title: timeMix.title, hue: 205, subtitle: "What you play around this time", items: timeMix.items) {
+                        music.shuffle(list: timeMix.items, name: timeMix.title)
                     }
-                    if onRepeat.count >= 3 {
-                        MixCard(title: "On repeat", subtitle: "\(onRepeat.count) songs you play most", items: onRepeat) {
-                            music.play(list: onRepeat, startingAt: 0, name: "On repeat")
-                        }
+                }
+                if onRepeat.count >= 3 {
+                    MixCard(title: "On repeat", hue: 345, subtitle: "\(onRepeat.count) songs you play most", items: onRepeat) {
+                        music.play(list: onRepeat, startingAt: 0, name: "On repeat")
                     }
-                    if discover.count >= 5 {
-                        MixCard(title: "Discover", subtitle: "\(discover.count) songs new to you, this week", items: discover,
-                                note: Mixes.discoverBasis(music.discover?.seeds ?? []),
-                                renew: { Task { await music.loadDiscover(fresh: true) } }) {
-                            music.play(list: discover, startingAt: 0, name: "Discover")
-                        }
+                }
+                if discover.count >= 5 {
+                    MixCard(title: "Discover", hue: 150, subtitle: "\(discover.count) songs new to you, this week", items: discover,
+                            note: Mixes.discoverBasis(music.discover?.seeds ?? []),
+                            renew: { Task { await music.loadDiscover(fresh: true) } }) {
+                        music.play(list: discover, startingAt: 0, name: "Discover")
                     }
-                    if newFinds.count >= 5 {
-                        MixCard(title: "New finds", subtitle: "\(MusicService.songs(newFinds.count)) first heard in 30 days", items: newFinds) {
-                            music.play(list: newFinds, startingAt: 0, name: "New finds")
-                        }
+                }
+                if newFinds.count >= 5 {
+                    MixCard(title: "New finds", hue: 28, subtitle: "\(MusicService.songs(newFinds.count)) first heard in 30 days", items: newFinds) {
+                        music.play(list: newFinds, startingAt: 0, name: "New finds")
                     }
-                    if recentlyLiked.count >= 5 {
-                        MixCard(title: "Recently liked", subtitle: "Your \(recentlyLiked.count) newest likes", items: recentlyLiked) {
-                            music.play(list: recentlyLiked, startingAt: 0, name: "Recently liked")
-                        }
+                }
+                if recentlyLiked.count >= 5 {
+                    MixCard(title: "Recently liked", hue: 322, subtitle: "Your \(recentlyLiked.count) newest likes", items: recentlyLiked) {
+                        music.play(list: recentlyLiked, startingAt: 0, name: "Recently liked")
                     }
-                    ForEach(radios) { radio in
-                        MixCard(title: radio.title, subtitle: radio.subtitle, artwork: radio.artwork(size: 400)) {
-                            music.play(radio, from: radio.title)
-                        }
+                }
+                ForEach(Array(radios.enumerated()), id: \.element.id) { index, radio in
+                    MixCard(title: radio.title, hue: Self.radioHues[index % Self.radioHues.count], subtitle: radio.subtitle, artwork: radio.artwork(size: 400)) {
+                        music.play(radio, from: radio.title)
                     }
-                    if rediscover.count >= 3 {
-                        MixCard(title: "Rediscover", subtitle: "Played before, not lately", items: rediscover) {
-                            music.shuffle(list: rediscover, name: "Rediscover")
-                        }
+                }
+                if rediscover.count >= 3 {
+                    MixCard(title: "Rediscover", hue: 214, subtitle: "Played before, not lately", items: rediscover) {
+                        music.shuffle(list: rediscover, name: "Rediscover")
                     }
-                    ForEach(yearsAgo, id: \.0.years) { entry in
-                        let (back, songs) = entry
-                        MixCard(title: back.title, subtitle: "Your top songs, \(back.month.title)", items: songs) {
-                            music.play(list: songs, startingAt: 0, name: back.title)
-                        }
+                }
+                ForEach(yearsAgo, id: \.0.years) { entry in
+                    let (back, songs) = entry
+                    MixCard(title: back.title, hue: 45, subtitle: "Your top songs, \(back.month.title)", items: songs) {
+                        music.play(list: songs, startingAt: 0, name: back.title)
                     }
-                    if forgotten.count >= 5 {
-                        MixCard(title: "Forgotten favourites", subtitle: "Liked, not played lately", items: forgotten) {
-                            music.play(list: forgotten, startingAt: 0, name: "Forgotten favourites")
-                        }
+                }
+                if forgotten.count >= 5 {
+                    MixCard(title: "Forgotten favourites", hue: 300, subtitle: "Liked, not played lately", items: forgotten) {
+                        music.play(list: forgotten, startingAt: 0, name: "Forgotten favourites")
                     }
                 }
             }
@@ -81,9 +82,11 @@ struct MadeForYouShelf: View {
     }
 }
 
-/// A list made on the phone: artwork with a play badge, title and what it is.
+/// A list made on the phone, as a poster: its own colour, its name and a tilted cover.
 struct MixCard: View {
     let title: String
+    /// The poster's colour.
+    let hue: Double
     let subtitle: String
     /// The mix's songs, when known: a long press offers shuffle, queue and save.
     let items: [MediaItem]
@@ -95,9 +98,10 @@ struct MixCard: View {
     private let artwork: URL?
 
     /// `artwork` defaults to the first song's.
-    init(title: String, subtitle: String, artwork: URL? = nil, items: [MediaItem] = [], note: String? = nil,
+    init(title: String, hue: Double, subtitle: String, artwork: URL? = nil, items: [MediaItem] = [], note: String? = nil,
          renew: (() -> Void)? = nil, action: @escaping () -> Void) {
         self.title = title
+        self.hue = hue
         self.subtitle = subtitle
         self.items = items
         self.note = note
@@ -107,38 +111,35 @@ struct MixCard: View {
     }
     @Environment(MusicService.self) private var music
 
-    /// The cards' colour bands (Spotify's daily mixes), one per mix by its title.
-    static let bands: [Color] = [
-        Color(red: 0.91, green: 0.64, blue: 0.24), Color(red: 0.3, green: 0.76, blue: 0.66), Color(red: 0.84, green: 0.36, blue: 0.48),
-        Color(red: 0.45, green: 0.55, blue: 0.95), Color(red: 0.62, green: 0.8, blue: 0.3), Color(red: 0.75, green: 0.45, blue: 0.9),
-    ]
+    private static let side: CGFloat = 148
 
-    /// Spotify's mix cards: a large cover with the mix's name on it and a colour band under it.
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 6) {
-                Artwork(url: artwork, size: 156, corner: 6)
-                    .overlay {
-                        LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
+            VStack(alignment: .leading, spacing: 8) {
+                TilePaint(hue: hue)
+                    .frame(width: Self.side, height: Self.side)
+                    .overlay(alignment: .bottomTrailing) {
+                        Artwork(url: artwork, size: 84, corner: 5)
+                            .shadow(color: .black.opacity(0.45), radius: 7, y: 4)
+                            .rotationEffect(.degrees(18))
+                            .offset(x: 16, y: 14)
                     }
-                    .overlay(alignment: .bottomLeading) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(title)
-                                .font(.headline.weight(.heavy))
-                                .foregroundStyle(.white)
-                                .lineLimit(2)
-                                .shadow(color: .black.opacity(0.4), radius: 6)
-                                .padding(.horizontal, 10)
-                            Self.bands[HomeTiles.band(for: title, palette: Self.bands.count)]
-                                .frame(height: 6)
-                        }
-                        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 6, bottomTrailingRadius: 6))
+                    .overlay(alignment: .topLeading) {
+                        Text(title)
+                            .font(.title3.weight(.heavy))
+                            .foregroundStyle(.white)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.6)
+                            .multilineTextAlignment(.leading)
+                            .padding(12)
+                            // The name stays clear of the cover; the caption below keeps growing.
+                            .dynamicTypeSize(...DynamicTypeSize.xLarge)
                     }
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
                     .accessibilityHidden(true)
                 Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
             }
-            .frame(width: 156, alignment: .leading)
+            .frame(width: Self.side, alignment: .leading)
             .contentShape(Rectangle())
             .accessibilityElement(children: .combine)
             .accessibilityLabel("\(title), \(subtitle)")

@@ -288,19 +288,17 @@ struct StatsView: View {
     private func topAlbums(_ stats: ListeningStats) -> some View {
         if !stats.topAlbums.isEmpty {
             SectionHeader("Top albums")
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(stats.topAlbums) { album in
-                        Button { open(album) } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Artwork(url: album.sample.thumbnail, size: 120, corner: 8)
-                                Text(album.title).font(.caption.bold()).lineLimit(1)
-                                Text("\(album.artist) · \(album.plays) plays").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                            }
-                            .frame(width: 120)
+            SideShelf {
+                ForEach(stats.topAlbums) { album in
+                    Button { open(album) } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Artwork(url: album.sample.thumbnail, size: 120, corner: 6)
+                            Text(album.title).font(.caption.bold()).lineLimit(1)
+                            Text("\(album.artist) · \(album.plays) plays").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                         }
-                        .buttonStyle(.plain)
+                        .frame(width: 120)
                     }
+                    .buttonStyle(.plain)
                 }
             }
         }

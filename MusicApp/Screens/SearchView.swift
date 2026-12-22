@@ -68,6 +68,7 @@ struct SearchView: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
+            .pageWash(TileHue.search)
         }
         .resetsOnRetap(.search) {
             query = ""
@@ -208,11 +209,10 @@ struct SearchView: View {
     private var moodGrid: some View {
         ForEach(moods) { group in
             SectionHeader(group.title)
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                 ForEach(group.moods) { mood in
-                    // Spotify's browse tiles: the mood's own colour, its name in bold white.
+                    // Spotify's browse tiles: the mood's own hue, its name in bold white.
                     NavigationLink(value: Route.mood(mood)) {
-                        let color = Color(argb: mood.color)
                         Text(mood.title)
                             .font(.headline.weight(.heavy))
                             .foregroundStyle(Color.white)
@@ -220,11 +220,8 @@ struct SearchView: View {
                             .multilineTextAlignment(.leading)
                             .padding(12)
                             .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
-                            .background {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(LinearGradient(colors: [color, color.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                                    .overlay(RoundedRectangle(cornerRadius: 8).fill(Color.black.opacity(0.18)))
-                            }
+                            .background { TilePaint(hue: TileColor.hue(argb: mood.color) ?? TileColor.hue(for: mood.title)) }
+                            .clipShape(RoundedRectangle(cornerRadius: 6))
                     }
                     .buttonStyle(.plain)
                 }
@@ -233,20 +230,11 @@ struct SearchView: View {
     }
 
     private var chips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(SearchFilter.allCases, id: \.self) { option in
-                    Button(option.title) {
-                        filter = option
-                        run()
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background(option == filter ? Color.appAccent : Color.surface, in: Capsule())
-                    .foregroundStyle(option == filter ? Color.black : Color.primary)
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(option == filter ? .isSelected : [])
+        SideShelf(spacing: 8) {
+            ForEach(SearchFilter.allCases, id: \.self) { option in
+                FilterChip(title: option.title, picked: option == filter) {
+                    filter = option
+                    run()
                 }
             }
         }
@@ -315,10 +303,8 @@ struct SearchView: View {
     private func cards(_ title: String, _ items: [MediaItem]) -> some View {
         if !items.isEmpty {
             SectionHeader(title)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(items) { item in ItemCard(item: item, size: 120) { screens.openOrPlay(item, music) } }
-                }
+            SideShelf {
+                ForEach(items) { item in ItemCard(item: item) { screens.openOrPlay(item, music) } }
             }
         }
     }
@@ -483,15 +469,5 @@ struct ArtistSongsView: View {
         } catch {
             problem = "Songs did not load: \(PlayerController.describe(error))"
         }
-    }
-}
-
-extension Color {
-    /// A colour from YouTube Music's 0xAARRGGBB value.
-    init(argb: UInt32) {
-        self.init(
-            red: Double((argb >> 16) & 0xFF) / 255,
-            green: Double((argb >> 8) & 0xFF) / 255,
-            blue: Double(argb & 0xFF) / 255)
     }
 }

@@ -24,6 +24,13 @@ final class ArtworkLoader {
 
     private static func key(_ url: URL, _ pixels: Int) -> String { "\(pixels)|\(url.absoluteString)" }
 
+    /// A downloaded song's cover kept with a song by its old path: iOS moves the app's folder when
+    /// the app is installed again, so the file is looked up in today's Downloads folder.
+    private static func current(_ url: URL) -> URL {
+        guard url.isFileURL, url.deletingLastPathComponent().lastPathComponent == "Downloads" else { return url }
+        return Downloads.folder.appendingPathComponent(url.lastPathComponent)
+    }
+
     /// The image if it is already in memory at this size.
     func cached(_ url: URL, pixels: Int) -> UIImage? {
         memory.object(forKey: Self.key(url, pixels) as NSString)
@@ -34,8 +41,9 @@ final class ArtworkLoader {
         if let image = memory.object(forKey: key as NSString) { return image }
         if let task = running[key] { return await task.value }
         let session = session
+        let source = Self.current(url)
         let task = Task<UIImage?, Never> {
-            guard let (data, _) = try? await session.data(from: url) else { return nil }
+            guard let (data, _) = try? await session.data(from: source) else { return nil }
             return await Task.detached(priority: .userInitiated) { Self.downsample(data, pixels: pixels) }.value
         }
         running[key] = task

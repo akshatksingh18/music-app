@@ -20,22 +20,17 @@ struct MoodChipRow: View {
                     }
                 }
             }
+            .contentMargins(.trailing, 16, for: .scrollContent)
+            .padding(.trailing, -16)
         }
         .padding(.top, 6)
         .padding(.bottom, 16)
     }
 
     private func chip(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
-        Button(title) {
+        FilterChip(title: title, picked: on) {
             withAnimation(.easeOut(duration: 0.2)) { action() }
         }
-        .font(.subheadline.weight(.semibold))
-        .padding(.horizontal, 14)
-        .padding(.vertical, 7)
-        .background(on ? Color.appAccent : Color.surface, in: Capsule())
-        .foregroundStyle(on ? Color.black : Color.primary)
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 

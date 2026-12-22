@@ -3,6 +3,22 @@
 Open work, highest priority first. Install steps and the current build: `setup.md`. A failed
 check gets a fix build before anything new.
 
+## Colour and tiles
+
+Compare the phone with `mockups/tidy-tiles.html` (Vivid, Colour posters, Fade).
+
+- Scroll Home, Search, Your Library, a playlist, an album, Downloads and Stats to the end: the last
+  row stops above the mini player, with no large gap. The page fades out behind the player.
+- Tap just above the player and between its buttons: the first reaches the page, the second does
+  nothing. Open the keyboard in Search: the player stays above it and the last result is reachable.
+- Home's top and the mini player take the song's colour and change with it; Search opens red, Your
+  Library purple. Tiles take their covers' colours. White text reads on yellow and green covers.
+- Close mid-song and reopen: the mini player shows the song's cover and "Resume · artist", also for
+  a downloaded song after installing a new build over the old one.
+- Shelves and chips slide to both screen edges and line up with the gear on the left. Speed dial
+  fills the width. Pick of the day and Your week open; long press still shows the song's menu.
+- Large text and VoiceOver on posters, the week card and Library's three shortcuts.
+
 ## Listening flows
 
 Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths.html`.
@@ -61,7 +77,7 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
   the player's buttons and cards when scrolled down; Library's grid view.
 - Spotify look: soft black pages, teal accents and a Settings gear on each tab,
   the mini player, player fade and lyrics card take the song's colour and change with it
-  (grey artwork: grey); Home's All chip, eight tiles and mix cards; Search's white field;
+  (grey artwork: grey in the player); Home's All chip, eight tiles and mix cards; Search's white field;
   download, save and ⋯ on album and playlist pages; text stays readable on light artwork.
 - See all on a Home shelf, a mood's shelf and an artist's Albums opens the full list (cards,
   or songs with Play all); a song shelf with more than four songs shows them all.

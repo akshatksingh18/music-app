@@ -6,24 +6,34 @@ extension Color {
     static let appPage = Color(red: 0x12 / 255, green: 0x12 / 255, blue: 0x12 / 255)
 }
 
-/// The playing song's colours, from its artwork (Spotify's way): the mini player, the player and
-/// its lyrics card use `card`. The three main tabs stay neutral.
+/// The playing song's colours, from its artwork (Spotify's way): the player and its lyrics card
+/// use `card`, the mini player and Home's top the vivid `hue`.
 @MainActor
 @Observable
 final class SongColors {
     /// A mid shade of the artwork (grey for grey artwork); nil with no artwork.
     private(set) var card: Color?
+    /// The artwork's strongest hue; for grey or missing artwork one kept for the song's name. Nil
+    /// with no song.
+    private(set) var hue: Double?
     @ObservationIgnored private var url: URL?
+    @ObservationIgnored private var name = ""
 
-    /// Takes the colours of `url`'s artwork; the old ones stay until the new are ready.
-    func update(_ url: URL?) async {
-        guard url != self.url else { return }
+    /// Takes the colours of the song's artwork; the old ones stay until the new are ready.
+    func update(_ url: URL?, name: String) async {
+        guard url != self.url || name != self.name else { return }
         self.url = url
+        self.name = name
+        let named = name.isEmpty ? nil : TileColor.hue(for: name)
         guard let url else {
             card = nil
+            hue = named
             return
         }
-        guard let image = await ArtworkLoader.shared.image(url, pixels: 120), let average = image.averageColor,
+        let found = await CoverHues.hue(url)
+        guard self.url == url, self.name == name else { return }
+        withAnimation(.easeInOut(duration: 0.6)) { hue = found ?? named }
+        guard let image = await ArtworkLoader.shared.image(url, pixels: 128), let average = image.averageColor,
               self.url == url else { return }
         let card = ArtworkTint.cardColor(red: average.red, green: average.green, blue: average.blue)
         withAnimation(.easeInOut(duration: 0.6)) {
@@ -48,8 +58,9 @@ struct SettingsButton: View {
         } label: {
             Image(systemName: "gearshape")
                 .font(.title2)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+                // On the page's left margin; the tap area reaches past it to 44 points.
+                .frame(width: 32, height: 44, alignment: .leading)
+                .contentShape(Rectangle().inset(by: -6))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Settings")

@@ -5,7 +5,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Playing
 
 - Native Home, Search and Your Library over YouTube Music (spare account). Retap to reset.
-  Soft black tabs, teal accents. The artwork-tinted mini player shows progress, resumes,
+  Soft black pages whose tops take a colour, tiles in their covers' colours, teal for what is
+  picked. The artwork-coloured mini player shows progress, resumes,
   saves, opens Queue, swipes to skip and opens a menu on long press.
 - **Ads removed** in four layers (`architecture.md`); switchable to compare.
 - **Audio only:** the page's player uses its lowest video quality, since no video shows.
@@ -97,13 +98,13 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   downloads first (Play, Shuffle, the latest twelve, See all); then eight tiles (lists played
   lately, then Liked songs, playlists, saved lists, artists; long press removes a played one,
   Undo), Made for you, Speed dial (nine songs gone back to lately, recent plays weighing more; tap plays with
-  radio), Pick of the day (a liked song a day, ones unplayed for 14 days first), Listen later
+  radio; whole rows of three), Pick of the day (a card in its cover's colour; a liked song a day, ones unplayed for 14 days first), Listen later
   (cards; See all), Recently played, Your week, Your month (in a month's first week, last
   month's minutes, top artist and song; long press plays or shares), New from
   artists you follow (about a year of albums and singles), the account's shelves (song lists as
   rows, else cards) and Your playlists (pins first). Home & Library hides any (Show all) or
   reorders them. It reloads after 30 minutes or a sign-in change; signed out, asks to sign in.
-- **Made for you** (big cards, the name on the cover, a colour band), from history: On repeat, a
+- **Made for you** (coloured posters, each mix its own colour, name and tilted cover), from history: On repeat, a
   mix per top artist, Rediscover, a time-of-day mix (songs played around this hour in 30 days),
   Forgotten favourites (liked, unplayed in 30 days, not the 20 liked last, reordered daily), A
   year ago (to 5 years: this month's top songs then), Recently liked (newest 25), Discover

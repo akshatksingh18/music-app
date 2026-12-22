@@ -239,8 +239,17 @@ phone except YouTube Music's page and the artwork it names.
   so iOS runs them in the app's process; the extension's copy is built with `MUSIC_CONTROLS`
   and does nothing. CI ad-hoc signs both, then packages the app with the extension
   (`-controls.ipa`) and a copy without `PlugIns/`.
-- **Look** — soft black tabs and teal controls. `SongColors` tints the mini player,
-  `PlayerBackdrop` and lyrics. Lists use their own artwork.
+- **Look** — soft black pages, teal only for what is picked, and vivid tiles. `TileColor`
+  (MusicCore) takes the strongest hue of a cover, or one kept for the name when it is grey, and
+  paints it at one strength, darkened until white text has a 4.5 contrast. `CoverPaint` fills a
+  tile from its own cover, `TilePaint` from a set hue, `pageWash` colours a tab's top (Home the
+  song's hue, Search red, Library purple). `SongColors` tints the mini player and Home (`hue`),
+  `PlayerBackdrop` and lyrics (`card`). `SideShelf` runs shelves and chips to the screen edges.
+- **Page end:** `ListeningDock` lies over the tabs and fades the page out. It measures itself, and
+  `aboveDock` gives every tab page and pushed page that much bottom safe area: an inset around the
+  `TabView` is not relied on to reach scroll views inside its navigation stacks.
+- **Saved covers:** `ArtworkLoader` looks a downloaded cover's file up in today's Downloads folder,
+  as iOS moves the app's folder on a new install and songs keep the old path.
 - **Home moods:** `CatalogParser.homeChips` keeps Home's chips that browse it with `params`;
   a picked one browses Home with them. **Player:** fills the sheet (`containerRelativeFrame`)
   in a scroll view, cards below (lazy; the artist's page once per artist). **Library grid:**

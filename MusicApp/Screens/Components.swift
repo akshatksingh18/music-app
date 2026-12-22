@@ -20,6 +20,8 @@ final class AppScreens {
     var homePath: [Route] = []
     var searchPath: [Route] = []
     var libraryPath: [Route] = []
+    /// How much of the screen's end the player and tabs cover (`ListeningDock` measures itself).
+    var dockHeight: CGFloat = 112
     var showPlayer = false
     var showQueue = false
     var pendingQueue = false
@@ -293,13 +295,13 @@ struct ItemRow: View {
 /// A square card for an album, playlist, mix or song in a shelf.
 struct ItemCard: View {
     let item: MediaItem
-    var size: CGFloat = 140
+    var size: CGFloat = 148
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 4) {
-                Artwork(url: item.artwork(size: 400), size: size, corner: item.kind == .artist ? size / 2 : 8, circle: item.kind == .artist)
+                Artwork(url: item.artwork(size: 400), size: size, corner: item.kind == .artist ? size / 2 : 6, circle: item.kind == .artist)
                 Text(item.title).font(.subheadline).lineLimit(1)
                 Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }

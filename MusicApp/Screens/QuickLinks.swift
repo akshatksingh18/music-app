@@ -61,26 +61,31 @@ struct LibraryQuickLinks: View {
 
     var body: some View {
         if !hidden.isSuperset(of: [.downloads, .bookmarks, .stats]) {
-            let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
+            let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
-                if !hidden.contains(.downloads) { tile(.downloads) }
-                if !hidden.contains(.bookmarks) { tile(.bookmarks) }
-                if !hidden.contains(.stats) { tile(.stats) }
+                if !hidden.contains(.downloads) { tile(.downloads, hue: 168) }
+                if !hidden.contains(.bookmarks) { tile(.bookmarks, hue: 24) }
+                if !hidden.contains(.stats) { tile(.stats, hue: 322) }
             }
-            .padding(.bottom, 10)
+            .padding(.bottom, 12)
         }
     }
 
-    private func tile(_ shortcut: ListeningShortcut) -> some View {
+    private func tile(_ shortcut: ListeningShortcut, hue: Double) -> some View {
         Button { shortcut.open(in: screens) } label: {
-            VStack(spacing: 5) {
-                Image(systemName: shortcut.icon)
-                Text(shortcut.rawValue).font(.caption.weight(.semibold))
-                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
+                // One height for every icon, so the names line up.
+                Image(systemName: shortcut.icon).font(.system(size: 20, weight: .semibold)).frame(height: 24)
+                Spacer(minLength: 0)
+                Text(shortcut.rawValue).font(.footnote.bold())
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(Color.surface, in: RoundedRectangle(cornerRadius: 9))
+            .foregroundStyle(.white)
+            .padding(10)
+            .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
+            .background { TilePaint(hue: hue) }
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

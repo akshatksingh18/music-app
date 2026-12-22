@@ -87,6 +87,7 @@ struct LibraryView: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
+            .pageWash(TileHue.library)
         }
         .resetsOnRetap(.library) { section = .all }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -113,20 +114,9 @@ struct LibraryView: View {
     private var chips: some View {
         VStack(spacing: 4) {
             // One line each, scrolling sideways when larger text does not fit them all (Spotify's).
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(Part.allCases.filter { $0 != .tools }, id: \.self) { option in
-                        Button(option.rawValue) { section = option }
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(1)
-                            .fixedSize()
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 7)
-                            .background(option == section ? Color.appAccent : Color.surface, in: Capsule())
-                            .foregroundStyle(option == section ? Color.black : Color.primary)
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(option == section ? .isSelected : [])
-                    }
+            SideShelf(spacing: 8) {
+                ForEach(Part.allCases.filter { $0 != .tools }, id: \.self) { option in
+                    FilterChip(title: option.rawValue, picked: option == section) { section = option }
                 }
             }
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
@@ -143,14 +133,14 @@ struct LibraryView: View {
                 }
                 Spacer()
                 Button("Library tools") { section = section == .tools ? .all : .tools }
-                    .foregroundStyle(section == .tools ? Color.appAccent : Color.secondary)
+                    .foregroundStyle(section == .tools ? Color.appAccent : Color.onTile)
                 if section != .songs && section != .tools {
                     Button(grid ? "List view" : "Grid view", systemImage: grid ? "list.bullet" : "square.grid.2x2") {
                         withAnimation(.easeInOut(duration: 0.2)) { grid.toggle() }
                     }
                     .labelStyle(.iconOnly)
                     .font(.title3)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.onTile)
                     .buttonStyle(.plain)
                     .frame(width: 44, height: 44)
                 }
