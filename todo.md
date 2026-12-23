@@ -165,12 +165,14 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
 
 - **Swipe the player's artwork** left and right; scrolling and pulling the player down from the
   artwork still work, and an ad cannot be swiped away.
+- Before anything plays, open the full player from the mini player: it shows the last song and its
+  cover, and Play carries on.
 - **Speed → Only for this song:** set 1.25× on one song. The next song plays at the usual speed, and
   the song keeps its own when it returns, also downloaded and on the lock screen's clock.
 - **Start playlist radio** in a playlist's More, and from songs picked in Edit: new songs play, none
   from the list. Choose another song while it is being made: that song stays.
 - **Resume when the app opens** (Settings → Playback & lyrics, off at first): close the app
-  mid-song and reopen it; with a podcast playing in another app it stays quiet.
+  mid-song and reopen it; in airplane mode a downloaded song carries on at once; with a podcast playing in another app it stays quiet.
 - **Listening calendar** in Your stats; Find with a typing mistake or two words in any order;
   Repeat all on a short shuffled playlist changes order each round.
 - **Bedtime sleep timer** (Settings → Playback & lyrics): turn it on with hours that include now, play a

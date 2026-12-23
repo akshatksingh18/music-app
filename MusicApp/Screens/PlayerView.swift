@@ -114,8 +114,8 @@ struct PlayerView: View {
                 .frame(width: 44, height: 44)
             Spacer()
             VStack(spacing: 2) {
-                Text("PLAYING FROM").font(.caption2).foregroundStyle(.secondary)
-                Text(music.playingFrom ?? "YouTube Music").font(.footnote.bold()).lineLimit(1)
+                Text(music.resumeSong == nil ? "PLAYING FROM" : "WHERE YOU LEFT OFF").font(.caption2).foregroundStyle(.secondary)
+                Text(music.resumeSong == nil ? music.playingFrom ?? "YouTube Music" : "Play carries on").font(.footnote.bold()).lineLimit(1)
             }
             Spacer()
             if let item = nowPlaying {
@@ -172,7 +172,7 @@ struct PlayerView: View {
         GeometryReader { geometry in
             let side = min(geometry.size.width, geometry.size.height)
             let resting = !state.isPlaying && !state.adShowing && !state.title.isEmpty
-            Artwork(url: state.artworkURL, size: side, corner: 7)
+            Artwork(url: music.resumeSong.map { music.resumeCover(of: $0) } ?? state.artworkURL, size: side, corner: 7)
                 .shadow(color: .black.opacity(0.45), radius: 22, y: 14)
                 .scaleEffect(resting ? 0.86 : 1)
                 .animation(.spring(response: 0.45, dampingFraction: 0.75), value: resting)
@@ -224,8 +224,8 @@ struct PlayerView: View {
 
     private func titleRow(_ state: PlaybackState) -> some View {
         let item = nowPlaying
-        let title = state.adShowing ? "Skipping an ad…" : (state.title.isEmpty ? "Nothing playing" : state.title)
-        let artist = state.adShowing ? "Muted until it ends" : (state.artist.isEmpty ? (item?.artist ?? "") : state.artist)
+        let title = state.adShowing ? "Skipping an ad…" : (state.title.isEmpty ? music.resumeSong?.title ?? "Nothing playing" : state.title)
+        let artist = state.adShowing ? "Muted until it ends" : (state.artist.isEmpty ? (item?.artist ?? music.resumeSong?.artist ?? "") : state.artist)
         return HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 if let item, let albumID = item.albumId, !albumID.isEmpty, player.canStream {
@@ -308,7 +308,7 @@ struct PlayerView: View {
                 .font(.title)
             Spacer()
             Button {
-                player.control(.toggle)
+                music.playPause()
             } label: {
                 Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: 30, weight: .bold))

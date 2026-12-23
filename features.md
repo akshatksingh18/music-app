@@ -23,7 +23,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   carries on by itself, unless something else is playing).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing.
-- **Full player:** song tint, source, title and artist links when available online. Artwork
+- **Full player:** the last song and Resume before anything plays; song tint, source, title and artist links when available online. Artwork
   shrinks on pause (double tap likes with heart and haptic; swipe left for next, right for previous), + to like (Edit or Undo), a bar that thickens
   while dragged, shuffle, previous, a big round play/pause, next, repeat (off, all, one), output
   picker, Lyrics, share, queue, next three songs (opens queue), Related music, a line

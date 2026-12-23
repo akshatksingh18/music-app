@@ -159,6 +159,8 @@ final class ScreenTests: XCTestCase {
 
     func testPlayer() {
         tap(miniPlayer, "mini player")
+        XCTAssertTrue(app.staticTexts["WHERE YOU LEFT OFF"].waitForExistence(timeout: 5), "the player offers the last song")
+        XCTAssertFalse(app.staticTexts["Nothing playing"].exists)
         keep("Player")
         // A swipe that starts on the artwork still scrolls (a little: with nothing playing the
         // page has no cards and ends just past the screen).

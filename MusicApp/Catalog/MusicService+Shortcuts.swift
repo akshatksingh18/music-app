@@ -42,9 +42,11 @@ extension MusicService {
     func resumeOnOpening() async {
         guard !openedOnce else { return }
         openedOnce = true
-        guard player.settings.resumeOnOpen, resumePoint != nil else { return }
-        // Not ready in time without a connection: a downloaded song still plays.
-        guard await waitUntilReady() || !player.canStream else { return }
+        guard player.settings.resumeOnOpen, let videoId = resumePoint?.item.videoId else { return }
+        // Without a connection only a downloaded song can carry on, and needs no page.
+        var ready = false
+        for _ in 0..<25 where !ready && player.canStream { ready = await waitUntilReady(timeout: .seconds(1)) }
+        guard player.canStream ? ready : player.downloads.contains(videoId) else { return }
         guard resumePoint != nil, playingFrom == nil, !player.isBackground,
               !AVAudioSession.sharedInstance().isOtherAudioPlaying else { return }
         if let title = resume() { player.record("Resumed by itself on opening: \(title)") }
@@ -61,6 +63,27 @@ extension MusicService {
     /// The song playing when the app last closed, for Resume (nil once something plays).
     var resumePoint: ResumePoint? {
         player.state.title.isEmpty ? savedResumePoint : nil
+    }
+
+    /// The last song played, offered by both players while nothing has played yet.
+    var resumeSong: MediaItem? {
+        guard player.state.title.isEmpty else { return nil }
+        return resumePoint?.item ?? library.library.history.first?.item
+    }
+
+    /// The offered song's cover: the downloaded copy, else the web address kept with the song or
+    /// its last play.
+    func resumeCover(of song: MediaItem) -> URL? {
+        if let saved = player.downloads.song(song.videoId), let copy = player.downloads.artworkURL(of: saved) ?? saved.artworkURL {
+            return copy
+        }
+        if let kept = song.thumbnail, !kept.isFileURL { return kept }
+        return library.library.history.first { $0.item.videoId == song.videoId && $0.item.thumbnail?.isFileURL == false }?.item.thumbnail
+    }
+
+    /// Play or pause in both players: with nothing played yet, the last song carries on.
+    func playPause() {
+        if resumeSong != nil { resume() } else { player.control(.toggle) }
     }
 
     /// Plays liked songs; false when there are none.

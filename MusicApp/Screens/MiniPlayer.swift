@@ -12,29 +12,14 @@ struct MiniPlayer: View {
 
     @State private var swipes = 0
 
-    /// The last song played, offered when nothing is playing yet.
-    private var resume: MediaItem? {
-        guard player.state.title.isEmpty else { return nil }
-        return music.resumePoint?.item ?? library.library.history.first?.item
-    }
-
-    /// Resume's cover: the downloaded copy, else the web address kept with the song or its last play.
-    private func cover(of song: MediaItem) -> URL? {
-        if let saved = player.downloads.song(song.videoId), let copy = player.downloads.artworkURL(of: saved) ?? saved.artworkURL {
-            return copy
-        }
-        if let kept = song.thumbnail, !kept.isFileURL { return kept }
-        return library.library.history.first { $0.item.videoId == song.videoId && $0.item.thumbnail?.isFileURL == false }?.item.thumbnail
-    }
-
     private var artwork: URL? {
-        if let resume { return cover(of: resume) }
+        if let resume = music.resumeSong { return music.resumeCover(of: resume) }
         return player.state.artworkURL
     }
 
     var body: some View {
         let state = player.state
-        let resume = resume
+        let resume = music.resumeSong
         let artwork = artwork
         HStack(spacing: 0) {
             Button { screens.showPlayer = true } label: {
@@ -60,13 +45,7 @@ struct MiniPlayer: View {
             if let item = music.nowPlayingItem {
                 SavePlayingSong(item: item, font: .title2, savedTint: .white)
             }
-            Button {
-                if resume != nil {
-                    music.resume()
-                } else {
-                    player.control(.toggle)
-                }
-            } label: {
+            Button { music.playPause() } label: {
                 Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
                     .font(.title3).frame(width: 44, height: 44).contentShape(Rectangle())
             }
@@ -101,7 +80,7 @@ struct MiniPlayer: View {
         // Swipe left for the next song, right for the previous one; a short swipe does nothing.
         .gesture(
             DragGesture(minimumDistance: 30).onEnded { drag in
-                guard resume == nil, abs(drag.translation.width) > 60,
+                guard music.resumeSong == nil, abs(drag.translation.width) > 60,
                       abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
                 if drag.translation.width < 0 { music.skipToNext() } else { player.control(.previous) }
                 swipes += 1
