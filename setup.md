@@ -1,9 +1,9 @@
 # Setup
 
-Current: build 187 (0.127.0) from `279fa02`, release `build-187`, in
-`../final-ipas/music-app/testing/`: `MusicApp-0.127.0-187-279fa026291d.ipa` (SHA-256
-`38ac7259…df2a5e9`, staged in Downloads) and `…-controls.ipa` (`9be5b066…d79d704`), dSYM UUID
-`356BBA89-183D-3B21-9876-574D95F90BB8`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51095431508)
+Current: build 188 (0.128.0) from `80556f0`, release `build-188`, in
+`../final-ipas/music-app/testing/`: `MusicApp-0.128.0-188-80556f074746.ipa` (SHA-256
+`5befa6d3…64e1207`, staged in Downloads) and `…-controls.ipa` (`0830d831…bbbbda2`), dSYM UUID
+`BF4A6192-3C11-375B-8C9B-1DEEA75A107A`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51095431508)
 passed with 387 MusicCore tests, 64 web tests, the Apple decoder check and both IPA checks.
 The downloaded archives match the draft checksums. Installation and phone checks are pending.
 
