@@ -95,7 +95,9 @@ final class ScreenTests: XCTestCase {
         keep("Playlist, one artist")
         tap(app.buttons["Paper Lanterns"].firstMatch, "artist chip again")
         tap(app.navigationBars.buttons["Edit"].firstMatch, "Edit")
-        tap(app.staticTexts["Glass Harbour"].firstMatch, "a song to pick")
+        app.swipeUp()
+        // Not the first song: the mini player names that one too.
+        tap(app.staticTexts["Marigold"].firstMatch, "a song to pick")
         keep("Playlist, editing")
         tap(app.navigationBars.buttons["Done"].firstMatch, "Done")
         checkEnd(of: "Playlist")
