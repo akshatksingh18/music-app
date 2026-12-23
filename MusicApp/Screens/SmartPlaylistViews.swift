@@ -18,22 +18,24 @@ struct SmartPlaylistView: View {
         if let smart = library.library.smartPlaylist(id) {
             let songs = library.library.songs(of: smart, now: Date(), isDownloaded: { player.downloads.contains($0) })
             List {
-                Section {
-                    Text(smart.summary).font(.footnote).foregroundStyle(.secondary)
-                    HStack(spacing: 10) {
-                        Button("Play", systemImage: "play.fill") { music.play(list: songs, startingAt: 0, name: smart.name) }
-                            .buttonStyle(.borderedProminent)
-                        Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: songs, name: smart.name) }
-                            .buttonStyle(.bordered)
+                PageRows {
+                    Section {
+                        Text(smart.summary).font(.footnote).foregroundStyle(.secondary)
+                        HStack(spacing: 10) {
+                            Button("Play", systemImage: "play.fill") { music.play(list: songs, startingAt: 0, name: smart.name) }
+                                .buttonStyle(.borderedProminent)
+                            Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: songs, name: smart.name) }
+                                .buttonStyle(.bordered)
+                        }
+                        .disabled(songs.isEmpty)
                     }
-                    .disabled(songs.isEmpty)
-                }
-                Section {
-                    ForEach(Array(songs.enumerated()), id: \.element.id) { index, item in
-                        ItemRow(item: item) { music.play(list: songs, startingAt: index, name: smart.name) }
+                    Section {
+                        ForEach(Array(songs.enumerated()), id: \.element.id) { index, item in
+                            ItemRow(item: item) { music.play(list: songs, startingAt: index, name: smart.name) }
+                        }
+                    } footer: {
+                        Text(songs.isEmpty ? "No songs match these rules yet." : MusicService.songs(songs.count))
                     }
-                } footer: {
-                    Text(songs.isEmpty ? "No songs match these rules yet." : MusicService.songs(songs.count))
                 }
             }
             .listStyle(.plain)
@@ -75,6 +77,7 @@ struct SmartPlaylistRow: View {
                 IconTile(systemName: "wand.and.stars", size: $0)
             }
         }
+        .buttonStyle(.plain)
     }
 }
 

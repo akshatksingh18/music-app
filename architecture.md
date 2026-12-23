@@ -303,8 +303,9 @@ phone except YouTube Music's page and the artwork it names.
 | `MusicApp/App/MusicIntents.swift`, `MusicIntentEntities.swift` | Siri and Shortcuts actions, phrases, choices |
 | `MusicApp/App/QuickActions.swift` | Icon actions and their app and scene delegates |
 | `MusicApp/App/WakeAlarm.swift` | The AlarmKit wake-up alarm and its Play intent (Settings section: `Screens/WakeAlarmSection.swift`) |
+| `MusicApp/App/DemoLibrary.swift`, `UITests/` | A made-up library and the screen test, simulator only |
 | `MusicApp/App/TestPanel.swift` | Checks, counters and log (Settings → About & diagnostics) |
-| `MusicApp/Catalog/MusicService.swift` | Page requests and parsing, `+Playing` (source, sleep timer, queue), `+Lists` (album and playlist menus), `+Skip` (Next with Undo), `+Shortcuts` (Siri), `+Discovery` (suggestions, releases, Spotify import), `+Downloads` (lists) |
+| `MusicApp/Catalog/MusicService.swift` | Page requests and parsing, `+Playing` (source, sleep timer, queue), `+Bedtime` (the timer that starts by itself), `+Lists` (album and playlist menus), `+Skip` (Next with Undo), `+Shortcuts` (Siri), `+Discovery` (suggestions, releases, Spotify import), `+Downloads` (lists) |
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON; `+Playlists` organizes them, `+Hiding` keeps songs out |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/ArtworkLoader.swift` | Artwork in memory and on disk |

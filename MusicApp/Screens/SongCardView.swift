@@ -64,7 +64,7 @@ struct SongCard: View {
     let artwork: UIImage?
     let background: Color
 
-    static let size = CGSize(width: 330, height: 440)
+    static let width: CGFloat = 330
     private static let cover: CGFloat = 286
 
     var body: some View {
@@ -83,11 +83,10 @@ struct SongCard: View {
                 Text(title).font(.system(size: 24, weight: .bold)).lineLimit(2).minimumScaleFactor(0.6)
                 Text(artist).font(.system(size: 17, weight: .medium)).opacity(0.75).lineLimit(1)
             }
-            Spacer(minLength: 0)
         }
         .foregroundStyle(.white)
         .padding(22)
-        .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
+        .frame(width: Self.width, alignment: .leading)
         .background(background, in: RoundedRectangle(cornerRadius: 20))
     }
 }

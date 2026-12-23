@@ -5,7 +5,7 @@ runs YouTube Music's own web player inside the app, removes the ads and keeps pl
 background the way Brave does, and (from phase 1) draws its own native screens on top. Sideloaded
 with a free Apple ID; for Akshat's own use only, never distributed.
 
-**Status:** nine views, grouped Settings and shortcuts passed CI and await phone checks.
+**Status:** nine views, grouped Settings, shortcuts and playlist insights await phone checks.
 Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
 
 ## Files
@@ -34,6 +34,10 @@ Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
   up-next, account sync, `ListeningSearch`, `ListeningShortcuts`, `SongMembership`, `OfflineGroup`, `OfflineCheck`, `TileColor`, offline takes and
   the WebM-to-CAF repackager, with `ListeningFlowTests` for the new views’ rules); its tests and anonymous
   or synthetic fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
+- `UITests/` — the simulator screen test: opens the screens with a made-up library
+  (`MusicApp/App/DemoLibrary.swift`, simulator only) and checks each page ends above the mini player.
+- `.github/workflows/screens.yml` — runs it by hand or on a `ui-check/**` branch; its screenshots
+  are the run's artifact for three days.
 - `Web/` — the scripts injected into the YouTube Music page (including `api.js`: catalogue
   requests with the page's session, starting songs, the app's up-next; `offline.js`,
   `download.js` and `wholefile.js` for Downloads; `sabrtest.js`, the whole-song SABR fetch, with

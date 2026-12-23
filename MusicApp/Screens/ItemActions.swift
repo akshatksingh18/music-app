@@ -164,7 +164,7 @@ struct ItemActions: View {
         if item.kind != .artist, !item.isTrack || item.videoId != nil {
             let later = library.library.isLater(item)
             Button(later ? "Remove from Listen later" : "Listen later",
-                   systemImage: later ? "clock.badge.xmark" : "clock.badge.plus") { library.toggleLater(item); finish() }
+                   systemImage: later ? "clock.badge.xmark" : "clock") { library.toggleLater(item); finish() }
         }
         if item.isTrack {
             Button("Share as picture", systemImage: "photo") { finish(); screens.open(.songCard(item)) }

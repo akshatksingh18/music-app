@@ -151,11 +151,9 @@ struct ArtistChips: View {
 
     var body: some View {
         if names.count > 1 || picked != nil {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(shown, id: \.self) { name in
-                        FilterChip(title: name, picked: picked == name) { picked = picked == name ? nil : name }
-                    }
+            SideShelf(spacing: 8) {
+                ForEach(shown, id: \.self) { name in
+                    FilterChip(title: name, picked: picked == name) { picked = picked == name ? nil : name }
                 }
             }
         }

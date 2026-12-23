@@ -11,14 +11,16 @@ struct ListenLaterView: View {
     var body: some View {
         let items = library.library.later
         List {
-            ForEach(items) { item in
-                ItemRow(item: item) {
-                    if item.isTrack { music.play(item) } else { screens.openOrPlay(item, music) }
+            PageRows {
+                ForEach(items) { item in
+                    ItemRow(item: item) {
+                        if item.isTrack { music.play(item) } else { screens.openOrPlay(item, music) }
+                    }
+                    .swipeActions {
+                        Button("Remove", systemImage: "clock.badge.xmark", role: .destructive) { library.toggleLater(item) }
+                    }
+                    .contextMenu { ItemActions(item: item) }
                 }
-                .swipeActions {
-                    Button("Remove", systemImage: "clock.badge.xmark", role: .destructive) { library.toggleLater(item) }
-                }
-                .contextMenu { ItemActions(item: item) }
             }
         }
         .listStyle(.plain)

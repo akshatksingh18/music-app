@@ -14,14 +14,16 @@ struct HistoryView: View {
         let plays = library.library.history
         let items = plays.map(\.item)
         List {
-            if music.isPrivate {
-                PrivateSessionBanner().listRowSeparator(.hidden)
+            PageRows {
+                if music.isPrivate {
+                    PrivateSessionBanner().listRowSeparator(.hidden)
+                }
+                ForEach(Array(plays.enumerated()), id: \.offset) { index, play in
+                    ItemRow(item: play.item) { music.play(list: items, startingAt: index, name: "History") }
+                        .queueSwipes(play.item, music)
+                }
+                .onDelete { library.removePlays(at: $0) }
             }
-            ForEach(Array(plays.enumerated()), id: \.offset) { index, play in
-                ItemRow(item: play.item) { music.play(list: items, startingAt: index, name: "History") }
-                    .queueSwipes(play.item, music)
-            }
-            .onDelete { library.removePlays(at: $0) }
         }
         .listStyle(.plain)
         .overlay { if plays.isEmpty { Text("Nothing played yet.").foregroundStyle(.secondary) } }
@@ -85,85 +87,87 @@ struct HiddenSongsView: View {
         let quietArtists = library.library.unsuggestedArtists
         let privateSongs = library.library.privateSongs
         List {
-            if !snoozed.isEmpty {
-                Section("Snoozed") {
-                    ForEach(snoozed) { entry in
-                        HStack(spacing: 12) {
-                            Artwork(url: entry.item.thumbnail, size: 44, corner: 5)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(entry.item.title).lineLimit(1)
-                                Text("Back \(entry.until.formatted(.dateTime.day().month()))").font(.footnote).foregroundStyle(.secondary)
+            PageRows {
+                if !snoozed.isEmpty {
+                    Section("Snoozed") {
+                        ForEach(snoozed) { entry in
+                            HStack(spacing: 12) {
+                                Artwork(url: entry.item.thumbnail, size: 44, corner: 5)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(entry.item.title).lineLimit(1)
+                                    Text("Back \(entry.until.formatted(.dateTime.day().month()))").font(.footnote).foregroundStyle(.secondary)
+                                }
+                            }
+                            .swipeActions {
+                                Button("Unsnooze", systemImage: "moon.zzz") { library.unsnooze(entry.item.videoId) }.tint(Color.appAccent)
+                            }
+                            .contextMenu {
+                                Button("Unsnooze", systemImage: "moon.zzz") { library.unsnooze(entry.item.videoId) }
                             }
                         }
-                        .swipeActions {
-                            Button("Unsnooze", systemImage: "moon.zzz") { library.unsnooze(entry.item.videoId) }.tint(Color.appAccent)
-                        }
-                        .contextMenu {
-                            Button("Unsnooze", systemImage: "moon.zzz") { library.unsnooze(entry.item.videoId) }
+                    }
+                }
+                if !artists.isEmpty {
+                    Section("Artists") {
+                        ForEach(artists) { artist in
+                            HStack(spacing: 12) {
+                                Artwork(url: artist.thumbnail, size: 44, circle: true)
+                                Text(artist.title).lineLimit(1)
+                            }
+                            .swipeActions {
+                                Button("Unhide", systemImage: "eye") { library.toggleHiddenArtist(artist.title, id: artist.browseId) }
+                                    .tint(Color.appAccent)
+                            }
+                            .contextMenu {
+                                Button("Unhide", systemImage: "eye") { library.toggleHiddenArtist(artist.title, id: artist.browseId) }
+                            }
                         }
                     }
                 }
-            }
-            if !artists.isEmpty {
-                Section("Artists") {
-                    ForEach(artists) { artist in
-                        HStack(spacing: 12) {
-                            Artwork(url: artist.thumbnail, size: 44, circle: true)
-                            Text(artist.title).lineLimit(1)
-                        }
-                        .swipeActions {
-                            Button("Unhide", systemImage: "eye") { library.toggleHiddenArtist(artist.title, id: artist.browseId) }
-                                .tint(Color.appAccent)
-                        }
-                        .contextMenu {
-                            Button("Unhide", systemImage: "eye") { library.toggleHiddenArtist(artist.title, id: artist.browseId) }
-                        }
-                    }
-                }
-            }
-            Section {
-                ForEach(hidden) { item in
-                    HiddenSongRow(item: item, action: "Unhide", icon: "eye") { library.toggleHidden(item) }
-                }
-            } header: {
-                if !hidden.isEmpty, !artists.isEmpty || !snoozed.isEmpty || !unsuggested.isEmpty || !quietArtists.isEmpty || !privateSongs.isEmpty { Text("Songs") }
-            }
-            if !unsuggested.isEmpty {
                 Section {
-                    ForEach(unsuggested) { item in
-                        HiddenSongRow(item: item, action: "Suggest again", icon: "hand.thumbsup") { library.toggleUnsuggested(item) }
+                    ForEach(hidden) { item in
+                        HiddenSongRow(item: item, action: "Unhide", icon: "eye") { library.toggleHidden(item) }
                     }
                 } header: {
-                    Text("Not suggested")
-                } footer: {
-                    Text("Left out of Discover, Suggested songs and Smart shuffle; they still play when you choose them.")
+                    if !hidden.isEmpty, !artists.isEmpty || !snoozed.isEmpty || !unsuggested.isEmpty || !quietArtists.isEmpty || !privateSongs.isEmpty { Text("Songs") }
                 }
-            }
-            if !quietArtists.isEmpty {
-                Section {
-                    ForEach(quietArtists) { artist in
-                        HStack(spacing: 12) {
-                            Artwork(url: artist.thumbnail, size: 44, circle: true)
-                            Text(artist.title).lineLimit(1)
+                if !unsuggested.isEmpty {
+                    Section {
+                        ForEach(unsuggested) { item in
+                            HiddenSongRow(item: item, action: "Suggest again", icon: "hand.thumbsup") { library.toggleUnsuggested(item) }
                         }
-                        .swipeActions { suggestAgain(artist).tint(Color.appAccent) }
-                        .contextMenu { suggestAgain(artist) }
+                    } header: {
+                        Text("Not suggested")
+                    } footer: {
+                        Text("Left out of Discover, Suggested songs and Smart shuffle; they still play when you choose them.")
                     }
-                } header: {
-                    Text("Artists not suggested")
-                } footer: {
-                    Text("Their songs stay out of suggestions; they still play when you choose them.")
                 }
-            }
-            if !privateSongs.isEmpty {
-                Section {
-                    ForEach(privateSongs) { item in
-                        HiddenSongRow(item: item, action: "Count plays", icon: "eye") { library.togglePrivateSong(item) }
+                if !quietArtists.isEmpty {
+                    Section {
+                        ForEach(quietArtists) { artist in
+                            HStack(spacing: 12) {
+                                Artwork(url: artist.thumbnail, size: 44, circle: true)
+                                Text(artist.title).lineLimit(1)
+                            }
+                            .swipeActions { suggestAgain(artist).tint(Color.appAccent) }
+                            .contextMenu { suggestAgain(artist) }
+                        }
+                    } header: {
+                        Text("Artists not suggested")
+                    } footer: {
+                        Text("Their songs stay out of suggestions; they still play when you choose them.")
                     }
-                } header: {
-                    Text("Plays kept private")
-                } footer: {
-                    Text("They play as usual; their plays stay out of history, stats, mixes and scrobbles.")
+                }
+                if !privateSongs.isEmpty {
+                    Section {
+                        ForEach(privateSongs) { item in
+                            HiddenSongRow(item: item, action: "Count plays", icon: "eye") { library.togglePrivateSong(item) }
+                        }
+                    } header: {
+                        Text("Plays kept private")
+                    } footer: {
+                        Text("They play as usual; their plays stay out of history, stats, mixes and scrobbles.")
+                    }
                 }
             }
         }

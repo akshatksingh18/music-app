@@ -75,9 +75,16 @@ final class ScreenTests: XCTestCase {
         checkEnd(of: "Home")
         tap(app.buttons["Search"].firstMatch, "Search")
         keep("Search")
+        // Search opens with the keyboard; a drag on the page puts it away.
+        let page = app.windows.firstMatch
+        page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+            .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)))
         checkEnd(of: "Search")
         tap(app.buttons["Your Library"].firstMatch, "Your Library")
         keep("Library")
+        tap(app.buttons["Library tools"].firstMatch, "Library tools")
+        keep("Library tools")
+        tap(app.buttons["Library tools"].firstMatch, "Library tools again")
         checkEnd(of: "Library")
     }
 
@@ -87,6 +94,10 @@ final class ScreenTests: XCTestCase {
         tap(app.buttons["Paper Lanterns"].firstMatch, "artist chip")
         keep("Playlist, one artist")
         tap(app.buttons["Paper Lanterns"].firstMatch, "artist chip again")
+        tap(app.navigationBars.buttons["Edit"].firstMatch, "Edit")
+        tap(app.staticTexts["Glass Harbour"].firstMatch, "a song to pick")
+        keep("Playlist, editing")
+        tap(app.navigationBars.buttons["Done"].firstMatch, "Done")
         checkEnd(of: "Playlist")
         tap(app.navigationBars.buttons["More"].firstMatch, "More")
         tap(app.buttons["Insights"].firstMatch, "Insights")

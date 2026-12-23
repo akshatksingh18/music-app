@@ -68,30 +68,32 @@ struct OfflineGroupView: View {
         let tracks = ids.compactMap { byID[$0] }.map { downloads.item(of: $0) }
         let source = MediaItem(kind: group.kind, title: group.title, browseId: group.id)
         List {
-            if group.completeList {
-                Text("\(tracks.count) of \(ids.count) ready").foregroundStyle(.secondary)
-            }
-            if let id = source.phonePlaylistId, library.playlist(id) != nil {
-                NavigationLink("Open full playlist", value: Route.localPlaylist(id))
-            } else if group.id == LocalLibrary.likedListId {
-                NavigationLink("Open Liked songs", value: Route.liked)
-            } else if player.canStream, downloads.keptLists.collections.contains(where: { $0.id == group.id }) {
-                NavigationLink("Open full list", value: Route.collection(source))
-            }
-            HStack {
-                Button("Play", systemImage: "play.fill") { play(library.library.playable(tracks), source) }
-                    .buttonStyle(.borderedProminent)
-                Button("Shuffle", systemImage: "shuffle") {
-                    play(SpreadShuffle.shuffled(library.library.playable(tracks)), source, inOrder: false)
+            PageRows {
+                if group.completeList {
+                    Text("\(tracks.count) of \(ids.count) ready").foregroundStyle(.secondary)
                 }
-                .buttonStyle(.bordered)
-            }
-            .disabled(tracks.isEmpty)
-            ForEach(Array(tracks.enumerated()), id: \.offset) { index, track in
-                ItemRow(item: track, isCurrent: track.videoId == player.state.videoId, showsDuration: true) {
-                    play(tracks, source, index: index)
+                if let id = source.phonePlaylistId, library.playlist(id) != nil {
+                    NavigationLink("Open full playlist", value: Route.localPlaylist(id))
+                } else if group.id == LocalLibrary.likedListId {
+                    NavigationLink("Open Liked songs", value: Route.liked)
+                } else if player.canStream, downloads.keptLists.collections.contains(where: { $0.id == group.id }) {
+                    NavigationLink("Open full list", value: Route.collection(source))
                 }
-                .queueSwipes(track, music)
+                HStack {
+                    Button("Play", systemImage: "play.fill") { play(library.library.playable(tracks), source) }
+                        .buttonStyle(.borderedProminent)
+                    Button("Shuffle", systemImage: "shuffle") {
+                        play(SpreadShuffle.shuffled(library.library.playable(tracks)), source, inOrder: false)
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .disabled(tracks.isEmpty)
+                ForEach(Array(tracks.enumerated()), id: \.offset) { index, track in
+                    ItemRow(item: track, isCurrent: track.videoId == player.state.videoId, showsDuration: true) {
+                        play(tracks, source, index: index)
+                    }
+                    .queueSwipes(track, music)
+                }
             }
         }
         .listStyle(.plain)

@@ -27,7 +27,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   picker, Lyrics, share, queue, next three songs (opens queue), Related music, a line
   while a sleep timer or private session is on (a small pill), sleep timer (15–90 minutes, end
   of the song, after 3 or 5 songs or the phone list; while it runs, Add 10 minutes or One more
-  song), car mode (large type, three big buttons, swipe to skip, screen kept awake), private
+  song; Settings → Playback & lyrics can start it by itself for songs played in chosen night
+  hours, off by default, and turning it off lasts that night), car mode (large type, three big buttons, swipe to skip, screen kept awake), private
   session and **Related** (YouTube Music's Related tab: similar songs, its artist's, playlists,
   similar artists). Scrolled down: cards for the lyrics (when not open above), the next five
   songs (open the queue) and the artist (picture, audience, bio; opens their page).
@@ -84,12 +85,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - The sung line lights up whole in the upper third, sung lines fade above, a tap jumps to a
   line; expand opens them full screen with play, previous and next (screen kept on).
 - **Share lyrics** (also full screen): up to five lines in a row (the sung one first) as a
-  card with artwork, title and artist on a dark shade of its colour.
+  card with artwork, title and artist on a dark shade of its colour. A song's menu shares the
+  song itself as such a picture.
 - **Timing nudge** (timed lyrics): earlier or later in quarter seconds, kept per song.
 - **Pronunciation and Translation** (speech-bubble button on the lyrics, kept): a second line
   under each line, also full screen. Pronunciation spells other scripts in Latin letters:
   Hindi and Punjabi as people type them ("pyaar"), Japanese by its readings, the rest with
   iOS's transliteration. Translation: Apple's on-device, into the phone's language.
+  Hide the original lines shows only that line.
 
 ## Finding music
 
@@ -153,10 +156,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   notes (swipe right → Note; shown under it, shared), Combine with another, Suggested songs
   (from its three newest; + adds, Refresh). More → Add songs I like here too (liked songs join
   it, not imports; unliking leaves them), Share song list, Remove duplicates (same song, or
-  title and main artist; Undo). Home & Library can auto-like additions (off by default,
+  title and main artist; Undo), Insights (plays, minutes and most played songs in 90 days, its
+  artists' shares, songs never played). Artist chips as in Liked songs. Home & Library can auto-like additions (off by default,
   excludes Save as playlist).
 - **Smart playlists** (Library → +): liked, played or both with playlists, by artist, title
-  words, downloaded only, played or not in 7/30/90 days, least plays, order and limit; kept
+  words, downloaded only, played or not in 7/30/90 days, least plays, length, without
+  songs skipped often, order and limit; kept
   current. Edit, Duplicate, Save as playlist, Delete; long press plays; in search, Siri,
   backups.
 - **Bookmarks**: the player's menu bookmarks the moment (one within 5 s replaces it; 200 kept)

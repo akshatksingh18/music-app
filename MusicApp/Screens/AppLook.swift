@@ -42,6 +42,15 @@ final class SongColors {
     }
 }
 
+/// A plain list's rows on the page's soft black; the system draws them pure black.
+struct PageRows<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        Group { content() }.listRowBackground(Color.appPage)
+    }
+}
+
 extension View {
     func appPage() -> some View {
         scrollContentBackground(.hidden)

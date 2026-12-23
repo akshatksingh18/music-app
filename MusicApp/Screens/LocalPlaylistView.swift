@@ -52,32 +52,34 @@ struct LocalPlaylistView: View {
             let shown = arranged(playlist.items)
             let editable = order == .custom && filter.trimmingCharacters(in: .whitespaces).isEmpty && !downloadedOnly && artist == nil
             List(selection: $selection) {
-                HStack(spacing: 14) {
-                    PlaylistCover(items: playlist.items, cover: playlist.cover, size: 96)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(playlist.name).font(.title3.bold()).lineLimit(2)
-                        Text(playlist.items.lengthSummary).font(.footnote).foregroundStyle(.secondary)
-                        if playlist.playsPrivate {
-                            Label("Plays kept private", systemImage: "eye.slash").font(.footnote).foregroundStyle(.secondary)
-                        }
-                        if playlist.collectsLikes {
-                            Label("Songs you like go here too", systemImage: "heart").font(.footnote).foregroundStyle(.secondary)
+                PageRows {
+                    HStack(spacing: 14) {
+                        PlaylistCover(items: playlist.items, cover: playlist.cover, size: 96)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(playlist.name).font(.title3.bold()).lineLimit(2)
+                            Text(playlist.items.lengthSummary).font(.footnote).foregroundStyle(.secondary)
+                            if playlist.playsPrivate {
+                                Label("Plays kept private", systemImage: "eye.slash").font(.footnote).foregroundStyle(.secondary)
+                            }
+                            if playlist.collectsLikes {
+                                Label("Songs you like go here too", systemImage: "heart").font(.footnote).foregroundStyle(.secondary)
+                            }
                         }
                     }
-                }
-                .listRowSeparator(.hidden)
-                if let about = playlist.about {
-                    Text(about).font(.subheadline).foregroundStyle(.secondary)
+                    .listRowSeparator(.hidden)
+                    if let about = playlist.about {
+                        Text(about).font(.subheadline).foregroundStyle(.secondary)
+                            .listRowSeparator(.hidden)
+                            .onTapGesture { newAbout = about; editingAbout = true }
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityHint("Edits the description")
+                    }
+                    PlayShuffleButtons(list: shown, name: playlist.name, source: .phoneList(playlist))
                         .listRowSeparator(.hidden)
-                        .onTapGesture { newAbout = about; editingAbout = true }
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityHint("Edits the description")
+                    PlaylistAvailability(tracks: playlist.items, downloadedOnly: $downloadedOnly, showingMissing: $showingMissing)
+                        .listRowSeparator(.hidden)
+                    if !showingMissing { songRows(playlist, shown: shown, editable: editable) }
                 }
-                PlayShuffleButtons(list: shown, name: playlist.name, source: .phoneList(playlist))
-                    .listRowSeparator(.hidden)
-                PlaylistAvailability(tracks: playlist.items, downloadedOnly: $downloadedOnly, showingMissing: $showingMissing)
-                    .listRowSeparator(.hidden)
-                if !showingMissing { songRows(playlist, shown: shown, editable: editable) }
             }
             .listStyle(.plain)
             .environment(\.editMode, $editMode)

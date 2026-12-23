@@ -163,7 +163,12 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
 
 ## 4. Additional phone checks
 
-The automatic build loop is stopped. New feature work follows phone feedback.
+- **Bedtime sleep timer** (Settings → Playback & lyrics): turn it on with hours that include now, play a
+  song: a notice gives the pause time. Turn the timer off: it stays off with the next song.
+- **Insights** in a playlist's More; its artist chips narrow the list and Play plays only those.
+- **Share as picture** in a song's menu, to Photos and to Messages.
+- **Hide the original lines** in the lyrics' speech-bubble menu, with Pronunciation, also full screen.
+- A smart playlist with a length and Leave out songs I skip often.
 
 - Verify speed and pitch, CSV history export, playlist descriptions, Siri mixes and Picture in Picture.
 - Check private playlists, Home section hiding, CSV round trips and Don't suggest / Suggest again.
@@ -186,7 +191,7 @@ Place, Friends playlist, Spotify Messages, Jams, Mixing and Studio. This file ow
 From a review of Spotify, Apple Music, YouTube Music and the open-source YouTube
 Music clients against `features.md`.
 
-- **No approval needed:** none ranked; new ones wait for Akshat's phone testing.
+- **No approval needed:** resume by itself on opening the app (a switch, off at first).
 - **Needs Akshat's approval** (a new network request or dependency): Last.fm scrobbling (an
   API key and secret in the app).
 - **Checked and not possible here:** crossfade, loudness and EQ (`features.md` → Out),

@@ -9,24 +9,26 @@ struct BookmarksView: View {
 
     var body: some View {
         List {
-            ForEach(library.library.bookmarks) { bookmark in
-                let time = formatTime(bookmark.position)
-                HStack {
-                    ItemRow(item: bookmark.item) { music.play(bookmark: bookmark) }
-                    Text(time)
-                        .font(.footnote.monospacedDigit())
-                        .foregroundStyle(Color.appAccent)
-                        .accessibilityLabel("from \(time)")
-                }
-                .swipeActions {
-                    Button("Delete", systemImage: "trash", role: .destructive) { library.deleteBookmark(bookmark) }
-                }
-                .contextMenu {
-                    Button("Play from \(time)", systemImage: "play.fill") { music.play(bookmark: bookmark) }
-                    if let link = bookmark.item.shareLink(at: bookmark.position) {
-                        ShareLink(item: link) { Label("Share from \(time)", systemImage: "square.and.arrow.up") }
+            PageRows {
+                ForEach(library.library.bookmarks) { bookmark in
+                    let time = formatTime(bookmark.position)
+                    HStack {
+                        ItemRow(item: bookmark.item) { music.play(bookmark: bookmark) }
+                        Text(time)
+                            .font(.footnote.monospacedDigit())
+                            .foregroundStyle(Color.appAccent)
+                            .accessibilityLabel("from \(time)")
                     }
-                    Button("Delete", systemImage: "trash", role: .destructive) { library.deleteBookmark(bookmark) }
+                    .swipeActions {
+                        Button("Delete", systemImage: "trash", role: .destructive) { library.deleteBookmark(bookmark) }
+                    }
+                    .contextMenu {
+                        Button("Play from \(time)", systemImage: "play.fill") { music.play(bookmark: bookmark) }
+                        if let link = bookmark.item.shareLink(at: bookmark.position) {
+                            ShareLink(item: link) { Label("Share from \(time)", systemImage: "square.and.arrow.up") }
+                        }
+                        Button("Delete", systemImage: "trash", role: .destructive) { library.deleteBookmark(bookmark) }
+                    }
                 }
             }
         }
