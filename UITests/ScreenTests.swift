@@ -98,6 +98,7 @@ final class ScreenTests: XCTestCase {
         app.swipeUp()
         // Not the first song: the mini player names that one too.
         tap(app.staticTexts["Marigold"].firstMatch, "a song to pick")
+        XCTAssertFalse(app.staticTexts["Pick songs"].exists, "tapping a song's name picks it")
         keep("Playlist, editing")
         tap(app.navigationBars.buttons["Done"].firstMatch, "Done")
         checkEnd(of: "Playlist")

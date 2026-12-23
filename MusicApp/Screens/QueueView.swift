@@ -152,7 +152,11 @@ struct QueueView: View {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                     HStack(spacing: 4) {
                         ItemRow(item: item) {
-                            if !editMode.isEditing { music.playQueued(at: index, item: item) }
+                            if editMode.isEditing {
+                                selection.formSymmetricDifference([index])
+                            } else {
+                                music.playQueued(at: index, item: item)
+                            }
                         }
                         if !editMode.isEditing && items.count > 1 {
                             Button {

@@ -225,8 +225,10 @@ struct LocalPlaylistView: View {
         ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
             ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true,
                     note: item.videoId.flatMap { playlist.notes[$0] }) {
-                // While editing, a tap picks the row (the list's own selection).
-                if !editMode.isEditing {
+                // While editing, a tap picks the row; the row's button keeps it from the list.
+                if editMode.isEditing {
+                    selection.formSymmetricDifference([item.id])
+                } else {
                     music.play(list: shown, startingAt: index, name: playlist.name, source: .phoneList(playlist))
                 }
             }
