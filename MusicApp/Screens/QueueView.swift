@@ -224,6 +224,7 @@ struct QueueView: View {
             } footer: {
                 Text(aside == 0 ? "Keeps these songs for later and empties the queue."
                      : "\(MusicService.songs(aside)) waiting\(count > 0 ? "; these \(count) take their place" : "").")
+                    .font(.footnote).foregroundStyle(.secondary).listRowSeparator(.hidden)
             }
         }
     }

@@ -5,6 +5,10 @@ name: Screens
 # branch; nothing is signed in, and only the screenshots are kept, for three days.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: One test to run (such as testQueue); all when empty
+        default: ""
   push:
     branches:
       - "ui-check/**"
@@ -60,11 +64,16 @@ jobs:
           # The keyboard's first-use tip would cover Search.
           xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
       - name: Open the screens
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
           set -o pipefail
+          only=()
+          if [ -n "$ONLY" ]; then only=("-only-testing:MusicAppUITests/ScreenTests/$ONLY"); fi
           xcodebuild test -project MusicApp.xcodeproj -scheme MusicAppUI -configuration Debug \
             -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -resultBundlePath "$RUNNER_TEMP/screens.xcresult" COMPILER_INDEX_STORE_ENABLE=NO \
+            ${only[@]+"${only[@]}"} \
             | grep -E "error:|warning: unre|Test Case|Executed|TEST|BUILD" || exit 1
       - name: Take the screenshots out of the results
         if: ${{ !cancelled() }}

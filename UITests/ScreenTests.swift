@@ -172,6 +172,16 @@ final class ScreenTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Next from Night Drive"].waitForExistence(timeout: 10), "the list left is still there")
         keep("Queue")
 
+        // Before anything is queued, while the rows are clear of the screen's bottom edge.
+        let bars = app.descendants(matching: .any)["Reorder Small Hours"].firstMatch
+        XCTAssertTrue(bars.waitForExistence(timeout: 5), "songs have bars")
+        bars.press(forDuration: 1, thenDragTo: app.descendants(matching: .any)["Reorder Northbound"].firstMatch,
+                   withVelocity: .slow, thenHoldForDuration: 0.5)
+        Thread.sleep(forTimeInterval: 1)
+        keep("Queue, song dragged")
+        XCTAssertLessThan(app.staticTexts["Small Hours"].firstMatch.frame.minY, app.staticTexts["Northbound"].firstMatch.frame.minY,
+                          "holding the bars drags the song up")
+
         drag("Marigold", from: 0.85, to: 0.05)
         if app.buttons["Remove"].firstMatch.waitForExistence(timeout: 2) { app.buttons["Remove"].firstMatch.tap() }
         XCTAssertTrue(app.staticTexts["Marigold"].waitForNonExistence(timeout: 5), "a swipe left removes the song")
@@ -185,22 +195,13 @@ final class ScreenTests: XCTestCase {
         XCTAssertLessThan(app.staticTexts["Static Bloom"].firstMatch.frame.minY, app.staticTexts["Northbound"].firstMatch.frame.minY)
         keep("Queue, song at the top")
 
-        let bars = app.descendants(matching: .any)["Reorder Small Hours"].firstMatch
-        XCTAssertTrue(bars.waitForExistence(timeout: 5), "songs have bars")
-        bars.press(forDuration: 1, thenDragTo: app.descendants(matching: .any)["Reorder Northbound"].firstMatch,
-                   withVelocity: .slow, thenHoldForDuration: 0.5)
-        Thread.sleep(forTimeInterval: 1)
-        XCTAssertLessThan(app.staticTexts["Small Hours"].firstMatch.frame.minY, app.staticTexts["Northbound"].firstMatch.frame.minY,
-                          "holding the bars drags the song up")
-        keep("Queue, song dragged")
-
         let shuffle = app.buttons["Shuffle"].firstMatch
         XCTAssertEqual(shuffle.value as? String, "Off")
         shuffle.tap()
-        XCTAssertEqual(shuffle.value as? String, "On", "Shuffle turns on")
+        wait(for: [expectation(for: NSPredicate(format: "value == 'On'"), evaluatedWith: shuffle)], timeout: 5)
         keep("Queue, shuffled")
         shuffle.tap()
-        XCTAssertEqual(shuffle.value as? String, "Off", "and off again")
+        wait(for: [expectation(for: NSPredicate(format: "value == 'Off'"), evaluatedWith: shuffle)], timeout: 5)
         XCTAssertLessThan(app.staticTexts["Small Hours"].firstMatch.frame.minY, app.staticTexts["Northbound"].firstMatch.frame.minY,
                           "in the order it had")
     }

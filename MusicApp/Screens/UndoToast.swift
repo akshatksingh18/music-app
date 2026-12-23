@@ -7,7 +7,12 @@ struct UndoToast: View {
 
     @Environment(AppScreens.self) private var screens
     @Environment(SongActions.self) private var actions
+#if DEBUG && targetEnvironment(simulator)
+    /// Long enough for the slow screen test to reach it.
+    static let seconds = 30
+#else
     static let seconds = 6
+#endif
 
     var body: some View {
         if let note = library.undoNote {
