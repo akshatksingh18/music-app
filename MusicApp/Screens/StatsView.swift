@@ -46,6 +46,7 @@ struct StatsView: View {
                 } else {
                     numbers(stats)
                     chart(stats)
+                    ListeningCalendarView()
                     topSongs(stats)
                     topArtists(stats)
                     newArtists

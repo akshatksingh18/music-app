@@ -43,7 +43,7 @@ extension MusicService {
     /// `source` is the list itself, noted for Home's Jump back in.
     /// With no connection, only its saved songs play, from the phone.
     func play(list: [MediaItem], startingAt index: Int, name: String, source: MediaItem? = nil,
-              savedFiles: Bool = false, inOrder: Bool = true) {
+              savedFiles: Bool = false, inOrder: Bool = true, shuffled: Bool = false) {
         var tracks = list.filter { $0.videoId != nil }
         var index = index
         if !player.canStream || savedFiles {
@@ -61,7 +61,7 @@ extension MusicService {
         // The list first: a saved song reports that it started at once.
         let phoneID = source?.browseId.flatMap { $0.hasPrefix("phone:") ? $0 : nil }
         upNext.startContext(Array(library.library.playable(Array(tracks[(index + 1)...])).prefix(300)),
-                            name: name, first: tracks[index], sourceID: phoneID, usesSavedFiles: savedFiles)
+                            name: name, first: tracks[index], sourceID: phoneID, usesSavedFiles: savedFiles, shuffled: shuffled)
         listInOrder = inOrder ? phoneID.map { (id: $0, name: name) } : nil
         start(videoId: videoId, playlistId: nil)
         if let source, !isPrivate, !library.library.keepsPlayPrivate(tracks[index], inList: phoneID) {
@@ -74,7 +74,7 @@ extension MusicService {
     func shuffle(list: [MediaItem], name: String, source: MediaItem? = nil) {
         // Artists spread apart, so a shuffle does not play one artist's songs back to back.
         let shuffled = SpreadShuffle.shuffled(library.library.playable(list.filter { $0.videoId != nil }))
-        play(list: shuffled, startingAt: 0, name: name, source: source, inOrder: false)
+        play(list: shuffled, startingAt: 0, name: name, source: source, inOrder: false, shuffled: true)
         if smartShuffle, player.canStream, let id = source?.browseId, id == upNext.sourceID {
             mixSuggestions(into: shuffled, seeds: Array(shuffled.prefix(3)), name: name, listId: id)
         }
@@ -297,7 +297,7 @@ extension MusicService {
         noteListProgress(item)
         if !isPrivate, !playsPrivately(item) { scrobbler.playingNow(item) }
         if isPrivate { setPrivate(true) }
-        loopPhoneListIfRepeating()
+        loopPhoneListIfRepeating(last: item.videoId)
         startBedtimeTimer()
     }
 
@@ -374,8 +374,8 @@ extension MusicService {
     }
 
     /// Repeat all in a phone list: starts it again once its last song is playing.
-    func loopPhoneListIfRepeating() {
-        guard player.state.repeatMode == "all", upNext.loopIfFinished() else { return }
+    func loopPhoneListIfRepeating(last: String?) {
+        guard player.state.repeatMode == "all", upNext.loopIfFinished(last: last) else { return }
         syncUpNext()
     }
 
@@ -404,7 +404,7 @@ extension MusicService {
 
     func upNextStarted(_ videoId: String) {
         upNext.started(videoId)
-        loopPhoneListIfRepeating()
+        loopPhoneListIfRepeating(last: videoId)
         syncUpNext()
     }
 
@@ -432,7 +432,7 @@ extension MusicService {
         if let videoId, let index = items.firstIndex(where: { $0.videoId == videoId }) {
             items = Array(items[index...] + items[..<index])
         }
-        play(list: items, startingAt: 0, name: "Downloads", savedFiles: true)
+        play(list: items, startingAt: 0, name: "Downloads", savedFiles: true, shuffled: shuffled)
     }
 
     /// A saved song ended, or Next was pressed during one: the next song of the queue or list

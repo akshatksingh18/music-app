@@ -139,6 +139,8 @@ struct TestSettings: Codable, Equatable {
     var resumeOnReconnect = true
     /// Tracks of 20 minutes or more (mixes, talks) carry on where they were left.
     var rememberLongPlaces = true
+    /// Opening the app carries on with the last song by itself.
+    var resumeOnOpen = false
     /// Music videos skip their intros and other non-music parts (SponsorBlock).
     var skipNonMusic = true
     /// Newer tested page scripts from Akshat's GitHub are fetched and used (`PageScripts`).
@@ -162,6 +164,7 @@ struct TestSettings: Codable, Equatable {
         offlineMode = try values.decodeIfPresent(Bool.self, forKey: .offlineMode) ?? false
         resumeOnReconnect = try values.decodeIfPresent(Bool.self, forKey: .resumeOnReconnect) ?? true
         rememberLongPlaces = try values.decodeIfPresent(Bool.self, forKey: .rememberLongPlaces) ?? true
+        resumeOnOpen = try values.decodeIfPresent(Bool.self, forKey: .resumeOnOpen) ?? false
         skipNonMusic = try values.decodeIfPresent(Bool.self, forKey: .skipNonMusic) ?? true
         updatePageScripts = try values.decodeIfPresent(Bool.self, forKey: .updatePageScripts) ?? true
         wholeFileDownloads = try values.decodeIfPresent(Bool.self, forKey: .wholeFileDownloads) ?? true

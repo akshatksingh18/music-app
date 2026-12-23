@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import MusicCore
 
@@ -34,6 +35,19 @@ extension MusicService {
         guard let last = library.library.history.first?.item else { return nil }
         play(last, from: "Recently played")
         return last.title
+    }
+
+    /// Settings → Resume when the app opens: the first time the app is on screen, the last song
+    /// carries on, unless something was started meanwhile, here or in another app.
+    func resumeOnOpening() async {
+        guard !openedOnce else { return }
+        openedOnce = true
+        guard player.settings.resumeOnOpen, resumePoint != nil else { return }
+        // Not ready in time without a connection: a downloaded song still plays.
+        guard await waitUntilReady() || !player.canStream else { return }
+        guard resumePoint != nil, playingFrom == nil, !player.isBackground,
+              !AVAudioSession.sharedInstance().isOtherAudioPlaying else { return }
+        if let title = resume() { player.record("Resumed by itself on opening: \(title)") }
     }
 
     private func resumeTrack(_ videoId: String, playlist: String?, at position: Double) {

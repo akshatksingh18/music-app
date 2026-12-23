@@ -20,6 +20,9 @@ struct PlayerView: View {
     /// Bumped by a like from a double tap, for the haptic and the heart that flashes.
     @State private var likeTaps = 0
     @State private var heartFlash = false
+    /// How far the artwork is pulled sideways, and the songs changed by it (for the haptic).
+    @GestureState private var artworkPull: CGFloat = 0
+    @State private var swipes = 0
 
     private var nowPlaying: MediaItem? { music.nowPlayingItem }
 
@@ -48,6 +51,7 @@ struct PlayerView: View {
         }
         .fullScreenCover(isPresented: $carMode) { CarModeView() }
         .sensoryFeedback(.impact(weight: .light), trigger: likeTaps)
+        .sensoryFeedback(.selection, trigger: swipes)
     }
 
     /// The player itself, filling the screen; the cards are below it.
@@ -148,6 +152,9 @@ struct PlayerView: View {
             Picker("Speed", selection: Binding(get: { player.speed }, set: { player.setSpeed($0) })) {
                 ForEach(PlaybackSpeed.choices, id: \.self) { Text(PlaybackSpeed.label($0)).tag($0) }
             }
+            Toggle("Only for this song", systemImage: "music.note",
+                   isOn: Binding(get: { player.hasOwnSpeed }, set: { player.setOwnSpeed($0) }))
+                .disabled(player.state.videoId == nil)
             Toggle("Pitch follows speed", systemImage: "waveform.path",
                    isOn: Binding(get: { pitchFollows }, set: { player.setPitchFollows($0) }))
         }
@@ -174,10 +181,33 @@ struct PlayerView: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .contentShape(Rectangle())
+        .offset(x: artworkPull)
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: artworkPull)
         .onTapGesture(count: 2) { likeFromArtwork() }
+        // Beside the page's own scrolling and the sheet's pull-down, which stay as they were.
+        .simultaneousGesture(artworkSwipe)
         .accessibilityElement()
         .accessibilityLabel("Artwork")
         .accessibilityAction(named: "Like") { likeFromArtwork() }
+        .accessibilityAction(named: "Next") { music.skipToNext() }
+        .accessibilityAction(named: "Previous") { player.control(.previous) }
+    }
+
+    /// Swipe the artwork left for the next song, right for the previous one (as Spotify); a
+    /// short or slanted swipe does nothing.
+    private var artworkSwipe: some Gesture {
+        DragGesture(minimumDistance: 20)
+            .updating($artworkPull) { drag, pull, _ in
+                let across = drag.translation.width
+                pull = abs(across) > abs(drag.translation.height) * 1.5 ? across * 0.6 : 0
+            }
+            .onEnded { drag in
+                let across = drag.translation.width
+                guard !player.state.adShowing, player.state.videoId != nil, abs(across) > 80,
+                      abs(across) > abs(drag.translation.height) * 2 else { return }
+                if across < 0 { music.skipToNext() } else { player.control(.previous) }
+                swipes += 1
+            }
     }
 
     /// A double tap on the artwork likes the song (never unlikes it) and flashes a heart.

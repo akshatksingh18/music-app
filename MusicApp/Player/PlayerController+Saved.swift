@@ -46,6 +46,7 @@ extension PlayerController {
         if !saved.isActive { call("pause") }
         // The page's background layers must not resume it underneath.
         intent.userPaused()
+        applySpeed(of: videoId)
         saved.load(song, url: downloads.audioURL(of: song), artwork: downloads.artworkURL(of: song))
         savedStartedAt = Date()
         playsSavedFile = true

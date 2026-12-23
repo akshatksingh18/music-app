@@ -145,7 +145,7 @@ extension PlayerController {
             if let videoId = item.videoId {
                 downloads.played(videoId)
                 loadSkips(for: videoId)
-                if speed != 1 { sendSpeed() }
+                applySpeed(of: videoId)
             }
             onTrackStarted?(item)
             // A long mix left part way carries on there (Resume's own place comes first).

@@ -28,6 +28,7 @@ struct MusicApp: App {
                 model.readWhatLaunchCouldNot()
                 model.music.scrobbler.flush()
                 model.player.checkPageScripts()
+                Task { await model.music.resumeOnOpening() }
             }
             if phase == .background {
                 model.library.flushSaves()

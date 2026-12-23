@@ -32,6 +32,25 @@ extension MusicService {
         return PlaylistSuggestions.pick(from: radios.map { known.suggestable(known.playable($0)) }, excluding: exclude, limit: limit)
     }
 
+    /// A radio grown from several songs (a playlist, or songs picked in a list): new songs from
+    /// the radios of up to four of them, taken in turn. Left alone if other music was chosen
+    /// while it was being made.
+    func startRadio(from songs: [MediaItem], name: String) {
+        guard player.canStream else { return library.notify("A radio needs a connection") }
+        let seeds = Array(library.library.playable(songs.filter { $0.videoId != nil }).shuffled().prefix(4))
+        guard !seeds.isEmpty else { return library.notify("No songs to start a radio from") }
+        library.notify("Making \(name)…")
+        let before = (chosen: playAnyway, from: playingFrom)
+        radioTask?.cancel()
+        radioTask = Task { [weak self] in
+            guard let self else { return }
+            let found = (try? await radioSuggestions(seeds: seeds, excluding: Set(songs.compactMap(\.videoId)), limit: 60)) ?? []
+            guard !Task.isCancelled, playAnyway == before.chosen, playingFrom == before.from else { return }
+            guard !found.isEmpty else { return library.notify("No radio for these songs right now") }
+            play(list: found, startingAt: 0, name: name)
+        }
+    }
+
     /// Don't suggest: marks or unmarks a song; a marked one leaves this week's Discover at once.
     func toggleDontSuggest(_ item: MediaItem) {
         library.toggleUnsuggested(item)

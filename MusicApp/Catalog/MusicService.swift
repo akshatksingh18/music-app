@@ -46,6 +46,7 @@ final class MusicService {
         guard let id = upNext.sourceID, let name = upNext.contextName else { return nil }
         return (id, name)
     }
+    @ObservationIgnored var radioTask: Task<Void, Never>?
     @ObservationIgnored var smartShuffleTask: Task<Void, Never>?
 
     enum SleepTimer: Equatable {
@@ -106,6 +107,8 @@ final class MusicService {
     /// A hidden song Akshat chose to play himself, so it is not skipped this time.
     @ObservationIgnored var playAnyway: String?
     @ObservationIgnored var releasesFor: (key: String, at: Date)?
+    /// The app has been on screen since it started (`resumeOnOpening` runs once).
+    @ObservationIgnored var openedOnce = false
     @ObservationIgnored let savedResumePoint = ResumePoint.load()
     /// The phone list playing in its own order (not shuffled): its ID and the name UpNext shows.
     @ObservationIgnored var listInOrder: (id: String, name: String)?

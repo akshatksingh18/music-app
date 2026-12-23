@@ -18,6 +18,8 @@ final class SavedPlayer {
     private var statusObserver: NSKeyValueObservation?
     private var failObserver: NSObjectProtocol?
     private var failureReported = false
+    /// The speed songs play at, set by `PlayerController`.
+    var speed = PlaybackSpeed.usual
 
     /// Every second while it plays, and on each change.
     var onState: ((PlaybackState) -> Void)?
@@ -70,7 +72,7 @@ final class SavedPlayer {
         if let item = player.currentItem, item.duration.isNumeric, player.currentTime() >= item.duration {
             player.seek(to: .zero)
         }
-        player.defaultRate = Float(PlaybackSpeed.current)
+        player.defaultRate = Float(speed)
         player.play()
         wantsToPlay = true
         publish()
@@ -96,7 +98,7 @@ final class SavedPlayer {
     func applySpeed() {
         guard let player else { return }
         player.currentItem?.audioTimePitchAlgorithm = Self.pitchAlgorithm
-        player.defaultRate = Float(PlaybackSpeed.current)
+        player.defaultRate = Float(speed)
         if isPlaying { player.rate = player.defaultRate }
     }
 

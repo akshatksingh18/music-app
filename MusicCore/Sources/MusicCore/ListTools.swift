@@ -175,14 +175,13 @@ extension LocalLibrary {
 }
 
 extension Array where Element == MediaItem {
-    /// The songs whose title, artist or album contains the query (all of them for an empty one).
+    /// The songs with every word of the query in their title, artist or album (all of them for
+    /// an empty one); when there are none, those a typing mistake away (`SearchWords`).
     public func matching(_ query: String) -> [MediaItem] {
-        let query = query.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return self }
-        return filter {
-            $0.title.localizedCaseInsensitiveContains(query) || $0.artist.localizedCaseInsensitiveContains(query)
-                || $0.album.localizedCaseInsensitiveContains(query)
-        }
+        let words = SearchWords(query)
+        guard !words.isEmpty else { return self }
+        let exact = filter { words.match($0, close: false) }
+        return exact.isEmpty ? filter { words.match($0, close: true) } : exact
     }
 
     public func sortedByTitle() -> [MediaItem] {

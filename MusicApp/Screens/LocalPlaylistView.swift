@@ -126,6 +126,11 @@ struct LocalPlaylistView: View {
                         }
                         Button("Insights", systemImage: "chart.bar") { screens.open(.playlistInsights(id)) }
                             .disabled(playlist.items.isEmpty)
+                        Button("Start playlist radio", systemImage: "dot.radiowaves.left.and.right") {
+                            // A private playlist's name stays out of the plays' record.
+                            music.startRadio(from: playlist.items, name: playlist.playsPrivate ? "Playlist radio" : "\(playlist.name) radio")
+                        }
+                        .disabled(playlist.items.isEmpty || !player.canStream)
                         Button(playlist.pinned ? "Unpin" : "Pin to top of Library", systemImage: playlist.pinned ? "pin.slash" : "pin") {
                             library.togglePin(id)
                         }

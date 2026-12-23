@@ -25,6 +25,10 @@ final class NowPlayingCenter {
     private var targets: [(MPRemoteCommand, Any)] = []
     private var published: PlaybackState?
     private var publishedAt = Date.distantPast
+    /// The speed songs play at, so the lock screen's clock keeps step; a new one is told at once.
+    var speed = PlaybackSpeed.usual {
+        didSet { if speed != oldValue { published = nil } }
+    }
     private var artworkURL: URL?
     private var artwork: MPMediaItemArtwork?
     private var artworkTask: Task<Void, Never>?
@@ -62,7 +66,7 @@ final class NowPlayingCenter {
         guard isEnabled else { return }
         loadArtwork(state.artworkURL)
         if let published, Self.sameExceptPosition(published, state) {
-            let elapsed = published.isPlaying ? Date().timeIntervalSince(publishedAt) : 0
+            let elapsed = published.isPlaying ? Date().timeIntervalSince(publishedAt) * speed : 0
             if abs(published.position + elapsed - state.position) < 2 { return }
         }
         publish(state)
@@ -75,7 +79,7 @@ final class NowPlayingCenter {
             MPMediaItemPropertyAlbumTitle: state.album,
             MPMediaItemPropertyPlaybackDuration: state.duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: state.position,
-            MPNowPlayingInfoPropertyPlaybackRate: state.isPlaying ? PlaybackSpeed.current : 0.0,
+            MPNowPlayingInfoPropertyPlaybackRate: state.isPlaying ? speed : 0.0,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
         ]
         if let artwork { info[MPMediaItemPropertyArtwork] = artwork }

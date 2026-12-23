@@ -163,6 +163,16 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
 
 ## 4. Additional phone checks
 
+- **Swipe the player's artwork** left and right; scrolling and pulling the player down from the
+  artwork still work, and an ad cannot be swiped away.
+- **Speed → Only for this song:** set 1.25× on one song. The next song plays at the usual speed, and
+  the song keeps its own when it returns, also downloaded and on the lock screen's clock.
+- **Start playlist radio** in a playlist's More, and from songs picked in Edit: new songs play, none
+  from the list. Choose another song while it is being made: that song stays.
+- **Resume when the app opens** (Settings → Playback & lyrics, off at first): close the app
+  mid-song and reopen it; with a podcast playing in another app it stays quiet.
+- **Listening calendar** in Your stats; Find with a typing mistake or two words in any order;
+  Repeat all on a short shuffled playlist changes order each round.
 - **Bedtime sleep timer** (Settings → Playback & lyrics): turn it on with hours that include now, play a
   song: a notice gives the pause time. Turn the timer off: it stays off with the next song.
 - **Insights** in a playlist's More; its artist chips narrow the list and Play plays only those.
@@ -193,7 +203,7 @@ Place, Friends playlist, Spotify Messages, Jams, Mixing and Studio. This file ow
 From a review of Spotify, Apple Music, YouTube Music and the open-source YouTube
 Music clients against `features.md`.
 
-- **No approval needed:** resume by itself on opening the app (a switch, off at first).
+- **No approval needed:** share an album, playlist or artist as a picture (songs have it).
 - **Needs Akshat's approval** (a new network request or dependency): Last.fm scrobbling (an
   API key and secret in the app).
 - **Checked and not possible here:** crossfade, loudness and EQ (`features.md` → Out),

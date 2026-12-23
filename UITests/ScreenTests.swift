@@ -123,6 +123,12 @@ final class ScreenTests: XCTestCase {
         tap(app.buttons["Your Library"].firstMatch, "Your Library")
         tap(button(containing: "stats"), "Stats")
         keep("Stats")
+        let day = button(containing: " min · ")
+        for _ in 0..<4 where !day.isHittable { app.swipeUp() }
+        tap(day, "a day in the calendar")
+        let hint = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Tap a day'")).firstMatch
+        XCTAssertTrue(hint.waitForNonExistence(timeout: 5), "the day's line takes the hint's place")
+        keep("Stats, calendar")
         checkEnd(of: "Stats")
     }
 
@@ -152,5 +158,13 @@ final class ScreenTests: XCTestCase {
     func testPlayer() {
         tap(miniPlayer, "mini player")
         keep("Player")
+        // A swipe that starts on the artwork still scrolls to the cards.
+        let related = app.buttons["Related music"].firstMatch
+        let before = related.frame.minY
+        let page = app.windows.firstMatch
+        page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+            .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)))
+        XCTAssertLessThan(related.frame.minY, before - 40, "the player scrolls from its artwork")
+        keep("Player, scrolled")
     }
 }

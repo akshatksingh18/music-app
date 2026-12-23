@@ -2,7 +2,7 @@ import MusicCore
 import SwiftUI
 
 /// The actions for songs picked in a list (a phone playlist's Edit, Liked songs' Select):
-/// play next, add to queue, move to the top or bottom (a playlist in its own order), add to a
+/// play next, add to queue, start a radio, move to the top or bottom (a playlist in its own order), add to a
 /// playlist, and the list's own removal.
 struct SongPickBar: View {
     let picked: [MediaItem]
@@ -15,6 +15,7 @@ struct SongPickBar: View {
     var move: ((Bool) -> Void)?
     let remove: () -> Void
     @Environment(LibraryStore.self) private var library
+    @Environment(MusicService.self) private var music
 
     var body: some View {
         HStack(spacing: 18) {
@@ -23,6 +24,9 @@ struct SongPickBar: View {
             Spacer()
             Group {
                 QueueSongsButtons(songs: picked, name: name)
+                Button("Start a radio from these", systemImage: "dot.radiowaves.left.and.right") {
+                    music.startRadio(from: picked, name: picked.count == 1 ? "\(picked[0].title) radio" : "Radio from \(picked.count) songs")
+                }
                 if let move {
                     Menu("Move", systemImage: "arrow.up.arrow.down") {
                         Button("Move to top", systemImage: "arrow.up.to.line") { move(true) }

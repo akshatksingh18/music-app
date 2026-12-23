@@ -10,7 +10,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   saves, opens Queue, swipes to skip and opens a menu on long press.
 - **Ads removed** in four layers (`architecture.md`); switchable to compare.
 - **Audio only:** the page's player uses its lowest video quality, since no video shows.
-- **Speed** (player menu): 0.75–2×; Pitch follows speed (kept) gives sped-up or slowed sound.
+- **Speed** (player menu): 0.75–2×; Only for this song keeps a speed for that song alone (300
+  kept); Pitch follows speed (kept) gives sped-up or slowed sound.
 - **Plays locked, in other apps or across app switches:** music stopped by the page or iOS plays
   again by itself; Akshat's pauses, calls and unplugging stay paused, and after a call only
   music that was playing resumes. Settings, each on by default: **Resume on reconnect**
@@ -18,11 +19,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   the speaker or AirPlay); **Long mixes carry on** (tracks of 20+ minutes resume where left, the
   last 30 kept, starting over in the last minute; back 15 s, forward 30 s); **Skip non-music
   parts** (music videos skip SponsorBlock's `music_offtopic` parts as play reaches them, not
-  seeked into; not downloads).
+  seeked into; not downloads). Off by default: **Resume when the app opens** (the last song
+  carries on by itself, unless something else is playing).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing.
 - **Full player:** song tint, source, title and artist links when available online. Artwork
-  shrinks on pause (double tap likes with heart and haptic), + to like (Edit or Undo), a bar that thickens
+  shrinks on pause (double tap likes with heart and haptic; swipe left for next, right for previous), + to like (Edit or Undo), a bar that thickens
   while dragged, shuffle, previous, a big round play/pause, next, repeat (off, all, one), output
   picker, Lyrics, share, queue, next three songs (opens queue), Related music, a line
   while a sleep timer or private session is on (a small pill), sleep timer (15–90 minutes, end
@@ -34,7 +36,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   songs (open the queue) and the artist (picture, audience, bio; opens their page).
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s), Shuffle reshuffles the rest, Repeat all
-  restarts it. Shuffles spread each artist's songs apart (none back to back unless one artist
+  restarts it (a shuffled list in a new order each time round). Shuffles spread each artist's songs apart (none back to back unless one artist
   has most of the list). **Smart shuffle** (sparkles beside Shuffle on liked songs and phone
   playlists, kept): a suggested song after every three (radios of its first three songs, up
   to 30, none in the list); the queue marks them, + adds one, Repeat all skips them.
@@ -157,7 +159,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (from its three newest; + adds, Refresh). More → Add songs I like here too (liked songs join
   it, not imports; unliking leaves them), Share song list, Remove duplicates (same song, or
   title and main artist; Undo), Insights (plays, minutes and most played songs in 90 days, its
-  artists' shares, songs never played). Artist chips as in Liked songs. Home & Library can auto-like additions (off by default,
+  artists' shares, songs never played), Start playlist radio (new songs from the radios of up to
+  four of its songs; picked songs in Edit start one too). Artist chips as in Liked songs. Home & Library can auto-like additions (off by default,
   excludes Save as playlist).
 - **Smart playlists** (Library → +): liked, played or both with playlists, by artist, title
   words, downloaded only, played or not in 7/30/90 days, least plays, length, without
@@ -170,6 +173,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Listen later**: a song's, album's or playlist's menu saves it (300 kept); Library → Listen
   later, oldest first; a song leaves once played, a list once started; swipe removes; Play the
   songs; backed up.
+- **Finding songs:** Library's search and Find in a list take words in any order across title,
+  artist and album, without accents; when nothing matches, a letter or two wrong still finds it
+  (words of 4+ letters). The Search tab does the same for the phone's songs when offline.
 - **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
   lately), playlists, folders, saved albums and followed artists. A playlist's long press
   files it in a folder (rename or remove; its playlists stay; Play, Shuffle or Download its
@@ -183,7 +189,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Saved and account lists:** albums and playlists saved here, then the account's; artists
   played most and followed.
 - **Your stats** (7, 30 or 90 days): minutes, plays, streak, artists, a bar per day, the
-  listening clock (plays per hour; busiest weekday over 30 or 90 days), top songs and artists
+  listening clock (plays per hour; busiest weekday over 30 or 90 days), a **listening calendar**
+  (13 weeks of days shaded by minutes; tap one to play, shuffle or save its songs), top songs and artists
   (Show all; top artist's share; long press: top songs), new artists and songs, albums and the
   five lists played from most (a phone playlist's row plays it); play, shuffle, save the top
   50. **Songs you skip:** left before counting 3+ times, skip rate; not private sessions.

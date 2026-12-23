@@ -85,7 +85,7 @@ is in `MusicCore`, a package tested on Linux in CI.
   (`ListeningStats`, `Mixes`); `AppScreens` keeps each tab's path.
 - **Discovery:** playlist suggestions are `next` requests with the seed song's radio
   (`RDAMVM<videoId>`), one per seed, merged by `PlaylistSuggestions` (Discover weekly, without
-  `knownSongIds`); new releases come from the followed artists' pages (`browse`, at most 15, one
+  `knownSongIds`; a radio from several songs, up to four random seeds); new releases come from the followed artists' pages (`browse`, at most 15, one
   at a time, cached six hours) filtered by the year in each album card's subtitle (`Releases`).
 - **Artwork and connection:** `ArtworkLoader`: an `NSCache` of downsampled images (60 MB) over
   a 200 MB disk URL cache, no cookies, one request per URL at a time. `PlayerController`
@@ -99,13 +99,15 @@ is in `MusicCore`, a package tested on Linux in CI.
   handed to the page, which swaps it in during a song's last 0.8 s or on any next press; then
   the page's own queue carries on.
 - **Phone lists.** `UpNext` keeps Previous, the remaining songs for Shuffle and the original
-  order for Repeat all. Queue jumps and Resume keep the playlist ID for privacy and the saved
+  order for Repeat all, reshuffled each round when the list plays shuffled. Queue jumps and Resume keep the playlist ID for privacy and the saved
   file flag for offline groups. Only older queues infer file playback from the name Downloads.
   Other lists use page controls. Private sessions and private playlists skip Jump back in.
   Ordered plays feed Continue (`ListProgress`).
 - **What is kept while playing:** a play is recorded once per start after `ListenRule` (30 s,
   or half a short song); every 10 s and on pause the position is saved as a `ResumePoint`
   (UserDefaults) for Resume, and a long track's as a `LongPlaces` entry.
+- **Speed.** `applySpeed(of:)` sets each starting song's own speed (`SongSpeeds`, UserDefaults) or
+  the usual one, for the page, saved songs and the lock screen alike.
 - **Hidden songs and artists** (`LocalLibrary+Hidden`): `trackStarted` presses next when
   `isBlocked` (song, or artist by page or credited name) unless Akshat chose it
   (`playAnyway`); lists from the phone pass through `playable`. `MusicService.playsPrivately`

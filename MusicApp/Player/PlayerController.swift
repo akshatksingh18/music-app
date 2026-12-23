@@ -107,7 +107,8 @@ final class PlayerController {
     /// The song last scrobbled (`ScrobbleRule`), and the callback with when it started.
     @ObservationIgnored var scrobbledVideoId: String?
     /// The speed songs play at (`PlayerController+Speed.swift`).
-    var speed = PlaybackSpeed.current
+    var speed = PlaybackSpeed.usual
+    var songSpeeds = SongSpeeds.load()
     @ObservationIgnored var onScrobble: ((MediaItem, Date) -> Void)?
     @ObservationIgnored var resumeSavedAt = Date.distantPast
     @ObservationIgnored var crashRecorder: CrashRecorder?

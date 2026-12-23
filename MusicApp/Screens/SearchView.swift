@@ -26,11 +26,12 @@ struct SearchView: View {
 
     private var local: LibrarySearchResults {
         let files = player.downloads.songs
-        let matching = files.filter {
-            $0.title.localizedCaseInsensitiveContains(term) || $0.artist.localizedCaseInsensitiveContains(term)
-                || $0.album.localizedCaseInsensitiveContains(term)
-        }.map { player.downloads.item(of: $0) }
-        return library.library.search(term, downloads: matching, songLimit: player.canStream && (typing || filter == .all) ? 4 : .max)
+        // Online, YouTube Music corrects typing mistakes itself; offline the phone does.
+        let offline = !player.canStream
+        let words = SearchWords(term)
+        let matching = files.filter { words.match([$0.title, $0.artist, $0.album], close: offline) }.map { player.downloads.item(of: $0) }
+        return library.library.search(term, downloads: matching, songLimit: !offline && (typing || filter == .all) ? 4 : .max,
+                                      allowingTypos: offline)
             .matching(typing ? .all : filter, offline: !player.canStream, downloaded: Set(files.map(\.videoId)))
     }
 

@@ -242,6 +242,12 @@ struct SettingsView: View {
                     Text("Tracks of 20 minutes or more")
                 }
             }
+            if SettingsTopic.playback.includes(.openResume, query: query) {
+                Toggle(isOn: binding(\.resumeOnOpen)) {
+                    Text("Resume when the app opens")
+                    Text("The last song plays by itself, unless something else is playing")
+                }
+            }
             if SettingsTopic.playback.includes(.skip, query: query) {
                 Toggle(isOn: binding(\.skipNonMusic)) {
                     Text("Skip non-music parts of videos")

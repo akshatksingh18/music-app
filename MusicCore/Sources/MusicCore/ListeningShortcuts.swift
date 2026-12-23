@@ -29,6 +29,7 @@ public enum SettingsControl: String, Sendable {
     case longMixes = "carry on long mixes where you left off resume"
     case skip = "skip non-music parts of videos intros talking SponsorBlock"
     case lockScreen = "app's own lock-screen controls"
+    case openResume = "resume by itself when the app opens autoplay start last song"
     case bedtime = "bedtime sleep timer starts by itself night evening pause after minutes"
     case onRepeat = "keep on repeat downloaded smart downloads"
     case cellular = "download using mobile data cellular wi-fi wifi"
@@ -55,7 +56,7 @@ public enum SettingsTopic: CaseIterable, Hashable, Sendable {
 
     private var controls: [SettingsControl] {
         switch self {
-        case .playback: [.ads, .background, .headphones, .longMixes, .skip, .lockScreen, .bedtime]
+        case .playback: [.ads, .background, .headphones, .longMixes, .openResume, .skip, .lockScreen, .bedtime]
         case .storage: [.onRepeat, .cellular, .cache, .files]
         case .history: [.searches, .plays]
         default: []

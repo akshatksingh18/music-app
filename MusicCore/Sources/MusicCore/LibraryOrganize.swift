@@ -119,11 +119,18 @@ extension LocalLibrary {
     // MARK: Search
 
     /// Everything on the phone matching `query` (title, artist, album or name). Hidden songs
-    /// are left out; `downloads` are the saved songs, searched after the phone's lists.
-    public func search(_ query: String, downloads: [MediaItem] = [], songLimit: Int = 50) -> LibrarySearchResults {
-        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return LibrarySearchResults() }
-        func matches(_ value: String) -> Bool { value.localizedCaseInsensitiveContains(text) }
+    /// are left out; `downloads` are the saved songs, searched after the phone's lists. With
+    /// `allowingTypos`, a query that finds nothing is tried again a typing mistake away.
+    public func search(_ query: String, downloads: [MediaItem] = [], songLimit: Int = 50,
+                       allowingTypos: Bool = true) -> LibrarySearchResults {
+        let words = SearchWords(query)
+        guard !words.isEmpty else { return LibrarySearchResults() }
+        let exact = search(words, close: false, downloads: downloads, songLimit: songLimit)
+        return exact.isEmpty && allowingTypos ? search(words, close: true, downloads: downloads, songLimit: songLimit) : exact
+    }
+
+    private func search(_ words: SearchWords, close: Bool, downloads: [MediaItem], songLimit: Int) -> LibrarySearchResults {
+        func matches(_ fields: String...) -> Bool { words.match(fields, close: close) }
         var results = LibrarySearchResults()
 
         var seenSongs = Set<String>()
@@ -131,18 +138,18 @@ extension LocalLibrary {
         for item in playable(songs) {
             guard results.songs.count < songLimit else { break }
             guard let id = item.videoId, !seenSongs.contains(id),
-                  matches(item.title) || matches(item.artist) || matches(item.album) else { continue }
+                  words.match(item, close: close) else { continue }
             seenSongs.insert(id)
             results.songs.append(item)
         }
 
-        results.playlists = orderedPlaylists.filter { matches($0.name) || ($0.folder.map(matches) ?? false) || ($0.about.map(matches) ?? false) }
+        results.playlists = orderedPlaylists.filter { matches($0.name, $0.folder ?? "", $0.about ?? "") }
         results.smartPlaylists = smartPlaylists.filter { matches($0.name) }
 
         var seenLists = Set<String>()
         for item in pins + saved + followed {
             let key = Self.listKey(item)
-            guard !seenLists.contains(key), matches(item.title) || matches(item.subtitle) || matches(item.artist) else { continue }
+            guard !seenLists.contains(key), matches(item.title, item.subtitle, item.artist) else { continue }
             seenLists.insert(key)
             results.lists.append(item)
         }

@@ -37,6 +37,8 @@ enum QuickActions {
     static func perform(_ type: String) {
         guard let kind = Kind(rawValue: type) else { return }
         let model = AppModel.shared
+        // Opened for this, not to carry on.
+        model.music.openedOnce = true
         switch kind {
         case .search:
             model.screens.showPlayer = false
