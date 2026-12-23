@@ -25,6 +25,7 @@ final class ListeningFlowTests: XCTestCase {
         }
         XCTAssertEqual(matches("HEADPHONES"), [.playback])
         XCTAssertEqual(matches("mobile data"), [.storage])
+        XCTAssertEqual(matches("sleep timer"), [.playback])
         XCTAssertEqual(matches("backup"), [.backup])
         XCTAssertEqual(matches("Back up to Files"), [.backup])
         XCTAssertEqual(matches("Time-synced lyrics from LRCLIB"), [.lyrics])

@@ -54,7 +54,7 @@ final class SmartPlaylistTests: XCTestCase {
     }
 
     func testFoundByLibrarySearch() {
-        var library = library()
+        var library = self.library()
         library.addSmartPlaylist(SmartPlaylist(name: "Deep cuts"))
         XCTAssertEqual(library.search("deep").smartPlaylists.map(\.name), ["Deep cuts"])
         XCTAssertFalse(library.search("deep").isEmpty)
@@ -67,6 +67,30 @@ final class SmartPlaylistTests: XCTestCase {
         XCTAssertEqual(SmartPlaylist(name: "x", source: .played, order: .title, limit: nil).summary, "Songs played lately · title · no limit")
         XCTAssertEqual(SmartPlaylist(name: "x", titleContains: "love", downloadedOnly: true, limit: 25).summary,
                        "Liked songs · title has \"love\" · downloaded · most played · up to 25")
+    }
+
+    func testLengthRules() {
+        var library = LocalLibrary()
+        func timed(_ id: String, _ seconds: Double?) -> MediaItem {
+            MediaItem(kind: .song, title: id, artist: "Amy", videoId: id, duration: seconds)
+        }
+        library.liked = [timed("short", 179), timed("three", 180), timed("five", 300), timed("long", 1200), timed("unknown", nil)]
+        func rule(_ low: Int?, _ high: Int?) -> SmartPlaylist {
+            SmartPlaylist(name: "x", minimumMinutes: low, maximumMinutes: high, order: .newest)
+        }
+        XCTAssertEqual(ids(rule(3, nil), library), ["three", "five", "long"])
+        XCTAssertEqual(ids(rule(nil, 3), library), ["short"])
+        XCTAssertEqual(ids(rule(3, 5), library), ["three"])
+        XCTAssertEqual(ids(rule(nil, nil), library).count, 5)
+        XCTAssertEqual(rule(3, 5).summary, "Liked songs · 3 min or longer · under 5 min · newest first · up to 50")
+    }
+
+    func testLeavesOutSongsSkippedOften() {
+        var library = self.library()
+        library.skips = (1...3).map { Play(item: song("c", "Cy"), at: ago(Double($0))) } + [Play(item: song("d", "Dee"), at: ago(1))]
+        let smart = SmartPlaylist(name: "x", leavesOutSkipped: true, order: .newest)
+        XCTAssertEqual(ids(smart, library), ["a", "b", "d"])
+        XCTAssertTrue(smart.summary.contains("not skipped often"))
     }
 
     func testSavingMergingAndOlderFiles() throws {
@@ -101,5 +125,8 @@ final class SmartPlaylistTests: XCTestCase {
         XCTAssertNil(decoded.limit)
         XCTAssertEqual(decoded.titleContains, "")
         XCTAssertFalse(decoded.downloadedOnly)
+        XCTAssertNil(decoded.minimumMinutes)
+        XCTAssertNil(decoded.maximumMinutes)
+        XCTAssertFalse(decoded.leavesOutSkipped)
     }
 }

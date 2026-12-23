@@ -39,16 +39,32 @@ extension LocalLibrary {
     /// The artists with the most liked songs (at least `minimum` each), most first: Liked
     /// songs' artist chips.
     public func likedArtists(limit: Int = 8, minimum: Int = 3) -> [String] {
+        Self.artistChips(for: liked, limit: limit, minimum: minimum)
+    }
+
+    /// A list's artist chips: its main artists with at least `minimum` songs, most first.
+    public static func artistChips(for items: [MediaItem], limit: Int = 8, minimum: Int = 3) -> [String] {
+        mainArtists(in: items).filter { $0.count >= minimum }.prefix(limit).map(\.name)
+    }
+
+    /// The songs an artist chip shows: those the artist is credited on, features too.
+    public static func songs(in items: [MediaItem], byArtist name: String) -> [MediaItem] {
+        let wanted = normalized(name)
+        return items.filter { isBy($0, artist: wanted, id: nil) }
+    }
+
+    /// Each song's main artist with how many of the songs are theirs, most first (ties: the one
+    /// listed first).
+    static func mainArtists(in items: [MediaItem]) -> [(name: String, count: Int)] {
         var counts: [String: (name: String, count: Int, first: Int)] = [:]
-        for (index, item) in liked.enumerated() {
-            let name = Self.mainArtist(of: item)
-            let key = Self.normalized(name)
+        for (index, item) in items.enumerated() {
+            let name = mainArtist(of: item)
+            let key = normalized(name)
             guard !key.isEmpty else { continue }
             counts[key, default: (name, 0, index)].count += 1
         }
-        return counts.values.filter { $0.count >= minimum }
+        return counts.values
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0.first < $1.first }
-            .prefix(limit)
-            .map(\.name)
+            .map { ($0.name, $0.count) }
     }
 }

@@ -90,6 +90,7 @@ private struct LyricsBody: View {
     let videoId: String?
     var extras: [Int: String] = [:]
     var note: String?
+    @AppStorage(LyricsExtraMode.aloneKey) private var extraAlone = false
 
     var body: some View {
         if let lyrics, let synced = lyrics.synced {
@@ -111,8 +112,10 @@ private struct LyricsBody: View {
                                 // Each line with its pronunciation or translation under it.
                                 ForEach(lyrics.indexedLines) { line in
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(line.text).font(large ? .title2.weight(.bold) : .title3.weight(.semibold))
-                                        if let extra = extras[line.index] {
+                                        let extra = extras[line.index]
+                                        Text(extraAlone ? extra ?? line.text : line.text)
+                                            .font(large ? .title2.weight(.bold) : .title3.weight(.semibold))
+                                        if let extra, !extraAlone {
                                             Text(extra).font(large ? .title3 : .body).foregroundStyle(.secondary)
                                         }
                                     }
@@ -149,6 +152,7 @@ struct SyncedLyricsView: View {
     /// Akshat's correction for this song: positive shows the lines later.
     @State private var offset: Double = 0
     @State private var showTiming = false
+    @AppStorage(LyricsExtraMode.aloneKey) private var extraAlone = false
 
     /// Lines light up this far ahead of their stamp, so they start as the singing does.
     private let lead: TimeInterval = 0.15
@@ -203,10 +207,10 @@ struct SyncedLyricsView: View {
                     VStack(alignment: .leading, spacing: large ? 24 : 18) {
                         ForEach(lyrics.lines) { line in
                             LyricLineText(
-                                text: line.text,
+                                text: extraAlone ? extras[line.index] ?? line.text : line.text,
                                 phase: phase(of: line.index, current: current),
                                 font: large ? .title.weight(.bold) : .title2.weight(.bold),
-                                extra: extras[line.index],
+                                extra: extraAlone ? nil : extras[line.index],
                                 extraFont: large ? .title3.weight(.medium) : .body.weight(.medium))
                                 .id(line.index)
                                 .onTapGesture { player.control(.seek(max(line.time + offset, 0))) }

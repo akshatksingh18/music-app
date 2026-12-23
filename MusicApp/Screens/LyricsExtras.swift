@@ -7,6 +7,9 @@ import Translation
 /// it means in the phone's language (Translation, with Apple's on-device Translation framework;
 /// iOS asks before downloading a language). Chosen from the lyrics' button and kept.
 enum LyricsExtraMode: String, CaseIterable {
+    /// Kept: the pronunciation or translation shows in place of the line, not under it.
+    static let aloneKey = "lyricsExtraAlone"
+
     case off = ""
     case pronunciation
     case translation
@@ -178,6 +181,7 @@ struct LyricsExtrasLoader: ViewModifier {
 struct LyricsExtraMenu: View {
     let lyrics: MusicService.SongLyrics
     @Binding var mode: LyricsExtraMode
+    @AppStorage(LyricsExtraMode.aloneKey) private var alone = false
 
     var body: some View {
         Menu {
@@ -187,6 +191,9 @@ struct LyricsExtraMenu: View {
                     Text(LyricsExtraMode.pronunciation.title).tag(LyricsExtraMode.pronunciation)
                 }
                 Text(LyricsExtraMode.translation.title).tag(LyricsExtraMode.translation)
+            }
+            if mode != .off {
+                Toggle("Hide the original lines", systemImage: "eye.slash", isOn: $alone)
             }
         } label: {
             Label("Translation and pronunciation", systemImage: mode == .off ? "character.bubble" : "character.bubble.fill")

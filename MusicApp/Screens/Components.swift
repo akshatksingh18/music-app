@@ -161,6 +161,8 @@ enum Route: Hashable {
     case bookmarks
     case later
     case qrCode(MediaItem)
+    case songCard(MediaItem)
+    case playlistInsights(UUID)
     case stats
     case hidden
     case recentlyDeleted

@@ -113,6 +113,19 @@ struct SmartPlaylistForm: View {
                     Text("Plays count from the 90 days of history kept on the phone.")
                 }
                 Section {
+                    Picker("At least this long", selection: $smart.minimumMinutes) {
+                        Text("Any length").tag(Int?.none)
+                        ForEach(SmartPlaylist.longerChoices, id: \.self) { Text("\($0) min").tag(Int?.some($0)) }
+                    }
+                    Picker("Shorter than", selection: $smart.maximumMinutes) {
+                        Text("Any length").tag(Int?.none)
+                        ForEach(SmartPlaylist.shorterChoices, id: \.self) { Text("\($0) min").tag(Int?.some($0)) }
+                    }
+                    Toggle("Leave out songs I skip often", isOn: $smart.leavesOutSkipped)
+                } footer: {
+                    Text("Skipped often is three times or more in 90 days. With a length chosen, songs of unknown length are left out.")
+                }
+                Section {
                     Picker("Order", selection: $smart.order) {
                         ForEach(SmartPlaylist.Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }

@@ -155,7 +155,11 @@ extension MusicService {
         sleepTask?.cancel()
         sleepTimer = timer
         sleepSongsLeft = nil
-        guard let timer else { return }
+        guard let timer else {
+            // The bedtime timer stays off for the night (`Bedtime`).
+            UserDefaults.standard.set(Date(), forKey: BedtimeSettings.turnedOffKey)
+            return
+        }
         let start: SleepCountdown?
         switch timer {
         case .at: start = nil
@@ -294,6 +298,7 @@ extension MusicService {
         if !isPrivate, !playsPrivately(item) { scrobbler.playingNow(item) }
         if isPrivate { setPrivate(true) }
         loopPhoneListIfRepeating()
+        startBedtimeTimer()
     }
 
     /// Keeps the song a phone list playing in order is at; its last song forgets the list (Play

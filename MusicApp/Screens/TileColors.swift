@@ -143,6 +143,31 @@ struct FilterChip: View {
     }
 }
 
+/// Artists to narrow a list to, one at a time; tapping the picked one shows every song again.
+/// Nothing for fewer than two artists, unless one is picked.
+struct ArtistChips: View {
+    let names: [String]
+    @Binding var picked: String?
+
+    var body: some View {
+        if names.count > 1 || picked != nil {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(shown, id: \.self) { name in
+                        FilterChip(title: name, picked: picked == name) { picked = picked == name ? nil : name }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The picked artist stays to be tapped off, also after their songs were removed.
+    private var shown: [String] {
+        guard let picked, !names.contains(picked) else { return names }
+        return [picked] + names
+    }
+}
+
 extension UIImage {
     /// The hue covering most of the image (`TileColor`), from a 24 by 24 copy of it.
     var tileHue: Double? {

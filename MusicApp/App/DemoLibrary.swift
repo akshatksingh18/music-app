@@ -1,0 +1,69 @@
+#if DEBUG && targetEnvironment(simulator)
+import MusicCore
+import UIKit
+
+/// A made-up library for the simulator screen test (`UITests/`, launched with `-demo`): fictional
+/// songs with drawn covers. Never compiled into a device build.
+enum DemoLibrary {
+    static func writeIfAsked() {
+        guard ProcessInfo.processInfo.arguments.contains("-demo") else { return }
+        do {
+            try JSONEncoder().encode(library(now: Date())).write(to: LibraryStore.fileURL, options: .atomic)
+        } catch {
+            fatalError("The demo library was not written: \(error)")
+        }
+    }
+
+    private static let artists = ["Paper Lanterns", "Mira Vale", "The Slow Tides", "Orchid Avenue", "Juno Park", "Copper Fields"]
+    private static let titles = [
+        "Glass Harbour", "Northbound", "Small Hours", "Marigold", "Static Bloom", "Long Way Down", "Velvet Rain", "Second Summer",
+        "Echo Street", "Halfway Home", "Firefly Season", "Blue Hour", "A Very Long Song Title That Has To Be Cut Short Somewhere",
+        "Saltwater", "Paper Moon", "Kites", "Low Tide", "Afterglow", "Signal Lost", "Winter Garden", "Overpass", "Honey and Smoke",
+        "Quiet Machines", "Daybreak",
+    ]
+
+    private static func library(now: Date) -> LocalLibrary {
+        let covers = (0..<12).map(cover)
+        let songs = titles.enumerated().map { index, title in
+            MediaItem(kind: .song, title: title, artist: artists[index % 4 == 3 ? 3 + index % 3 : index % 3],
+                      album: "Album \(index % 8 + 1)", thumbnail: covers[index % covers.count],
+                      videoId: String(format: "demo%07d", index), duration: Double(150 + index * 23 % 240))
+        }
+        var library = LocalLibrary()
+        library.liked = Array(songs.prefix(18))
+        library.playlists = [
+            LocalPlaylist(name: "Night Drive", items: Array(songs.prefix(16)), updated: now, pinned: true),
+            LocalPlaylist(name: "Sunday Kitchen", items: Array(songs.suffix(9)), updated: now.addingTimeInterval(-86_400)),
+            LocalPlaylist(name: "Running", items: Array(songs[4..<14]), updated: now.addingTimeInterval(-200_000)),
+        ]
+        // Newest first: a few songs played often, over three weeks.
+        library.history = (0..<90).map { index in
+            Play(item: songs[(index * index + index / 3) % 20], at: now.addingTimeInterval(-Double(index) * 20_000 - 600), from: "Night Drive")
+        }
+        library.skips = (1...4).map { Play(item: songs[21], at: now.addingTimeInterval(-Double($0) * 90_000)) }
+        library.followed = artists.prefix(3).enumerated().map {
+            MediaItem(kind: .artist, title: $0.element, thumbnail: covers[$0.offset + 6], browseId: "demoartist\($0.offset)")
+        }
+        library.recentSearches = ["glass harbour", "mira vale"]
+        library.addSmartPlaylist(SmartPlaylist(name: "Short and loved", maximumMinutes: 4, leavesOutSkipped: true))
+        return library
+    }
+
+    /// A flat two-colour cover as a file.
+    private static func cover(_ index: Int) -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("demo-covers")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("\(index).png")
+        let size = CGSize(width: 400, height: 400)
+        let hue = CGFloat(index * 5 % 12) / 12
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            UIColor(hue: hue, saturation: 0.75, brightness: 0.7, alpha: 1).setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            UIColor(hue: hue, saturation: 0.35, brightness: 0.95, alpha: 1).setFill()
+            context.cgContext.fillEllipse(in: CGRect(x: 60 + index * 12, y: 90, width: 190, height: 190))
+        }
+        try? image.pngData()?.write(to: url)
+        return url
+    }
+}
+#endif

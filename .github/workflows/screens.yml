@@ -1,0 +1,79 @@
+name: Screens
+
+# The app's screens in the iOS simulator with a made-up library (UITests/): keeps a screenshot of
+# each and checks that no page ends under the mini player. By hand, or by pushing a ui-check
+# branch; nothing is signed in, and only the screenshots are kept, for three days.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "ui-check/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  XCODEGEN_VERSION: "2.46.0"
+  XCODE_PATH: /Applications/Xcode_27.2.app/Contents/Developer
+
+jobs:
+  screens:
+    name: Open the screens in the simulator
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+      - name: Select Xcode and generate the project
+        run: |
+          set -euo pipefail
+          sudo xcode-select --switch "$XCODE_PATH"
+          archive="$RUNNER_TEMP/xcodegen.zip"
+          curl --fail --location --retry 3 --output "$archive" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          unzip -q "$archive" -d "$RUNNER_TEMP/xcodegen"
+          xcodegen_bin="$(find "$RUNNER_TEMP/xcodegen" -type f -name xcodegen -perm -111 -print -quit)"
+          "$xcodegen_bin" generate --spec project.yml
+      - name: Pick the newest iPhone simulator
+        run: |
+          set -euo pipefail
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          found = []
+          for runtime, devices in json.load(sys.stdin)["devices"].items():
+              version = re.search(r"iOS-(\d+)-(\d+)", runtime)
+              for device in devices if version else []:
+                  if device["name"].startswith("iPhone"):
+                      plain = re.fullmatch(r"iPhone \d+( Pro)?", device["name"]) is not None
+                      found.append((tuple(map(int, version.groups())), plain, device["name"], device["udid"]))
+          best = max(found)
+          print("Simulator:", best[2], "iOS", best[0], file=sys.stderr)
+          print(best[3])')
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+      - name: Open the screens
+        run: |
+          set -o pipefail
+          xcodebuild test -project MusicApp.xcodeproj -scheme MusicAppUI -configuration Debug \
+            -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -resultBundlePath "$RUNNER_TEMP/screens.xcresult" COMPILER_INDEX_STORE_ENABLE=NO \
+            | grep -E "error:|warning: unre|Test Case|Executed|TEST|BUILD" || exit 1
+      - name: Take the screenshots out of the results
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          test -d "$RUNNER_TEMP/screens.xcresult"
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/screens.xcresult" --output-path "$RUNNER_TEMP/screens"
+      - uses: actions/upload-artifact@v6.0.0
+        if: ${{ !cancelled() }}
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens
+          retention-days: 3
+          if-no-files-found: warn

@@ -57,7 +57,8 @@ struct LikedSongsList: View {
                 }
             }
             .padding(.bottom, 10)
-            artistChips
+            ArtistChips(names: library.library.likedArtists(), picked: $artist)
+                .padding(.bottom, 10)
             PlayShuffleButtons(list: liked, name: artist.map { "Liked songs: \($0)" } ?? "Liked songs", source: .likedList(all.count))
             Text(liked.lengthSummary).font(.footnote).foregroundStyle(.secondary).padding(.top, 6)
             if liked.isEmpty {
@@ -90,29 +91,6 @@ struct LikedSongsList: View {
                 }
                 .accessibilityAddTraits(picking && picked.contains(item.id) ? .isSelected : [])
             }
-        }
-    }
-
-    /// The artists with three or more liked songs; tapping one shows only theirs (again: all).
-    @ViewBuilder
-    private var artistChips: some View {
-        let names = library.library.likedArtists()
-        if names.count > 1 {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(names, id: \.self) { name in
-                        Button(name) { artist = artist == name ? nil : name }
-                            .font(.subheadline)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(artist == name ? Color.appAccent : Color.surfaceRaised, in: Capsule())
-                            .foregroundStyle(artist == name ? Color.white : Color.primary)
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(artist == name ? .isSelected : [])
-                    }
-                }
-            }
-            .padding(.bottom, 10)
         }
     }
 

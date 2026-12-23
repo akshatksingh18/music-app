@@ -251,6 +251,7 @@ struct SettingsView: View {
             if SettingsTopic.playback.includes(.lockScreen, query: query) {
                 Toggle("App's own lock-screen controls", isOn: binding(\.ownLockScreen))
             }
+            if SettingsTopic.playback.includes(.bedtime, query: query) { BedtimeControls() }
         } header: {
             Text("Playback")
         } footer: {

@@ -130,10 +130,10 @@ struct StatsView: View {
 
     private func numbers(_ stats: ListeningStats) -> some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-            Tile(value: "\(stats.minutes)", label: "minutes")
-            Tile(value: "\(stats.plays)", label: "plays")
-            Tile(value: "\(stats.streak)", label: stats.streak == 1 ? "day streak" : "days streak")
-            Tile(value: "\(stats.artistCount)", label: stats.artistCount == 1 ? "artist" : "artists")
+            StatTile(value: "\(stats.minutes)", label: "minutes")
+            StatTile(value: "\(stats.plays)", label: "plays")
+            StatTile(value: "\(stats.streak)", label: stats.streak == 1 ? "day streak" : "days streak")
+            StatTile(value: "\(stats.artistCount)", label: stats.artistCount == 1 ? "artist" : "artists")
         }
     }
 
@@ -348,7 +348,8 @@ struct StatsView: View {
     }
 }
 
-private struct Tile: View {
+/// A number with what it counts, on Stats and a playlist's Insights.
+struct StatTile: View {
     let value: String
     let label: String
 

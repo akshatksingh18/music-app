@@ -14,6 +14,9 @@ final class AppModel {
     let colors = SongColors()
 
     private init() {
+        #if DEBUG && targetEnvironment(simulator)
+        DemoLibrary.writeIfAsked()
+        #endif
         player = PlayerController()
         library = LibraryStore()
         music = MusicService(player: player, library: library)

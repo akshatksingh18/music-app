@@ -21,8 +21,8 @@ settings:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     # Shared by the app and its controls extension, which must match.
-    MARKETING_VERSION: "0.127.0"
-    CURRENT_PROJECT_VERSION: "187"
+    MARKETING_VERSION: "0.128.0"
+    CURRENT_PROJECT_VERSION: "188"
 
 targets:
   MusicApp:
@@ -74,7 +74,30 @@ targets:
         CODE_SIGN_STYLE: Automatic
         SKIP_INSTALL: "YES"
 
+  # Opens the screens in the simulator (.github/workflows/screens.yml); its own scheme, so the
+  # app's build never includes it.
+  MusicAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: MusicApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.musicapp.uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+
 schemes:
+  MusicAppUI:
+    build:
+      targets:
+        MusicApp: [test]
+        MusicAppUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - MusicAppUITests
   MusicApp:
     build:
       targets:

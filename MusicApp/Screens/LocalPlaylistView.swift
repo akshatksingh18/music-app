@@ -25,6 +25,8 @@ struct LocalPlaylistView: View {
     @State private var filter = ""
     @State private var order: Order = .custom
     @State private var downloadedOnly = false
+    /// An artist chip picked: only their songs show.
+    @State private var artist: String?
     @State private var showingMissing = false
     @State private var suggestions: [MediaItem] = []
     @State private var suggestionsNote: String?
@@ -48,7 +50,7 @@ struct LocalPlaylistView: View {
     var body: some View {
         if let playlist = library.playlist(id) {
             let shown = arranged(playlist.items)
-            let editable = order == .custom && filter.trimmingCharacters(in: .whitespaces).isEmpty && !downloadedOnly
+            let editable = order == .custom && filter.trimmingCharacters(in: .whitespaces).isEmpty && !downloadedOnly && artist == nil
             List(selection: $selection) {
                 HStack(spacing: 14) {
                     PlaylistCover(items: playlist.items, cover: playlist.cover, size: 96)
@@ -84,6 +86,7 @@ struct LocalPlaylistView: View {
             }
             .onChange(of: downloadedOnly) { _, _ in selection = [] }
             .onChange(of: filter) { _, _ in selection = [] }
+            .onChange(of: artist) { _, _ in selection = [] }
             .onChange(of: editMode.isEditing) { _, editing in if !editing { selection = [] } }
             // A photo from the library (no permission needed), cropped square and kept small.
             .photosPicker(isPresented: $pickingCover, selection: $coverPick, matching: .images)
@@ -119,6 +122,8 @@ struct LocalPlaylistView: View {
                             newAbout = playlist.about ?? ""
                             editingAbout = true
                         }
+                        Button("Insights", systemImage: "chart.bar") { screens.open(.playlistInsights(id)) }
+                            .disabled(playlist.items.isEmpty)
                         Button(playlist.pinned ? "Unpin" : "Pin to top of Library", systemImage: playlist.pinned ? "pin.slash" : "pin") {
                             library.togglePin(id)
                         }
@@ -213,6 +218,8 @@ struct LocalPlaylistView: View {
             }
             .listRowSeparator(.hidden)
         }
+        ArtistChips(names: LocalLibrary.artistChips(for: playlist.items), picked: $artist)
+            .listRowSeparator(.hidden)
         ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
             ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true,
                     note: item.videoId.flatMap { playlist.notes[$0] }) {
@@ -236,7 +243,7 @@ struct LocalPlaylistView: View {
         if playlist.items.isEmpty {
             Text("Choose Add to playlist from a song’s menu.").foregroundStyle(.secondary)
         } else if shown.isEmpty {
-            Text(downloadedOnly && filter.isEmpty ? "No songs downloaded yet." : "No songs match.")
+            Text(downloadedOnly && filter.isEmpty && artist == nil ? "No songs downloaded yet." : "No songs match.")
                 .foregroundStyle(.secondary)
         }
     }
@@ -294,7 +301,7 @@ struct LocalPlaylistView: View {
     }
 
     private func arranged(_ items: [MediaItem]) -> [MediaItem] {
-        var found = items.matching(filter)
+        var found = (artist.map { LocalLibrary.songs(in: items, byArtist: $0) } ?? items).matching(filter)
         if downloadedOnly { found = found.filter { player.downloads.contains($0.videoId) } }
         switch order {
         case .custom: return found

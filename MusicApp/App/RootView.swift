@@ -138,6 +138,8 @@ private extension View {
         case .bookmarks: BookmarksView()
         case .later: ListenLaterView()
         case .qrCode(let item): QRCodeView(item: item)
+        case .songCard(let item): SongCardView(item: item)
+        case .playlistInsights(let id): PlaylistInsightsView(id: id)
         case .stats: StatsView()
         case .hidden: HiddenSongsView()
         case .recentlyDeleted: RecentlyDeletedView()

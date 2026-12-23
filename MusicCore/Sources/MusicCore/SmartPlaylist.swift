@@ -33,15 +33,25 @@ public struct SmartPlaylist: Codable, Equatable, Identifiable, Sendable {
     public var notPlayedForDays: Int?
     /// Plays in the 90 days of history kept.
     public var minimumPlays: Int
+    /// Minutes a song must last at least, or stay under; a song of unknown length fits neither.
+    public var minimumMinutes: Int?
+    public var maximumMinutes: Int?
+    /// Leaves out songs skipped often lately (`mostSkipped`).
+    public var leavesOutSkipped: Bool
     public var order: Order
     /// Nil for no limit.
     public var limit: Int?
 
     public static let dayChoices = [7, 30, 90]
+    public static let longerChoices = [3, 5, 10, 20]
+    public static let shorterChoices = [3, 4, 5, 10]
+    /// How far back often-skipped songs are looked for.
+    static let skippedDays = 90
     public static let limitChoices = [25, 50, 100]
 
     public init(id: UUID = UUID(), name: String, source: Source = .liked, artist: String = "",
                 titleContains: String = "", downloadedOnly: Bool = false, playedWithinDays: Int? = nil, notPlayedForDays: Int? = nil, minimumPlays: Int = 0,
+                minimumMinutes: Int? = nil, maximumMinutes: Int? = nil, leavesOutSkipped: Bool = false,
                 order: Order = .mostPlayed, limit: Int? = 50) {
         self.id = id
         self.name = name
@@ -52,6 +62,9 @@ public struct SmartPlaylist: Codable, Equatable, Identifiable, Sendable {
         self.playedWithinDays = playedWithinDays
         self.notPlayedForDays = notPlayedForDays
         self.minimumPlays = minimumPlays
+        self.minimumMinutes = minimumMinutes
+        self.maximumMinutes = maximumMinutes
+        self.leavesOutSkipped = leavesOutSkipped
         self.order = order
         self.limit = limit
     }
@@ -68,6 +81,9 @@ public struct SmartPlaylist: Codable, Equatable, Identifiable, Sendable {
         playedWithinDays = try container.decodeIfPresent(Int.self, forKey: .playedWithinDays)
         notPlayedForDays = try container.decodeIfPresent(Int.self, forKey: .notPlayedForDays)
         minimumPlays = try container.decodeIfPresent(Int.self, forKey: .minimumPlays) ?? 0
+        minimumMinutes = try container.decodeIfPresent(Int.self, forKey: .minimumMinutes)
+        maximumMinutes = try container.decodeIfPresent(Int.self, forKey: .maximumMinutes)
+        leavesOutSkipped = try container.decodeIfPresent(Bool.self, forKey: .leavesOutSkipped) ?? false
         order = (try? container.decodeIfPresent(Order.self, forKey: .order)) ?? .mostPlayed
         limit = try container.decodeIfPresent(Int.self, forKey: .limit)
     }
@@ -83,6 +99,9 @@ public struct SmartPlaylist: Codable, Equatable, Identifiable, Sendable {
         if let days = playedWithinDays { parts.append("played in \(days) days") }
         if let days = notPlayedForDays { parts.append("not played in \(days) days") }
         if minimumPlays > 0 { parts.append("\(minimumPlays)+ plays") }
+        if let minutes = minimumMinutes { parts.append("\(minutes) min or longer") }
+        if let minutes = maximumMinutes { parts.append("under \(minutes) min") }
+        if leavesOutSkipped { parts.append("not skipped often") }
         parts.append(order.rawValue.lowercased())
         parts.append(limit.map { "up to \($0)" } ?? "no limit")
         return parts.joined(separator: " · ")
@@ -119,11 +138,19 @@ extension LocalLibrary {
         var seen = Set<String>()
         let wanted = Self.normalized(smart.artist)
         let words = smart.titleContains.trimmingCharacters(in: .whitespaces)
+        let skipped = smart.leavesOutSkipped
+            ? Set(mostSkipped(days: SmartPlaylist.skippedDays, now: now).compactMap(\.item.videoId)) : []
         let picked = playable(candidates).filter { item in
             guard let id = item.videoId, seen.insert(id).inserted else { return false }
             if !wanted.isEmpty, !Self.isBy(item, artist: wanted, id: nil) { return false }
             if !words.isEmpty, item.title.range(of: words, options: [.caseInsensitive, .diacriticInsensitive]) == nil { return false }
             if smart.downloadedOnly, let isDownloaded, !isDownloaded(id) { return false }
+            if skipped.contains(id) { return false }
+            if smart.minimumMinutes != nil || smart.maximumMinutes != nil {
+                guard let length = item.duration, length > 0 else { return false }
+                if let minutes = smart.minimumMinutes, length < Double(minutes) * 60 { return false }
+                if let minutes = smart.maximumMinutes, length >= Double(minutes) * 60 { return false }
+            }
             let entry = plays[id]
             if let days = smart.playedWithinDays, (entry?.last ?? .distantPast) < since(days) { return false }
             if let days = smart.notPlayedForDays, let last = entry?.last, last >= since(days) { return false }
