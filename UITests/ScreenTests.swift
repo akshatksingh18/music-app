@@ -141,8 +141,10 @@ final class ScreenTests: XCTestCase {
         XCTAssertTrue(bedtime.exists, "the bedtime switch is in Playback")
         // The switch itself is at the row's end; the row's middle is its text.
         bedtime.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-        XCTAssertTrue(app.staticTexts["Until"].firstMatch.waitForExistence(timeout: 5), "its hours appear")
-        app.swipeUp()
+        // Its hours open below it, perhaps past the screen's end.
+        let until = app.staticTexts["Until"].firstMatch
+        if !until.waitForExistence(timeout: 3) { app.swipeUp() }
+        XCTAssertTrue(until.waitForExistence(timeout: 5), "its hours appear")
         keep("Bedtime")
     }
 
@@ -158,13 +160,14 @@ final class ScreenTests: XCTestCase {
     func testPlayer() {
         tap(miniPlayer, "mini player")
         keep("Player")
-        // A swipe that starts on the artwork still scrolls to the cards.
+        // A swipe that starts on the artwork still scrolls (a little: with nothing playing the
+        // page has no cards and ends just past the screen).
         let related = app.buttons["Related music"].firstMatch
         let before = related.frame.minY
         let page = app.windows.firstMatch
         page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
             .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)))
-        XCTAssertLessThan(related.frame.minY, before - 40, "the player scrolls from its artwork")
+        XCTAssertLessThan(related.frame.minY, before - 15, "the player scrolls from its artwork")
         keep("Player, scrolled")
     }
 }
