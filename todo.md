@@ -166,6 +166,7 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
 - **Bedtime sleep timer** (Settings → Playback & lyrics): turn it on with hours that include now, play a
   song: a notice gives the pause time. Turn the timer off: it stays off with the next song.
 - **Insights** in a playlist's More; its artist chips narrow the list and Play plays only those.
+  A playlist that keeps its plays private also does when played from Insights.
 - **Share as picture** in a song's menu, to Photos and to Messages.
 - **Hide the original lines** in the lyrics' speech-bubble menu, with Pronunciation, also full screen.
 - A smart playlist with a length and Leave out songs I skip often.

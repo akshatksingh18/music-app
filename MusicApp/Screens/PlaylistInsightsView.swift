@@ -28,9 +28,9 @@ struct PlaylistInsightsView: View {
                         Text("Last played \(last.formatted(.relative(presentation: .named))).")
                             .font(.footnote).foregroundStyle(.secondary).padding(.top, 10)
                     }
-                    top(insights, name: playlist.name)
+                    top(insights, of: playlist)
                     artists(insights)
-                    never(insights, name: playlist.name)
+                    never(insights, of: playlist)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
@@ -42,16 +42,21 @@ struct PlaylistInsightsView: View {
         }
     }
 
+    /// Plays as from the playlist itself, so one that keeps its plays private does here too.
+    private func play(_ songs: [MediaItem], from index: Int, named part: String, of playlist: LocalPlaylist) {
+        music.play(list: songs, startingAt: index, name: "\(part) in \(playlist.name)", source: .phoneList(playlist), inOrder: false)
+    }
+
     @ViewBuilder
-    private func top(_ insights: PlaylistInsights, name: String) -> some View {
+    private func top(_ insights: PlaylistInsights, of playlist: LocalPlaylist) -> some View {
         let songs = insights.topSongs.map(\.item)
         if !songs.isEmpty {
             SectionHeader(title: "Most played") {
-                Button("Play") { music.play(list: songs, startingAt: 0, name: "Most played in \(name)") }
+                Button("Play") { play(songs, from: 0, named: "Most played", of: playlist) }
             }
             ForEach(Array(insights.topSongs.prefix(showAllTop ? songs.count : 5).enumerated()), id: \.element.id) { index, song in
                 HStack(spacing: 10) {
-                    ItemRow(item: song.item) { music.play(list: songs, startingAt: index, name: "Most played in \(name)") }
+                    ItemRow(item: song.item) { play(songs, from: index, named: "Most played", of: playlist) }
                     Text("\(song.plays)×").font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                 }
             }
@@ -82,14 +87,14 @@ struct PlaylistInsightsView: View {
     }
 
     @ViewBuilder
-    private func never(_ insights: PlaylistInsights, name: String) -> some View {
+    private func never(_ insights: PlaylistInsights, of playlist: LocalPlaylist) -> some View {
         let songs = insights.neverPlayed
         if !songs.isEmpty {
             SectionHeader(title: "Never played") {
-                Button("Play") { music.play(list: songs, startingAt: 0, name: "Never played in \(name)") }
+                Button("Play") { play(songs, from: 0, named: "Never played", of: playlist) }
             }
             ForEach(Array(songs.prefix(showAllNever ? songs.count : 5).enumerated()), id: \.element.id) { index, song in
-                ItemRow(item: song) { music.play(list: songs, startingAt: index, name: "Never played in \(name)") }
+                ItemRow(item: song) { play(songs, from: index, named: "Never played", of: playlist) }
             }
             if songs.count > 5, !showAllNever {
                 ShowAllButton(count: songs.count) { showAllNever = true }
