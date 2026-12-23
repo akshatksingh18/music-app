@@ -23,7 +23,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   carries on by itself, unless something else is playing).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing.
-- **Full player:** the last song and Resume before anything plays; song tint, source, title and artist links when available online. Artwork
+- **Full player:** the last song at the place it was left and Play before anything plays (also from the lock screen and headphones, and after iOS closed the page in the background); song tint, source, title and artist links when available online. Artwork
   shrinks on pause (double tap likes with heart and haptic; swipe left for next, right for previous), + to like (Edit or Undo), a bar that thickens
   while dragged, shuffle, previous, a big round play/pause, next, repeat (off, all, one), output
   picker, Lyrics, share, queue, next three songs (opens queue), Related music, a line
@@ -35,7 +35,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   similar artists). Scrolled down: cards for the lyrics (when not open above), the next five
   songs (open the queue) and the artist (picture, audience, bio; opens their page).
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
-  Previous goes back a song (restarts after 3 s), Shuffle reshuffles the rest, Repeat all
+  Previous goes back a song (restarts after 3 s), Shuffle turns on (accent colour) and mixes the rest, off returns to the list's order after the song playing, for any queue; Repeat all
   restarts it (a shuffled list in a new order each time round). Shuffles spread each artist's songs apart (none back to back unless one artist
   has most of the list). **Smart shuffle** (sparkles beside Shuffle on liked songs and phone
   playlists, kept): a suggested song after every three (radios of its first three songs, up
@@ -55,12 +55,13 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   default) removes unliked, least recently played songs first; Remove download (song menu) or
   all (Settings).
 - **Queue:** Up next shows the current song, sleep and modes, then Added by you
-  (tap to play one and keep the others in order, reorder, remove, clear with Undo, Sort: shuffle, title, artist, Albums together, length or
+  (tap to play one and keep the others in order, clear with Undo, Sort: shuffle, title, artist, Albums together, length or
   reverse; Edit picks several to play next or remove; a song's menu → Remove from queue takes
   its artist's or album's), then the rest of the phone list or YouTube Music's queue (tap to
-  jump). History keeps the last five (tap to play next). Lengths and Ends at; Save as playlist; **Set this queue aside** (switch back
+  jump). Every song there: swipe right for the top of the queue, left to remove it (Undo), hold
+  its three bars to drag it. History keeps the last five (tap to play next). Lengths and Ends at; Save as playlist; **Set this queue aside** (switch back
   later, Undo). **Tune this radio** (Popular, Discover, Deep cuts, moods, genres) refills a
-  radio after the song, which carries on in place (not a second play). Queued songs and the
+  radio after the song, which carries on. Queued songs and the
   phone list playing survive closing the app (Resume carries on).
 - **Every song's menu:** its plays and when last (90 days), play, play next, add to queue,
   radio, like, album, artist, link and QR. Queue notices open Queue. Add to playlist or the
@@ -85,7 +86,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - In the full player, instead of the artwork (until turned off): LRCLIB's time-synced lines,
   else YouTube Music's plain text (marked not timed), else LRCLIB's; source shown.
 - The sung line lights up whole in the upper third, sung lines fade above, a tap jumps to a
-  line; expand opens them full screen with play, previous and next (screen kept on).
+  line; expand opens them full screen with play, previous and next (screen kept on; the next
+  song's follow). A song never shows the last one's.
 - **Share lyrics** (also full screen): up to five lines in a row (the sung one first) as a
   card with artwork, title and artist on a dark shade of its colour. A song's menu shares the
   song itself as such a picture.

@@ -26,6 +26,7 @@ extension PlayerController {
     /// background layers from resuming, the same as a lock-screen pause.
     func control(_ command: NowPlayingCenter.Command) {
         if command == .previous, onPrevious?() == true { return }
+        if command == .play || command == .toggle, !saved.isActive, onPlay?() == true { return }
         // A saved song's presses are its own; they must not ask the page's layers to resume.
         if saved.isActive {
             if [.play, .pause, .toggle].contains(command) { userActed() }
@@ -61,6 +62,9 @@ extension PlayerController {
             // pauses the song about two seconds in). A saved song plays in the app's own player
             // with the page paused: not mixing makes iOS show it on the lock screen.
             try session.setCategory(.playback, mode: .default, options: saved.isActive ? [] : [.mixWithOthers])
+            // A call's banner no longer cuts the music off; answering it still does. Lowering the
+            // music for a notification's sound is iOS's own, with no way out for an app.
+            try? session.setPrefersNoInterruptionsFromSystemAlerts(true)
             try session.setActive(true)
         } catch {
             record("Audio session: \(error.localizedDescription)")

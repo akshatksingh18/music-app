@@ -165,6 +165,9 @@ final class SavedPlayer {
         return state
     }
 
+    /// Reports the song again (repeat changed).
+    func report() { publish() }
+
     private func publish() {
         guard isActive else { return }
         onState?(state)

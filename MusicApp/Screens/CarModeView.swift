@@ -11,7 +11,7 @@ struct CarModeView: View {
 
     var body: some View {
         let state = player.state
-        let item = music.current?.videoId == state.videoId ? music.current : state.item
+        let item = music.nowPlayingItem ?? music.resumeSong
         let liked = library.isLiked(item?.videoId)
         VStack(spacing: 0) {
             HStack {
@@ -35,11 +35,11 @@ struct CarModeView: View {
 
             Spacer()
             VStack(spacing: 10) {
-                Text(state.adShowing ? "Skipping an ad…" : (state.title.isEmpty ? "Nothing playing" : state.title))
+                Text(music.shownTitle)
                     .font(.system(size: 40, weight: .bold))
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
-                Text(state.adShowing ? "" : state.artist)
+                Text(state.adShowing ? "" : music.shownArtist)
                     .font(.title)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -52,12 +52,12 @@ struct CarModeView: View {
             Spacer()
 
             HStack(spacing: 0) {
-                bigButton("Previous", "backward.fill", size: 54) { player.control(.previous) }
-                bigButton(state.isPlaying ? "Pause" : "Play", state.isPlaying ? "pause.fill" : "play.fill", size: 80) {
+                bigButton("Previous", "backward.fill", size: 54) { music.skipToPrevious() }
+                bigButton(music.isPlaying ? "Pause" : "Play", music.isPlaying ? "pause.fill" : "play.fill", size: 80) {
                     music.playPause()
                 }
                 .foregroundStyle(Color.appAccent)
-                bigButton("Next", "forward.fill", size: 54) { player.control(.next) }
+                bigButton("Next", "forward.fill", size: 54) { music.skipToNext() }
             }
             .frame(height: 180)
             .padding(.bottom, 24)
@@ -68,7 +68,7 @@ struct CarModeView: View {
         .gesture(
             DragGesture(minimumDistance: 40).onEnded { drag in
                 guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
-                player.control(drag.translation.width < 0 ? .next : .previous)
+                if drag.translation.width < 0 { music.skipToNext() } else { music.skipToPrevious() }
                 tapped += 1
             }
         )

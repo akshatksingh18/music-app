@@ -5,6 +5,14 @@ import MusicCore
 /// for an accidental skip), which goes back to it at the same place.
 extension MusicService {
     func skipToNext() {
+        // Before anything plays: on to the next song of the list left, or the last song itself.
+        if resumeSong != nil {
+            if upNext.next == nil { resume() } else {
+                playingFrom = upNext.contextName
+                nextAfterSaved()
+            }
+            return
+        }
         let state = player.state
         let position = player.position(at: Date())
         let skippedAt = Date()
@@ -13,6 +21,11 @@ extension MusicService {
         library.notify("Skipped \(state.title.isEmpty ? "a song" : state.title)") { [weak self] in
             self?.undoSkip(videoId: videoId, at: position, skippedAt: skippedAt)
         }
+    }
+
+    /// Previous from the app's own buttons and swipes.
+    func skipToPrevious() {
+        if resumeSong != nil { resume() } else { player.control(.previous) }
     }
 
     /// Previous goes back to the skipped song; it moves to where it was once it plays, and the

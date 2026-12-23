@@ -39,10 +39,10 @@ struct LyricsPanel: View {
                     .padding(8)
                 }
             }
-            .fullScreenCover(isPresented: $fullScreen) { FullLyricsView(item: item, lyrics: lyrics, extras: extras, note: extrasNote) }
+            .fullScreenCover(isPresented: $fullScreen) { FullLyricsView(item: item, lyrics: lyrics, message: message, extras: extras, note: extrasNote) }
             .sheet(isPresented: $sharing) {
                 if let lyrics {
-                    LyricsShareView(lyrics: lyrics, title: player.state.title, artist: player.state.artist, artworkURL: player.state.artworkURL)
+                    LyricsShareView(lyrics: lyrics, title: music.shownTitle, artist: music.shownArtist, artworkURL: player.state.artworkURL)
                 }
             }
             .task(id: item?.videoId) { await load() }
@@ -57,9 +57,13 @@ struct LyricsPanel: View {
             return
         }
         do {
-            lyrics = try await music.songLyrics(for: item)
+            let found = try await music.songLyrics(for: item)
+            // Another song came on meanwhile: these are not its lyrics.
+            guard !Task.isCancelled, music.nowPlayingItem?.videoId == item.videoId else { return }
+            lyrics = found
             if lyrics == nil { message = "No lyrics found for this song." }
         } catch {
+            guard !Task.isCancelled else { return }
             message = "Lyrics did not load: \(PlayerController.describe(error))"
         }
     }
@@ -291,9 +295,11 @@ private struct LyricLineText: View {
 private struct FullLyricsView: View {
     let item: MediaItem?
     let lyrics: MusicService.SongLyrics?
+    let message: String?
     var extras: [Int: String] = [:]
     var note: String?
     @Environment(PlayerController.self) private var player
+    @Environment(MusicService.self) private var music
     @Environment(SongColors.self) private var colors
     @Environment(\.dismiss) private var dismiss
     @State private var sharing = false
@@ -304,8 +310,8 @@ private struct FullLyricsView: View {
             HStack(spacing: 12) {
                 Artwork(url: state.artworkURL, size: 44, corner: 6)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(state.title).font(.headline).lineLimit(1)
-                    Text(state.artist).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    Text(music.shownTitle).font(.headline).lineLimit(1)
+                    Text(music.shownArtist).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer()
                 if let lyrics, lyrics.canShare {
@@ -321,13 +327,13 @@ private struct FullLyricsView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
-            LyricsBody(lyrics: lyrics, message: lyrics == nil ? "No lyrics for this song." : nil, large: true, videoId: item?.videoId,
+            LyricsBody(lyrics: lyrics, message: message, large: true, videoId: item?.videoId,
                        extras: extras, note: note)
             HStack(spacing: 44) {
-                Button("Previous", systemImage: "backward.fill") { player.control(.previous) }
+                Button("Previous", systemImage: "backward.fill") { music.skipToPrevious() }
                     .font(.title2)
                 Button {
-                    player.control(.toggle)
+                    music.playPause()
                 } label: {
                     Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
                         .font(.system(size: 26, weight: .bold))
@@ -336,7 +342,7 @@ private struct FullLyricsView: View {
                         .background(Color.white, in: Circle())
                 }
                 .accessibilityLabel(state.isPlaying ? "Pause" : "Play")
-                Button("Next", systemImage: "forward.fill") { player.control(.next) }
+                Button("Next", systemImage: "forward.fill") { music.skipToNext() }
                     .font(.title2)
             }
             .labelStyle(.iconOnly)
@@ -351,12 +357,8 @@ private struct FullLyricsView: View {
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .sheet(isPresented: $sharing) {
             if let lyrics {
-                LyricsShareView(lyrics: lyrics, title: state.title, artist: state.artist, artworkURL: state.artworkURL)
+                LyricsShareView(lyrics: lyrics, title: music.shownTitle, artist: music.shownArtist, artworkURL: state.artworkURL)
             }
-        }
-        // A new song closes the full-screen lyrics of the old one.
-        .onChange(of: state.videoId) { _, newValue in
-            if newValue != item?.videoId { dismiss() }
         }
     }
 }

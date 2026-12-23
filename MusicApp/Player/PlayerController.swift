@@ -43,6 +43,8 @@ final class PlayerController {
     @ObservationIgnored var onListened: ((MediaItem) -> Void)?
     /// Previous pressed (app, lock screen, Siri): true when MusicService handled it itself.
     @ObservationIgnored var onPrevious: (() -> Bool)?
+    /// Play pressed: true when no song is in the page and MusicService started the last one.
+    @ObservationIgnored var onPlay: (() -> Bool)?
 
     let webView: WKWebView
     /// Copies songs as the page plays them (Tests shows each try); whole ones go to Downloads.
@@ -86,7 +88,15 @@ final class PlayerController {
     @ObservationIgnored var awayAt: Date?
     @ObservationIgnored var pageStoppedAt: Date?
     @ObservationIgnored var lastRecordedVideoId: String?
-    @ObservationIgnored var lastRecordedTrackKey: String?
+    /// Whether the page's address and names are the same song's (`updateState`).
+    @ObservationIgnored var songChange = SongChange()
+    @ObservationIgnored var settleTask: Task<Void, Never>?
+    /// Where the last song was: from the last launch until one plays, then kept up to date.
+    @ObservationIgnored var lastPoint = ResumePoint.load()
+    /// Repeat while saved songs play (off, all, one): the page's button does not reach them.
+    @ObservationIgnored var savedRepeat = "off"
+    /// Repeat changed, here or in the page: MusicService refills or ends its list.
+    @ObservationIgnored var onRepeatChanged: (() -> Void)?
     /// SponsorBlock's parts to skip, by video, for this session (`PlayerController+Skips`).
     @ObservationIgnored var skipCache: [String: [SkipSegment]] = [:]
     @ObservationIgnored var skipTask: Task<Void, Never>?
@@ -102,8 +112,6 @@ final class PlayerController {
     @ObservationIgnored var settingsUnread = TestSettings.saved() == nil
     @ObservationIgnored var longPlacesUnread = LongPlaces.saved() == nil
     @ObservationIgnored var listenedVideoId: String?
-    /// A song restarted to retune its radio: its start is not a new play (`trackListening`).
-    @ObservationIgnored var retunedVideoId: String?
     /// The song last scrobbled (`ScrobbleRule`), and the callback with when it started.
     @ObservationIgnored var scrobbledVideoId: String?
     /// The speed songs play at (`PlayerController+Speed.swift`).
@@ -284,6 +292,7 @@ final class PlayerController {
     /// On screen, so unlocked: the switches and long-mix places launch could not read are read
     /// now (switches as saved, places merged with the ones noted since).
     func readSettingsAgain() {
+        if lastPoint == nil { lastPoint = ResumePoint.load() }
         if settingsUnread {
             settingsUnread = false
             if let saved = TestSettings.saved() { updateSettings(saved) }
@@ -358,28 +367,33 @@ final class PlayerController {
         }
     }
 
-    /// Shuffle and repeat: the page's own buttons.
-    func command(_ name: String) {
-        call(name)
+    /// Repeat: off, all, one, in turn. The page's own button, or the app's own for saved songs.
+    func cycleRepeat() {
+        guard saved.isActive else { return call("repeat") }
+        savedRepeat = savedRepeat == "off" ? "all" : savedRepeat == "all" ? "one" : "off"
+        saved.report()
     }
 
     /// Starts a song and moves to `position` once it plays (Resume after a restart).
     func play(videoId: String, playlistId: String?, startAt position: Double) {
+        // The page came back at this song without playing it, and ignores being asked for the
+        // song it shows: open it again and carry on from there.
+        if !settings.offlineMode, state.title.isEmpty, state.videoId == videoId,
+           let point = RestorePoint(pageURL: state.pageURL, position: position) {
+            stopSaved()
+            pendingSeek = nil
+            pendingRestore = point
+            isLoading = true
+            intent.userPlayed(now: Date())
+            webView.load(URLRequest(url: point.url))
+            return
+        }
         pendingSeek = position > 3 ? (videoId, position) : nil
         play(videoId: videoId, playlistId: playlistId)
     }
 
-    /// Starts the song playing again with a tuning of its radio, back at the same place and
-    /// without counting a second play.
-    func retune(playlistId: String, params: String?) {
-        guard let videoId = state.videoId else { return }
-        retunedVideoId = videoId
-        pendingSeek = state.position > 3 ? (videoId, state.position) : nil
-        play(videoId: videoId, playlistId: playlistId, params: params)
-    }
-
     /// Starts a song (with its list or radio) or a list in the page; a saved song playing stops.
-    func play(videoId: String?, playlistId: String?, params: String? = nil) {
+    func play(videoId: String?, playlistId: String?) {
         // Offline mode streams nothing: a downloaded song plays from the phone, others not at all.
         if settings.offlineMode {
             pendingSeek = nil
@@ -394,7 +408,6 @@ final class PlayerController {
         var target: [String: Any] = [:]
         if let videoId { target["videoId"] = videoId }
         if let playlistId { target["playlistId"] = playlistId }
-        if let params { target["params"] = params }
         guard !target.isEmpty else { return }
         intent.userPlayed(now: Date())
         Task {

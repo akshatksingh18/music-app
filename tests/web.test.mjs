@@ -327,6 +327,31 @@ test('the queued song takes over in the last moment of a song, not before', () =
   assert.deepEqual(JSON.parse(JSON.stringify(result)), [0, 1, null]);
 });
 
+test('repeat one keeps the queued song waiting until the song is left', () => {
+  const result = loadApiPage(`
+    window.__musicApp.setUpNext({ videoId: 'queued3' });
+    window.__musicApp.repeatMode = () => 'one';
+    document.listeners.timeupdate({ target: { duration: 200, currentTime: 199.5 } });
+    const repeating = window.__navigations.length;
+    window.__musicApp.command('next');
+    [repeating, window.__navigations.length]
+  `);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [0, 1]);
+});
+
+test('the song playing, queued again, starts over in place', () => {
+  const result = loadApiPage(`
+    const media = { currentTime: 199.5, plays: 0, play() { this.plays += 1; return Promise.resolve(); } };
+    const query = Document.prototype.querySelector;
+    Document.prototype.querySelector = function (selector) { return selector === 'video' ? media : query.call(this, selector); };
+    window.__musicApp.songId = () => 'same';
+    window.__musicApp.setUpNext({ videoId: 'same' });
+    window.__musicApp.takeUpNext();
+    [media.currentTime, media.plays, window.__navigations.length]
+  `);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [0, 1, 0]);
+});
+
 test('request refuses endpoints other than the reads and account sync\'s writes', async () => {
   for (const endpoint of ['account/account_menu', 'like/dislike', 'playlist/get_add_to_playlist']) {
     await assert.rejects(loadApiPage(`window.__musicApp.request('${endpoint}', {})`), /Unknown endpoint/);

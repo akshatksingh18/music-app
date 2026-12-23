@@ -133,7 +133,14 @@ const MusicAppApi = (() => {
       if (!target) return false;
       api.upNext = null;
       api.event('upNextStarted', target.videoId);
-      api.play(target);
+      // The page ignores being asked for the song it already plays: start that one over.
+      const media = doc.querySelector('video');
+      if (media && target.videoId === api.songId()) {
+        media.currentTime = 0;
+        media.play().catch(() => {});
+      } else {
+        api.play(target);
+      }
       return true;
     };
 
@@ -142,6 +149,8 @@ const MusicAppApi = (() => {
       const media = event.target;
       if (!api.upNext || !media || !Number.isFinite(media.duration) || media.duration <= 0) return;
       if (media.duration - media.currentTime > HANDOFF_SECONDS || adPlaying()) return;
+      // Repeat one: the page starts the song again itself.
+      if (api.repeatMode && api.repeatMode() === 'one') return;
       api.takeUpNext();
     }, true);
   }

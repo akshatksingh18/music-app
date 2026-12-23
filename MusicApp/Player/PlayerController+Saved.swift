@@ -10,7 +10,11 @@ extension PlayerController {
 
     func wireSaved() {
         saved.onState = { [weak self] state in self?.savedStateChanged(state) }
-        saved.onEnded = { [weak self] in self?.onSavedNext?() }
+        saved.onEnded = { [weak self] in
+            guard let self else { return }
+            // Repeat one: `resume` starts a finished song again from its beginning.
+            if savedRepeat == "one" { saved.resume() } else { onSavedNext?() }
+        }
         saved.onFailed = { [weak self] reason in self?.savedFailed(reason) }
         downloads.log = { [weak self] text in self?.record(text) }
         downloads.playingId = { [weak self] in self?.state.videoId }
@@ -43,7 +47,11 @@ extension PlayerController {
     @discardableResult
     func playSaved(_ videoId: String) -> Bool {
         guard let song = downloads.song(videoId) else { return false }
-        if !saved.isActive { call("pause") }
+        if !saved.isActive {
+            call("pause")
+            // Repeat carries over from what played before.
+            savedRepeat = state.repeatMode
+        }
         // The page's background layers must not resume it underneath.
         intent.userPaused()
         applySpeed(of: videoId)
@@ -96,6 +104,7 @@ extension PlayerController {
     private func savedStateChanged(_ new: PlaybackState) {
         var new = new
         new.loggedIn = state.loggedIn
+        new.repeatMode = savedRepeat
         let now = Date()
         let old = state
         state = new
@@ -104,14 +113,14 @@ extension PlayerController {
             counters.songsStarted += 1
             counters.save()
         }
-        if let item = new.item, item.videoId != lastRecordedVideoId, new.trackKey != lastRecordedTrackKey {
+        if let item = new.item, item.videoId != lastRecordedVideoId {
             lastRecordedVideoId = item.videoId
-            lastRecordedTrackKey = new.trackKey
             onTrackStarted?(item)
         }
         if new.isPlaying { failedPlays.playing(at: new.position) }
         if old.isPlaying, !new.isPlaying { savedStoppedAt = now }
         trackListening(new, now: now)
         nowPlaying.update(new)
+        if new.repeatMode != old.repeatMode { onRepeatChanged?() }
     }
 }

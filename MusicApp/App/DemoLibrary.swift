@@ -8,7 +8,15 @@ enum DemoLibrary {
     static func writeIfAsked() {
         guard ProcessInfo.processInfo.arguments.contains("-demo") else { return }
         do {
-            try JSONEncoder().encode(library(now: Date())).write(to: LibraryStore.fileURL, options: .atomic)
+            let library = library(now: Date())
+            try JSONEncoder().encode(library).write(to: LibraryStore.fileURL, options: .atomic)
+            // Left a minute into the first song of a playlist, with the rest after it.
+            let songs = library.playlists[0].items
+            var upNext = UpNext()
+            upNext.startContext(Array(songs.dropFirst()), name: library.playlists[0].name, first: songs[0])
+            upNext.nowPlaying(songs[0])
+            UserDefaults.standard.set(try JSONEncoder().encode(upNext), forKey: "upNext")
+            ResumePoint(item: songs[0], position: 61, at: Date()).save()
         } catch {
             fatalError("The demo library was not written: \(error)")
         }

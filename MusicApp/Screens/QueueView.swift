@@ -14,8 +14,8 @@ struct QueueView: View {
     @State private var name = ""
     @State private var saved = false
     @State private var editMode: EditMode = .inactive
-    /// Queued songs picked while editing (their places), for the actions bar.
-    @State private var selection = Set<Int>()
+    /// Queued songs picked while editing (their rows), for the actions bar.
+    @State private var selection = Set<String>()
 
     var body: some View {
         NavigationStack {
@@ -94,11 +94,13 @@ struct QueueView: View {
                     dismiss()
                 }
                 .accessibilityHint("Opens Now Playing")
+            } else if let last = music.resumeSong {
+                ItemRow(item: last) { music.resume() }.accessibilityHint("Carries on where you left off")
             } else {
                 Text(player.state.adShowing ? "Skipping an ad…" : "Nothing playing").foregroundStyle(.secondary)
             }
         } header: {
-            Text("Now playing")
+            Text(music.resumeSong == nil ? "Now playing" : "Where you left off")
         } footer: {
             if let end = endTime {
                 Text("Ends at \(end.formatted(date: .omitted, time: .shortened))")
@@ -112,7 +114,7 @@ struct QueueView: View {
         let state = player.state
         let upcoming = music.upNext.queued + music.upNext.context
         guard state.item != nil, state.duration > 0, !upcoming.isEmpty, music.upNext.isPhoneList,
-              state.repeatMode == "off" else { return nil }
+              music.upNext.tail == nil, state.repeatMode == "off" else { return nil }
         let now = Date()
         guard let end = upcoming.endTime(leftOfSong: state.duration - player.position(at: now), now: now) else { return nil }
         // A faster speed ends everything sooner.
@@ -149,31 +151,37 @@ struct QueueView: View {
         let items = music.upNext.queued
         if !items.isEmpty {
             Section {
-                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                ForEach(QueueRow.rows(items)) { row in
                     HStack(spacing: 4) {
-                        ItemRow(item: item) {
+                        ItemRow(item: row.item) {
                             if editMode.isEditing {
-                                selection.formSymmetricDifference([index])
+                                selection.formSymmetricDifference([row.id])
                             } else {
-                                music.playQueued(at: index, item: item)
+                                music.playQueued(at: row.index, item: row.item)
                             }
                         }
-                        if !editMode.isEditing && items.count > 1 {
-                            Button {
-                                guard music.upNext.queued.indices.contains(index),
-                                      music.upNext.queued[index].id == item.id else { return }
-                                music.moveQueued(from: IndexSet(integer: index), to: index == 0 ? 2 : index - 1)
-                            } label: {
-                                Image(systemName: index == 0 ? "arrow.down" : "arrow.up")
-                                    .frame(width: 44, height: 44).contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(index == 0 ? "Move \(item.title) down" : "Move \(item.title) up")
+                        if !editMode.isEditing { DragBars(title: row.item.title) }
+                    }
+                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                        Button("Play next", systemImage: "arrow.up.to.line") {
+                            if music.upNext.queued == items { music.moveQueuedToFront(IndexSet(integer: row.index)) }
+                        }
+                        .tint(Color.appAccent)
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button("Remove", systemImage: "trash", role: .destructive) {
+                            if music.upNext.queued == items { music.removeQueued(at: IndexSet(integer: row.index)) }
                         }
                     }
-                    .tag(index)
+                    .accessibilityActions {
+                        if row.index > 0 {
+                            Button("Move up") { music.moveQueued(from: IndexSet(integer: row.index), to: row.index - 1) }
+                        }
+                        if row.index < items.count - 1 {
+                            Button("Move down") { music.moveQueued(from: IndexSet(integer: row.index), to: row.index + 2) }
+                        }
+                    }
                 }
-                .onDelete { if music.upNext.queued == items { music.removeQueued(at: $0) } }
                 .onMove { from, to in
                     if music.upNext.queued == items { music.moveQueued(from: from, to: to) }
                 }
@@ -222,41 +230,19 @@ struct QueueView: View {
 
     @ViewBuilder
     private var after: some View {
-        let context = music.upNext.context
-        if !context.isEmpty {
+        let songs = music.afterQueue
+        if !songs.isEmpty {
+            let tunings = music.tunings
+            if tunings.count > 1, player.canStream, !editMode.isEditing { tuningChips(tunings) }
             Section {
-                ForEach(Array(context.enumerated()), id: \.offset) { index, item in
-                    HStack(spacing: 8) {
-                        ItemRow(item: item) { music.playContext(at: index, item: item) }
-                        // Smart shuffle's suggestions: + keeps one in the list.
-                        if music.upNext.isSuggested(item) {
-                            if music.canKeepSuggestions {
-                                Button("Add to \(music.smartShuffleList?.name ?? "the list")", systemImage: "plus.circle") {
-                                    music.keepSuggestion(item)
-                                }
-                                .labelStyle(.iconOnly)
-                                .font(.title3)
-                                .foregroundStyle(Color.appAccent)
-                                .buttonStyle(.plain)
-                            } else {
-                                Image(systemName: "sparkles").foregroundStyle(Color.appAccent).accessibilityLabel("Suggested")
-                            }
-                        }
+                ForEach(QueueRow.rows(songs)) { row in afterRow(row, last: songs.count - 1) }
+                    .onMove { from, to in
+                        if music.afterQueue == songs { music.moveAfter(from: from, to: to) }
                     }
-                    .queueSwipes(item, music)
-                }
             } header: {
                 HStack(spacing: 4) {
-                    Text("Next from \(music.upNext.contextName ?? music.playingFrom ?? "your list")").lineLimit(1)
-                    Text("· \(context.lengthSummary)").foregroundStyle(.secondary).fixedSize()
-                }
-            }
-        } else if !player.playsSavedFile, let page = music.queuePage, !page.upcoming.isEmpty {
-            if page.tunings.count > 1, player.canStream { tunings(page.tunings) }
-            Section("Next from \(music.playingFrom ?? "YouTube Music")") {
-                ForEach(page.upcoming) { entry in
-                    ItemRow(item: entry.item, showsDuration: true) { music.play(entry: entry) }
-                        .queueSwipes(entry.item, music)
+                    Text("Next from \(nextName)").lineLimit(1)
+                    Text("· \(songs.lengthSummary)").foregroundStyle(.secondary).fixedSize()
                 }
             }
         } else if !player.playsSavedFile, let error = music.queueError {
@@ -266,22 +252,69 @@ struct QueueView: View {
         }
     }
 
+    private var nextName: String {
+        (music.pageOwnsQueue ? nil : music.upNext.contextName) ?? music.playingFrom ?? "YouTube Music"
+    }
+
+    /// A song after the queued ones: swipe right for the top of the queue, left to remove it, and
+    /// drag it by its bars.
+    private func afterRow(_ row: QueueRow, last: Int) -> some View {
+        let item = row.item
+        return HStack(spacing: 4) {
+            ItemRow(item: item) { if !editMode.isEditing { music.playAfter(at: row.index, item: item) } }
+            // Smart shuffle's suggestions: + keeps one in the list.
+            if music.upNext.isSuggested(item) {
+                if music.canKeepSuggestions {
+                    Button("Add to \(music.smartShuffleList?.name ?? "the list")", systemImage: "plus.circle") {
+                        music.keepSuggestion(item)
+                    }
+                    .labelStyle(.iconOnly)
+                    .font(.title3)
+                    .foregroundStyle(Color.appAccent)
+                    .buttonStyle(.plain)
+                } else {
+                    Image(systemName: "sparkles").foregroundStyle(Color.appAccent).accessibilityLabel("Suggested")
+                }
+            }
+            if !editMode.isEditing { DragBars(title: item.title) }
+        }
+        .selectionDisabled()
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+            Button("Play next", systemImage: "arrow.up.to.line") { music.queueAfter(at: row.index, item: item) }
+                .tint(Color.appAccent)
+        }
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            Button("Remove", systemImage: "trash", role: .destructive) { music.removeAfter(at: row.index, item: item) }
+        }
+        .accessibilityActions {
+            if row.index > 0 {
+                Button("Move up") { music.moveAfter(from: IndexSet(integer: row.index), to: row.index - 1) }
+            }
+            if row.index < last {
+                Button("Move down") { music.moveAfter(from: IndexSet(integer: row.index), to: row.index + 2) }
+            }
+        }
+    }
+
     /// YouTube Music's radio tunings: a chip refills what plays after the song with that leaning.
-    private func tunings(_ tunings: [RadioTuning]) -> some View {
+    private func tuningChips(_ tunings: [RadioTuning]) -> some View {
         Section {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(tunings) { tuning in
-                        Button(tuning.title) { music.tune(tuning) }
-                            .font(.subheadline.weight(tuning.isSelected ? .bold : .regular))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(tuning.isSelected ? Color.appAccent : Color.white.opacity(0.08), in: Capsule())
-                            .foregroundStyle(tuning.isSelected ? Color.black : Color.primary)
+                        Button { music.tune(tuning) } label: {
+                            Text(tuning.title)
+                                .font(.subheadline.weight(tuning.isSelected ? .bold : .regular))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(tuning.isSelected ? Color.appAccent : Color.white.opacity(0.08), in: Capsule())
+                                .foregroundStyle(tuning.isSelected ? Color.black : Color.primary)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
                             .accessibilityAddTraits(tuning.isSelected ? .isSelected : [])
                     }
                 }
-                .padding(.vertical, 4)
             }
             .buttonStyle(.plain)
             .listRowSeparator(.hidden)
@@ -297,11 +330,11 @@ struct QueueView: View {
             Spacer()
             Group {
                 Button("Play next", systemImage: "text.line.first.and.arrowtriangle.forward") {
-                    music.moveQueuedToFront(IndexSet(selection))
+                    music.moveQueuedToFront(picked)
                     selection = []
                 }
                 Button("Remove", systemImage: "trash", role: .destructive) {
-                    music.removeQueued(at: IndexSet(selection))
+                    music.removeQueued(at: picked)
                     selection = []
                 }
             }
@@ -314,18 +347,21 @@ struct QueueView: View {
         .background(.bar)
     }
 
+    /// The places of the picked rows.
+    private var picked: IndexSet {
+        IndexSet(QueueRow.rows(music.upNext.queued).filter { selection.contains($0.id) }.map(\.index))
+    }
+
     private var modes: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Button("Shuffle", systemImage: "shuffle") {
-                    music.shuffleUpcoming()
-                    Task {
-                        try? await Task.sleep(for: .seconds(1))
-                        await music.loadQueue()
-                    }
+                    music.toggleShuffle()
                 }
+                .tint(music.upNext.isShuffled ? Color.appAccent : Color.secondary)
+                .accessibilityValue(music.upNext.isShuffled ? "On" : "Off")
                 Button(repeatTitle, systemImage: player.state.repeatMode == "one" ? "repeat.1" : "repeat") {
-                    player.command("repeat")
+                    player.cycleRepeat()
                 }
                 .tint(player.state.repeatMode == "off" ? Color.secondary : Color.appAccent)
                 Menu("Sleep timer", systemImage: "moon.zzz") { SleepOptions() }
@@ -343,5 +379,35 @@ struct QueueView: View {
         case "all": "Repeat all"
         default: "Repeat off"
         }
+    }
+}
+
+/// One song in the queue: its place, and an ID that stays with it as others move (a song queued
+/// twice has two).
+private struct QueueRow: Identifiable {
+    let id: String
+    let index: Int
+    let item: MediaItem
+
+    static func rows(_ items: [MediaItem]) -> [QueueRow] {
+        var seen: [String: Int] = [:]
+        return items.enumerated().map { index, item in
+            seen[item.id, default: 0] += 1
+            return QueueRow(id: "\(item.id)#\(seen[item.id] ?? 1)", index: index, item: item)
+        }
+    }
+}
+
+/// The three bars: hold them to drag the song up or down. Beside the row's button, whose long
+/// press opens the song's menu.
+private struct DragBars: View {
+    let title: String
+
+    var body: some View {
+        Image(systemName: "line.3.horizontal")
+            .foregroundStyle(.secondary)
+            .frame(width: 36, height: 44)
+            .contentShape(Rectangle())
+            .accessibilityLabel("Reorder \(title)")
     }
 }

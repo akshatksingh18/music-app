@@ -26,12 +26,12 @@ struct MiniPlayer: View {
                 HStack(spacing: 8) {
                     Artwork(url: artwork, size: 40, corner: 4)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(state.adShowing ? "Skipping an ad…" : (resume?.title ?? (state.title.isEmpty ? "Not playing" : state.title)))
+                        Text(music.shownTitle)
                             .font(.subheadline.bold()).lineLimit(1)
                         if let resume {
                             Text(resume.artist.isEmpty ? "Resume" : "Resume · \(resume.artist)").font(.caption).foregroundStyle(Color.onTile).lineLimit(1)
-                        } else if !state.artist.isEmpty, !state.adShowing {
-                            Text(state.artist).font(.caption).foregroundStyle(Color.onTile).lineLimit(1)
+                        } else if !music.shownArtist.isEmpty, !state.adShowing {
+                            Text(music.shownArtist).font(.caption).foregroundStyle(Color.onTile).lineLimit(1)
                         }
                     }
                     Spacer(minLength: 0)
@@ -40,16 +40,16 @@ struct MiniPlayer: View {
                 .contentShape(Rectangle())
             }
             .accessibilityHint("Opens the player")
-            .accessibilityAction(named: "Previous song") { player.control(.previous) }
+            .accessibilityAction(named: "Previous song") { music.skipToPrevious() }
             .accessibilityAction(named: "Next song") { music.skipToNext() }
             if let item = music.nowPlayingItem {
                 SavePlayingSong(item: item, font: .title2, savedTint: .white)
             }
             Button { music.playPause() } label: {
-                Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
+                Image(systemName: music.isPlaying ? "pause.fill" : "play.fill")
                     .font(.title3).frame(width: 44, height: 44).contentShape(Rectangle())
             }
-            .accessibilityLabel(state.isPlaying ? "Pause" : "Play")
+            .accessibilityLabel(music.isPlaying ? "Pause" : "Play")
             Button { music.skipToNext() } label: {
                 Image(systemName: "forward.fill").frame(width: 44, height: 44).contentShape(Rectangle())
             }
@@ -82,7 +82,7 @@ struct MiniPlayer: View {
             DragGesture(minimumDistance: 30).onEnded { drag in
                 guard music.resumeSong == nil, abs(drag.translation.width) > 60,
                       abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
-                if drag.translation.width < 0 { music.skipToNext() } else { player.control(.previous) }
+                if drag.translation.width < 0 { music.skipToNext() } else { music.skipToPrevious() }
                 swipes += 1
             }
         )

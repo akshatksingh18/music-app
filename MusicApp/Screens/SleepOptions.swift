@@ -13,7 +13,8 @@ struct SleepOptions: View {
             ForEach([3, 5], id: \.self) { count in
                 Button("After \(count) songs") { music.setSleepTimer(.songs(count)) }
             }
-            if music.upNext.isPhoneList {
+            // A list YouTube Music keeps adding to has no end.
+            if music.upNext.isPhoneList, music.upNext.tail == nil {
                 Button("End of \(music.upNext.contextName ?? "this list")") { music.setSleepTimer(.endOfList) }
             }
             // A running timer can be stretched without starting over.

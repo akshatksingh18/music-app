@@ -187,6 +187,41 @@ public struct QueuePage: Hashable, Sendable {
         guard let current = entries.firstIndex(where: \.isCurrent) else { return entries }
         return Array(entries[(current + 1)...])
     }
+
+    /// The entries before the one playing (none if none is marked).
+    public var earlier: [QueueEntry] {
+        entries.firstIndex(where: \.isCurrent).map { Array(entries[..<$0]) } ?? []
+    }
+
+    /// The same queue once `videoId`, one of its songs, plays; nil when it is not in it. YouTube
+    /// Music orders a radio anew for each song asked about, while its player keeps to the first
+    /// order, so the queue shown keeps to it too.
+    /// Its lyrics and Related pages were the earlier song's, so they go until it is asked again.
+    public func moved(to videoId: String) -> QueuePage? {
+        let current = entries.firstIndex(where: \.isCurrent) ?? 0
+        guard let place = entries.indices.first(where: { $0 >= current && entries[$0].item.videoId == videoId })
+                ?? entries.firstIndex(where: { $0.item.videoId == videoId }) else { return nil }
+        var page = self
+        page.lyricsBrowseId = nil
+        page.relatedBrowseId = nil
+        page.entries = entries.enumerated().map { QueueEntry(item: $0.element.item, isCurrent: $0.offset == place, index: $0.offset) }
+        return page
+    }
+
+    /// This queue with a newer answer's lyrics and Related pages, and its songs at the end when
+    /// few are left here.
+    public func refreshed(with newer: QueuePage, fewerThan few: Int = 5) -> QueuePage {
+        var page = self
+        page.lyricsBrowseId = newer.lyricsBrowseId
+        page.relatedBrowseId = newer.relatedBrowseId
+        if page.tunings.isEmpty { page.tunings = newer.tunings }
+        guard upcoming.count < few else { return page }
+        var seen = Set(entries.compactMap(\.item.videoId))
+        for entry in newer.upcoming where entry.item.videoId.map({ seen.insert($0).inserted }) ?? false {
+            page.entries.append(QueueEntry(item: entry.item, isCurrent: false, index: page.entries.count))
+        }
+        return page
+    }
 }
 
 /// A mood or genre button and the page it opens.

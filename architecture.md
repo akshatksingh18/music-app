@@ -80,7 +80,7 @@ is in `MusicCore`, a package tested on Linux in CI.
 - **Pages and extras:** album and playlist pages (`MPREb_…`/`VL…` browse,
   `CatalogParser.collection`), artist pages (`UC…`, `CatalogParser.artist`), lyrics and
   Related (the `next` response's `MPLYt…` and `MPTRt…` tabs, then their browse pages; Related
-  as shelves, cached per song) and radio tunings (`RadioTuning`, `retune`). Each new song's
+  as shelves, cached per song) and radio tunings (`RadioTuning`, `MusicService.tune`). Each new song's
   `next` response gives its menu, lyrics, Related and links. Stats and mixes come from history
   (`ListeningStats`, `Mixes`); `AppScreens` keeps each tab's path.
 - **Discovery:** playlist suggestions are `next` requests with the seed song's radio
@@ -97,15 +97,24 @@ is in `MusicCore`, a package tested on Linux in CI.
 - **The app's own up-next.** "Play next", "Add to queue" and lists from the phone (liked
   songs, history, local playlists, shelves) are kept in Swift (`UpNext`); the first one is
   handed to the page, which swaps it in during a song's last 0.8 s or on any next press; then
-  the page's own queue carries on.
+  the page's own queue carries on. The queue is saved, sent again when the page reloads, and read
+  back at launch.
+- **YouTube Music's queue** is only shown until it is edited, shuffled or tuned. Then `UpNext`
+  takes it over (`UpNextList.swift`, `MusicService+Queue`), as the page has no command for these
+  and its Shuffle button reports no state. `PageTail` names the page list it came from, which is
+  asked for more songs as it runs short. The order first shown is kept: asking again reorders it.
+- **Song changes.** The page's address changes before its names. `SongChange` holds the new song
+  back (`PlaybackState.settled`) until both changed, or 4 s; lyrics, plays and the resume point
+  use settled songs only. The song on its way (`startingSong`) is shown meanwhile.
 - **Phone lists.** `UpNext` keeps Previous, the remaining songs for Shuffle and the original
   order for Repeat all, reshuffled each round when the list plays shuffled. Queue jumps and Resume keep the playlist ID for privacy and the saved
   file flag for offline groups. Only older queues infer file playback from the name Downloads.
-  Other lists use page controls. Private sessions and private playlists skip Jump back in.
+  Private sessions and private playlists skip Jump back in.
   Ordered plays feed Continue (`ListProgress`).
 - **What is kept while playing:** a play is recorded once per start after `ListenRule` (30 s,
   or half a short song); every 10 s and on pause the position is saved as a `ResumePoint`
-  (UserDefaults) for Resume, and a long track's as a `LongPlaces` entry.
+  (UserDefaults) for Resume, and a long track's as a `LongPlaces` entry. A page that came back at
+  that song without playing it counts as nothing playing.
 - **Speed.** `applySpeed(of:)` sets each starting song's own speed (`SongSpeeds`, UserDefaults) or
   the usual one, for the page, saved songs and the lock screen alike.
 - **Hidden songs and artists** (`LocalLibrary+Hidden`): `trackStarted` presses next when
@@ -307,7 +316,7 @@ phone except YouTube Music's page and the artwork it names.
 | `MusicApp/App/WakeAlarm.swift` | The AlarmKit wake-up alarm and its Play intent (Settings section: `Screens/WakeAlarmSection.swift`) |
 | `MusicApp/App/DemoLibrary.swift`, `UITests/` | A made-up library and the screen test, simulator only |
 | `MusicApp/App/TestPanel.swift` | Checks, counters and log (Settings → About & diagnostics) |
-| `MusicApp/Catalog/MusicService.swift` | Page requests and parsing, `+Playing` (source, sleep timer, queue), `+Bedtime` (the timer that starts by itself), `+Lists` (album and playlist menus), `+Skip` (Next with Undo), `+Shortcuts` (Siri), `+Discovery` (suggestions, releases, Spotify import), `+Downloads` (lists) |
+| `MusicApp/Catalog/MusicService.swift` | Page requests and parsing, `+Playing` (source, sleep timer, queue), `+Queue` (what follows the queued songs: edits, shuffle, radio tuning, refills), `+Bedtime` (the timer that starts by itself), `+Lists` (album and playlist menus), `+Skip` (Next with Undo), `+Shortcuts` (Siri), `+Discovery` (suggestions, releases, Spotify import), `+Downloads` (lists) |
 | `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON; `+Playlists` organizes them, `+Hiding` keeps songs out |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/ArtworkLoader.swift` | Artwork in memory and on disk |

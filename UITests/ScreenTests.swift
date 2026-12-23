@@ -157,10 +157,60 @@ final class ScreenTests: XCTestCase {
         keep("Smart playlist, rules")
     }
 
+    /// A sideways drag across the row that shows `title`.
+    private func drag(_ title: String, from: CGFloat, to: CGFloat) {
+        let row = app.staticTexts[title].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "\(title) is in the queue")
+        let window = app.windows.firstMatch
+        let y = row.frame.midY / window.frame.height
+        window.coordinate(withNormalizedOffset: CGVector(dx: from, dy: y))
+            .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: to, dy: y)))
+    }
+
+    func testQueue() {
+        tap(app.buttons["Open queue"].firstMatch, "Open queue")
+        XCTAssertTrue(app.staticTexts["Next from Night Drive"].waitForExistence(timeout: 10), "the list left is still there")
+        keep("Queue")
+
+        drag("Marigold", from: 0.85, to: 0.05)
+        if app.buttons["Remove"].firstMatch.waitForExistence(timeout: 2) { app.buttons["Remove"].firstMatch.tap() }
+        XCTAssertTrue(app.staticTexts["Marigold"].waitForNonExistence(timeout: 5), "a swipe left removes the song")
+        keep("Queue, song removed")
+        tap(app.buttons["Undo"].firstMatch, "Undo")
+        XCTAssertTrue(app.staticTexts["Marigold"].waitForExistence(timeout: 5), "Undo brings it back")
+
+        drag("Static Bloom", from: 0.15, to: 0.95)
+        if app.buttons["Play next"].firstMatch.waitForExistence(timeout: 2) { app.buttons["Play next"].firstMatch.tap() }
+        XCTAssertTrue(app.staticTexts["Added by you"].waitForExistence(timeout: 5), "a swipe right puts it at the top")
+        XCTAssertLessThan(app.staticTexts["Static Bloom"].firstMatch.frame.minY, app.staticTexts["Northbound"].firstMatch.frame.minY)
+        keep("Queue, song at the top")
+
+        let bars = app.descendants(matching: .any)["Reorder Small Hours"].firstMatch
+        XCTAssertTrue(bars.waitForExistence(timeout: 5), "songs have bars")
+        bars.press(forDuration: 1, thenDragTo: app.descendants(matching: .any)["Reorder Northbound"].firstMatch,
+                   withVelocity: .slow, thenHoldForDuration: 0.5)
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertLessThan(app.staticTexts["Small Hours"].firstMatch.frame.minY, app.staticTexts["Northbound"].firstMatch.frame.minY,
+                          "holding the bars drags the song up")
+        keep("Queue, song dragged")
+
+        let shuffle = app.buttons["Shuffle"].firstMatch
+        XCTAssertEqual(shuffle.value as? String, "Off")
+        shuffle.tap()
+        XCTAssertEqual(shuffle.value as? String, "On", "Shuffle turns on")
+        keep("Queue, shuffled")
+        shuffle.tap()
+        XCTAssertEqual(shuffle.value as? String, "Off", "and off again")
+        XCTAssertLessThan(app.staticTexts["Small Hours"].firstMatch.frame.minY, app.staticTexts["Northbound"].firstMatch.frame.minY,
+                          "in the order it had")
+    }
+
     func testPlayer() {
         tap(miniPlayer, "mini player")
         XCTAssertTrue(app.staticTexts["WHERE YOU LEFT OFF"].waitForExistence(timeout: 5), "the player offers the last song")
         XCTAssertFalse(app.staticTexts["Nothing playing"].exists)
+        XCTAssertTrue(app.staticTexts["1:01"].exists, "at the place it was left")
+        XCTAssertTrue(app.buttons["Play"].firstMatch.exists, "and shows Play, not Pause")
         keep("Player")
         // A swipe that starts on the artwork still scrolls (a little: with nothing playing the
         // page has no cards and ends just past the screen).

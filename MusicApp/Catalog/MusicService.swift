@@ -21,11 +21,19 @@ final class MusicService {
     let player: PlayerController
     let library: LibraryStore
 
-    var upNext = UpNext()
+    /// Kept between launches, so Queue and Resume carry on where they were left.
+    var upNext = MusicService.loadUpNext() ?? UpNext()
+    /// The song asked for last, named by the players until the page names it.
+    var starting: MediaItem? { didSet { startingAt = Date() } }
+    @ObservationIgnored var startingAt = Date.distantPast
+    /// The radio's tunings once the app plays the radio itself (`tune`).
+    var radioChips: [RadioTuning] = []
+    @ObservationIgnored var tuneTask: Task<Void, Never>?
+    @ObservationIgnored var refillTask: Task<Void, Never>?
     /// The list or radio the music is playing from, when the app started it.
     var playingFrom: String?
     /// The page's queue for the song playing, shared by the player and Queue.
-    private(set) var queuePage: QueuePage?
+    var queuePage: QueuePage?
     @ObservationIgnored private var queueRequest = UUID()
     private(set) var queueError: String?
     /// The song playing with its artist and album links, once the page's queue for it loaded.
@@ -109,7 +117,6 @@ final class MusicService {
     @ObservationIgnored var releasesFor: (key: String, at: Date)?
     /// The app has been on screen since it started (`resumeOnOpening` runs once).
     @ObservationIgnored var openedOnce = false
-    @ObservationIgnored let savedResumePoint = ResumePoint.load()
     /// The phone list playing in its own order (not shuffled): its ID and the name UpNext shows.
     @ObservationIgnored var listInOrder: (id: String, name: String)?
     /// The song started last and whether it has counted as a play: left uncounted for another
@@ -128,6 +135,8 @@ final class MusicService {
         player.onScrobble = { [weak self] item, startedAt in self?.scrobble(item, startedAt: startedAt) }
         player.onPrevious = { [weak self] in self?.previousInPhoneList() ?? false }
         player.onUpNextStarted = { [weak self] videoId in self?.upNextStarted(videoId) }
+        player.onPlay = { [weak self] in self?.playOffered() ?? false }
+        player.onRepeatChanged = { [weak self] in self?.repeatChanged() }
         player.onSavedNext = { [weak self] in self?.nextAfterSaved() }
         player.onBackOnline = { [weak self] in
             self?.scrobbler.flush()
@@ -276,8 +285,8 @@ final class MusicService {
     func lyrics(for videoId: String) async throws -> Lyrics? {
         if let cached = lyricsCache[videoId] { return cached }
         let browseId: String?
-        if let page = queuePage, page.current?.videoId == videoId {
-            browseId = page.lyricsBrowseId
+        if let page = queuePage, page.current?.videoId == videoId, let known = page.lyricsBrowseId {
+            browseId = known
         } else {
             browseId = try await fetch("next", ["videoId": videoId, "isAudioOnly": true]) { CatalogParser.lyricsBrowseId(in: $0) }
         }
@@ -295,8 +304,8 @@ final class MusicService {
     func related(for videoId: String) async throws -> [Shelf] {
         if let cached = relatedCache[videoId] { return cached }
         let browseId: String?
-        if let page = queuePage, page.current?.videoId == videoId {
-            browseId = page.relatedBrowseId
+        if let page = queuePage, page.current?.videoId == videoId, let known = page.relatedBrowseId {
+            browseId = known
         } else {
             browseId = try await fetch("next", ["videoId": videoId, "isAudioOnly": true]) { CatalogParser.relatedBrowseId(in: $0) }
         }
@@ -337,24 +346,18 @@ final class MusicService {
         return result
     }
 
-    /// Retunes the radio playing (Popular, Discover, Deep cuts…): the song carries on from its
-    /// place with that list after it, then the queue reloads.
-    func tune(_ tuning: RadioTuning) {
-        guard player.canStream, !tuning.isSelected else { return }
-        player.retune(playlistId: tuning.playlistId, params: tuning.params)
-        Task {
-            try? await Task.sleep(for: .seconds(2))
-            await loadQueue()
-        }
-    }
-
     func loadQueue() async {
         let request = UUID()
         queueRequest = request
         queueError = nil
         if queuePage?.current?.videoId != player.state.videoId {
-            queuePage = nil
-            current = nil
+            // Within one list the page keeps to its first order (`QueuePage.moved`).
+            let list = player.state.playlistId
+            let moved = queuePage.flatMap { page in
+                list != nil && page.playlistId == list ? player.state.videoId.flatMap { page.moved(to: $0) } : nil
+            }
+            queuePage = moved
+            current = moved?.current
         }
         guard player.canStream, let videoId = player.state.videoId else {
             queuePage = nil
@@ -366,7 +369,11 @@ final class MusicService {
         do {
             let page = try await fetch("next", body) { CatalogParser.queue(in: $0) }
             guard request == queueRequest, !Task.isCancelled, player.state.videoId == videoId else { return }
-            queuePage = page
+            if let page, let kept = queuePage, kept.playlistId == page.playlistId, kept.current?.videoId == videoId {
+                queuePage = kept.refreshed(with: page)
+            } else {
+                queuePage = page
+            }
             queueError = nil
             if let playing = page?.current, playing.videoId == videoId {
                 current = playing

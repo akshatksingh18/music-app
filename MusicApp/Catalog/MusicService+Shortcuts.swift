@@ -17,8 +17,8 @@ extension MusicService {
             let nearEnd = point.item.duration.map { point.position > $0 - 8 } ?? false
             // The phone list and queue playing when the app closed come back with their song;
             // otherwise the song plays with its radio.
-            if let saved = Self.loadUpNext(), saved.isPhoneList || !saved.queued.isEmpty,
-               upNext.restore(saved, resuming: videoId) {
+            starting = point.item
+            if upNext.playing?.videoId == videoId, upNext.isPhoneList || !upNext.queued.isEmpty {
                 // A phone list steps on by itself; queued songs alone come before the page's list.
                 let pageList = upNext.isPhoneList ? nil : point.playlistId ?? point.item.radioPlaylistId
                 resumeTrack(videoId, playlist: pageList, at: nearEnd ? 0 : point.position)
@@ -60,15 +60,52 @@ extension MusicService {
         }
     }
 
-    /// The song playing when the app last closed, for Resume (nil once something plays).
-    var resumePoint: ResumePoint? {
-        player.state.title.isEmpty ? savedResumePoint : nil
+    /// No song in the page: none opened yet, or iOS closed the page in the background and it came
+    /// back at the last song without playing it. Between two songs it names none for a moment too,
+    /// with the next one's address.
+    private var nothingPlaying: Bool {
+        let state = player.state
+        guard state.title.isEmpty, !state.adShowing else { return false }
+        guard let id = state.videoId else { return true }
+        return id == player.lastPoint?.item.videoId && startingSong == nil
     }
 
-    /// The last song played, offered by both players while nothing has played yet.
+    /// The song on its way, until the page names it (given up on after a while).
+    var startingSong: MediaItem? {
+        let state = player.state
+        guard !state.adShowing, state.title.isEmpty || !state.settled, let id = state.videoId,
+              starting?.videoId == id, Date().timeIntervalSince(startingAt) < 20 else { return nil }
+        return starting
+    }
+
+    /// The last song and its place, for Resume (nil while something plays).
+    var resumePoint: ResumePoint? { nothingPlaying ? player.lastPoint : nil }
+
+    /// The last song played, offered by both players while nothing plays.
     var resumeSong: MediaItem? {
-        guard player.state.title.isEmpty else { return nil }
-        return resumePoint?.item ?? library.library.history.first?.item
+        guard nothingPlaying else { return nil }
+        return player.lastPoint?.item ?? library.library.history.first?.item
+    }
+
+    /// The song's name in every player.
+    var shownTitle: String {
+        if player.state.adShowing { return "Skipping an ad…" }
+        if let title = (resumeSong ?? nowPlayingItem)?.title, !title.isEmpty { return title }
+        return player.state.title.isEmpty ? "Nothing playing" : player.state.title
+    }
+
+    var shownArtist: String {
+        if player.state.adShowing { return "Muted until it ends" }
+        return (resumeSong ?? nowPlayingItem)?.artist ?? player.state.artist
+    }
+
+    /// What the play button shows; an empty page can say it plays.
+    var isPlaying: Bool { player.state.isPlaying && resumeSong == nil }
+
+    /// Play on the lock screen, headphones or Control Center with nothing in the page.
+    func playOffered() -> Bool {
+        guard resumeSong != nil else { return false }
+        return resume() != nil
     }
 
     /// The offered song's cover: the downloaded copy, else the web address kept with the song or

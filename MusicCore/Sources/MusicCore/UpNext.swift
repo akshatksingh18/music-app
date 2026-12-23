@@ -6,17 +6,17 @@ public struct UpNext: Codable, Equatable, Sendable {
     /// "Play next" and "Add to queue", in order.
     public internal(set) var queued: [MediaItem] = []
     /// The rest of the phone list playing, and its name.
-    public private(set) var context: [MediaItem] = []
-    public private(set) var contextName: String?
+    public internal(set) var context: [MediaItem] = []
+    public internal(set) var contextName: String?
     /// Keep the list's identity through queue jumps and Resume, including private playlists.
-    public private(set) var sourceID: String?
-    public private(set) var usesSavedFiles = false
+    public internal(set) var sourceID: String?
+    public internal(set) var usesSavedFiles = false
     /// The whole phone list as it started (for Repeat all), in play order.
-    public private(set) var fullContext: [MediaItem] = []
+    public internal(set) var fullContext: [MediaItem] = []
     /// Songs played before the current one while a phone list plays, oldest first (for Previous).
-    public private(set) var previous: [MediaItem] = []
+    public internal(set) var previous: [MediaItem] = []
     /// The song playing, as last reported.
-    public private(set) var playing: MediaItem?
+    public internal(set) var playing: MediaItem?
     /// Songs smart shuffle mixed into the phone list (optional, so queues saved before it read).
     var suggestedIds: Set<String>?
     /// The other queue (Musicolet's multiple queues, two of them): queued songs set aside until
@@ -25,6 +25,13 @@ public struct UpNext: Codable, Equatable, Sendable {
     /// The phone list plays shuffled, so Repeat all shuffles it again (optional, so queues saved
     /// before it read).
     var shuffledStore: Bool?
+
+    /// The list's own order (video IDs) while it plays shuffled, for Shuffle off.
+    var orderStore: [String]?
+    /// YouTube Music's list this one was taken over from, while it has more songs (`PageTail`).
+    var pageStore: PageTail?
+    /// Repeat all has refilled the list and none of it has played yet.
+    var loopedStore: Bool?
 
     /// The songs waiting in the other queue.
     public var aside: [MediaItem] { asideStore ?? [] }
@@ -43,6 +50,7 @@ public struct UpNext: Codable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case queued, context, contextName, sourceID, usesSavedFiles, fullContext, previous, playing, suggestedIds, asideStore, shuffledStore
+        case orderStore, pageStore, loopedStore
     }
 
     /// Read entry by entry, each field with a default: a damaged song drops alone and the
@@ -61,6 +69,9 @@ public struct UpNext: Codable, Equatable, Sendable {
         let aside = container.lossyArray(of: MediaItem.self, forKey: .asideStore)
         asideStore = aside.isEmpty ? nil : aside
         shuffledStore = try? container.decodeIfPresent(Bool.self, forKey: .shuffledStore)
+        orderStore = try? container.decodeIfPresent([String].self, forKey: .orderStore)
+        pageStore = try? container.decodeIfPresent(PageTail.self, forKey: .pageStore)
+        loopedStore = try? container.decodeIfPresent(Bool.self, forKey: .loopedStore)
     }
 
     /// Whether a list from the phone is playing (the app, not the page, steps through it).
@@ -106,12 +117,18 @@ public struct UpNext: Codable, Equatable, Sendable {
     }
 
     public mutating func moveQueued(from source: IndexSet, to destination: Int) {
-        guard source.allSatisfy(queued.indices.contains), (0...queued.count).contains(destination) else { return }
-        let moving = source.sorted().map { queued[$0] }
-        var rest = queued.enumerated().filter { !source.contains($0.offset) }.map(\.element)
+        queued = Self.moved(queued, from: source, to: destination)
+    }
+
+    /// The songs with some moved to another place, as a list's drag reports it; unchanged when
+    /// the places are not in it.
+    static func moved(_ items: [MediaItem], from source: IndexSet, to destination: Int) -> [MediaItem] {
+        guard source.allSatisfy(items.indices.contains), (0...items.count).contains(destination) else { return items }
+        let moving = source.sorted().map { items[$0] }
+        var rest = items.enumerated().filter { !source.contains($0.offset) }.map(\.element)
         let before = source.filter { $0 < destination }.count
         rest.insert(contentsOf: moving, at: min(max(destination - before, 0), rest.count))
-        queued = rest
+        return rest
     }
 
     public mutating func clearQueued() { queued = [] }
@@ -182,10 +199,15 @@ public struct UpNext: Codable, Equatable, Sendable {
         }
     }
 
-    /// Starts a phone list: the songs after the one starting now play next.
+    /// Starts a phone list: the songs after the one starting now play next. A shuffled list
+    /// brings its own order (`order`), for Shuffle off.
     public mutating func startContext(_ items: [MediaItem], name: String, first: MediaItem? = nil,
-                                      sourceID: String? = nil, usesSavedFiles: Bool = false, shuffled: Bool = false) {
+                                      sourceID: String? = nil, usesSavedFiles: Bool = false, shuffled: Bool = false,
+                                      order: [MediaItem] = []) {
         suggestedIds = nil
+        pageStore = nil
+        loopedStore = nil
+        orderStore = shuffled && !order.isEmpty ? order.compactMap(\.videoId) : nil
         shuffledStore = shuffled ? true : nil
         self.sourceID = sourceID
         self.usesSavedFiles = usesSavedFiles
@@ -201,6 +223,7 @@ public struct UpNext: Codable, Equatable, Sendable {
         guard context.indices.contains(index), context[index].id == id else { return nil }
         let item = context[index]
         context.removeFirst(index + 1)
+        loopedStore = nil
         return item
     }
 
@@ -210,6 +233,9 @@ public struct UpNext: Codable, Equatable, Sendable {
         usesSavedFiles = false
         suggestedIds = nil
         shuffledStore = nil
+        orderStore = nil
+        pageStore = nil
+        loopedStore = nil
         context = []
         contextName = nil
         fullContext = []
@@ -235,12 +261,6 @@ public struct UpNext: Codable, Equatable, Sendable {
         return before
     }
 
-    /// Shuffles the rest of the phone list (Shuffle while one plays), artists spread apart.
-    public mutating func shuffleContext() {
-        context = SpreadShuffle.shuffled(context)
-        shuffledStore = true
-    }
-
     /// The rest of the phone list, rearranged (smart shuffle's suggestions mixed in).
     mutating func replaceContext(_ items: [MediaItem]) { context = items }
 
@@ -249,9 +269,10 @@ public struct UpNext: Codable, Equatable, Sendable {
     /// Returns whether it refilled.
     @discardableResult
     public mutating func loopIfFinished(last: String? = nil) -> Bool {
-        guard isPhoneList, context.isEmpty, !fullContext.isEmpty else { return false }
+        guard isPhoneList, context.isEmpty, !fullContext.isEmpty, pageStore == nil || isRadio else { return false }
         context = shuffledStore == true ? SpreadShuffle.shuffled(fullContext) : fullContext
         if shuffledStore == true, context.count > 1, let last, context[0].videoId == last { context.append(context.removeFirst()) }
+        loopedStore = true
         return true
     }
 
@@ -270,6 +291,7 @@ public struct UpNext: Codable, Equatable, Sendable {
             queued.removeFirst()
         } else if context.first?.videoId == videoId {
             context.removeFirst()
+            loopedStore = nil
         }
     }
 }

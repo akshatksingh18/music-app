@@ -107,7 +107,14 @@ extension PlayerController {
         }
     }
 
-    func updateState(_ new: PlaybackState) {
+    func updateState(_ reported: PlaybackState) {
+        var new = reported
+        // The start page's own silent player can say it plays while there is no song at all.
+        if new.title.isEmpty, new.videoId == nil {
+            new.isPlaying = false
+            new.position = 0
+            new.duration = 0
+        }
         // While a saved song plays, the paused page's reports are not the song playing. If the
         // page itself starts playing (after the pause has had time to land), it takes over.
         if saved.isActive {
@@ -116,6 +123,10 @@ extension PlayerController {
             stopSaved()
         }
         let now = Date()
+        if !new.adShowing {
+            new.settled = songChange.isSettled(videoId: new.videoId, names: new.title.isEmpty ? "" : new.trackKey, now: now)
+            if !new.settled, !new.title.isEmpty { askAgainWhenSettled() }
+        }
         let old = state
         state = new
         lastStateAt = now
@@ -138,10 +149,9 @@ extension PlayerController {
             counters.save()
             record("Song \(counters.songsStarted): \(new.title) — \(new.artist)")
         }
-        // Address and metadata change at slightly different moments: record once both have.
-        if let item = new.item, item.videoId != lastRecordedVideoId, new.trackKey != lastRecordedTrackKey {
+        // Only a settled report has an item, so the address and the names are the same song's.
+        if let item = new.item, item.videoId != lastRecordedVideoId {
             lastRecordedVideoId = item.videoId
-            lastRecordedTrackKey = new.trackKey
             if let videoId = item.videoId {
                 downloads.played(videoId)
                 loadSkips(for: videoId)
@@ -154,7 +164,7 @@ extension PlayerController {
                 record("Carrying on a long track at \(Int(place) / 60) min")
             }
         }
-        if let pending = pendingSeek, new.videoId == pending.videoId, new.duration > 0, !new.adShowing {
+        if let pending = pendingSeek, new.item?.videoId == pending.videoId, new.duration > 0 {
             pendingSeek = nil
             send(.seek(pending.position))
             record("Resumed at \(Int(pending.position)) s")
@@ -162,16 +172,24 @@ extension PlayerController {
         trackListening(new, now: now)
         if settings.keepPlayedSongs { offline.observe(new) }
         nowPlaying.update(new)
+        if new.repeatMode != old.repeatMode { onRepeatChanged?() }
+    }
+
+    /// A paused page reports nothing by itself: ask once more when `SongChange` stops waiting.
+    private func askAgainWhenSettled() {
+        settleTask?.cancel()
+        settleTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(SongChange.patience + 0.2))
+            guard !Task.isCancelled else { return }
+            self?.run("window.__musicApp && window.__musicApp.sendState && window.__musicApp.sendState()")
+        }
     }
 
     /// Counts a play once it passes `ListenRule` (again after a restart from the top, as with
     /// repeat one), and keeps where the song is for Resume after the app restarts.
     func trackListening(_ new: PlaybackState, now: Date) {
         guard let item = new.item, let videoId = item.videoId else { return }
-        if let retuned = retunedVideoId, retuned != videoId || (new.position >= 3 && pendingSeek == nil) {
-            retunedVideoId = nil
-        }
-        let restarted = new.position < 3 && retunedVideoId != videoId
+        let restarted = new.position < 3
         if listenedVideoId == videoId, restarted { listenedVideoId = nil }
         if listenedVideoId != videoId, ListenRule.counts(position: new.position, duration: new.duration) {
             listenedVideoId = videoId
@@ -182,9 +200,11 @@ extension PlayerController {
             scrobbledVideoId = videoId
             onScrobble?(item, now.addingTimeInterval(-new.position))
         }
-        if now.timeIntervalSince(resumeSavedAt) >= 10 || !new.isPlaying {
+        if now.timeIntervalSince(resumeSavedAt) >= 10 || !new.isPlaying || lastPoint?.item.videoId != videoId {
             resumeSavedAt = now
-            ResumePoint(item: item, playlistId: new.playlistId, position: new.position, at: now).save()
+            let point = ResumePoint(item: item, playlistId: new.playlistId, position: new.position, at: now)
+            lastPoint = point
+            point.save()
             if settings.rememberLongPlaces, !new.adShowing,
                longPlaces.note(videoId: videoId, position: new.position, duration: new.duration, at: now) {
                 if !longPlacesUnread { longPlaces.save() }

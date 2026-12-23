@@ -83,7 +83,7 @@ extension MusicService {
     func queue(songs: [MediaItem], name: String, source: MediaItem? = nil, next: Bool) {
         let songs = library.library.playable(songs)
         guard !songs.isEmpty else { return }
-        if player.state.title.isEmpty {
+        if nowPlayingItem == nil, !player.state.adShowing {
             play(list: songs, startingAt: 0, name: name, source: source)
             return
         }

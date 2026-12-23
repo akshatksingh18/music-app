@@ -171,7 +171,7 @@ struct PlayerView: View {
     private func artwork(_ state: PlaybackState) -> some View {
         GeometryReader { geometry in
             let side = min(geometry.size.width, geometry.size.height)
-            let resting = !state.isPlaying && !state.adShowing && !state.title.isEmpty
+            let resting = !music.isPlaying && !state.adShowing && nowPlaying != nil
             Artwork(url: music.resumeSong.map { music.resumeCover(of: $0) } ?? state.artworkURL, size: side, corner: 7)
                 .shadow(color: .black.opacity(0.45), radius: 22, y: 14)
                 .scaleEffect(resting ? 0.86 : 1)
@@ -190,7 +190,7 @@ struct PlayerView: View {
         .accessibilityLabel("Artwork")
         .accessibilityAction(named: "Like") { likeFromArtwork() }
         .accessibilityAction(named: "Next") { music.skipToNext() }
-        .accessibilityAction(named: "Previous") { player.control(.previous) }
+        .accessibilityAction(named: "Previous") { music.skipToPrevious() }
     }
 
     /// Swipe the artwork left for the next song, right for the previous one (as Spotify); a
@@ -205,7 +205,7 @@ struct PlayerView: View {
                 let across = drag.translation.width
                 guard !player.state.adShowing, player.state.videoId != nil, abs(across) > 80,
                       abs(across) > abs(drag.translation.height) * 2 else { return }
-                if across < 0 { music.skipToNext() } else { player.control(.previous) }
+                if across < 0 { music.skipToNext() } else { music.skipToPrevious() }
                 swipes += 1
             }
     }
@@ -224,8 +224,8 @@ struct PlayerView: View {
 
     private func titleRow(_ state: PlaybackState) -> some View {
         let item = nowPlaying
-        let title = state.adShowing ? "Skipping an ad…" : (state.title.isEmpty ? music.resumeSong?.title ?? "Nothing playing" : state.title)
-        let artist = state.adShowing ? "Muted until it ends" : (state.artist.isEmpty ? (item?.artist ?? music.resumeSong?.artist ?? "") : state.artist)
+        let title = music.shownTitle
+        let artist = music.shownArtist
         return HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 if let item, let albumID = item.albumId, !albumID.isEmpty, player.canStream {
@@ -265,11 +265,14 @@ struct PlayerView: View {
     private func scrubber(_ state: PlaybackState) -> some View {
         // Redrawn every frame while playing (up to 30 a second), so the bar glides as the lock
         // screen's does instead of stepping.
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !state.isPlaying)) { context in
-            let length = max(state.duration, 1)
-            let shown = scrubbing ?? min(player.position(at: context.date), length)
+        // With nothing playing, the place the last song was left at.
+        let left = music.resumePoint
+        let duration = left?.item.duration ?? state.duration
+        return TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !music.isPlaying)) { context in
+            let length = max(duration, 1)
+            let shown = scrubbing ?? min(left?.position ?? player.position(at: context.date), length)
             VStack(spacing: 0) {
-                PlayerScrubber(position: shown, length: length, enabled: state.duration > 0 && !state.adShowing,
+                PlayerScrubber(position: shown, length: length, enabled: left == nil && state.duration > 0 && !state.adShowing,
                                scrubbing: $scrubbing) { player.control(.seek($0)) }
                 HStack {
                     Text(formatTime(shown))
@@ -290,7 +293,7 @@ struct PlayerView: View {
                         .buttonStyle(.plain)
                         Spacer()
                     }
-                    Text("-" + formatTime(max(state.duration - shown, 0)))
+                    Text("-" + formatTime(max(duration - shown, 0)))
                 }
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(Color.white.opacity(0.65))
@@ -301,28 +304,30 @@ struct PlayerView: View {
 
     private func controls(_ state: PlaybackState) -> some View {
         HStack {
-            Button("Shuffle", systemImage: "shuffle") { music.shuffleUpcoming() }
+            Button("Shuffle", systemImage: "shuffle") { music.toggleShuffle() }
                 .font(.title3)
+                .foregroundStyle(music.upNext.isShuffled ? Color.appAccent : Color.primary)
+                .accessibilityValue(music.upNext.isShuffled ? "On" : "Off")
             Spacer()
-            Button("Previous", systemImage: "backward.fill") { player.control(.previous) }
+            Button("Previous", systemImage: "backward.fill") { music.skipToPrevious() }
                 .font(.title)
             Spacer()
             Button {
                 music.playPause()
             } label: {
-                Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
+                Image(systemName: music.isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: 30, weight: .bold))
                     .foregroundStyle(Color.black)
-                    .offset(x: state.isPlaying ? 0 : 2)
+                    .offset(x: music.isPlaying ? 0 : 2)
                     .frame(width: 72, height: 72)
                     .background(Color.white, in: Circle())
             }
-            .accessibilityLabel(state.isPlaying ? "Pause" : "Play")
+            .accessibilityLabel(music.isPlaying ? "Pause" : "Play")
             Spacer()
             Button("Next", systemImage: "forward.fill") { music.skipToNext() }
                 .font(.title)
             Spacer()
-            Button("Repeat", systemImage: state.repeatMode == "one" ? "repeat.1" : "repeat") { player.command("repeat") }
+            Button("Repeat", systemImage: state.repeatMode == "one" ? "repeat.1" : "repeat") { player.cycleRepeat() }
                 .accessibilityValue(state.repeatMode == "one" ? "One song" : state.repeatMode == "all" ? "All" : "Off")
                 .font(.title3)
                 .foregroundStyle(state.repeatMode == "off" ? Color.primary : Color.appAccent)

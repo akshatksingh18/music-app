@@ -1,5 +1,5 @@
 // Sends playback state to Swift and carries out Swift's commands (play, pause, next, previous,
-// seek, shuffle, repeat). A next press plays the app's queued song first, when there is one. Commands go through YouTube's own Media Session handlers first, then the player-bar
+// seek, repeat). A next press plays the app's queued song first, when there is one. Commands go through YouTube's own Media Session handlers first, then the player-bar
 // buttons, then the media element; a seek goes to YouTube's player itself (its Media Session
 // handler may ignore it) and is set on the media element when it did not land. A lock-screen
 // press can reach the page twice, through WebKit's own controls and through the app's; the
@@ -178,9 +178,6 @@ const MusicAppBridge = (() => {
         case 'seek':
           seek(value);
           break;
-        case 'shuffle':
-          if (!click(['ytmusic-player-bar .shuffle', '.shuffle', '[aria-label="Shuffle"]'])) api.log('No shuffle button on the page');
-          break;
         case 'repeat':
           if (!click(['ytmusic-player-bar .repeat', '.repeat', '[aria-label^="Repeat"]'])) api.log('No repeat button on the page');
           break;
@@ -188,6 +185,8 @@ const MusicAppBridge = (() => {
           api.log(`Unknown command ${name}`);
       }
     };
+
+    api.repeatMode = () => repeatMode(doc.querySelector('ytmusic-player-bar .repeat, .repeat'));
 
     const snapshot = () => {
       const element = media();
@@ -206,7 +205,7 @@ const MusicAppBridge = (() => {
         muted: Boolean(element && element.muted),
         adShowing: adShowing(),
         url: api.songURL(),
-        repeat: repeatMode(doc.querySelector('ytmusic-player-bar .repeat, .repeat')),
+        repeat: api.repeatMode(),
         loggedIn: Boolean(api.loggedIn && api.loggedIn()),
       };
     };

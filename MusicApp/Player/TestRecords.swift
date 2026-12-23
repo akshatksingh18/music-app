@@ -15,6 +15,8 @@ struct PlaybackState: Equatable {
     /// The page's repeat mode: off, all or one.
     var repeatMode = "off"
     var loggedIn = false
+    /// The address and the names belong to the same song (`SongChange`).
+    var settled = true
 
     var trackKey: String { "\(title)\u{1}\(artist)" }
 
@@ -41,9 +43,10 @@ struct PlaybackState: Equatable {
     var videoId: String? { query("v") }
     var playlistId: String? { query("list") }
 
-    /// The song playing, as a library item; nil during ads or before the page names it.
+    /// The song playing, as a library item; nil during ads, before the page names it and while
+    /// one song gives way to another.
     var item: MediaItem? {
-        guard !adShowing, !title.isEmpty, let videoId else { return nil }
+        guard !adShowing, settled, !title.isEmpty, let videoId else { return nil }
         return MediaItem(
             kind: .song, title: title, subtitle: artist, artist: artist, album: album, thumbnail: artworkURL,
             videoId: videoId, duration: duration > 0 ? duration : nil)

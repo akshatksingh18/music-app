@@ -22,6 +22,8 @@ extension MusicService {
             }
             upNext.endContext()
             playAnyway = videoId
+            starting = item
+            queuePage = nil
             player.play(videoId: videoId, playlistId: item.playlistId ?? item.radioPlaylistId)
             playingFrom = context ?? "\(item.title) radio"
         case .album, .playlist:
@@ -29,6 +31,8 @@ extension MusicService {
                 if let browseId = item.browseId { Task { await playPage(browseId, name: item.title, shuffled: false) } }
                 return
             }
+            queuePage = nil
+            starting = nil
             upNext.endContext()
             player.play(videoId: item.videoId, playlistId: list)
             playingFrom = context ?? item.title
@@ -43,7 +47,7 @@ extension MusicService {
     /// `source` is the list itself, noted for Home's Jump back in.
     /// With no connection, only its saved songs play, from the phone.
     func play(list: [MediaItem], startingAt index: Int, name: String, source: MediaItem? = nil,
-              savedFiles: Bool = false, inOrder: Bool = true, shuffled: Bool = false) {
+              savedFiles: Bool = false, inOrder: Bool = true, shuffled: Bool = false, order: [MediaItem] = []) {
         var tracks = list.filter { $0.videoId != nil }
         var index = index
         if !player.canStream || savedFiles {
@@ -58,10 +62,12 @@ extension MusicService {
         guard tracks.indices.contains(index), let videoId = tracks[index].videoId else { return }
         smartShuffleTask?.cancel()
         playAnyway = videoId
+        starting = tracks[index]
         // The list first: a saved song reports that it started at once.
         let phoneID = source?.browseId.flatMap { $0.hasPrefix("phone:") ? $0 : nil }
-        upNext.startContext(Array(library.library.playable(Array(tracks[(index + 1)...])).prefix(300)),
-                            name: name, first: tracks[index], sourceID: phoneID, usesSavedFiles: savedFiles, shuffled: shuffled)
+        upNext.startContext(Array(library.library.playable(Array(tracks[(index + 1)...])).prefix(UpNext.listLimit)),
+                            name: name, first: tracks[index], sourceID: phoneID, usesSavedFiles: savedFiles, shuffled: shuffled,
+                            order: order)
         listInOrder = inOrder ? phoneID.map { (id: $0, name: name) } : nil
         start(videoId: videoId, playlistId: nil)
         if let source, !isPrivate, !library.library.keepsPlayPrivate(tracks[index], inList: phoneID) {
@@ -73,8 +79,9 @@ extension MusicService {
 
     func shuffle(list: [MediaItem], name: String, source: MediaItem? = nil) {
         // Artists spread apart, so a shuffle does not play one artist's songs back to back.
-        let shuffled = SpreadShuffle.shuffled(library.library.playable(list.filter { $0.videoId != nil }))
-        play(list: shuffled, startingAt: 0, name: name, source: source, inOrder: false, shuffled: true)
+        let order = library.library.playable(list.filter { $0.videoId != nil })
+        let shuffled = SpreadShuffle.shuffled(order)
+        play(list: shuffled, startingAt: 0, name: name, source: source, inOrder: false, shuffled: true, order: order)
         if smartShuffle, player.canStream, let id = source?.browseId, id == upNext.sourceID {
             mixSuggestions(into: shuffled, seeds: Array(shuffled.prefix(3)), name: name, listId: id)
         }
@@ -88,7 +95,8 @@ extension MusicService {
             if let browseId, await playPage(browseId, name: item.title, shuffled: true) { return }
             play(item)
             try? await Task.sleep(for: .seconds(3))
-            player.command("shuffle")
+            await loadQueue()
+            if !upNext.isShuffled { toggleShuffle() }
         }
     }
 
@@ -179,7 +187,7 @@ extension MusicService {
                     due = now >= date
                 } else if var running = countdown {
                     let nearEnd = state.duration > 0 && !state.adShowing && player.position(at: now) >= state.duration - 1.2
-                    let lastInList = upNext.isPhoneList && upNext.next == nil && state.repeatMode != "all"
+                    let lastInList = upNext.isPhoneList && upNext.next == nil && upNext.tail == nil && state.repeatMode != "all"
                     due = running.due(trackKey: songKey(state), nearEnd: nearEnd, isLastInList: lastInList)
                     countdown = running
                     if case .songs = running.goal, sleepSongsLeft != running.songsLeft { sleepSongsLeft = running.songsLeft }
@@ -210,7 +218,12 @@ extension MusicService {
 
     /// The song playing, with its artist and album links once they loaded (player and mini player menus).
     var nowPlayingItem: MediaItem? {
-        guard let item = player.state.item else { return nil }
+        guard let item = player.state.item else {
+            // Between two songs: the one on its way, not the last one's names with its ID.
+            if let startingSong { return startingSong }
+            guard !player.state.adShowing, let current, current.videoId == player.state.videoId else { return nil }
+            return resumeSong == nil ? current : nil
+        }
         if let current, current.videoId == item.videoId {
             var merged = current
             merged.thumbnail = item.thumbnail ?? current.thumbnail
@@ -234,8 +247,14 @@ extension MusicService {
     }
 
     func removeQueued(at offsets: IndexSet) {
+        let earlier = upNext.queued
         upNext.removeQueued(at: offsets)
         syncUpNext()
+        let gone = offsets.filter { $0 < earlier.count }
+        guard let first = gone.first else { return }
+        library.notify("Removed \(gone.count == 1 ? earlier[first].title : Self.songs(gone.count))") { [weak self] in
+            self?.restoreQueued(earlier)
+        }
     }
 
     /// Tap one manual addition to hear it now, leaving all other additions in order.
@@ -243,6 +262,7 @@ extension MusicService {
         guard let id = item.videoId, player.canStream || player.downloads.contains(id),
               upNext.takeQueued(at: index, expecting: id) != nil else { return }
         playAnyway = id
+        starting = item
         start(videoId: id, playlistId: nil)
         syncUpNext()
     }
@@ -270,6 +290,7 @@ extension MusicService {
     func play(entry: QueueEntry) {
         guard let videoId = entry.item.videoId else { return }
         upNext.endContext()
+        starting = entry.item
         player.play(videoId: videoId, playlistId: queuePage?.playlistId ?? player.state.playlistId)
         syncUpNext()
     }
@@ -279,6 +300,7 @@ extension MusicService {
         guard let id = item.videoId, player.canStream || player.downloads.contains(id),
               upNext.jump(to: index, expecting: id) != nil else { return }
         playAnyway = id
+        starting = item
         start(videoId: id, playlistId: nil)
         syncUpNext()
     }
@@ -356,27 +378,10 @@ extension MusicService {
             return true
         }
         playAnyway = videoId
+        starting = before
         start(videoId: videoId, playlistId: nil)
         syncUpNext()
         return true
-    }
-
-    /// Shuffle: the rest of a phone list when one plays, else the page's own queue.
-    func shuffleUpcoming() {
-        if upNext.isPhoneList, !upNext.context.isEmpty {
-            listInOrder = nil
-            upNext.shuffleContext()
-            syncUpNext()
-            player.record("Shuffled the rest of \(upNext.contextName ?? "the list")")
-        } else {
-            player.command("shuffle")
-        }
-    }
-
-    /// Repeat all in a phone list: starts it again once its last song is playing.
-    func loopPhoneListIfRepeating(last: String?) {
-        guard player.state.repeatMode == "all", upNext.loopIfFinished(last: last) else { return }
-        syncUpNext()
     }
 
     /// A private session: songs played are not added to history (so not to stats or mixes
@@ -389,12 +394,15 @@ extension MusicService {
     func syncUpNext() {
         player.setUpNext(upNext.next)
         saveUpNext()
+        refillIfNeeded()
     }
 
     private static let upNextKey = "upNext"
 
     /// The phone list and queue, saved for Resume after a relaunch.
     func saveUpNext() {
+        // Nothing yet this launch: whatever is saved stays for Resume.
+        guard upNext != UpNext() else { return }
         if let data = try? JSONEncoder().encode(upNext) { UserDefaults.standard.set(data, forKey: Self.upNextKey) }
     }
 
@@ -403,6 +411,7 @@ extension MusicService {
     }
 
     func upNextStarted(_ videoId: String) {
+        if upNext.next?.videoId == videoId { starting = upNext.next }
         upNext.started(videoId)
         loopPhoneListIfRepeating(last: videoId)
         syncUpNext()
@@ -419,6 +428,11 @@ extension MusicService {
     func start(videoId: String, playlistId: String?) {
         if playsSaved(videoId) {
             player.playSaved(videoId)
+        } else if playlistId == nil, !player.playsSavedFile, let playing = player.state.item, playing.videoId == videoId {
+            // Already the song in the page, which would ignore being asked for it again.
+            player.send(.seek(0))
+            player.control(.play)
+            upNext.nowPlaying(playing)
         } else {
             player.play(videoId: videoId, playlistId: playlistId)
         }
@@ -428,11 +442,12 @@ extension MusicService {
     func playDownloads(startingWith videoId: String? = nil, shuffled: Bool = false, within shown: [MediaItem]? = nil) {
         var items = shown ?? player.downloads.items
         if videoId == nil { items = library.library.playable(items) }
-        if shuffled { items.shuffle() }
+        let order = items
+        if shuffled { items = SpreadShuffle.shuffled(items) }
         if let videoId, let index = items.firstIndex(where: { $0.videoId == videoId }) {
             items = Array(items[index...] + items[..<index])
         }
-        play(list: items, startingAt: 0, name: "Downloads", savedFiles: true, shuffled: shuffled)
+        play(list: items, startingAt: 0, name: "Downloads", savedFiles: true, shuffled: shuffled, order: order)
     }
 
     /// A saved song ended, or Next was pressed during one: the next song of the queue or list
@@ -443,6 +458,7 @@ extension MusicService {
             if library.isBlocked(next) { continue }
             if playsSaved(videoId) || player.canStream {
                 playAnyway = videoId
+                starting = next
                 start(videoId: videoId, playlistId: nil)
                 syncUpNext()
                 return
