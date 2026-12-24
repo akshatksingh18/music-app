@@ -121,6 +121,8 @@ final class ScreenTests: ScreenCase {
         keep("Queue")
         tap(app.buttons["History"].firstMatch, "History")
         expect(app.staticTexts["Played before"].firstMatch, "the songs played before")
+        XCTAssertLessThan(app.staticTexts["Northbound"].firstMatch.frame.minY, app.staticTexts["Static Bloom"].firstMatch.frame.minY,
+                          "the newest song is on top")
         keep("Queue, history")
         tap(app.buttons["Up next"].firstMatch, "Up next")
 
