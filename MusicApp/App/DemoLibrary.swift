@@ -53,6 +53,16 @@ enum DemoLibrary {
             MediaItem(kind: .artist, title: $0.element, thumbnail: covers[$0.offset + 6], browseId: "demoartist\($0.offset)")
         }
         library.recentSearches = ["glass harbour", "mira vale"]
+        // Something on each page that hides while it is empty.
+        library.playlists.append(LocalPlaylist(name: "Long Drives", items: Array(songs[2..<9]), updated: now.addingTimeInterval(-300_000)))
+        library.move(playlist: library.playlists[3].id, toFolder: "Travel")
+        library.playlists.append(LocalPlaylist(name: "Old Mix", items: Array(songs[6..<12]), updated: now.addingTimeInterval(-400_000)))
+        library.deletePlaylist(library.playlists[4].id, at: now)
+        library.later = Array(songs[18..<21])
+        _ = library.addBookmark(songs[5], at: 72, now: now)
+        library.snooze(songs[22], now: now)
+        library.hidden = [songs[23]]
+        library.hiddenArtists = [MediaItem(kind: .artist, title: artists[5])]
         library.addSmartPlaylist(SmartPlaylist(name: "Short and loved", maximumMinutes: 4, leavesOutSkipped: true))
         return library
     }

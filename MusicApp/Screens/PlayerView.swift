@@ -118,7 +118,7 @@ struct PlayerView: View {
                 Text(music.resumeSong == nil ? music.playingFrom ?? "YouTube Music" : "Play carries on").font(.footnote.bold()).lineLimit(1)
             }
             Spacer()
-            if let item = nowPlaying {
+            if let item = nowPlaying ?? music.resumeSong {
                 Button { options = item } label: { moreIcon }.accessibilityLabel("More")
             } else {
                 Menu { playerOptions(nil) } label: { moreIcon }.accessibilityLabel("More")
@@ -360,7 +360,7 @@ struct PlayerView: View {
             }
             .accessibilityLabel("Sleep timer")
             .accessibilityValue(music.sleepTimer == nil ? "Off" : "On")
-            if let link = nowPlaying?.shareLink {
+            if let link = (nowPlaying ?? music.resumeSong)?.shareLink {
                 Spacer(minLength: 0)
                 ShareLink(item: link) { Image(systemName: "square.and.arrow.up").frame(width: 44, height: 44) }
                     .accessibilityLabel("Share")

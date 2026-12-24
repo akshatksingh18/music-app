@@ -251,10 +251,16 @@ struct ItemRow: View {
     var showsDuration = false
     /// A note shown under the song (a phone playlist's Playlist Notes).
     var note: String?
+    /// Off where holding the row drags it (the queue): the menu would open first. ⋯ has the same.
+    var holdOpensMenu = true
     let action: () -> Void
     @Environment(PlayerController.self) private var player
 
     var body: some View {
+        if holdOpensMenu { row.contextMenu { ItemActions(item: item) } } else { row }
+    }
+
+    private var row: some View {
         HStack(spacing: 12) {
             Button(action: action) {
                 HStack(spacing: 12) {
@@ -281,7 +287,6 @@ struct ItemRow: View {
         // With no stream (offline, offline mode), songs not downloaded cannot play.
         .opacity(unplayable ? 0.4 : 1)
         .accessibilityHint(unplayable ? "Not downloaded; needs a connection" : "")
-        .contextMenu { ItemActions(item: item) }
     }
 
     /// With no stream (offline, offline mode), a song not downloaded cannot play.

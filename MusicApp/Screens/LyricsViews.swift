@@ -335,13 +335,13 @@ private struct FullLyricsView: View {
                 Button {
                     music.playPause()
                 } label: {
-                    Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
+                    Image(systemName: music.isPlaying ? "pause.fill" : "play.fill")
                         .font(.system(size: 26, weight: .bold))
                         .foregroundStyle(Color.black)
                         .frame(width: 62, height: 62)
                         .background(Color.white, in: Circle())
                 }
-                .accessibilityLabel(state.isPlaying ? "Pause" : "Play")
+                .accessibilityLabel(music.isPlaying ? "Pause" : "Play")
                 Button("Next", systemImage: "forward.fill") { music.skipToNext() }
                     .font(.title2)
             }

@@ -1,75 +1,8 @@
 import XCTest
 
-/// Opens the app's screens in the simulator with the made-up library (`DemoLibrary`), keeps a
-/// screenshot of each and checks that every page's end stops above the mini player.
-final class ScreenTests: XCTestCase {
-    private var app: XCUIApplication!
-
-    override func setUp() {
-        continueAfterFailure = true
-        app = XCUIApplication()
-        app.launchArguments = ["-demo"]
-        app.launch()
-        XCTAssertTrue(miniPlayer.waitForExistence(timeout: 30), "the mini player offers the last song")
-    }
-
-    private var miniPlayer: XCUIElement { button(containing: "Resume ·") }
-
-    private func button(containing text: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
-    }
-
-    private func keep(_ name: String) {
-        // Covers and page colours fade in.
-        Thread.sleep(forTimeInterval: 1.5)
-        let shot = XCTAttachment(screenshot: app.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        add(shot)
-    }
-
-    private func tap(_ element: XCUIElement, _ name: String, file: StaticString = #filePath, line: UInt = #line) {
-        guard element.waitForExistence(timeout: 10) else {
-            keep("missing \(name)")
-            return XCTFail("\(name) is not on the screen", file: file, line: line)
-        }
-        element.tap()
-    }
-
-    /// Where the lowest text of the page's own scroll view ends.
-    private func pageEnd() -> CGFloat {
-        guard let root = try? app.snapshot() else { return 0 }
-        var lowest: CGFloat = 0
-        func walk(_ node: XCUIElementSnapshot, inPage: Bool) {
-            let scrolls = [.scrollView, .collectionView, .table].contains(node.elementType)
-            let inPage = inPage || (scrolls && node.frame.width > 300 && node.frame.height > 300)
-            if inPage, node.elementType == .staticText, node.frame.height > 0, !node.label.isEmpty { lowest = max(lowest, node.frame.maxY) }
-            node.children.forEach { walk($0, inPage: inPage) }
-        }
-        walk(root, inPage: false)
-        return lowest
-    }
-
-    /// Scrolls to the end, keeps a screenshot, and checks the last line clears the mini player.
-    private func checkEnd(of page: String, file: StaticString = #filePath, line: UInt = #line) {
-        var last: CGFloat = -1
-        for _ in 0..<14 {
-            app.swipeUp(velocity: .fast)
-            let end = pageEnd()
-            if end == last { break }
-            last = end
-        }
-        keep("\(page), end")
-        let end = pageEnd()
-        XCTAssertGreaterThan(end, 0, "\(page) shows text", file: file, line: line)
-        XCTAssertLessThanOrEqual(end, miniPlayer.frame.minY + 1, "\(page) ends above the mini player", file: file, line: line)
-    }
-
-    private func openPlaylist() {
-        tap(app.buttons["Your Library"].firstMatch, "Your Library")
-        tap(button(containing: "Night Drive"), "Night Drive")
-    }
-
+/// Opens the app's main screens, keeps a screenshot of each and checks that every page's end
+/// stops above the mini player; tries the queue and the player.
+final class ScreenTests: ScreenCase {
     func testTabs() {
         keep("Home")
         XCTAssertEqual(app.webViews.count, 0, "the covered web page is hidden from VoiceOver")

@@ -153,7 +153,7 @@ struct QueueView: View {
             Section {
                 ForEach(QueueRow.rows(items)) { row in
                     HStack(spacing: 4) {
-                        ItemRow(item: row.item) {
+                        ItemRow(item: row.item, holdOpensMenu: false) {
                             if editMode.isEditing {
                                 selection.formSymmetricDifference([row.id])
                             } else {
@@ -262,7 +262,7 @@ struct QueueView: View {
     private func afterRow(_ row: QueueRow, last: Int) -> some View {
         let item = row.item
         return HStack(spacing: 4) {
-            ItemRow(item: item) { if !editMode.isEditing { music.playAfter(at: row.index, item: item) } }
+            ItemRow(item: item, holdOpensMenu: false) { if !editMode.isEditing { music.playAfter(at: row.index, item: item) } }
             // Smart shuffle's suggestions: + keeps one in the list.
             if music.upNext.isSuggested(item) {
                 if music.canKeepSuggestions {
@@ -399,8 +399,7 @@ private struct QueueRow: Identifiable {
     }
 }
 
-/// The three bars: hold them to drag the song up or down. Beside the row's button, whose long
-/// press opens the song's menu.
+/// The three bars: hold them (or the row) to drag the song up or down.
 private struct DragBars: View {
     let title: String
 
