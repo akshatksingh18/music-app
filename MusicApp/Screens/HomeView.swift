@@ -76,11 +76,13 @@ struct HomeView: View {
             yourDownloads
         } else if let problem, shelves.isEmpty {
             LoadProblem(message: problem) { Task { await load() } }
-        } else if shelves.isEmpty {
-            ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
         }
         signInCard
         ForEach(HomeSection.ordered(in: sectionOrder).filter { !hidden.contains($0) }) { section($0) }
+        // Last, so your own tiles stay where they are when the rest arrives.
+        if player.canStream, problem == nil, shelves.isEmpty {
+            ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
+        }
     }
 
     /// One of Home's own sections, in the order Settings → Home keeps.

@@ -3,16 +3,20 @@
 Open work, highest priority first. Install steps and the current build: `setup.md`. A failed
 check gets a fix build before anything new.
 
-## Colour and tiles
+## Spotify's layout
 
-Compare the phone with `mockups/tidy-tiles.html` (Vivid, Colour posters, Fade).
+Compare the phone with the Spotify app (look only).
 
 - Scroll Home, Search, Your Library, a playlist, an album, Downloads and Stats to the end: the last
   row stops above the mini player, with no large gap. The page fades out behind the player.
 - Tap just above the player and between its buttons: the first reaches the page, the second does
   nothing. Open the keyboard in Search: the player stays above it and the last result is reachable.
-- Home's top and the mini player take the song's colour and change with it; Search opens red, Your
-  Library purple. Tiles take their covers' colours. White text reads on yellow and green covers.
+- Search opens on its tiles; the field brings the keyboard and recents; open a result, come back:
+  it is first there. Its cross removes it, Cancel returns to the tiles.
+- Create (+) opens and closes its card; New playlist opens the new playlist.
+- A playlist, album, artist and Liked songs: big picture on top; scrolled, the name and Play sit in
+  the bar, and back to the top they leave it. White text reads on yellow and green covers.
+- Player, scrolled down with a song on: the slim bar, Show lyrics, About the artist and Explore.
 - Close mid-song and reopen: the mini player shows the song's cover and "Resume · artist", also for
   a downloaded song after installing a new build over the old one.
 - Shelves and chips slide to both screen edges and line up with the gear on the left. Speed dial
@@ -28,7 +32,7 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
   and log. Cancel history and download removal dialogs and verify data stays intact.
 - Check Save, Edit, Undo, Next and Queue on the mini player. Done should return to the
   original tab. Tap the current row for Now Playing, then try the album and artist links.
-- Enter Search with an empty field, switch tabs with results visible and try the eight
+- Tap Search's field, switch tabs with results visible and try the eight
   tool names. Check that hiding Library shortcuts hides the matching tiles too.
 - Verify tab retaps, back navigation, large text, VoiceOver, mini player swipes, default mixes
   after the tiles and preservation of a custom Home order.
@@ -227,11 +231,7 @@ Music clients against `features.md`.
 
 ## 6. Not built (each blocked or waiting on a decision)
 
-- Reordering or removing songs in YouTube Music's own queue: the page's queue has no reliable
-  edit control on mobile (the app's own queued songs can be edited).
 - "Keep playing similar songs" switch: the page's autoplay control on mobile is unverified.
-- Shuffle as an on/off state: it reshuffles once (the app's list in phone lists, else the
-  page's own button).
 - Watch remote and home-screen widgets: each extension takes one of the three app slots a free
   Apple ID allows on the phone (a second Apple ID adds none) and Sideloadly may strip Watch
   apps; a Watch app needs another slot or the paid Developer Program. The Watch's Now Playing

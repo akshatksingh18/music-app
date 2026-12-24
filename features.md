@@ -5,9 +5,10 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 ## Playing
 
 - Native Home, Search and Your Library over YouTube Music (spare account). Retap to reset.
-  Soft black pages whose tops take a colour, tiles in their covers' colours, teal for what is
-  picked. The artwork-coloured mini player shows progress, resumes,
-  saves, opens Queue, swipes to skip and opens a menu on long press.
+  Laid out as Spotify: flat black tabs with their title and chips pinned, colour from covers, cards
+  and browse tiles, teal for what is picked. The mini player, a muted shade of the artwork, shows
+  progress, plays, saves, opens Queue, swipes to skip and opens a menu on long press. **Create**
+  (+ in the tab bar, or Library's +) makes a playlist or smart playlist, or imports.
 - **Ads removed** in four layers (`architecture.md`); switchable to compare.
 - **Audio only:** the page's player uses its lowest video quality, since no video shows.
 - **Speed** (player menu): 0.75–2×; Only for this song keeps a speed for that song alone (300
@@ -32,8 +33,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   song; Settings → Playback & lyrics can start it by itself for songs played in chosen night
   hours, off by default, and turning it off lasts that night), car mode (large type, three big buttons, swipe to skip, screen kept awake), private
   session and **Related** (YouTube Music's Related tab: similar songs, its artist's, playlists,
-  similar artists). Scrolled down: cards for the lyrics (when not open above), the next five
-  songs (open the queue) and the artist (picture, audience, bio; opens their page).
+  similar artists). Scrolled down: the song and Play stay at the top over cards for the lyrics
+  (Show lyrics fills the screen), the next five songs (open the queue), the artist (big picture,
+  audience, Follow, bio; opens their page) and Explore (their songs, mix and similar artists).
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
   Previous goes back a song (restarts after 3 s), Shuffle turns on (accent colour) and mixes the rest, off returns to the list's order after the song playing, for any queue; Repeat all
   restarts it (a shuffled list in a new order each time round). Shuffles spread each artist's songs apart (none back to back unless one artist
@@ -118,7 +120,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (weekly: radios of three top songs, none played or liked; long press names them and offers New
   picks; a song's menu → Grow Discover from this leads with it), New finds (first heard in 30
   days). Long press: shuffle, queue or save.
-- **Search** focuses an empty field and keeps results across tabs. Exact tool names add
+- **Search** opens on mood and genre tiles; a tap on the pinned field brings the keyboard, Cancel and
+  recents (results opened, with covers, then words typed). Keeps results across tabs. Exact tool names add
   shortcuts above local matches (downloads offline). Suggestions, removable recents (Privacy
   & history), moods, genres, song, album, artist, playlist and video filters. Deduplicate by ID.
   Top result offers Play and Radio.
@@ -126,14 +129,15 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   save and ⋯, Shuffle, Play, the track list (up to 5,000; Find from 15 tracks), the shelves
   under it. Its menu anywhere: Play next and Add to queue for all (up to 500), Add songs to
   playlist (or a new one named after it), Like all songs.
-- **Artist pages:** photo, bio (tap for all), Shuffle and Mix, top five songs (All: the full
-  list), albums, singles, videos, similar artists, your liked songs by them (Download,
+- **Artist pages:** full-width photo, an About card (tap for the whole bio), Shuffle and Mix, Popular
+  (five songs; All: the full list), albums, singles, videos, similar artists, your liked songs by them (Download,
   Shuffle, Show all), You play most, plays since, 30-day rank, and Follow (first in Library →
   Artists; feeds Home's new releases).
 - **See all** on shelves: YouTube Music's "More" page as cards or songs with Play all; a
   song shelf without one shows all its songs.
 - An album, playlist or artist opens its page anywhere (radios and mixes play), faded in a dark
-  shade of its artwork's colour.
+  shade of its artwork's colour, as phone playlists and Liked songs do; scrolled, its name and Play
+  move to the bar.
 
 ## Library (on the phone)
 

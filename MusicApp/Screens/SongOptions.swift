@@ -12,7 +12,7 @@ struct SongMoreButton: View {
                 Button { actions.options = item } label: { icon }
                     .buttonStyle(.tap)
             } else {
-                Menu { ItemActions(item: item) } label: { icon }
+                Menu { ItemActions(item: item) } label: { icon }.tint(.primary)
             }
         }
         .accessibilityLabel("More for \(item.title)")

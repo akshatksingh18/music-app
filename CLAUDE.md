@@ -58,7 +58,7 @@ Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
   shortcuts, all first choices in teal. Both comparisons use `mockups/listening.css` for layout and
   `mockups/listening-ui.js` for shared icons, sample music and screen components.
 - `mockups/tidy-tiles.html` — Home, Search and Your Library beside a colourful pass: tiles, page end and
-  colour strength, built with Vivid, Colour posters and Fade. Browse tiles have no covers in the app
+  colour strength, built with Colour posters and Fade. Browse tiles have no covers in the app
   (YouTube Music sends none). Uses the same shared CSS and script.
 - `scripts/check-app.py` — bundle and IPA check (`--controls` for the IPA with the extension); runs in CI.
 - `scripts/check-docs.py` — fails on history in the standard docs, warns about source files over

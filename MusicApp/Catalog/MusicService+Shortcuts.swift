@@ -116,7 +116,7 @@ extension MusicService {
         if let saved = player.downloads.song(song.videoId), let copy = player.downloads.artworkURL(of: saved) ?? saved.artworkURL {
             return copy
         }
-        if let kept = song.thumbnail, !kept.isFileURL { return kept }
+        if let kept = song.thumbnail, !kept.isFileURL || FileManager.default.fileExists(atPath: kept.path) { return kept }
         return library.library.history.first { $0.item.videoId == song.videoId && $0.item.thumbnail?.isFileURL == false }?.item.thumbnail
     }
 

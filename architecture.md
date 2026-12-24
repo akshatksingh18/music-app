@@ -253,12 +253,14 @@ phone except YouTube Music's page and the artwork it names.
   so iOS runs them in the app's process; the extension's copy is built with `MUSIC_CONTROLS`
   and does nothing. CI ad-hoc signs both, then packages the app with the extension
   (`-controls.ipa`) and a copy without `PlugIns/`.
-- **Look** — soft black pages, teal only for what is picked, and vivid tiles. `TileColor`
+- **Look** — Spotify's layout: flat black pages, teal only for what is picked, colour on covers,
+  posters and browse tiles. `TileColor`
   (MusicCore) takes the strongest hue of a cover, or one kept for the name when it is grey, and
   paints it at one strength, darkened until white text has a 4.5 contrast. `CoverPaint` fills a
-  tile from its own cover, `TilePaint` from a set hue, `pageWash` colours a tab's top (Home the
-  song's hue, Search red, Library purple). `SongColors` tints the mini player and Home (`hue`),
-  `PlayerBackdrop` and lyrics (`card`). `SideShelf` runs shelves and chips to the screen edges.
+  tile from its own cover, `TilePaint` from a set hue. `SongColors` (`card`) tints the mini player,
+  `PlayerBackdrop` and lyrics. A tab pins its title and chips in a top safe-area inset;
+  `listTitleBar` moves a list's name and Play into the bar once its header has scrolled away.
+  `CreateCard` lies over the tabs under the dock, and `createSheets` hosts what it opens. `SideShelf` runs shelves and chips to the screen edges.
 - **Page end:** `ListeningDock` lies over the tabs and fades the page out. It measures itself, and
   `aboveDock` gives every tab page and pushed page that much bottom safe area: an inset around the
   `TabView` is not relied on to reach scroll views inside its navigation stacks.
@@ -320,7 +322,7 @@ phone except YouTube Music's page and the artwork it names.
 | `MusicApp/App/DemoLibrary.swift`, `UITests/` | A made-up library and the screen test, simulator only |
 | `MusicApp/App/TestPanel.swift` | Checks, counters and log (Settings → About & diagnostics) |
 | `MusicApp/Catalog/MusicService.swift` | Page requests and parsing, `+Playing` (source, sleep timer, queue), `+Queue` (what follows the queued songs: edits, shuffle, radio tuning, refills), `+Bedtime` (the timer that starts by itself), `+Lists` (album and playlist menus), `+Skip` (Next with Undo), `+Shortcuts` (Siri), `+Discovery` (suggestions, releases, Spotify import), `+Downloads` (lists) |
-| `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON; `+Playlists` organizes them, `+Hiding` keeps songs out |
+| `MusicApp/Catalog/LibraryStore.swift` | Saves the phone library (`LocalLibrary`) as JSON; `+Playlists` organizes them, `+Hiding` keeps songs out, `+Search` recent searches |
 | `MusicApp/Catalog/AutoBackup.swift` | The daily library copy in a chosen folder (bookmark, coordinated write) |
 | `MusicApp/Catalog/ArtworkLoader.swift` | Artwork in memory and on disk |
 | `MusicApp/Catalog/LRCLIBClient.swift`, `Scrobbler.swift`, `AccountSyncer.swift` | The LRCLIB lyrics request, the ListenBrainz sender, account sync |

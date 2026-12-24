@@ -149,6 +149,35 @@ final class ScreenTests: ScreenCase {
                           "in the order it had")
     }
 
+    /// Pages that need YouTube Music (signed out): pictures only, as what it sends changes.
+    func testOnlinePages() {
+        tap(app.buttons["Search"].firstMatch, "Search")
+        tap(app.textFields.firstMatch, "the search field")
+        app.textFields.firstMatch.typeText("daft punk\n")
+        let open = app.buttons["Open"].firstMatch
+        guard open.waitForExistence(timeout: 30) else { return keep("Online, no results") }
+        open.tap()
+        guard app.staticTexts["Popular"].firstMatch.waitForExistence(timeout: 30) else { return keep("Artist, not loaded") }
+        Thread.sleep(forTimeInterval: 4)
+        keep("Artist")
+        for part in 1...4 {
+            app.swipeUp()
+            keep("Artist, part \(part)")
+        }
+        for _ in 0..<5 { app.swipeDown() }
+        let song = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'One More Time'")).firstMatch
+        if song.waitForExistence(timeout: 5) { song.tap() }
+        Thread.sleep(forTimeInterval: 15)
+        keep("Artist, song tapped")
+        miniPlayer.tap()
+        Thread.sleep(forTimeInterval: 8)
+        keep("Player, online")
+        for part in 1...4 {
+            app.swipeUp()
+            keep("Player, online part \(part)")
+        }
+    }
+
     func testPlayer() {
         tap(miniPlayer, "mini player")
         XCTAssertTrue(app.staticTexts["WHERE YOU LEFT OFF"].waitForExistence(timeout: 5), "the player offers the last song")

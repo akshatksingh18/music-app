@@ -40,8 +40,10 @@ struct QueueView: View {
                     }
                 }
                 .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
             }
             .listStyle(.plain)
+            .listSectionSpacing(.compact)
             .environment(\.editMode, $editMode)
             .safeAreaInset(edge: .top) {
                 if editMode.isEditing { selectionBar }
@@ -375,6 +377,9 @@ struct QueueView: View {
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
         }
+        // Chips run to the screen's edges as they scroll.
+        .contentMargins(.horizontal, 16, for: .scrollContent)
+        .padding(.horizontal, -16)
     }
 
     private var repeatTitle: String {

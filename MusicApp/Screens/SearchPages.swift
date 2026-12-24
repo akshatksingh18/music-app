@@ -16,7 +16,7 @@ struct RecentSearches: View {
         }
         ForEach(library.library.recentFound) { item in
             HStack(spacing: 0) {
-                ItemRow(item: item) {
+                ItemRow(item: item, showsMore: false) {
                     library.recordFound(item)
                     screens.openOrPlay(item, music)
                 }

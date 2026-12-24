@@ -260,6 +260,8 @@ struct ItemRow: View {
     /// Off where holding the row does something else (drags it in the queue, a bookmark's own
     /// menu); ⋯ has the same.
     var holdOpensMenu = true
+    /// Off where the row ends in something else (the cross in recent searches).
+    var showsMore = true
     let action: () -> Void
     @Environment(PlayerController.self) private var player
 
@@ -288,7 +290,7 @@ struct ItemRow: View {
             }
             .buttonStyle(.tap)
             .disabled(unplayable)
-            SongMoreButton(item: item)
+            if showsMore { SongMoreButton(item: item) }
         }
         .padding(.vertical, 4)
         // With no stream (offline, offline mode), songs not downloaded cannot play.
@@ -301,6 +303,7 @@ struct ItemRow: View {
 
     private var subtitle: String {
         var text = item.subtitle.isEmpty ? item.artist : item.subtitle
+        if text.isEmpty, item.kind == .artist { text = "Artist" }
         if showsDuration, let duration = item.duration { text += (text.isEmpty ? "" : " · ") + formatTime(duration) }
         return text
     }
