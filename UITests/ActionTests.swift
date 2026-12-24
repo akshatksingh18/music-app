@@ -95,16 +95,14 @@ final class ActionTests: ScreenCase {
     /// Opens the song's options and chooses one, inside a submenu when named.
     private func pick(_ option: String, in menu: String? = nil) {
         let more = app.buttons["More for Northbound"].firstMatch
-        // In full view and at rest first, or the tap only stops the scroll.
-        for _ in 0..<3 where !more.exists { app.swipeDown() }
-        reach(more)
+        bring(more)
         tap(more, "options of Northbound")
-        for name in [menu, option].compactMap({ $0 }) {
-            let choice = row(name)
-            _ = choice.waitForExistence(timeout: 3)
-            reach(choice)
-            tap(choice, name)
-        }
+        _ = app.navigationBars["Song options"].waitForExistence(timeout: 5)
+        let first = row(menu ?? option)
+        bring(first)
+        tap(first, menu ?? option)
+        // A submenu's choices are all on the screen at once.
+        if menu != nil { tap(row(option), option) }
         Thread.sleep(forTimeInterval: 1)
     }
 
