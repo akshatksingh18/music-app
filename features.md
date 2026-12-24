@@ -171,7 +171,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Smart playlists** (Library → +): liked, played or both with playlists, by artist, title
   words, downloaded only, played or not in 7/30/90 days, least plays, length, without
   songs skipped often, order and limit; kept
-  current. Edit, Duplicate, Save as playlist, Delete; long press plays; in search, Siri,
+  current. Download, Edit, Duplicate, Save as playlist, Delete; long press plays; in search, Siri,
   backups.
 - **Bookmarks**: the player's menu bookmarks the moment (one within 5 s replaces it; 200 kept)
   or shares a link from it; Library → Bookmarks plays each from there (swipe deletes, Undo;

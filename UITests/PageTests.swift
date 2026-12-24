@@ -38,9 +38,7 @@ final class PageTests: ScreenCase {
         for part in ["Playlists", "Downloaded", "Albums", "Artists", "Songs"] {
             tap(app.buttons[part].firstMatch, part)
             keep("Library, \(part)")
-            let chip = app.buttons[part].firstMatch.frame
-            XCTAssertTrue(chip.minX >= 0 && chip.maxX <= app.frame.maxX,
-                          "\(part) is cut off at the edge: \(chip)")
+            checkInView(part)
         }
         tap(app.buttons["Playlists"].firstMatch, "Playlists")
         tap(app.buttons["Grid view"].firstMatch, "Grid view")
@@ -142,6 +140,18 @@ final class PageTests: ScreenCase {
         keep("Search, recent")
         field.typeText("glass harbour\n")
         keep("Search, results")
+        for filter in ["Artists", "Playlists", "Videos"] {
+            tap(app.buttons[filter].firstMatch, filter)
+            keep("Search, \(filter)")
+            checkInView(filter)
+        }
+    }
+
+    /// A picked filter chip is not cut off at the screen's edge.
+    private func checkInView(_ chip: String, file: StaticString = #filePath, line: UInt = #line) {
+        let frame = app.buttons[chip].firstMatch.frame
+        XCTAssertTrue(frame.minX >= 0 && frame.maxX <= app.frame.maxX,
+                      "\(chip) is cut off at the edge: \(frame)", file: file, line: line)
     }
 
     /// Larger text, as set in iOS: nothing cut off or on top of something else.

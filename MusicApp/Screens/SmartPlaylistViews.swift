@@ -21,13 +21,7 @@ struct SmartPlaylistView: View {
                 PageRows {
                     Section {
                         Text(smart.summary).font(.footnote).foregroundStyle(.secondary)
-                        HStack(spacing: 10) {
-                            Button("Play", systemImage: "play.fill") { music.play(list: songs, startingAt: 0, name: smart.name) }
-                                .mainButton()
-                            Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: songs, name: smart.name) }
-                                .buttonStyle(.bordered)
-                        }
-                        .disabled(songs.isEmpty)
+                        PlayShuffleButtons(list: songs, name: smart.name)
                     }
                     Section {
                         ForEach(Array(songs.enumerated()), id: \.element.id) { index, item in
