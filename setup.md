@@ -3,8 +3,8 @@
 Current: build 193 (0.131.0) from `117fb02`, release `build-193`, in
 `../final-ipas/music-app/testing/`: `MusicApp-0.131.0-193-117fb0223ab1.ipa` (SHA-256
 `564d6c0d…bd43b7d`, staged in Downloads) and `…-controls.ipa` (`c7ff1e6d…9d34b2d`), dSYM UUID
-`947193A6-3637-3679-8CDC-07C91AAD7540`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51395067674)
-passed with 413 MusicCore tests, 64 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51388858508) last passed on build 190.
+`947193A6-3637-3679-8CDC-07C91AAD7540`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51527362532)
+passed with 431 MusicCore tests, 67 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51518780107) passed for playlist options and larger text, other pages in separate runs.
 The downloaded archives match the draft checksums. Installation and phone checks are pending.
 
 Installed build 185 (0.125.0, `8dc365e`) remains recoverable from draft `build-185`
