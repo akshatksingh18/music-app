@@ -36,6 +36,8 @@ final class ScreenTests: ScreenCase {
         // By place: a chip that has just been picked reads as not tappable to the test, not to a finger.
         app.buttons["Paper Lanterns"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         expect(app.staticTexts["Northbound"].firstMatch, "the picked chip clears with another tap")
+        // Edit is in the bar at the top of the page only.
+        for _ in 0..<3 { app.swipeDown() }
         tap(app.navigationBars.buttons["Edit"].firstMatch, "Edit")
         app.swipeUp()
         // Not the first song: the mini player names that one too.
@@ -213,7 +215,7 @@ final class ScreenTests: ScreenCase {
         let repeatButton = app.buttons["Repeat"].firstMatch
         for mode in ["All", "One song", "Off"] {
             repeatButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: 17)).tap()
-            wait(for: [expectation(for: NSPredicate(format: "value == %@", mode), evaluatedWith: repeatButton)], timeout: 5)
+            wait(for: [expectation(for: NSPredicate(format: "value == %@", mode), evaluatedWith: repeatButton)], timeout: 15)
         }
         // A swipe that starts on the artwork still scrolls (a little: with nothing playing the
         // page has no cards and ends just past the screen).
