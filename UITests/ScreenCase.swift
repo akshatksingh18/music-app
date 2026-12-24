@@ -36,6 +36,13 @@ class ScreenCase: XCTestCase {
             keep("missing \(name)")
             return XCTFail("\(name) is not on the screen", file: file, line: line)
         }
+        // A chip past the edge of its row: drag the row, as a finger would.
+        let screen = app.windows.firstMatch.frame
+        for _ in 0..<4 where element.frame.midX > screen.maxX - 8 {
+            let row = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: screen.width * 0.8, dy: element.frame.midY))
+            row.press(forDuration: 0.05, thenDragTo: row.withOffset(CGVector(dx: -screen.width * 0.6, dy: 0)))
+        }
         if let shot { keep(shot) }
         element.tap()
     }
