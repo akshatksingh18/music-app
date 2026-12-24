@@ -157,8 +157,8 @@ struct PlayerView: View {
                 ShareLink(item: link) { Label("Share from \(formatTime(position))", systemImage: "square.and.arrow.up") }
             }
         }
-        Menu("Sleep timer", systemImage: "moon.zzz") { SleepOptions() }
-        Menu("Speed: \(PlaybackSpeed.label(player.speed))", systemImage: "gauge.with.dots.needle.67percent") {
+        OptionMenu("Sleep timer", systemImage: "moon.zzz") { SleepOptions() }
+        OptionMenu("Speed: \(PlaybackSpeed.label(player.speed))", systemImage: "gauge.with.dots.needle.67percent") {
             Picker("Speed", selection: Binding(get: { player.speed }, set: { player.setSpeed($0) })) {
                 ForEach(PlaybackSpeed.choices, id: \.self) { Text(PlaybackSpeed.label($0)).tag($0) }
             }

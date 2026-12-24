@@ -73,7 +73,7 @@ struct ItemActions: View {
             }.count
             let queuedFromAlbum = music.upNext.queuedCount(fromAlbumOf: item)
             if queuedByArtist > 0 || queuedFromAlbum > 1 {
-                Menu("Remove from queue", systemImage: "text.badge.minus") {
+                OptionMenu("Remove from queue", systemImage: "text.badge.minus") {
                     if queuedByArtist > 0 {
                         Button("\(queuedByArtist) by \(artist)", systemImage: "person") { music.removeQueued(byArtist: artist); finish() }
                     }
@@ -92,7 +92,7 @@ struct ItemActions: View {
                 }
             }
             // Rarely used: hiding, snoozing, suggestions and private plays, one submenu deep.
-            Menu("Hide or snooze", systemImage: "hand.raised") {
+            OptionMenu("Hide or snooze", systemImage: "hand.raised") {
                 Button(hidden ? "Unhide this song" : "Never play this song", systemImage: hidden ? "eye" : "eye.slash") {
                     library.toggleHidden(item)
                     // Hiding the song playing skips it at once.

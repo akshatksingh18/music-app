@@ -46,12 +46,46 @@ struct SongOptions<Extra: View>: View {
                     ItemActions(item: item, editLists: { editing = true }, finish: { dismiss() })
                     extra()
                 }
+                .environment(\.optionRows, true)
                 .listStyle(.insetGrouped)
                 .tint(.primary)
                 .navigationTitle("Song options")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { Button("Done") { dismiss() } }
             }
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// True inside the song options sheet, where each action is a list row.
+    @Entry var optionRows = false
+}
+
+/// A submenu among a song's actions. In the options sheet it is a row, and a list gives a menu
+/// only its words to tap, so the label fills the row there.
+struct OptionMenu<Content: View>: View {
+    let title: String
+    let systemImage: String
+    @ViewBuilder let content: () -> Content
+    @Environment(\.optionRows) private var isRow
+
+    init(_ title: String, systemImage: String, @ViewBuilder content: @escaping () -> Content) {
+        self.title = title
+        self.systemImage = systemImage
+        self.content = content
+    }
+
+    var body: some View {
+        if isRow {
+            Menu(content: content) {
+                Label(title, systemImage: systemImage)
+                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+        } else {
+            Menu(title, systemImage: systemImage, content: content)
         }
     }
 }

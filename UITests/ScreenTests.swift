@@ -217,14 +217,27 @@ final class ScreenTests: ScreenCase {
             repeatButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: 17)).tap()
             wait(for: [expectation(for: NSPredicate(format: "value == %@", mode), evaluatedWith: repeatButton)], timeout: 15)
         }
-        // A swipe that starts on the artwork still scrolls (a little: with nothing playing the
-        // page has no cards and ends just past the screen).
+    }
+
+    /// A swipe that starts on the artwork scrolls the page, every time.
+    func testPlayerScrolls() {
+        tap(miniPlayer, "mini player")
         let related = app.buttons["Related music"].firstMatch
-        let before = related.frame.minY
+        XCTAssertTrue(related.waitForExistence(timeout: 5))
         let page = app.windows.firstMatch
-        page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
-            .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)))
-        XCTAssertLessThan(related.frame.minY, before - 15, "the player scrolls from its artwork")
-        keep("Player, scrolled")
+        func drag(from start: CGFloat, to end: CGFloat) {
+            page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
+                .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)))
+            Thread.sleep(forTimeInterval: 1)
+        }
+        var moves: [Int] = []
+        for _ in 0..<6 {
+            let before = related.frame.minY
+            drag(from: 0.4, to: 0.2)
+            moves.append(Int(before - related.frame.minY))
+            if moves.count == 1 { keep("Player, scrolled") }
+            drag(from: 0.45, to: 0.65)
+        }
+        XCTAssertTrue(moves.allSatisfy { $0 > 15 }, "the player scrolls from its artwork, moved by \(moves)")
     }
 }
