@@ -1,8 +1,8 @@
 import MusicCore
 import SwiftUI
 
-/// The mini player above the tab bar, painted in the song's colour (Spotify's); tap it for the
-/// full player.
+/// The mini player above the tab bar, in a muted shade of the song's colour (Spotify's); tap it
+/// for the full player, swipe it for the next or previous song.
 struct MiniPlayer: View {
     @Environment(PlayerController.self) private var player
     @Environment(SongColors.self) private var colors
@@ -50,10 +50,6 @@ struct MiniPlayer: View {
                     .font(.title3).frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(music.isPlaying ? "Pause" : "Play")
-            Button { music.skipToNext() } label: {
-                Image(systemName: "forward.fill").frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .accessibilityLabel("Next")
             Button { screens.openQueue() } label: {
                 Image(systemName: "list.bullet").font(.title3).frame(width: 44, height: 44).contentShape(Rectangle())
             }
@@ -63,7 +59,7 @@ struct MiniPlayer: View {
         .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, minHeight: 56)
         .background {
-            RoundedRectangle(cornerRadius: 8).fill(colors.hue.map { Color.tile($0, darker: 0.05) } ?? Color.surface)
+            RoundedRectangle(cornerRadius: 8).fill(colors.card ?? Color.surface)
                 .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
                 .accessibilityHidden(true)
         }
@@ -75,6 +71,10 @@ struct MiniPlayer: View {
         .contentShape(Rectangle())
         // Long-press for the song's menu (like, add to playlist, go to album…) without opening the player.
         .contextMenu {
+            if music.resumeSong == nil {
+                Button("Next song", systemImage: "forward.end") { music.skipToNext() }
+                Button("Previous song", systemImage: "backward.end") { music.skipToPrevious() }
+            }
             if !state.adShowing, let item = music.nowPlayingItem { ItemActions(item: item) }
         }
         // Swipe left for the next song, right for the previous one; a short swipe does nothing.
@@ -149,6 +149,7 @@ struct ListeningDock: View {
                 tab(.home, "Home", screens.tab == .home ? "house.fill" : "house")
                 tab(.search, "Search", "magnifyingglass")
                 tab(.library, "Your Library", screens.tab == .library ? "books.vertical.fill" : "books.vertical")
+                create
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Tabs")
@@ -172,6 +173,28 @@ struct ListeningDock: View {
             .accessibilityHidden(true)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { screens.dockHeight = $0 }
+    }
+
+    /// Create (Spotify's fourth button): a plus that turns into a cross while its card is open.
+    private var create: some View {
+        Button {
+            withAnimation(.snappy(duration: 0.25)) { screens.showCreate.toggle() }
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: "plus").font(.title3)
+                    .rotationEffect(.degrees(screens.showCreate ? 45 : 0))
+                    .foregroundStyle(screens.showCreate ? Color.black : Color.white.opacity(0.68))
+                    .padding(screens.showCreate ? 3 : 0)
+                    .background { if screens.showCreate { Circle().fill(Color.white) } }
+                    .frame(height: 24)
+                Text("Create").font(.caption2.weight(.semibold))
+            }
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.tap)
+        .foregroundStyle(Color.white.opacity(0.68))
+        .accessibilityLabel(screens.showCreate ? "Close Create" : "Create")
     }
 
     /// How far above the player the page starts to fade.

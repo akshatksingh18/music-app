@@ -12,6 +12,7 @@ struct CollectionView: View {
     @State private var page: CollectionPage?
     @State private var problem: String?
     @State private var find = ""
+    @State private var scrolled = false
 
     /// Lists this long get a find field.
     private static let findFrom = 15
@@ -49,8 +50,9 @@ struct CollectionView: View {
             .padding(.bottom, 24)
         }
         .artworkTint(page.flatMap { MediaItem(kind: .album, title: "", thumbnail: $0.thumbnail).artwork(size: 600) })
-        .navigationTitle(page?.title ?? item.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .listTitleBar(page?.title ?? item.title, after: 300, scrolled: $scrolled, play: page.map { page in
+            return { music.play(track: 0, of: page, browseId: item.browseId) }
+        })
         .task { if page == nil { await load() } }
     }
 
@@ -68,11 +70,11 @@ struct CollectionView: View {
     /// download, save and more on the left and shuffle with a big play button on the right.
     private func header(_ page: CollectionPage) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Artwork(url: MediaItem(kind: .album, title: "", thumbnail: page.thumbnail).artwork(size: 600), size: 236, corner: 8)
+            Artwork(url: MediaItem(kind: .album, title: "", thumbnail: page.thumbnail).artwork(size: 600), size: 240, corner: 4)
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 12)
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, 14)
-            Text(page.title).font(.title.weight(.heavy)).multilineTextAlignment(.leading)
+            Text(page.title).font(.title2.bold()).multilineTextAlignment(.leading)
             if !page.artist.isEmpty {
                 if let artistId = page.artistId {
                     Button(page.artist) {
@@ -164,7 +166,7 @@ private struct TrackRow: View {
                     if let number {
                         Text("\(number)").font(.callout.monospacedDigit()).foregroundStyle(.secondary).frame(width: 24)
                     } else {
-                        Artwork(url: track.thumbnail, size: 44, corner: 5)
+                        Artwork(url: track.thumbnail, size: 48, corner: 4)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(track.title).lineLimit(1).foregroundStyle(isCurrent ? Color.appAccent : .primary)
@@ -199,6 +201,7 @@ struct ArtistView: View {
     @State private var page: ArtistPage?
     @State private var problem: String?
     @State private var showAllLiked = false
+    @State private var scrolled = false
 
     var body: some View {
         ScrollView {
@@ -207,7 +210,7 @@ struct ArtistView: View {
                     header(page)
                     ForEach(page.shelves) { shelf in
                         if shelf.title == "Top songs" {
-                            SectionHeader(title: "Top songs") {
+                            SectionHeader(title: "Popular") {
                                 if let songs = page.songsBrowseId {
                                     Button("All") {
                                         screens.open(.collection(MediaItem(kind: .playlist, title: "\(page.name): songs", browseId: songs)))
@@ -215,8 +218,12 @@ struct ArtistView: View {
                                 }
                             }
                             ForEach(Array(shelf.items.prefix(5).enumerated()), id: \.offset) { index, song in
-                                ItemRow(item: song, isCurrent: false) {
-                                    music.play(list: shelf.items, startingAt: index, name: "\(page.name): top songs")
+                                HStack(spacing: 8) {
+                                    Text("\(index + 1)").font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+                                        .frame(width: 20).accessibilityHidden(true)
+                                    ItemRow(item: song, isCurrent: false) {
+                                        music.play(list: shelf.items, startingAt: index, name: "\(page.name): top songs")
+                                    }
                                 }
                             }
                         } else {
@@ -225,18 +232,25 @@ struct ArtistView: View {
                     }
                     likedSongs(page)
                     yourPlays(page)
+                    if !page.about.isEmpty {
+                        SectionHeader("About")
+                        ArtistAboutCard(name: page.name, detail: page.detail, about: page.about, thumbnail: page.thumbnail)
+                    }
                 } else if let problem {
-                    LoadProblem(message: problem) { Task { await load() } }
+                    LoadProblem(message: problem) { Task { await load() } }.padding(.top, 100)
                 } else {
-                    ProgressView().frame(maxWidth: .infinity).padding(.vertical, 80)
+                    ProgressView().frame(maxWidth: .infinity).padding(.top, 180)
                 }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
         .artworkTint(page.flatMap { MediaItem(kind: .artist, title: "", thumbnail: $0.thumbnail).artwork(size: 600) })
-        .navigationTitle(page?.name ?? item.title)
-        .navigationBarTitleDisplayMode(.inline)
+        // The picture runs to the top of the screen, under the bar.
+        .ignoresSafeArea(.container, edges: .top)
+        .listTitleBar(page?.name ?? item.title, after: 270, scrolled: $scrolled, play: page?.shuffle.map { shuffle in
+            return { music.play(shuffle, from: "\(page?.name ?? item.title): shuffle") }
+        })
         .task { if page == nil { await load() } }
     }
 
@@ -300,12 +314,12 @@ struct ArtistView: View {
         VStack(alignment: .leading, spacing: 10) {
             ZStack(alignment: .bottomLeading) {
                 ArtworkFill(url: MediaItem(kind: .artist, title: "", thumbnail: page.thumbnail).artwork(size: 900))
-                    .frame(height: 300)
+                    .frame(height: 370)
                     .overlay {
                         LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .center, endPoint: .bottom)
                     }
                 Text(page.name)
-                    .font(.system(size: 42, weight: .heavy))
+                    .font(.system(size: 46, weight: .heavy))
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
                     .padding(16)
@@ -313,9 +327,6 @@ struct ArtistView: View {
             .padding(.horizontal, -16)
             if !page.detail.isEmpty {
                 Text(page.detail).font(.footnote).foregroundStyle(.secondary)
-            }
-            if !page.about.isEmpty {
-                ArtistAbout(name: page.name, about: page.about)
             }
             HStack(spacing: 16) {
                 if let browseId = item.browseId {

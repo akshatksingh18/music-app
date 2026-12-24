@@ -42,6 +42,7 @@ final class LibraryBackupTests: XCTestCase {
         phone.playlists = [LocalPlaylist(id: shared, name: "Old name", items: [song("a")], updated: now.addingTimeInterval(-100))]
         phone.history = [Play(item: song("a"), at: now.addingTimeInterval(-10))]
         phone.recentSearches = ["mira"]
+        phone.recentFound = [song("a")]
 
         var backup = LocalLibrary()
         backup.liked = [song("b"), song("c")]
@@ -55,6 +56,7 @@ final class LibraryBackupTests: XCTestCase {
             Play(item: song("d"), at: now.addingTimeInterval(-200 * 86_400)), // older than 90 days
         ]
         backup.recentSearches = ["MIRA", "lune"]
+        backup.recentFound = [song("a"), song("d")]
 
         let summary = phone.merge(backup, now: now)
 
@@ -63,6 +65,7 @@ final class LibraryBackupTests: XCTestCase {
         XCTAssertEqual(phone.playlists.map(\.name), ["New name", "Only in backup"], "the newer edit of the same playlist wins")
         XCTAssertEqual(phone.history.compactMap(\.item.videoId), ["c", "a"])
         XCTAssertEqual(phone.recentSearches, ["mira", "lune"])
+        XCTAssertEqual(phone.recentFound, [song("a"), song("d")])
 
         let again = phone.merge(backup, now: now)
         XCTAssertTrue(again.isEmpty, "restoring the same backup twice adds nothing")

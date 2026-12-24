@@ -23,6 +23,8 @@ struct PlayerView: View {
     /// How far the artwork is pulled sideways, and the songs changed by it (for the haptic).
     @GestureState private var artworkPull: CGFloat = 0
     @State private var swipes = 0
+    /// Scrolled down to the cards: the song and Play stay at the top.
+    @State private var atCards = false
 
     private var nowPlaying: MediaItem? { music.nowPlayingItem }
 
@@ -38,7 +40,13 @@ struct PlayerView: View {
             }
         }
         .scrollIndicators(.hidden)
+        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > 520 } action: { _, now in
+            withAnimation(.easeOut(duration: 0.2)) { atCards = now }
+        }
         .background { PlayerBackdrop() }
+        .overlay(alignment: .top) {
+            if atCards, let item = nowPlaying { PlayerSlimBar(item: item).transition(.opacity) }
+        }
         // The app's notices (Undo a skip, a like) sit under this sheet; at the top, clear of the controls.
         .overlay(alignment: .top) { UndoToast().padding(.top, 52) }
         .onAppear { screens.presentPendingQueue() }
@@ -234,12 +242,12 @@ struct PlayerView: View {
                     Button {
                         screens.open(.collection(MediaItem(kind: .album, title: item.album, artist: item.artist, browseId: albumID)))
                     } label: {
-                        Text(title).font(.title2.weight(.heavy)).lineLimit(1)
+                        Text(title).font(.title2.bold()).lineLimit(1)
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
                     }
                     .accessibilityHint(item.album.isEmpty ? "Open album" : "Open album \(item.album)")
                 } else {
-                    Text(title).font(.title2.weight(.heavy)).lineLimit(1)
+                    Text(title).font(.title2.bold()).lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if let item, !artist.isEmpty, player.canStream {
@@ -311,7 +319,7 @@ struct PlayerView: View {
                 .foregroundStyle(music.upNext.isShuffled ? Color.appAccent : Color.primary)
                 .accessibilityValue(music.upNext.isShuffled ? "On" : "Off")
             Spacer()
-            Button("Previous", systemImage: "backward.fill") { music.skipToPrevious() }
+            Button("Previous", systemImage: "backward.end.fill") { music.skipToPrevious() }
                 .font(.title)
             Spacer()
             Button {
@@ -321,12 +329,12 @@ struct PlayerView: View {
                     .font(.system(size: 30, weight: .bold))
                     .foregroundStyle(Color.black)
                     .offset(x: music.isPlaying ? 0 : 2)
-                    .frame(width: 72, height: 72)
+                    .frame(width: 66, height: 66)
                     .background(Color.white, in: Circle())
             }
             .accessibilityLabel(music.isPlaying ? "Pause" : "Play")
             Spacer()
-            Button("Next", systemImage: "forward.fill") { music.skipToNext() }
+            Button("Next", systemImage: "forward.end.fill") { music.skipToNext() }
                 .font(.title)
             Spacer()
             Button("Repeat", systemImage: state.repeatMode == "one" ? "repeat.1" : "repeat") { player.cycleRepeat() }

@@ -5,6 +5,8 @@ import SwiftUI
 /// The expand button opens them full screen.
 struct LyricsPanel: View {
     let item: MediaItem?
+    /// The card under the player: a white Show lyrics button in place of the small round one.
+    var preview = false
     @Environment(SongColors.self) private var colors
     @Environment(MusicService.self) private var music
     @Environment(PlayerController.self) private var player
@@ -31,12 +33,25 @@ struct LyricsPanel: View {
                         if lyrics.canShare {
                             Button("Share lyrics", systemImage: "square.and.arrow.up") { sharing = true }
                         }
-                        Button("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") { fullScreen = true }
+                        if !preview {
+                            Button("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") { fullScreen = true }
+                        }
                     }
                     .labelStyle(.iconOnly)
                     .font(.footnote.weight(.semibold))
                     .buttonStyle(CircleIconStyle())
                     .padding(8)
+                }
+            }
+            .overlay(alignment: .bottomLeading) {
+                if preview, lyrics != nil {
+                    Button { fullScreen = true } label: {
+                        Text("Show lyrics").font(.subheadline.bold()).foregroundStyle(.black)
+                            .padding(.horizontal, 16).frame(height: 36)
+                            .background(.white, in: Capsule()).contentShape(Capsule().inset(by: -6))
+                    }
+                    .buttonStyle(.tap)
+                    .padding(12)
                 }
             }
             .fullScreenCover(isPresented: $fullScreen) { FullLyricsView(item: item, lyrics: lyrics, message: message, extras: extras, note: extrasNote) }
@@ -355,7 +370,7 @@ private struct FullLyricsView: View {
                     }
                 }
             HStack(spacing: 44) {
-                Button("Previous", systemImage: "backward.fill") { music.skipToPrevious() }
+                Button("Previous", systemImage: "backward.end.fill") { music.skipToPrevious() }
                     .font(.title2)
                 Button {
                     music.playPause()
@@ -367,7 +382,7 @@ private struct FullLyricsView: View {
                         .background(Color.white, in: Circle())
                 }
                 .accessibilityLabel(music.isPlaying ? "Pause" : "Play")
-                Button("Next", systemImage: "forward.fill") { music.skipToNext() }
+                Button("Next", systemImage: "forward.end.fill") { music.skipToNext() }
                     .font(.title2)
             }
             .labelStyle(.iconOnly)

@@ -37,6 +37,7 @@ struct LocalPlaylistView: View {
     @State private var selection = Set<String>()
     @State private var pickingCover = false
     @State private var coverPick: PhotosPickerItem?
+    @State private var scrolled = false
 
     /// The Note swipe for a song: opens its note to write or change.
     private func noteAction(_ item: MediaItem, in playlist: LocalPlaylist) -> (() -> Void)? {
@@ -53,31 +54,21 @@ struct LocalPlaylistView: View {
             let editable = order == .custom && filter.trimmingCharacters(in: .whitespaces).isEmpty && !downloadedOnly && artist == nil
             List(selection: $selection) {
                 PageRows {
-                    HStack(spacing: 14) {
-                        PlaylistCover(items: playlist.items, cover: playlist.cover, size: 96)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(playlist.name).font(.title3.bold()).lineLimit(2)
-                            Text(playlist.items.lengthSummary).font(.footnote).foregroundStyle(.secondary)
-                            if playlist.playsPrivate {
-                                Label("Plays kept private", systemImage: "eye.slash").font(.footnote).foregroundStyle(.secondary)
-                            }
-                            if playlist.collectsLikes {
-                                Label("Songs you like go here too", systemImage: "heart").font(.footnote).foregroundStyle(.secondary)
-                            }
-                        }
+                    ListPageHeader(title: playlist.name) {
+                        PlaylistCover(items: playlist.items, cover: playlist.cover, size: 240, corner: 4)
+                    } lines: {
+                        Text(playlist.items.lengthSummary)
+                        if playlist.playsPrivate { Label("Plays kept private", systemImage: "eye.slash") }
+                        if playlist.collectsLikes { Label("Songs you like go here too", systemImage: "heart") }
                     }
-                    .listRowSeparator(.hidden)
                     if let about = playlist.about {
                         Text(about).font(.subheadline).foregroundStyle(.secondary)
-                            .listRowSeparator(.hidden)
                             .onTapGesture { newAbout = about; editingAbout = true }
                             .accessibilityAddTraits(.isButton)
                             .accessibilityHint("Edits the description")
                     }
                     PlayShuffleButtons(list: shown, name: playlist.name, source: .phoneList(playlist))
-                        .listRowSeparator(.hidden)
                     PlaylistAvailability(tracks: playlist.items, downloadedOnly: $downloadedOnly, showingMissing: $showingMissing)
-                        .listRowSeparator(.hidden)
                     if !showingMissing { songRows(playlist, shown: shown, editable: editable) }
                 }
             }
@@ -104,15 +95,21 @@ struct LocalPlaylistView: View {
             .task(id: playlist.items.isEmpty) {
                 if suggestions.isEmpty, !playlist.items.isEmpty { await loadSuggestions(playlist) }
             }
-            .navigationTitle(playlist.name)
-            .navigationBarTitleDisplayMode(.inline)
+            .artworkTint(playlist.items.first?.artwork(size: 600))
+            .listTitleBar(playlist.name, after: ListPageHeader<EmptyView, EmptyView>.end, scrolled: $scrolled,
+                          play: editMode.isEditing || shown.isEmpty ? nil : {
+                              music.play(list: library.library.playable(shown), startingAt: 0, name: playlist.name, source: .phoneList(playlist))
+                          })
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(editMode.isEditing ? "Done" : "Edit") {
-                        showingMissing = false
-                        withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                // Scrolled, its place goes to Play.
+                if !scrolled || editMode.isEditing {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(editMode.isEditing ? "Done" : "Edit") {
+                            showingMissing = false
+                            withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                        }
+                        .fontWeight(editMode.isEditing ? .bold : .regular)
                     }
-                    .fontWeight(editMode.isEditing ? .bold : .regular)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("More", systemImage: "ellipsis.circle") {
@@ -223,10 +220,8 @@ struct LocalPlaylistView: View {
                         .accessibilityLabel("Sort and filter")
                 }
             }
-            .listRowSeparator(.hidden)
         }
         ArtistChips(names: LocalLibrary.artistChips(for: playlist.items), picked: $artist)
-            .listRowSeparator(.hidden)
         ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
             ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true,
                     note: item.videoId.flatMap { playlist.notes[$0] }) {
@@ -261,9 +256,9 @@ struct LocalPlaylistView: View {
     private func suggestionsSection(_ playlist: LocalPlaylist) -> some View {
         Section {
             if loadingSuggestions, suggestions.isEmpty {
-                ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden)
+                ProgressView().frame(maxWidth: .infinity)
             } else if let suggestionsNote, suggestions.isEmpty {
-                Text(suggestionsNote).font(.footnote).foregroundStyle(.secondary).listRowSeparator(.hidden)
+                Text(suggestionsNote).font(.footnote).foregroundStyle(.secondary)
             }
             ForEach(suggestions) { item in
                 HStack(spacing: 0) {
@@ -350,60 +345,4 @@ struct LocalPlaylistView: View {
         return square.jpegData(compressionQuality: 0.8)
     }
 
-}
-
-/// A playlist's cover: four different artworks in a square, or the first one.
-struct PlaylistCover: View {
-    let items: [MediaItem]
-    /// The playlist's own photo, shown instead of the artworks.
-    var cover: Data?
-    let size: CGFloat
-    var corner: CGFloat = 6
-
-    /// Decoded covers, so lists do not decode the JPEG on every redraw.
-    private static let decoded = NSCache<NSNumber, UIImage>()
-
-    var body: some View {
-        if let cover, let image = Self.image(cover) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(width: size, height: size)
-                .clipShape(RoundedRectangle(cornerRadius: corner))
-                .accessibilityHidden(true)
-        } else {
-            artworks
-        }
-    }
-
-    private static func image(_ data: Data) -> UIImage? {
-        let key = NSNumber(value: data.hashValue)
-        if let image = decoded.object(forKey: key) { return image }
-        guard let image = UIImage(data: data) else { return nil }
-        decoded.setObject(image, forKey: key)
-        return image
-    }
-
-    @ViewBuilder
-    private var artworks: some View {
-        var seen = Set<URL>()
-        let art = Array(items.compactMap(\.thumbnail).filter { seen.insert($0).inserted }.prefix(4))
-        if art.count == 4 {
-            let half = size / 2
-            VStack(spacing: 0) {
-                HStack(spacing: 0) {
-                    Artwork(url: art[0], size: half, corner: 0)
-                    Artwork(url: art[1], size: half, corner: 0)
-                }
-                HStack(spacing: 0) {
-                    Artwork(url: art[2], size: half, corner: 0)
-                    Artwork(url: art[3], size: half, corner: 0)
-                }
-            }
-            .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: corner))
-        } else {
-            Artwork(url: art.first, size: size, corner: corner)
-        }
-    }
 }

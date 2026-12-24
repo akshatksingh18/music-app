@@ -30,7 +30,9 @@ class ScreenCase: XCTestCase {
 
     func tap(_ element: XCUIElement, _ name: String, keeping shot: String? = nil,
              file: StaticString = #filePath, line: UInt = #line) {
-        guard element.waitForExistence(timeout: 10) else {
+        // Long pages make their lower rows only as they scroll in.
+        if !element.waitForExistence(timeout: 6) { reach(element) }
+        guard element.waitForExistence(timeout: 4) else {
             keep("missing \(name)")
             return XCTFail("\(name) is not on the screen", file: file, line: line)
         }

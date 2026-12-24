@@ -14,7 +14,7 @@ struct PickCard: View {
             HStack(spacing: 14) {
                 Artwork(url: song.artwork(size: 400), size: 84, corner: 6)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(song.title).font(.headline.weight(.heavy)).foregroundStyle(.white).lineLimit(2)
+                    Text(song.title).font(.headline.bold()).foregroundStyle(.white).lineLimit(2)
                     HStack(spacing: 4) {
                         DownloadMark(videoId: song.videoId)
                         Text(song.artist.isEmpty ? song.subtitle : song.artist).lineLimit(1)
@@ -64,7 +64,7 @@ struct RecapCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text("\(minutes.formatted()) \(minutes == 1 ? "minute" : "minutes")")
-                    .font(.title.weight(.heavy))
+                    .font(.title.bold())
                     .foregroundStyle(.white)
                 if !summary.isEmpty { Text(summary).font(.footnote).lineLimit(1) }
                 if let song { Text("Top song: \(song)").font(.footnote).lineLimit(1) }

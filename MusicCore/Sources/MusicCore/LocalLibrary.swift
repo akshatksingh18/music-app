@@ -53,6 +53,8 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     /// Newest first.
     public var history: [Play] = []
     public var recentSearches: [String] = []
+    /// What was opened from Search, newest first (`LocalLibrary+Found.swift`).
+    public var recentFound: [MediaItem] = []
     /// Songs never to play: skipped whenever they start, left out of lists from the phone.
     public var hidden: [MediaItem] = []
     /// Artists never to play (Don't play this artist): their songs are treated as hidden. Each is
@@ -108,6 +110,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         playlists = container.lossyArray(of: LocalPlaylist.self, forKey: .playlists)
         history = container.lossyArray(of: Play.self, forKey: .history)
         recentSearches = container.lossyArray(of: String.self, forKey: .recentSearches)
+        recentFound = container.lossyArray(of: MediaItem.self, forKey: .recentFound)
         hidden = container.lossyArray(of: MediaItem.self, forKey: .hidden)
         hiddenArtists = container.lossyArray(of: MediaItem.self, forKey: .hiddenArtists)
         followed = container.lossyArray(of: MediaItem.self, forKey: .followed)

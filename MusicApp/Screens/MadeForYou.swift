@@ -126,7 +126,7 @@ struct MixCard: View {
                     }
                     .overlay(alignment: .topLeading) {
                         Text(title)
-                            .font(.title3.weight(.heavy))
+                            .font(.title3.bold())
                             .foregroundStyle(.white)
                             .lineLimit(2)
                             .minimumScaleFactor(0.6)

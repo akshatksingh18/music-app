@@ -119,6 +119,8 @@ extension LocalLibrary {
             recentSearches.append(query)
         }
         if recentSearches.count > Self.searchLimit { recentSearches.removeLast(recentSearches.count - Self.searchLimit) }
+        let foundIds = Set(recentFound.map(\.id))
+        recentFound = Array((recentFound + other.recentFound.filter { !foundIds.contains($0.id) }).prefix(Self.foundLimit))
 
         var hiddenIds = Set(hidden.compactMap(\.videoId))
         hidden += other.hidden.filter { item in item.videoId.map { hiddenIds.insert($0).inserted } ?? false }

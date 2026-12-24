@@ -53,6 +53,7 @@ enum DemoLibrary {
             MediaItem(kind: .artist, title: $0.element, thumbnail: covers[$0.offset + 6], browseId: "demoartist\($0.offset)")
         }
         library.recentSearches = ["glass harbour", "mira vale"]
+        library.recentFound = [songs[2], library.followed[0]]
         // Something on each page that hides while it is empty.
         library.playlists.append(LocalPlaylist(name: "Long Drives", items: Array(songs[2..<9]), updated: now.addingTimeInterval(-300_000)))
         library.move(playlist: library.playlists[3].id, toFolder: "Travel")

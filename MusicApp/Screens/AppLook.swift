@@ -7,15 +7,12 @@ extension Color {
 }
 
 /// The playing song's colours, from its artwork (Spotify's way): the player and its lyrics card
-/// use `card`, the mini player and Home's top the vivid `hue`.
+/// use `card`, and so does the mini player.
 @MainActor
 @Observable
 final class SongColors {
     /// A mid shade of the artwork (grey for grey artwork); nil with no artwork.
     private(set) var card: Color?
-    /// The artwork's strongest hue; for grey or missing artwork one kept for the song's name. Nil
-    /// with no song.
-    private(set) var hue: Double?
     @ObservationIgnored private var url: URL?
     @ObservationIgnored private var name = ""
 
@@ -24,15 +21,10 @@ final class SongColors {
         guard url != self.url || name != self.name else { return }
         self.url = url
         self.name = name
-        let named = name.isEmpty ? nil : TileColor.hue(for: name)
         guard let url else {
             card = nil
-            hue = named
             return
         }
-        let found = await CoverHues.hue(url)
-        guard self.url == url, self.name == name else { return }
-        withAnimation(.easeInOut(duration: 0.6)) { hue = found ?? named }
         guard let image = await ArtworkLoader.shared.image(url, pixels: 128), let average = image.averageColor,
               self.url == url else { return }
         let card = ArtworkTint.cardColor(red: average.red, green: average.green, blue: average.blue)
@@ -42,12 +34,16 @@ final class SongColors {
     }
 }
 
-/// A plain list's rows on the page's soft black; the system draws them pure black.
+/// A plain list's rows as Spotify sets them: on the page itself (the system draws them pure black),
+/// close together and with no lines between.
 struct PageRows<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        Group { content() }.listRowBackground(Color.appPage)
+        Group { content() }
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 3, leading: 16, bottom: 3, trailing: 16))
     }
 }
 
@@ -76,7 +72,7 @@ struct SettingsButton: View {
     }
 }
 
-/// A tab's top row (Spotify's): the Settings gear, the title in heavy type, and its buttons.
+/// A tab's top row (Spotify's): the Settings gear, the title in bold, and its buttons.
 struct TabHeader<Trailing: View>: View {
     let title: String
     @ViewBuilder var trailing: () -> Trailing
@@ -84,7 +80,7 @@ struct TabHeader<Trailing: View>: View {
     var body: some View {
         HStack(spacing: 12) {
             SettingsButton()
-            Text(title).font(.title2.weight(.heavy)).lineLimit(1)
+            Text(title).font(.title2.bold()).lineLimit(1)
             Spacer(minLength: 0)
             trailing().font(.title3).labelStyle(.iconOnly).buttonStyle(.tap)
         }

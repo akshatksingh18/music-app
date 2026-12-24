@@ -33,29 +33,11 @@ struct LibraryView: View {
     @State private var savedPlaylists: [MediaItem] = []
     @State private var savedAlbums: [MediaItem] = []
     @State private var albumsProblem: String?
-    @State private var naming = false
-    @State private var newName = ""
-    @State private var importing = false
-    @State private var makingSmart = false
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                TabHeader(title: "Your Library") {
-                    HStack(spacing: 20) {
-                        NavigationLink(value: Route.librarySearch) { Image(systemName: "magnifyingglass") }
-                            .accessibilityLabel("Search your library")
-                        Menu("Add", systemImage: "plus") {
-                            Button("New playlist", systemImage: "music.note.list") {
-                                newName = ""
-                                naming = true
-                            }
-                            Button("New smart playlist", systemImage: "wand.and.stars") { makingSmart = true }
-                            Button("Import from Spotify or CSV", systemImage: "square.and.arrow.down") { importing = true }
-                        }
-                    }
-                }
-                chips
+                sortRow
                 switch section {
                 case .all:
                     LibraryQuickLinks(hidden: LibraryShortcut.hidden(in: hiddenRows))
@@ -87,20 +69,30 @@ struct LibraryView: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
-            .pageWash(TileHue.library)
+        }
+        // The title and chips stay at the top as the page scrolls (Spotify's).
+        .safeAreaInset(edge: .top, spacing: 0) {
+            VStack(spacing: 0) {
+                TabHeader(title: "Your Library") {
+                    HStack(spacing: 20) {
+                        NavigationLink(value: Route.librarySearch) { Image(systemName: "magnifyingglass") }
+                            .accessibilityLabel("Search your library")
+                        Button("Add", systemImage: "plus") {
+                            withAnimation(.snappy(duration: 0.25)) { screens.showCreate = true }
+                        }
+                    }
+                }
+                chips
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
+            .background { Color.appPage.ignoresSafeArea(edges: .top) }
         }
         .resetsOnRetap(.library) { section = .all }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         // Spotify's top: the Settings gear, the title and its buttons, no title bar.
         .navigationTitle("Library")
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $importing) { SpotifyImportView() }
-        .sheet(isPresented: $makingSmart) { SmartPlaylistForm(smart: SmartPlaylist(name: "")) }
-        .alert("New playlist", isPresented: $naming) {
-            TextField("Name", text: $newName)
-            Button("Cancel", role: .cancel) {}
-            Button("Create") { library.createPlaylist(named: newName) }
-        }
         .task(id: player.canStream ? player.state.loggedIn : nil) {
             guard player.state.loggedIn else { savedPlaylists = []; savedAlbums = []; albumsProblem = nil; return }
             guard player.canStream else { return }
@@ -111,65 +103,67 @@ struct LibraryView: View {
         }
     }
 
+    /// One line, scrolling sideways when larger text does not fit it; a picked one clears again.
     private var chips: some View {
-        VStack(spacing: 4) {
-            // One line each, scrolling sideways when larger text does not fit them all (Spotify's).
-            SideShelf(spacing: 8) {
-                ForEach(Part.allCases.filter { $0 != .tools }, id: \.self) { option in
-                    FilterChip(title: option.rawValue, picked: option == section) { section = option }
+        SideShelf(spacing: 8) {
+            ForEach(Part.allCases.filter { $0 != .tools && $0 != .all }, id: \.self) { option in
+                FilterChip(title: option.rawValue, picked: option == section, clears: true) {
+                    section = option == section ? .all : option
                 }
             }
-            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-            HStack {
-                if section == .all {
-                    Menu {
-                        Picker("Sort", selection: $byName) {
-                            Text("Recents").tag(false)
-                            Text("Name").tag(true)
-                        }
-                    } label: {
-                        Label(byName ? "Name" : "Recents", systemImage: "arrow.up.arrow.down")
-                    }
-                }
-                Spacer()
-                Button("Library tools") { section = section == .tools ? .all : .tools }
-                    .foregroundStyle(section == .tools ? Color.appAccent : Color.onTile)
-                if section != .songs && section != .tools {
-                    Button(grid ? "List view" : "Grid view", systemImage: grid ? "list.bullet" : "square.grid.2x2") {
-                        withAnimation(.easeInOut(duration: 0.2)) { grid.toggle() }
-                    }
-                    .labelStyle(.iconOnly)
-                    .font(.title3)
-                    .foregroundStyle(Color.onTile)
-                    .buttonStyle(.tap)
-                    .frame(width: 44, height: 44)
-                }
-            }
-            .font(.subheadline).frame(minHeight: 44)
         }
-        .padding(.bottom, 4)
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+    }
+
+    private var sortRow: some View {
+        HStack {
+            if section == .all {
+                Menu {
+                    Picker("Sort", selection: $byName) {
+                        Text("Recents").tag(false)
+                        Text("Name").tag(true)
+                    }
+                } label: {
+                    Label(byName ? "Name" : "Recents", systemImage: "arrow.up.arrow.down")
+                }
+            }
+            Spacer()
+            Button("Library tools") { section = section == .tools ? .all : .tools }
+                .foregroundStyle(section == .tools ? Color.appAccent : Color.onTile)
+            if section != .songs && section != .tools {
+                Button(grid ? "List view" : "Grid view", systemImage: grid ? "list.bullet" : "square.grid.2x2") {
+                    withAnimation(.easeInOut(duration: 0.2)) { grid.toggle() }
+                }
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .foregroundStyle(Color.onTile)
+                .buttonStyle(.tap)
+                .frame(width: 44, height: 44)
+            }
+        }
+        .font(.subheadline).frame(minHeight: 44)
     }
 
     @ViewBuilder
     private var pinnedAndLiked: some View {
         PinnedRow()
         if let progress = music.importProgress {
-            Button { importing = true } label: {
+            Button { screens.making = .importing } label: {
                 LibraryRow(
                     title: progress.finished ? "Spotify import finished" : "Importing from Spotify…",
                     subtitle: "\(progress.matched) of \(progress.total) songs found"
                 ) {
                     ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
                         .progressViewStyle(.circular)
-                        .frame(width: 56, height: 56)
-                        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
+                        .frame(width: 64, height: 64)
+                        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 4))
                 }
             }
             .buttonStyle(.tap)
         }
         Button { section = .songs } label: {
             LibraryRow(title: "Liked songs", subtitle: "\(MusicService.songs(library.library.liked.count)) · on this phone") {
-                LikedCover(size: 56, corner: 6)
+                LikedCover(size: 64, corner: 4)
             }
         }
         .buttonStyle(.tap)
@@ -281,7 +275,7 @@ struct LibraryView: View {
         ForEach(library.library.saved.filter { $0.kind != .album }) { item in
             Button { screens.openOrPlay(item, music) } label: {
                 LibraryEntry(title: item.title, subtitle: "Saved playlist" + (item.subtitle.isEmpty ? "" : " · \(item.subtitle)"), side: side) {
-                    Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 6)
+                    Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 4)
                 }
             }
             .buttonStyle(.tap)
@@ -293,7 +287,7 @@ struct LibraryView: View {
         ForEach(savedPlaylists) { item in
             Button { screens.openOrPlay(item, music) } label: {
                 LibraryEntry(title: item.title, subtitle: "saved in YouTube Music", side: side) {
-                    Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 6)
+                    Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 4)
                 }
             }
             .buttonStyle(.tap)
@@ -418,7 +412,7 @@ struct LibraryView: View {
                 ForEach(items) { item in
                     Button { screens.openOrPlay(item, music) } label: {
                         LibraryEntry(title: item.title, subtitle: item.artist.isEmpty ? item.subtitle : item.artist, side: tileSide) {
-                            Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 6)
+                            Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 4)
                         }
                     }
                     .buttonStyle(.tap)

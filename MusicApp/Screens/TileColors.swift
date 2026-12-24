@@ -11,16 +11,8 @@ extension Color {
 
     /// An unpicked chip, see-through so the page's colour shows.
     static let chip = Color.white.opacity(0.14)
-    /// Small text on a painted tile or page top.
+    /// Small text on a painted tile.
     static let onTile = Color.white.opacity(0.82)
-}
-
-/// The hues of the three tabs' tops, and of the lists and shortcuts without artwork of their own.
-enum TileHue {
-    static let home = 205.0
-    static let search = 8.0
-    static let library = 256.0
-    static let liked = 256.0
 }
 
 /// A tile's fill: its hue, turning slightly towards the bottom corner.
@@ -58,50 +50,23 @@ enum CoverHues {
     }
 }
 
-/// A tile's fill in the colour of its own cover (or `photo`); a grey cover gets the name's colour.
+/// A tile's fill in the colour of its own cover; a grey cover gets the name's colour.
 struct CoverPaint: View {
     let url: URL?
-    var photo: Data?
     let name: String
     @State private var hue: Double?
 
     var body: some View {
-        let ready = photo == nil ? url.flatMap { CoverHues.cached($0) } : nil
-        TilePaint(hue: hue ?? ready ?? TileColor.hue(for: name))
-            .task(id: "\(url?.absoluteString ?? "")|\(photo?.count ?? 0)") {
-                if let photo {
-                    guard let image = UIImage(data: photo) else { return }
-                    hue = await CoverHues.hue(of: image)
-                } else if let url {
-                    let found = await CoverHues.hue(url)
-                    guard !Task.isCancelled else { return }
-                    hue = found
-                } else {
+        TilePaint(hue: hue ?? url.flatMap { CoverHues.cached($0) } ?? TileColor.hue(for: name))
+            .task(id: url) {
+                guard let url else {
                     hue = nil
+                    return
                 }
+                let found = await CoverHues.hue(url)
+                guard !Task.isCancelled else { return }
+                hue = found
             }
-    }
-}
-
-extension View {
-    /// On a tab's scrolling content: its top in the tab's colour, fading to the page.
-    func pageWash(_ hue: Double) -> some View {
-        background(alignment: .top) {
-            let color = Color.tile(hue)
-            VStack(spacing: 0) {
-                // Behind the status bar, and what a pull down shows.
-                color.frame(height: 600)
-                LinearGradient(stops: [
-                    .init(color: color, location: 0),
-                    .init(color: color.opacity(0.35), location: 0.49),
-                    .init(color: color.opacity(0), location: 1),
-                ], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 430)
-            }
-            .offset(y: -660)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-        }
     }
 }
 
@@ -124,16 +89,18 @@ struct SideShelf<Content: View>: View {
 struct FilterChip: View {
     let title: String
     let picked: Bool
+    /// A picked chip that another tap clears shows a small cross.
+    var clears = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-                .fixedSize()
+            HStack(spacing: 6) {
+                if picked, clears { Image(systemName: "xmark").font(.caption2.bold()).accessibilityHidden(true) }
+                Text(title).font(.subheadline.weight(.medium)).lineLimit(1).fixedSize()
+            }
                 .padding(.horizontal, 14)
-                .frame(minHeight: 34)
+                .frame(minHeight: 32)
                 .background(picked ? Color.appAccent : Color.chip, in: Capsule())
                 .foregroundStyle(picked ? Color.black : Color.white)
                 .contentShape(Capsule())
@@ -153,7 +120,7 @@ struct ArtistChips: View {
         if names.count > 1 || picked != nil {
             SideShelf(spacing: 8) {
                 ForEach(shown, id: \.self) { name in
-                    FilterChip(title: name, picked: picked == name) { picked = picked == name ? nil : name }
+                    FilterChip(title: name, picked: picked == name, clears: true) { picked = picked == name ? nil : name }
                 }
             }
         }

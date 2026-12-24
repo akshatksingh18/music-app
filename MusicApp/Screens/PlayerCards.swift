@@ -9,6 +9,7 @@ struct PlayerCards: View {
     @Environment(MusicService.self) private var music
     @Environment(AppScreens.self) private var screens
     @Environment(SongColors.self) private var colors
+    @Environment(LibraryStore.self) private var library
     @State private var artist: ArtistPage?
     @State private var artistLoaded: String?
 
@@ -16,7 +17,7 @@ struct PlayerCards: View {
         VStack(spacing: 14) {
             if !lyricsShown, item?.videoId != nil {
                 PlayerCard(title: "Lyrics", fill: colors.card) {
-                    LyricsPanel(item: item).frame(height: 320)
+                    LyricsPanel(item: item, preview: true).frame(height: 320)
                 }
             }
             nextCard
@@ -51,29 +52,24 @@ struct PlayerCards: View {
         }
     }
 
-    /// The artist's picture, audience and bio from their YouTube Music page; opens it.
+    /// The artist's picture, audience and bio from their YouTube Music page (a tap opens it), and
+    /// ways on from there.
     @ViewBuilder
     private var artistCard: some View {
         if let item, let artistId = item.artistId {
-            let open = { screens.open(.artist(MediaItem(kind: .artist, title: item.artist, artist: item.artist, browseId: artistId))) }
-            PlayerCard(title: "About the artist", actionTitle: "Open", action: open) {
-                Button(action: open) {
-                    HStack(spacing: 14) {
-                        Artwork(url: MediaItem(kind: .artist, title: "", thumbnail: artist?.thumbnail).artwork(size: 200), size: 64, circle: true)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(artist?.name ?? item.artist).font(.headline).lineLimit(1)
-                            if let detail = artist?.detail, !detail.isEmpty {
-                                Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                            }
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .contentShape(Rectangle())
+            let page = MediaItem(kind: .artist, title: artist?.name ?? item.artist, artist: item.artist,
+                                 thumbnail: artist?.thumbnail, browseId: artistId)
+            VStack(spacing: 14) {
+                ArtistAboutCard(name: page.title, detail: artist?.detail ?? "", about: artist?.about ?? "",
+                                thumbnail: artist?.thumbnail, heading: "About the artist") {
+                    let following = library.isFollowing(artistId)
+                    Button(following ? "Following" : "Follow") { library.toggleFollow(page) }
+                        .buttonStyle(.bordered).buttonBorderShape(.capsule)
+                        .tint(following ? Color.appAccent : Color.primary)
                 }
-                .buttonStyle(.tap)
-                if let about = artist?.about, !about.isEmpty {
-                    Text(about).font(.footnote).foregroundStyle(.secondary).lineLimit(4)
-                }
+                .onTapGesture { screens.open(.artist(page)) }
+                .accessibilityAction(named: "Open artist") { screens.open(.artist(page)) }
+                if let artist { ExploreArtist(artist: artist) }
             }
             .task(id: artistId) {
                 guard artistLoaded != artistId else { return }
@@ -84,6 +80,52 @@ struct PlayerCards: View {
                 if artist != nil { artistLoaded = artistId }
             }
         }
+    }
+}
+
+/// Explore the artist (Spotify's): tall picture tiles for their songs, their mix and artists like
+/// them, as far as their page has them.
+private struct ExploreArtist: View {
+    let artist: ArtistPage
+    @Environment(MusicService.self) private var music
+    @Environment(AppScreens.self) private var screens
+
+    var body: some View {
+        let songs = artist.shelves.first { $0.title == "Top songs" }?.items ?? []
+        let alike = artist.shelves.first { $0.items.first?.kind == .artist }
+        if artist.songsBrowseId != nil || artist.radio != nil || alike != nil {
+            PlayerCard(title: "Explore \(artist.name)") {
+                HStack(spacing: 10) {
+                    if let id = artist.songsBrowseId {
+                        tile("Songs by \(artist.name)", songs.first) {
+                            screens.open(.collection(MediaItem(kind: .playlist, title: "\(artist.name): songs", browseId: id)))
+                        }
+                    }
+                    if let radio = artist.radio {
+                        tile("\(artist.name) mix", songs.dropFirst().first) { music.play(radio, from: "\(artist.name) mix") }
+                    }
+                    if let alike {
+                        tile("Similar artists", alike.items.first) { screens.openAll(alike) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func tile(_ title: String, _ picture: MediaItem?, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            ArtworkFill(url: picture?.artwork(size: 400), pixels: 400)
+                .frame(maxWidth: .infinity)
+                .frame(height: 170)
+                .background(Color.surfaceRaised)
+                .overlay { LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .center, endPoint: .bottom) }
+                .overlay(alignment: .bottomLeading) {
+                    Text(title).font(.footnote.bold()).lineLimit(3).multilineTextAlignment(.leading).padding(10)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.tap)
+        .accessibilityLabel(title)
     }
 }
 
@@ -108,7 +150,7 @@ struct PlayerCard<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(title).font(.headline.weight(.heavy))
+                Text(title).font(.headline.bold())
                 Spacer()
                 if let actionTitle, let action {
                     Button(actionTitle, action: action)
@@ -121,6 +163,6 @@ struct PlayerCard<Content: View>: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(fill ?? Color.surface, in: RoundedRectangle(cornerRadius: 14))
+        .background(fill ?? Color.surface, in: RoundedRectangle(cornerRadius: 12))
     }
 }

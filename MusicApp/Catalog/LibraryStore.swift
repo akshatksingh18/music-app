@@ -238,11 +238,27 @@ final class LibraryStore {
 
     /// Keeps a search unless searches are not remembered or a private session is on.
     func recordSearch(_ query: String) {
-        let defaults = UserDefaults.standard
-        guard defaults.object(forKey: Self.rememberSearchesKey) as? Bool ?? true,
-              (defaults.object(forKey: MusicService.privateUntilKey) as? Date ?? .distantPast) <= Date() else { return }
+        guard remembersSearches else { return }
         library.recordSearch(query)
         save()
+    }
+
+    /// Keeps a result opened from Search, under the same rule.
+    func recordFound(_ item: MediaItem) {
+        guard remembersSearches else { return }
+        library.recordFound(item)
+        save()
+    }
+
+    func forgetFound(_ item: MediaItem) {
+        library.forgetFound(item)
+        save()
+    }
+
+    private var remembersSearches: Bool {
+        let defaults = UserDefaults.standard
+        return defaults.object(forKey: Self.rememberSearchesKey) as? Bool ?? true
+            && (defaults.object(forKey: MusicService.privateUntilKey) as? Date ?? .distantPast) <= Date()
     }
 
     func forgetSearch(_ query: String) {
@@ -252,6 +268,7 @@ final class LibraryStore {
 
     func clearRecentSearches() {
         library.recentSearches = []
+        library.recentFound = []
         save()
     }
 

@@ -7,7 +7,7 @@ enum LibraryGrid {
 
     /// An item's artwork, sharper for a grid cover than a row's.
     static func cover(_ item: MediaItem, _ side: CGFloat) -> URL? {
-        side > 60 ? item.artwork(size: 360) : item.thumbnail
+        side > 70 ? item.artwork(size: 360) : item.thumbnail
     }
 }
 
@@ -32,7 +32,7 @@ struct LibraryEntry<Cover: View>: View {
             .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
             .contentShape(Rectangle())
         } else {
-            LibraryRow(title: title, subtitle: subtitle) { cover(56) }
+            LibraryRow(title: title, subtitle: subtitle) { cover(64) }
         }
     }
 }
@@ -46,29 +46,29 @@ struct LibraryRow<Icon: View>: View {
         HStack(spacing: 12) {
             icon().accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).fontWeight(.medium).lineLimit(1)
+                Text(title).lineLimit(1)
                 Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 5)
+        .padding(.vertical, 8)
         .contentShape(Rectangle())
     }
 }
 
-/// A Library row's square for a symbol (56 points, larger as a grid cover): grey, or teal with a
+/// A Library row's square for a symbol (64 points, larger as a grid cover): grey, or teal with a
 /// white symbol when filled.
 struct IconTile: View {
     let systemName: String
     var filled = false
     var tint: Color = .primary
-    var size: CGFloat = 56
+    var size: CGFloat = 64
 
     var body: some View {
         Image(systemName: systemName)
-            .font(size > 60 ? .system(size: size * 0.32) : nil)
+            .font(size > 70 ? .system(size: size * 0.32) : .title3)
             .foregroundStyle(filled ? Color.white : tint)
             .frame(width: size, height: size)
-            .background(filled ? Color.appAccent : Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
+            .background(filled ? Color.appAccent : Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 4))
     }
 }

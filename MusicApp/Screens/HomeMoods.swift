@@ -24,7 +24,7 @@ struct MoodChipRow: View {
             .padding(.trailing, -16)
         }
         .padding(.top, 6)
-        .padding(.bottom, 16)
+        .padding(.bottom, 10)
     }
 
     private func chip(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {

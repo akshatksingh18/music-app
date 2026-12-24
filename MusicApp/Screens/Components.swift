@@ -15,6 +15,8 @@ extension Color {
 @Observable
 final class AppScreens {
     enum Tab: Hashable { case home, search, library }
+    /// What Create makes: the question or sheet open for it.
+    enum Making: Hashable { case playlist, smartPlaylist, importing }
 
     var tab: Tab = .home
     var homePath: [Route] = []
@@ -23,6 +25,9 @@ final class AppScreens {
     /// How much of the screen's end the player and tabs cover (`ListeningDock` measures itself).
     var dockHeight: CGFloat = 112
     var showPlayer = false
+    /// The Create button's card over the tabs (`CreateCard`).
+    var showCreate = false
+    var making: Making?
     var showQueue = false
     var pendingQueue = false
     var showDockQueue = false
@@ -61,6 +66,7 @@ final class AppScreens {
     /// A tap on a tab bar button. Tapping the tab in front closes its pushed pages and takes its
     /// main page back to the start (the top, Home's and Library's first view, an empty search).
     func select(_ picked: Tab) {
+        showCreate = false
         guard picked == tab else {
             tab = picked
             return
@@ -229,7 +235,7 @@ struct SectionHeader<Trailing: View>: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(.title2.weight(.heavy))
+            Text(title).font(.title3.bold())
             Spacer()
             trailing().font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
         }
@@ -265,7 +271,7 @@ struct ItemRow: View {
         HStack(spacing: 12) {
             Button(action: action) {
                 HStack(spacing: 12) {
-                    Artwork(url: item.thumbnail, size: 48, corner: item.kind == .artist ? 24 : 6, circle: item.kind == .artist)
+                    Artwork(url: item.thumbnail, size: 48, corner: item.kind == .artist ? 24 : 4, circle: item.kind == .artist)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.title).lineLimit(1).foregroundStyle(isCurrent ? Color.appAccent : .primary)
                         HStack(spacing: 4) {
@@ -309,7 +315,7 @@ struct ItemCard: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 4) {
-                Artwork(url: item.artwork(size: 400), size: size, corner: item.kind == .artist ? size / 2 : 6, circle: item.kind == .artist)
+                Artwork(url: item.artwork(size: 400), size: size, corner: item.kind == .artist ? size / 2 : 4, circle: item.kind == .artist)
                 Text(item.title).font(.subheadline).lineLimit(1)
                 Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }

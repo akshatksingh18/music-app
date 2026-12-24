@@ -1,0 +1,60 @@
+import SwiftUI
+
+/// A list page's bar (Spotify's): empty over the page's own big title; once that has scrolled away,
+/// the name in small type and a Play button.
+private struct ListTitleBar: ViewModifier {
+    let title: String
+    /// How far down the page its big title ends.
+    let after: CGFloat
+    @Binding var scrolled: Bool
+    let play: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > after } action: { _, now in
+                withAnimation(.easeOut(duration: 0.2)) { scrolled = now }
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(title).font(.headline).lineLimit(1).opacity(scrolled ? 1 : 0).accessibilityHidden(!scrolled)
+                }
+                if scrolled, let play {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Play", systemImage: "play.fill", action: play).tint(Color.appAccent)
+                    }
+                }
+            }
+    }
+}
+
+extension View {
+    func listTitleBar(_ title: String, after: CGFloat, scrolled: Binding<Bool>, play: (() -> Void)? = nil) -> some View {
+        modifier(ListTitleBar(title: title, after: after, scrolled: scrolled, play: play))
+    }
+}
+
+/// The top of a playlist's page: its big cover in the middle, then the name and lines under it on
+/// the left.
+struct ListPageHeader<Cover: View, Lines: View>: View {
+    let title: String
+    @ViewBuilder var cover: () -> Cover
+    @ViewBuilder var lines: () -> Lines
+
+    /// Where the name has scrolled away, for `listTitleBar`.
+    static var end: CGFloat { 300 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            cover()
+                .shadow(color: .black.opacity(0.5), radius: 20, y: 12)
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 14)
+            Text(title).font(.title2.bold()).lineLimit(3)
+            lines().font(.footnote).foregroundStyle(.secondary)
+        }
+        .padding(.top, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

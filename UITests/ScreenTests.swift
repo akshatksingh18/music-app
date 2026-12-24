@@ -9,10 +9,12 @@ final class ScreenTests: ScreenCase {
         checkEnd(of: "Home")
         tap(app.buttons["Search"].firstMatch, "Search")
         keep("Search")
-        // Search opens with the keyboard; a drag on the page puts it away.
-        let page = app.windows.firstMatch
-        page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
-            .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)))
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "Search opens on its browse tiles, without the keyboard")
+        tap(app.textFields.firstMatch, "the search field")
+        expect(app.staticTexts["Recent searches"].firstMatch, "the field brings recent searches")
+        keep("Search, recent")
+        tap(app.buttons["Cancel"].firstMatch, "Cancel")
+        expectGone(app.staticTexts["Recent searches"].firstMatch, "Cancel goes back to the tiles")
         checkEnd(of: "Search")
         tap(app.buttons["Your Library"].firstMatch, "Your Library")
         keep("Library")
@@ -20,6 +22,10 @@ final class ScreenTests: ScreenCase {
         keep("Library tools")
         tap(app.buttons["Library tools"].firstMatch, "Library tools again")
         checkEnd(of: "Library")
+        tap(app.buttons["Create"].firstMatch, "Create")
+        keep("Create")
+        tap(app.buttons["Close Create"].firstMatch, "Close Create")
+        expectGone(app.buttons["New smart playlist"].firstMatch, "the card closes")
     }
 
     func testPlaylistAndInsights() {

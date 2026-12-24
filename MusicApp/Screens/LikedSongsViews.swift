@@ -110,12 +110,29 @@ struct LikedSongsList: View {
 
 /// Liked songs as a page of its own (from Home's Jump back in).
 struct LikedSongsPage: View {
+    @Environment(LibraryStore.self) private var library
+    @Environment(MusicService.self) private var music
+    @State private var scrolled = false
+
     var body: some View {
+        let liked = library.library.playable(library.library.liked)
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) { LikedSongsList() }
+            LazyVStack(alignment: .leading, spacing: 0) {
+                Text("Liked songs").font(.title.bold()).padding(.top, 24).padding(.bottom, 14)
+                LikedSongsList()
+            }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
         }
-        .navigationTitle("Liked songs")
+        // Its cover's indigo from the top, as Spotify's list has a colour of its own.
+        .background(alignment: .top) {
+            LinearGradient(colors: [Color(red: 0.24, green: 0.2, blue: 0.56), .clear], startPoint: .top, endPoint: .bottom)
+                .frame(height: 420)
+                .ignoresSafeArea(edges: .top)
+                .accessibilityHidden(true)
+        }
+        .listTitleBar("Liked songs", after: 50, scrolled: $scrolled, play: liked.isEmpty ? nil : {
+            music.play(list: liked, startingAt: 0, name: "Liked songs")
+        })
     }
 }

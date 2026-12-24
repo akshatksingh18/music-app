@@ -20,23 +20,26 @@ struct QueueView: View {
     var body: some View {
         NavigationStack {
             List(selection: $selection) {
-                if !editMode.isEditing {
-                    Picker("Queue view", selection: $history) {
-                        Text("Up next").tag(false)
-                        Text("History").tag(true)
+                Group {
+                    if !editMode.isEditing {
+                        Picker("Queue view", selection: $history) {
+                            Text("Up next").tag(false)
+                            Text("History").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        .listRowSeparator(.hidden)
                     }
-                    .pickerStyle(.segmented)
-                    .listRowSeparator(.hidden)
+                    if history {
+                        playedBefore
+                    } else {
+                        nowPlaying
+                        if !editMode.isEditing { modes.listRowSeparator(.hidden) }
+                        queued
+                        if !editMode.isEditing { otherQueue }
+                        after
+                    }
                 }
-                if history {
-                    playedBefore
-                } else {
-                    nowPlaying
-                    if !editMode.isEditing { modes.listRowSeparator(.hidden) }
-                    queued
-                    if !editMode.isEditing { otherQueue }
-                    after
-                }
+                .listRowSeparator(.hidden)
             }
             .listStyle(.plain)
             .environment(\.editMode, $editMode)

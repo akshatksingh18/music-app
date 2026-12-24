@@ -1,7 +1,8 @@
 import MusicCore
 import SwiftUI
 
-/// Search: recent searches and moods when empty; grouped results with filter chips.
+/// Search (Spotify's): browse tiles; a tap on the field brings the keyboard and recent searches;
+/// then suggestions and grouped results with filter chips.
 struct SearchView: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
@@ -18,6 +19,8 @@ struct SearchView: View {
     @State private var problem: String?
     @State private var suggestions = SearchSuggestions()
     @FocusState private var fieldFocused: Bool
+    /// From a tap on the field until Cancel: recent searches instead of the browse tiles.
+    @State private var searching = false
     @Environment(PlayerController.self) private var player
     @State private var request = UUID()
 
@@ -38,11 +41,13 @@ struct SearchView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                TabHeader(title: "Search") { EmptyView() }
-                field
                 if term.isEmpty {
-                    recent
-                    if player.canStream { moodGrid } else { offlineNotice(empty: false) }
+                    if searching, hasRecents {
+                        RecentSearches {
+                            query = $0
+                            run()
+                        }
+                    } else if player.canStream { moodGrid } else { offlineNotice(empty: false) }
                 } else {
                     let shortcut = typing || filter == .all ? ListeningShortcut.match(term) : nil
                     if let shortcut { SearchQuickLink(shortcut: shortcut) { fieldFocused = false } }
@@ -69,16 +74,25 @@ struct SearchView: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
-            .pageWash(TileHue.search)
+        }
+        // The field stays at the top as the page scrolls; the title makes room while searching.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            VStack(spacing: 0) {
+                if !searching { TabHeader(title: "Search") { EmptyView() } }
+                field
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, searching ? 8 : 0)
+            .padding(.bottom, 8)
+            .background { Color.appPage.ignoresSafeArea(edges: .top) }
+        }
+        .onChange(of: fieldFocused) { _, focused in
+            if focused { withAnimation(.easeOut(duration: 0.2)) { searching = true } }
         }
         .resetsOnRetap(.search) {
-            query = ""
-            submitted = ""
-            filter = .all
-            retry()
+            clear()
             fieldFocused = true
         }
-        .onAppear { if screens.tab == .search && term.isEmpty { fieldFocused = true } }
         .onDisappear { fieldFocused = false }
         .scrollDismissesKeyboard(.immediately)
         // Spotify's top: the Settings gear and the title, no title bar.
@@ -125,7 +139,7 @@ struct SearchView: View {
             } label: {
                 HStack {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-                    Text(text)
+                    completed(text)
                     Spacer()
                     Image(systemName: "arrow.up.left").foregroundStyle(.secondary).font(.footnote).accessibilityHidden(true)
                 }
@@ -137,93 +151,92 @@ struct SearchView: View {
         let displayed = hits.displayedIDs
         let items = SearchResults.unique(suggestions.items, excluding: displayed)
         if !items.isEmpty {
-            Divider().padding(.vertical, 6)
             ForEach(items) { item in
                 ItemRow(item: item) {
                     fieldFocused = false
+                    library.recordFound(item)
                     screens.openOrPlay(item, music)
                 }
             }
         }
     }
 
-    /// Spotify's search field: white, with dark text.
-    private var field: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").font(.body.weight(.semibold)).foregroundStyle(Color.black).accessibilityHidden(true)
-            TextField("Search", text: $query,
-                      prompt: Text("What do you want to listen to?").foregroundStyle(Color.black.opacity(0.55)))
-                .foregroundStyle(Color.black)
-                .fontWeight(.medium)
-                .focused($fieldFocused)
-                .submitLabel(.search)
-                .autocorrectionDisabled()
-                .onSubmit { run() }
-            if !query.isEmpty {
-                Button("Clear", systemImage: "xmark.circle.fill") {
-                    query = ""
-                    submitted = ""
-                    filter = .all
-                    fieldFocused = true
-                    retry()
-                }
-                .labelStyle(.iconOnly)
-                .buttonStyle(.tap)
-                .foregroundStyle(Color.black.opacity(0.5))
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 11)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 8))
+    /// A suggestion with the typed part grey, so what it adds stands out (Spotify's).
+    private func completed(_ text: String) -> Text {
+        guard let typed = text.range(of: term, options: [.caseInsensitive, .anchored]) else { return Text(text) }
+        return Text("\(Text(text[typed]).foregroundStyle(.secondary))\(Text(text[typed.upperBound...]))")
     }
 
-    @ViewBuilder
-    private var recent: some View {
-        if rememberSearches, !library.library.recentSearches.isEmpty {
-            SectionHeader(title: "Recent searches") {
-                Button("Clear") { library.clearRecentSearches() }
-            }
-            ForEach(library.library.recentSearches, id: \.self) { text in
-                Button {
-                    query = text
-                    run()
-                } label: {
-                    HStack {
-                        Image(systemName: "clock").foregroundStyle(.secondary).accessibilityHidden(true)
-                        Text(text)
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(.secondary).font(.footnote).accessibilityHidden(true)
+    private var hasRecents: Bool {
+        rememberSearches && !(library.library.recentSearches.isEmpty && library.library.recentFound.isEmpty)
+    }
+
+    /// Spotify's search field: white over the browse tiles, dark with Cancel beside it while
+    /// searching.
+    private var field: some View {
+        let ink = searching ? Color.white : Color.black
+        return HStack(spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").font(.body.weight(.semibold)).foregroundStyle(ink).accessibilityHidden(true)
+                TextField("Search", text: $query,
+                          prompt: Text("What do you want to listen to?").foregroundStyle(ink.opacity(0.6)))
+                    .foregroundStyle(ink)
+                    .fontWeight(.medium)
+                    .focused($fieldFocused)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+                    .onSubmit { run() }
+                if !query.isEmpty {
+                    Button("Clear", systemImage: "xmark.circle.fill") {
+                        clear()
+                        fieldFocused = true
                     }
-                    .padding(.vertical, 8)
-                    .contentShape(Rectangle())
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.tap)
+                    .foregroundStyle(ink.opacity(0.6))
+                }
+            }
+            .padding(.horizontal, 12)
+            .frame(minHeight: 48)
+            .background(searching ? Color.surfaceRaised : Color.white, in: RoundedRectangle(cornerRadius: searching ? 24 : 6))
+            // The whole field takes the tap, not only its line of text.
+            .contentShape(Rectangle())
+            .onTapGesture { fieldFocused = true }
+            if searching {
+                Button("Cancel") {
+                    clear()
+                    fieldFocused = false
+                    withAnimation(.easeOut(duration: 0.2)) { searching = false }
                 }
                 .buttonStyle(.tap)
-                .contextMenu {
-                    Button("Remove from recent searches", systemImage: "minus.circle", role: .destructive) {
-                        library.forgetSearch(text)
-                    }
-                }
             }
         }
+    }
+
+    private func clear() {
+        query = ""
+        submitted = ""
+        filter = .all
+        retry()
     }
 
     @ViewBuilder
     private var moodGrid: some View {
         ForEach(moods) { group in
             SectionHeader(group.title)
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)], spacing: 16) {
                 ForEach(group.moods) { mood in
                     // Spotify's browse tiles: the mood's own hue, its name in bold white.
                     NavigationLink(value: Route.mood(mood)) {
                         Text(mood.title)
-                            .font(.headline.weight(.heavy))
+                            .font(.headline)
                             .foregroundStyle(Color.white)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                             .padding(12)
-                            .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+                            .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
                             .background { TilePaint(hue: TileColor.hue(argb: mood.color) ?? TileColor.hue(for: mood.title)) }
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                            .clipShape(RoundedRectangle(cornerRadius: 4))
                     }
                     .buttonStyle(.tap)
                 }
@@ -269,6 +282,7 @@ struct SearchView: View {
             ForEach(hits.lists) { item in row(item, in: hits.lists) }
             ForEach(Array(songs.enumerated()), id: \.element.id) { index, item in
                 ItemRow(item: item, showsDuration: true) {
+                    library.recordFound(item)
                     music.play(list: songs, startingAt: index, name: "Your library: \(term)")
                 }
             }
@@ -282,7 +296,7 @@ struct SearchView: View {
         } else {
             if let top = results.top {
                 SectionHeader("Top result")
-                TopResult(item: top)
+                TopResult(item: top) { library.recordFound(top) }
             }
             if !results.songs.isEmpty {
                 SectionHeader(title: "Songs") { Button("More") { filter = .songs; run() } }
@@ -306,7 +320,7 @@ struct SearchView: View {
         if !items.isEmpty {
             SectionHeader(title)
             SideShelf {
-                ForEach(items) { item in ItemCard(item: item) { screens.openOrPlay(item, music) } }
+                ForEach(items) { item in ItemCard(item: item) { library.recordFound(item); screens.openOrPlay(item, music) } }
             }
         }
     }
@@ -314,6 +328,7 @@ struct SearchView: View {
     @ViewBuilder
     private func row(_ item: MediaItem, in list: [MediaItem]) -> some View {
         ItemRow(item: item, showsDuration: true) {
+            library.recordFound(item)
             if item.isTrack, let index = list.firstIndex(of: item), filter == .songs || filter == .videos {
                 music.play(list: list, startingAt: index, name: "Search: \(submitted)")
             } else {
@@ -357,119 +372,5 @@ struct SearchView: View {
             problem = "Search did not work: \(PlayerController.describe(error))"
         }
         loading = false
-    }
-}
-
-/// The top search result with Play and Radio.
-private struct TopResult: View {
-    let item: MediaItem
-    @Environment(MusicService.self) private var music
-    @Environment(AppScreens.self) private var screens
-
-    var body: some View {
-        HStack(spacing: 14) {
-            Artwork(url: item.artwork(size: 300), size: 84, corner: item.kind == .artist ? 42 : 8, circle: item.kind == .artist)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.title).font(.headline).lineLimit(2)
-                Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                HStack(spacing: 8) {
-                    if item.kind == .artist {
-                        Button("Open", systemImage: "person") { screens.openOrPlay(item, music) }.mainButton()
-                    } else {
-                        Button("Play", systemImage: "play.fill") { music.play(item) }.mainButton()
-                        if let route = AppScreens.route(for: item) {
-                            Button("Open") { screens.open(route) }.buttonStyle(.bordered)
-                        }
-                    }
-                    if item.isTrack {
-                        Button("Radio", systemImage: "dot.radiowaves.left.and.right") { music.startRadio(item) }.buttonStyle(.bordered)
-                    }
-                }
-                .controlSize(.small)
-                .padding(.top, 6)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(14)
-        .background(Color.surface, in: RoundedRectangle(cornerRadius: 12))
-        .contextMenu { ItemActions(item: item) }
-    }
-}
-
-/// A mood or genre page: YouTube Music's own shelves for it.
-struct MoodView: View {
-    let mood: Mood
-    @Environment(MusicService.self) private var music
-    @State private var shelves: [Shelf] = []
-    @State private var problem: String?
-
-    var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                if let problem {
-                    LoadProblem(message: problem) { Task { await load() } }
-                } else if shelves.isEmpty {
-                    ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
-                }
-                ForEach(shelves) { ShelfView(shelf: $0) }
-            }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 24)
-        }
-        .navigationTitle(mood.title)
-        .task { if shelves.isEmpty { await load() } }
-    }
-
-    private func load() async {
-        do {
-            shelves = try await music.shelves(for: mood)
-            problem = shelves.isEmpty ? "YouTube Music has nothing here right now." : nil
-        } catch {
-            problem = "This page did not load: \(PlayerController.describe(error))"
-        }
-    }
-}
-
-/// An artist's songs, from a songs-only search for their name.
-struct ArtistSongsView: View {
-    let name: String
-    @Environment(MusicService.self) private var music
-    @State private var songs: [MediaItem] = []
-    @State private var problem: String?
-
-    var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                if let problem {
-                    LoadProblem(message: problem) { Task { await load() } }
-                } else if songs.isEmpty {
-                    ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
-                } else {
-                    HStack(spacing: 10) {
-                        Button("Play", systemImage: "play.fill") { music.play(list: songs, startingAt: 0, name: name) }
-                            .mainButton()
-                        Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: songs, name: name) }
-                            .buttonStyle(.bordered)
-                    }
-                    .padding(.vertical, 12)
-                }
-                ForEach(Array(songs.enumerated()), id: \.element.id) { index, item in
-                    ItemRow(item: item, showsDuration: true) { music.play(list: songs, startingAt: index, name: name) }
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 24)
-        }
-        .navigationTitle(name)
-        .task { if songs.isEmpty { await load() } }
-    }
-
-    private func load() async {
-        do {
-            songs = try await music.search(name, filter: .songs).filter(\.isTrack)
-            problem = songs.isEmpty ? "No songs found for \(name)." : nil
-        } catch {
-            problem = "Songs did not load: \(PlayerController.describe(error))"
-        }
     }
 }

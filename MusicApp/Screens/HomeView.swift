@@ -7,7 +7,6 @@ struct HomeView: View {
     @Environment(LibraryStore.self) private var library
     @Environment(PlayerController.self) private var player
     @Environment(AppScreens.self) private var screens
-    @Environment(SongColors.self) private var colors
 
     @State private var width: CGFloat = 390
     @State private var shelves: [Shelf] = []
@@ -30,7 +29,6 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                MoodChipRow(moods: player.canStream ? moods : [], picked: $mood)
                 if let mood, player.canStream {
                     MoodShelves(mood: mood)
                 } else {
@@ -39,8 +37,12 @@ struct HomeView: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
-            // The song's colour, or a blue until one has played.
-            .pageWash(colors.hue ?? TileHue.home)
+        }
+        // Spotify's chips stay at the top as the page scrolls.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            MoodChipRow(moods: player.canStream ? moods : [], picked: $mood)
+                .padding(.horizontal, 16)
+                .background { Color.appPage.ignoresSafeArea(edges: .top) }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .resetsOnRetap(.home) { mood = nil }
@@ -163,13 +165,13 @@ struct HomeView: View {
                     Button { openList(item) } label: {
                         HStack(spacing: 10) {
                             tileArt(item)
-                            Text(item.title).font(.footnote.bold()).lineLimit(2).multilineTextAlignment(.leading)
+                            Text(item.title).font(.footnote.weight(.semibold)).lineLimit(2).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                         }
                         .foregroundStyle(.white)
-                        .frame(minHeight: 52)
-                        .background { tilePaint(item) }
-                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                        .frame(minHeight: 48)
+                        .background(Color.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 4))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.tap)
@@ -243,23 +245,11 @@ struct HomeView: View {
     @ViewBuilder
     private func tileArt(_ item: MediaItem) -> some View {
         if item.browseId == LocalLibrary.likedListId {
-            LikedCover(size: 52, corner: 0)
+            LikedCover(size: 48, corner: 0)
         } else if let id = item.phonePlaylistId, let playlist = library.playlist(id) {
-            PlaylistCover(items: playlist.items, cover: playlist.cover, size: 52, corner: 0)
+            PlaylistCover(items: playlist.items, cover: playlist.cover, size: 48, corner: 0)
         } else {
-            Artwork(url: item.artwork(size: 200), size: 52, corner: 0, circle: false)
-        }
-    }
-
-    /// A tile's fill: the colour of its own cover.
-    @ViewBuilder
-    private func tilePaint(_ item: MediaItem) -> some View {
-        if item.browseId == LocalLibrary.likedListId {
-            TilePaint(hue: TileHue.liked)
-        } else if let id = item.phonePlaylistId, let playlist = library.playlist(id) {
-            CoverPaint(url: playlist.items.lazy.compactMap(\.thumbnail).first, photo: playlist.cover, name: playlist.name)
-        } else {
-            CoverPaint(url: item.artwork(size: 200), name: item.title)
+            Artwork(url: item.artwork(size: 200), size: 48, corner: 0, circle: false)
         }
     }
 

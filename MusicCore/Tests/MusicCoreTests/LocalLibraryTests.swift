@@ -49,6 +49,19 @@ final class LocalLibraryTests: XCTestCase {
         XCTAssertEqual(library.recentSearches.filter { $0.lowercased() == "query 5" }.count, 1)
     }
 
+    func testOpenedResultsMoveToTheFrontOnceAndStayShort() throws {
+        func song(_ index: Int) -> MediaItem { MediaItem(kind: .song, title: "Song \(index)", videoId: "v\(index)") }
+        var library = LocalLibrary()
+        for index in 0..<15 { library.recordFound(song(index)) }
+        library.recordFound(song(9))
+        library.recordFound(MediaItem(kind: .song, title: ""))
+        XCTAssertEqual(library.recentFound.count, LocalLibrary.foundLimit)
+        XCTAssertEqual(library.recentFound.prefix(2).map(\.title), ["Song 9", "Song 14"])
+        library.forgetFound(song(9))
+        XCTAssertEqual(library.recentFound.first?.title, "Song 14")
+        XCTAssertEqual(try JSONDecoder().decode(LocalLibrary.self, from: JSONEncoder().encode(library)), library)
+    }
+
     func testOneRecentSearchCanBeForgotten() {
         var library = LocalLibrary()
         library.recordSearch("Lo-fi")

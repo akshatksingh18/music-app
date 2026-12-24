@@ -63,28 +63,25 @@ struct LibraryQuickLinks: View {
         if !hidden.isSuperset(of: [.downloads, .bookmarks, .stats]) {
             let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
-                if !hidden.contains(.downloads) { tile(.downloads, hue: 168) }
-                if !hidden.contains(.bookmarks) { tile(.bookmarks, hue: 24) }
-                if !hidden.contains(.stats) { tile(.stats, hue: 322) }
+                if !hidden.contains(.downloads) { tile(.downloads) }
+                if !hidden.contains(.bookmarks) { tile(.bookmarks) }
+                if !hidden.contains(.stats) { tile(.stats) }
             }
             .padding(.bottom, 12)
         }
     }
 
-    private func tile(_ shortcut: ListeningShortcut, hue: Double) -> some View {
+    private func tile(_ shortcut: ListeningShortcut) -> some View {
         Button { shortcut.open(in: screens) } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                // One height for every icon, so the names line up.
-                Image(systemName: shortcut.icon).font(.system(size: 20, weight: .semibold)).frame(height: 24)
+            HStack(spacing: 8) {
+                Image(systemName: shortcut.icon).foregroundStyle(Color.appAccent)
+                Text(shortcut.rawValue).font(.footnote.bold()).lineLimit(1).minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
-                Text(shortcut.rawValue).font(.footnote.bold())
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(.white)
             .padding(10)
-            .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-            .background { TilePaint(hue: hue) }
-            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 4))
             .contentShape(Rectangle())
         }
         .buttonStyle(.tap)

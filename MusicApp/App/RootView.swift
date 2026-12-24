@@ -46,6 +46,7 @@ struct RootView: View {
             if !screens.showPlayer, !screens.showDockQueue { UndoToast().padding(.bottom, 124) }
         }
         .songSheets()
+        .createSheets()
         .sheet(isPresented: $screens.showPlayer) { PlayerView().songSheets() }
         .sheet(isPresented: $screens.showDockQueue, onDismiss: screens.dockQueueClosed) {
             QueueView().songSheets()
@@ -73,6 +74,7 @@ struct RootView: View {
                     .toolbar(.hidden, for: .tabBar)
             }
         }
+        .overlay { if screens.showCreate { CreateCard().transition(.opacity) } }
         .overlay(alignment: .bottom) { ListeningDock() }
         .background(Color.appPage)
     }

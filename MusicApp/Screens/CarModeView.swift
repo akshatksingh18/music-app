@@ -54,12 +54,12 @@ struct CarModeView: View {
             Spacer()
 
             HStack(spacing: 0) {
-                bigButton("Previous", "backward.fill", size: 54) { music.skipToPrevious() }
+                bigButton("Previous", "backward.end.fill", size: 54) { music.skipToPrevious() }
                 bigButton(music.isPlaying ? "Pause" : "Play", music.isPlaying ? "pause.fill" : "play.fill", size: 80) {
                     music.playPause()
                 }
                 .foregroundStyle(Color.appAccent)
-                bigButton("Next", "forward.fill", size: 54) { music.skipToNext() }
+                bigButton("Next", "forward.end.fill", size: 54) { music.skipToNext() }
             }
             .frame(height: 180)
             .padding(.bottom, 24)
