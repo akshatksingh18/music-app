@@ -21,7 +21,7 @@ struct PlayerView: View {
     @State private var likeTaps = 0
     @State private var heartFlash = false
     /// How far the artwork is pulled sideways, and the songs changed by it (for the haptic).
-    @GestureState private var artworkPull: CGFloat = 0
+    @State private var artworkPull: CGFloat = 0
     @State private var swipes = 0
     /// Scrolled down to the cards: the song and Play stay at the top.
     @State private var atCards = false
@@ -195,7 +195,7 @@ struct PlayerView: View {
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: artworkPull)
         .onTapGesture(count: 2) { likeFromArtwork() }
         // Beside the page's own scrolling and the sheet's pull-down, which stay as they were.
-        .simultaneousGesture(artworkSwipe)
+        .gesture(artworkSwipe)
         .accessibilityElement()
         .accessibilityLabel("Artwork")
         .accessibilityAction(named: "Like") { likeFromArtwork() }
@@ -205,19 +205,16 @@ struct PlayerView: View {
 
     /// Swipe the artwork left for the next song, right for the previous one (as Spotify); a
     /// short or slanted swipe does nothing.
-    private var artworkSwipe: some Gesture {
-        DragGesture(minimumDistance: 20)
-            .updating($artworkPull) { drag, pull, _ in
-                let across = drag.translation.width
-                pull = abs(across) > abs(drag.translation.height) * 1.5 ? across * 0.6 : 0
-            }
-            .onEnded { drag in
-                let across = drag.translation.width
-                guard !player.state.adShowing, player.state.videoId != nil, abs(across) > 80,
-                      abs(across) > abs(drag.translation.height) * 2 else { return }
-                if across < 0 { music.skipToNext() } else { music.skipToPrevious() }
-                swipes += 1
-            }
+    private var artworkSwipe: SidewaysPan {
+        SidewaysPan { moved in
+            artworkPull = abs(moved.width) > abs(moved.height) * 1.5 ? moved.width * 0.6 : 0
+        } ended: { moved in
+            let across = moved.width
+            guard !player.state.adShowing, player.state.videoId != nil, abs(across) > 80,
+                  abs(across) > abs(moved.height) * 2 else { return }
+            if across < 0 { music.skipToNext() } else { music.skipToPrevious() }
+            swipes += 1
+        }
     }
 
     /// A double tap on the artwork likes the song (never unlikes it) and flashes a heart.
