@@ -92,9 +92,10 @@ class ScreenCase: XCTestCase {
         Thread.sleep(forTimeInterval: 0.8)
     }
 
-    /// Scrolls down until `element` can be tapped.
+    /// Scrolls down until `element` can be tapped, letting the page come to rest: a menu's button
+    /// tapped while it still moves opens nothing.
     func reach(_ element: XCUIElement) {
-        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp() }
+        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp(); Thread.sleep(forTimeInterval: 0.8) }
     }
 
     /// Taps a menu's button and then one of its choices.
