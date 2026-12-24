@@ -257,7 +257,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   mini player opens the player (previous and next as actions); the artwork offers Like;
   unplayable songs say why.
 - Notices: no connection (reloads once back), "YouTube Music did not load" (retried three times,
-  then Try again).
+  then Try again). A screen opened while YouTube Music is starting waits a few seconds for it.
 - **Settings** (gear on each tab) has local search, Offline mode and Private session above
   eight groups. Search results use the same controls. About & diagnostics holds Tests and log.
 - **Tests panel:** counters (songs, ads, background play, keep-alive, resumes, unmute fixes,

@@ -5,6 +5,28 @@ import WebKit
 /// The page: scripts and request rules installed before each load, and the messages its
 /// scripts send (state, events, log lines, offline pieces).
 extension PlayerController {
+    /// Gives a page still opening a few seconds, so a screen opened early fills in by itself.
+    func waitForPage() async throws {
+        let check = """
+            const api = window.__musicApp;
+            if (!api || !api.request) return 0;
+            const config = window.ytcfg;
+            return config && config.get && config.get('INNERTUBE_CONTEXT') ? 2 : 1;
+            """
+        let deadline = Date(timeIntervalSinceNow: 5)
+        while true {
+            let answer = try? await webView.callAsyncJavaScript(check, arguments: [:], in: nil, contentWorld: .page)
+            let stage = (answer as? NSNumber)?.intValue ?? 0
+            if stage == 2 { return }
+            if loadError != nil || Date() >= deadline {
+                // With its scripts there, the page's own answer says what is wrong.
+                if stage == 1 { return }
+                throw loadError == nil ? PageError.loading : PageError.notOpen
+            }
+            try await Task.sleep(for: .milliseconds(250))
+        }
+    }
+
     // MARK: Page set-up
 
     func compileRules() async -> WKContentRuleList? {

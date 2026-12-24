@@ -98,8 +98,8 @@ class ScreenCase: XCTestCase {
         for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp(); Thread.sleep(forTimeInterval: 0.8) }
     }
 
-    /// Brings `element` clear of the bars, from above or below. The system calls a row behind the
-    /// mini player tappable, so its place decides.
+    /// Brings `element` clear of the bars, and of a message above them, from above or below. The
+    /// system calls a row behind the mini player tappable, so its place decides.
     func bring(_ element: XCUIElement) {
         let screen = app.windows.firstMatch.frame
         let page = app.windows.firstMatch
@@ -107,7 +107,7 @@ class ScreenCase: XCTestCase {
             var by: CGFloat = turn < 7 ? -0.3 : 0.3
             if element.exists {
                 let middle = element.frame.midY
-                if middle > 160, middle < screen.maxY - 190 { return }
+                if middle > 160, middle < screen.maxY - 230 { return }
                 by = middle <= 160 ? 0.25 : -0.25
                 // The end of a list stays low.
                 if turn > 3, by < 0, element.isHittable { return }

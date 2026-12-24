@@ -440,6 +440,7 @@ final class PlayerController {
 
     /// A YouTube Music API call made by the page with its session; returns the response text.
     func request(_ endpoint: String, body: [String: Any]) async throws -> String {
+        try await waitForPage()
         let result = try await webView.callAsyncJavaScript(
             "return await window.__musicApp.request(endpoint, body)",
             arguments: ["endpoint": endpoint, "body": body], in: nil, contentWorld: .page)
@@ -460,12 +461,19 @@ final class PlayerController {
     /// The message a page script error carries, or the error's own description.
     static func describe(_ error: Error) -> String {
         let info = (error as NSError).userInfo
-        return info["WKJavaScriptExceptionMessage"] as? String ?? error.localizedDescription
+        guard let message = info["WKJavaScriptExceptionMessage"] as? String else { return error.localizedDescription }
+        return message.hasPrefix("Error: ") ? String(message.dropFirst(7)) : message
     }
 
     enum PageError: LocalizedError {
-        case noAnswer
-        var errorDescription: String? { "The page did not answer" }
+        case noAnswer, loading, notOpen
+        var errorDescription: String? {
+            switch self {
+            case .noAnswer: "The page did not answer"
+            case .loading: "YouTube Music is still loading"
+            case .notOpen: "YouTube Music is not open"
+            }
+        }
     }
 
     func call(_ name: String, value: Double = 0) {
