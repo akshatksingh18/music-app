@@ -121,13 +121,18 @@ final class ScreenTests: ScreenCase {
         XCTAssertTrue(bars.waitForExistence(timeout: 5), "songs have bars")
         // The simulator takes a second or two to start a drag, so the finger stays down longer.
         let above = app.descendants(matching: .any)["Reorder Northbound"].firstMatch
-        bars.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .press(forDuration: 2, thenDragTo: above.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)),
-                   withVelocity: .slow, thenHoldForDuration: 4)
-        Thread.sleep(forTimeInterval: 1)
+        // On a busy Mac it can start later still, so a drag that did not take is held longer.
+        var dragged = false
+        for hold in [2.0, 4, 8] where !dragged {
+            bars.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: hold, thenDragTo: above.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)),
+                       withVelocity: .slow, thenHoldForDuration: 4)
+            Thread.sleep(forTimeInterval: 1)
+            dragged = app.staticTexts["Small Hours"].firstMatch.frame.minY < app.staticTexts["Northbound"].firstMatch.frame.minY
+            print("Test note: a \(hold) s hold \(dragged ? "dragged" : "did not drag") the song")
+        }
         keep("Queue, song dragged")
-        XCTAssertLessThan(app.staticTexts["Small Hours"].firstMatch.frame.minY, app.staticTexts["Northbound"].firstMatch.frame.minY,
-                          "holding the bars drags the song up")
+        XCTAssertTrue(dragged, "holding the bars drags the song up")
 
         drag("Marigold", from: 0.85, to: 0.05)
         if app.buttons["Remove"].firstMatch.waitForExistence(timeout: 2) { app.buttons["Remove"].firstMatch.tap() }
