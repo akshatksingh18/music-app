@@ -258,7 +258,7 @@ phone except YouTube Music's page and the artwork it names.
   (MusicCore) takes the strongest hue of a cover, or one kept for the name when it is grey, and
   paints it at one strength, darkened until white text has a 4.5 contrast. `CoverPaint` fills a
   tile from its own cover, `TilePaint` from a set hue. `SongColors` (`card`) tints the mini player,
-  `PlayerBackdrop` and lyrics. A tab pins its title and chips in a top safe-area inset;
+  `PlayerBackdrop` and lyrics (lightened, so black waiting lines read). A tab pins its title and chips in a top safe-area inset;
   `listTitleBar` moves a list's name and Play into the bar once its header has scrolled away.
   `CreateCard` lies over the tabs under the dock, and `createSheets` hosts what it opens. `SideShelf` runs shelves and chips to the screen edges.
 - **Page end:** `ListeningDock` lies over the tabs and fades the page out. It measures itself, and
@@ -267,10 +267,14 @@ phone except YouTube Music's page and the artwork it names.
 - **Saved covers:** `ArtworkLoader` looks a downloaded cover's file up in today's Downloads folder,
   as iOS moves the app's folder on a new install and songs keep the old path.
 - **Home moods:** `CatalogParser.homeChips` keeps Home's chips that browse it with `params`;
-  a picked one browses Home with them. **Player:** fills the sheet (`containerRelativeFrame`)
+  a picked one browses Home with them. **Player:** an overlay on the app, not a
+  full-screen cover, which would take the web page behind it out of the window and stop the music;
+  fills the screen (`containerRelativeFrame`)
   in a scroll view, cards below (lazy; the artist's page once per artist). **Library grid:**
   `LibraryEntry` is a row, or a tile given a cover side, so the rows' menus stay one.
 
+- **Queue drags:** `DragBars` keeps the order being dragged in `QueueDrag` and writes it once, on
+  release, and only if the queue is still the one shown.
 - `ListeningDock` preserves tab stacks. Queue returns to its caller. Each sheet hosts song actions.
   `SongMembership` saves or undoes a draft in one write. Search combines local matches with
   the current response. Settings groups and local search share `SettingsTopic` controls.
@@ -318,7 +322,7 @@ phone except YouTube Music's page and the artwork it names.
 |---|---|
 | `MusicApp/App/MusicApp.swift` | Injects `AppModel` objects, sets dark mode and teal tint, checks scripts on foreground |
 | `MusicApp/App/AppModel.swift` | Shared player, library, service and navigation. Retries failed launch reads |
-| `MusicApp/App/RootView.swift` | Tabs over the web page, mini player, player, queue and Settings sheets |
+| `MusicApp/App/RootView.swift` | Tabs over the web page, side drawer, mini player, the player over them, queue |
 | `MusicApp/App/MusicIntents.swift`, `MusicIntentEntities.swift` | Siri and Shortcuts actions, phrases, choices |
 | `MusicApp/App/QuickActions.swift` | Icon actions and their app and scene delegates |
 | `MusicApp/App/WakeAlarm.swift` | The AlarmKit wake-up alarm and its Play intent (Settings section: `Screens/WakeAlarmSection.swift`) |

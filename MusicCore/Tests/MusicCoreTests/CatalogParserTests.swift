@@ -21,6 +21,19 @@ final class CatalogParserTests: XCTestCase {
         XCTAssertEqual(shelves[1].items[0].artist, "SHUBH9899", "the view count is not a name")
     }
 
+    func testAShelfKeepsTheLineAndPictureOverItsTitle() {
+        let shelf: [String: Any] = ["header": ["musicCarouselShelfBasicHeaderRenderer": [
+            "strapline": ["runs": [["text": "More like"]]],
+            "thumbnail": ["musicThumbnailRenderer": ["thumbnail": ["thumbnails": [["url": "https://example.com/a.jpg", "width": 60, "height": 60]]]]],
+        ]]]
+        let about = CatalogParser.shelfAbout(shelf)
+        XCTAssertEqual(about.line, "More like")
+        XCTAssertNotNil(about.picture)
+        let plain = CatalogParser.shelfAbout(["header": ["musicCarouselShelfBasicHeaderRenderer": [String: Any]()]])
+        XCTAssertNil(plain.line)
+        XCTAssertNil(plain.picture)
+    }
+
     func testSongShelfIsRowsWithArtistAlbumAndDuration() throws {
         let shelves = CatalogParser.shelves(in: try fixture("search-songs"))
         XCTAssertEqual(shelves.count, 1)

@@ -154,8 +154,43 @@ class ScreenCase: XCTestCase {
 
     func openLibrary(_ part: String? = nil) {
         tap(app.buttons["Your Library"].firstMatch, "Your Library")
-        if let part { tap(app.buttons[part].firstMatch, part) }
+        if let part { showPart(part) }
     }
+
+    /// Picks one of the Library's chips; a picked one stands alone, so it is cleared first.
+    func showPart(_ part: String) {
+        let clear = app.buttons["Clear filter"].firstMatch
+        if clear.waitForExistence(timeout: 1) { clear.tap(); Thread.sleep(forTimeInterval: 0.6) }
+        tap(app.buttons[part].firstMatch, part)
+    }
+
+    /// The side drawer behind the picture at the top left, and one of its pages.
+    func openDrawer(_ page: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+        tap(app.buttons["Menu"].firstMatch, "Menu", file: file, line: line)
+        Thread.sleep(forTimeInterval: 0.8)
+        guard let page else { return }
+        // The page behind can have a button of the same name.
+        let found = app.buttons.matching(identifier: page).allElementsBoundByIndex.last { $0.isHittable }
+        tap(found ?? app.buttons[page].firstMatch, page, file: file, line: line)
+    }
+
+    /// The queue, from the mini player's menu.
+    func openQueue(file: StaticString = #filePath, line: UInt = #line) {
+        miniPlayer.press(forDuration: 1.2)
+        tap(app.buttons["Open queue"].firstMatch, "Open queue", file: file, line: line)
+        expect(app.buttons["Queue options"].firstMatch, "the queue opens", file: file, line: line)
+    }
+
+    /// The ⋯ of a list's page, back at its top.
+    var pageMenu: XCUIElement {
+        let menu = app.buttons["More"].firstMatch
+        _ = menu.waitForExistence(timeout: 5)
+        for _ in 0..<4 where !(menu.exists && menu.isHittable) { app.swipeDown(); Thread.sleep(forTimeInterval: 0.6) }
+        return menu
+    }
+
+    /// The sheet with a song's options.
+    var songOptions: XCUIElement { app.descendants(matching: .any)["Song options"].firstMatch }
 
     func openPlaylist() {
         tap(app.buttons["Your Library"].firstMatch, "Your Library")

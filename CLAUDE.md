@@ -23,7 +23,8 @@ Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
   library store, the LRCLIB lyrics client, the ListenBrainz scrobbler, account sync), `Screens/`
   (Home, Search, Library, player, car mode, queue, settings, shared components,
   `MixedLibrary`, `ButtonStyles` (every plain button uses `.tap`, main ones `mainButton()`), `PlayShuffleButtons`, `PlaylistAvailability`, `OfflineLists`, `SongOptions` (and `OptionMenu`, its full-width submenu rows),
-  `SaveSongView`, `CreateCard`, `ListTitleBar`, `PlayerSlimBar`, `PlaylistCover`, `SearchPages`, `QuickLinks`, `TileColors`, `HomeCards`, `LibraryBackupSection` and `SleepOptions`), `Player/` (web
+  `SideDrawer`, `HomeView` with `ShelfView` and `ShownSections`, `BrowseTiles`, `SearchResultList`,
+  `LocalPlaylistOptions`, `AddSongsView`, `ArtistView`, `LyricsScreen`, `QueueRows`, `SaveSongView`, `CreateCard`, `ListTitleBar`, `PlayerSlimBar`, `PlaylistCover`, `SearchPages`, `QuickLinks`, `TileColors`, `HomeCards`, `LibraryBackupSection` and `SleepOptions`), `Player/` (web
   player, bridge, lock screen, keep-alive, crash recorder, test counters, saving songs, the
   download queue and its hidden page, downloads and their player, SponsorBlock skips).
 - `Shared/` — the remote-control App Intents (play/pause, next, previous, like), compiled into
@@ -58,11 +59,10 @@ Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
   shortcuts, all first choices in teal. Both comparisons use `mockups/listening.css` for layout and
   `mockups/listening-ui.js` for shared icons, sample music and screen components.
 - `mockups/tidy-tiles.html` — Home, Search and Your Library beside a colourful pass: tiles, page end and
-  colour strength, built with Colour posters and Fade. Browse tiles have no covers in the app
-  (YouTube Music sends none). Uses the same shared CSS and script.
+  colour strength, built with Colour posters and Fade. Uses the same shared CSS and script.
 - `mockups/spotify-match.html` — every main page of build 194 beside a full Spotify layout, thirteen
-  pages, both phones interactive, with switches for colour, player and the top-left button; waits
-  for Akshat's pick. `spotify-match.js` holds the pages and notes, `spotify-match-parts.js` the
+  pages, both phones interactive, with switches for colour, player and the top-left button; built
+  with teal, the cover-colour player and the round picture with its side drawer. `spotify-match.js` holds the pages and notes, `spotify-match-parts.js` the
   icons, covers and made-up music, `spotify-match.css` both looks.
 - `scripts/check-app.py` — bundle and IPA check (`--controls` for the IPA with the extension); runs in CI.
 - `scripts/check-docs.py` — fails on history in the standard docs, warns about source files over

@@ -24,7 +24,7 @@ struct LikedSongsList: View {
         let all = library.library.liked
         let liked = sorted(all)
         if all.isEmpty {
-            Text("Songs you like appear here. Use the heart in the player or Like in any song's menu, or import them from Spotify with +.")
+            Text("Songs you like appear here. Use the plus in the player or Save to liked songs in any song's menu, or import them from Spotify with +.")
                 .foregroundStyle(.secondary).padding(.vertical, 30)
         } else {
             FindField(prompt: "Find in liked songs", text: $filter).padding(.bottom, 8)

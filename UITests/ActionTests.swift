@@ -4,8 +4,6 @@ import XCTest
 /// deleting, restoring, sorting, hiding, folders and switches. Playing itself needs a real song,
 /// so it is checked on the iPhone.
 final class ActionTests: ScreenCase {
-    private var pageMenu: XCUIElement { app.navigationBars.buttons["More"].firstMatch }
-
     /// The row of the Library or a list that starts with `title`.
     private func row(_ title: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
@@ -52,10 +50,7 @@ final class ActionTests: ScreenCase {
         choose("Delete playlist", from: pageMenu)
         keep("Playlist, delete question")
         tap(app.buttons.matching(identifier: "Delete playlist").allElementsBoundByIndex.last ?? app.buttons["Delete playlist"], "Delete playlist")
-        tap(app.buttons["Library tools"].firstMatch, "Library tools")
-        let deleted = row("Recently deleted")
-        reach(deleted)
-        tap(deleted, "Recently deleted")
+        openDrawer("Recently deleted")
         tap(app.buttons["Restore Late Drive"].firstMatch, "Restore")
         expectGone(app.buttons["Restore Late Drive"].firstMatch, "the restored playlist leaves the page")
         app.staticTexts["Old Mix"].firstMatch.swipeLeft()
@@ -70,7 +65,7 @@ final class ActionTests: ScreenCase {
 
     func testPickingSongs() {
         openPlaylist()
-        tap(app.navigationBars.buttons["Edit"].firstMatch, "Edit")
+        tap(app.buttons["Edit"].firstMatch, "Edit")
         app.swipeUp()
         tap(app.staticTexts["Marigold"].firstMatch, "Marigold")
         tap(app.staticTexts["Static Bloom"].firstMatch, "Static Bloom")
@@ -97,7 +92,7 @@ final class ActionTests: ScreenCase {
         let more = app.buttons["More for Northbound"].firstMatch
         bring(more)
         tap(more, "options of Northbound")
-        _ = app.navigationBars["Song options"].waitForExistence(timeout: 5)
+        _ = songOptions.waitForExistence(timeout: 5)
         let first = row(menu ?? option)
         bring(first)
         tap(first, menu ?? option)
@@ -109,7 +104,7 @@ final class ActionTests: ScreenCase {
     func testSongMenu() {
         openPlaylist()
         pick("Remove from liked songs")
-        pick("Like")
+        pick("Save to liked songs")
         pick("Play next")
         pick("Add to queue")
         pick("Listen later")
@@ -127,10 +122,7 @@ final class ActionTests: ScreenCase {
         pick("Never play this song", in: "Hide or snooze")
         keep("Song hidden in a playlist")
         openLibrary()
-        tap(app.buttons["Library tools"].firstMatch, "Library tools")
-        let hidden = row("Hidden")
-        reach(hidden)
-        tap(hidden, "Hidden")
+        openDrawer("Hidden")
         keep("Hidden, every kind")
         let song = app.staticTexts["Northbound"].firstMatch
         reach(song)
@@ -146,10 +138,10 @@ final class ActionTests: ScreenCase {
         choose("New playlist", from: app.buttons["Add"].firstMatch)
         answer("Fresh", "Create")
         expect(app.navigationBars["Fresh"], "the new playlist opens")
-        expect(app.staticTexts["Choose Add to playlist from a song’s menu."].firstMatch, "an empty playlist says what to do")
+        expect(app.staticTexts["Add songs here, or choose Add to playlist from a song’s menu."].firstMatch, "an empty playlist says what to do")
         keep("Playlist, empty")
         back()
-        tap(app.buttons["Playlists"].firstMatch, "Playlists")
+        showPart("Playlists")
         expect(row("Fresh"), "the new playlist is in the list")
 
         let running = row("Running")
@@ -168,14 +160,14 @@ final class ActionTests: ScreenCase {
         choose("Remove folder", from: app.navigationBars.buttons["Folder"].firstMatch)
         expectGone(row("Gym"), "the folder is gone")
 
-        tap(app.buttons["Artists"].firstMatch, "Artists")
+        showPart("Artists")
         let artist = row("Mira Vale")
         artist.press(forDuration: 1.2)
         tap(app.buttons["Pin to Library"].firstMatch, "Pin to Library")
         Thread.sleep(forTimeInterval: 1)
         artist.press(forDuration: 1.2)
         tap(app.buttons["Unfollow"].firstMatch, "Unfollow")
-        tap(app.buttons["Playlists"].firstMatch, "Playlists")
+        showPart("Playlists")
         app.swipeDown()
         let pin = app.buttons["Mira Vale, pinned"].firstMatch
         expect(pin, "the pinned artist is at the top")
@@ -190,11 +182,11 @@ final class ActionTests: ScreenCase {
 
     func testLikedSongs() {
         openLibrary("Songs")
-        let menu = app.buttons["Sort, filter and more"].firstMatch
+        let menu = app.buttons["Sort and filter"].firstMatch
         for option in ["Title", "Artist", "Most played", "Recently liked", "Not played yet"] { choose(option, from: menu) }
         keep("Liked songs, not played yet")
-        choose("Not played yet", from: menu)
-        choose("Select songs", from: menu)
+        tap(app.buttons["Not played yet"].firstMatch, "the Not played yet chip")
+        choose("Select songs", from: pageMenu)
         let song = app.staticTexts["Northbound"].firstMatch
         reach(song)
         tap(song, "Northbound")
@@ -231,8 +223,7 @@ final class ActionTests: ScreenCase {
 
     func testQuizRound() {
         openLibrary()
-        tap(app.buttons["Library tools"].firstMatch, "Library tools")
-        tap(button(containing: "Your stats"), "Your stats")
+        openDrawer("Your stats")
         tap(app.buttons["Quiz"].firstMatch, "Quiz")
         let again = app.buttons["Play again"].firstMatch
         for _ in 0..<12 where !again.exists {
@@ -265,7 +256,7 @@ final class ActionTests: ScreenCase {
 
         tap(app.buttons["More"].firstMatch, "More")
         let speed = row("Speed: ")
-        _ = app.navigationBars["Song options"].waitForExistence(timeout: 5)
+        _ = songOptions.waitForExistence(timeout: 5)
         reach(speed)
         tap(speed, "Speed")
         keep("Player, speeds")
@@ -275,15 +266,11 @@ final class ActionTests: ScreenCase {
         expect(row("End private session"), "the private session is on")
         keep("Player options, private session on")
         tap(row("End private session"), "End private session")
-        tap(app.buttons["Done"].firstMatch, "Done")
     }
 
     func testBookmarksAndSearches() {
         openLibrary()
-        tap(app.buttons["Library tools"].firstMatch, "Library tools")
-        let bookmarks = row("Bookmarks")
-        reach(bookmarks)
-        tap(bookmarks, "Bookmarks")
+        openDrawer("Bookmarks")
         app.staticTexts["Long Way Down"].firstMatch.press(forDuration: 1.2)
         keep("Bookmark, held")
         tap(app.buttons["Delete"].firstMatch, "Delete")
@@ -304,7 +291,7 @@ final class ActionTests: ScreenCase {
     /// Every switch in Settings turns and turns back. Left out: the account's own (signed out here)
     /// and the alarm, which asks iOS for permission.
     func testSettingsSwitches() {
-        tap(app.buttons["Settings"].firstMatch, "Settings")
+        openDrawer("Settings")
         for page in ["Playback & lyrics", "Downloads & storage", "Home & Library", "Privacy & history"] {
             let link = button(containing: page)
             reach(link)

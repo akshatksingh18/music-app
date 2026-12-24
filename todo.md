@@ -16,10 +16,15 @@ Compare the phone with the Spotify app (look only).
 - Create (+) opens and closes its card; New playlist opens the new playlist.
 - A playlist, album, artist and Liked songs: big picture on top; scrolled, the name and Play sit in
   the bar, and back to the top they leave it. White text reads on yellow and green covers.
-- Player, scrolled down with a song on: the slim bar, Show lyrics, About the artist and Explore.
+- Player: opens over the app and the music never stops; pull down, the arrow, and a swipe on the
+  artwork (next, previous) do not fight; scrolled down: the slim bar, Lyrics preview, About the
+  artist, Explore and Related music. Full-screen lyrics read on light and dark covers.
+- Queue: drag the bars at once, up and down, also past the screen's edge; Shuffle, Repeat, Timer,
+  Tune and History at its end.
+- A playlist's chips: Add songs, Edit, Sort, Name & details; pull down for its find field.
 - Close mid-song and reopen: the mini player shows the song's cover and "Resume · artist", also for
   a downloaded song after installing a new build over the old one.
-- Shelves and chips slide to both screen edges and line up with the gear on the left. Speed dial
+- Shelves and chips slide to both screen edges and line up with the picture on the left. Speed dial
   fills the width. Pick of the day and Your week open; long press still shows the song's menu.
 - Large text and VoiceOver on posters, the week card and Library's three shortcuts.
 
@@ -27,7 +32,7 @@ Compare the phone with the Spotify app (look only).
 
 Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths.html`.
 
-- Open the gear on all three tabs. Check both switches, all eight groups, search for
+- Open the picture on all three tabs, each drawer page and Settings. Check both switches, all eight groups, search for
   headphones and mobile data, the backup pickers, sign-in and About & diagnostics → Tests
   and log. Cancel history and download removal dialogs and verify data stays intact.
 - Check Save, Edit, Undo, Next and Queue on the mini player. Done should return to the
@@ -46,7 +51,7 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
   shuffle, repeat, queue switching, lyrics, sharing, Related and the player’s extra actions.
 - Jump in a private downloaded playlist, relaunch and Resume. Check Previous, Repeat all,
   scrobbles and saved playback. Try a streaming playlist named Downloads and an offline bookmark.
-- With only one private song and nothing hidden, open Library tools → Hidden. Check Edit
+- With only one private song and nothing hidden, open the side drawer → Hidden. Check Edit
   immediately after liking, Undo after hiding, and a song change while its menu is open.
 - Queue the same song twice. Tap one copy. Sort or advance during a selection. Verify that
   stale positions cannot remove other songs and that the player preview agrees with Queue.
@@ -79,7 +84,7 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
   The bar glides like the lock screen's and stays where it is let go, no jump back.
 - Player: the player's bar and play button; lyrics light line by line;
   the player's buttons and cards when scrolled down; Library's grid view.
-- Spotify look: soft black pages, teal accents and a Settings gear on each tab,
+- Spotify look: soft black pages, teal accents and the round picture on each tab,
   the mini player, player fade and lyrics card take the song's colour and change with it
   (grey artwork: grey in the player); Home's All chip, eight tiles and mix cards; Search's white field;
   download, save and ⋯ on album and playlist pages; text stays readable on light artwork.

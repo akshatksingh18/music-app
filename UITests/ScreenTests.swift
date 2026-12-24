@@ -22,9 +22,10 @@ final class ScreenTests: ScreenCase {
         checkEnd(of: "Search")
         tap(app.buttons["Your Library"].firstMatch, "Your Library")
         keep("Library")
-        tap(app.buttons["Library tools"].firstMatch, "Library tools")
-        keep("Library tools")
-        tap(app.buttons["Library tools"].firstMatch, "Library tools again")
+        openDrawer()
+        keep("Side drawer")
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+        expectGone(app.buttons["Listening history"].firstMatch, "a tap beside the drawer closes it")
         checkEnd(of: "Library")
         tap(app.buttons["Create"].firstMatch, "Create")
         keep("Create")
@@ -40,9 +41,8 @@ final class ScreenTests: ScreenCase {
         // By place: a chip that has just been picked reads as not tappable to the test, not to a finger.
         app.buttons["Paper Lanterns"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         expect(app.staticTexts["Northbound"].firstMatch, "the picked chip clears with another tap")
-        // Edit is in the bar at the top of the page only.
-        for _ in 0..<3 { app.swipeDown() }
-        tap(app.navigationBars.buttons["Edit"].firstMatch, "Edit")
+        _ = pageMenu
+        tap(app.buttons["Edit"].firstMatch, "Edit")
         app.swipeUp()
         // Not the first song: the mini player names that one too.
         tap(app.staticTexts["Marigold"].firstMatch, "a song to pick")
@@ -50,7 +50,7 @@ final class ScreenTests: ScreenCase {
         keep("Playlist, editing")
         tap(app.navigationBars.buttons["Done"].firstMatch, "Done")
         checkEnd(of: "Playlist")
-        tap(app.navigationBars.buttons["More"].firstMatch, "More")
+        tap(pageMenu, "More")
         tap(app.buttons["Insights"].firstMatch, "Insights")
         keep("Insights")
         checkEnd(of: "Insights")
@@ -81,7 +81,7 @@ final class ScreenTests: ScreenCase {
     }
 
     func testBedtimeSettings() {
-        tap(app.buttons["Settings"].firstMatch, "Settings")
+        openDrawer("Settings")
         keep("Settings")
         tap(button(containing: "Playback & lyrics"), "Playback & lyrics")
         let bedtime = app.switches.matching(NSPredicate(format: "label CONTAINS 'Bedtime sleep timer'")).firstMatch
@@ -116,33 +116,29 @@ final class ScreenTests: ScreenCase {
     }
 
     func testQueue() {
-        tap(app.buttons["Open queue"].firstMatch, "Open queue")
-        XCTAssertTrue(app.staticTexts["Next from Night Drive"].waitForExistence(timeout: 10), "the list left is still there")
+        openQueue()
+        XCTAssertTrue(app.staticTexts["Next from: Night Drive"].waitForExistence(timeout: 10), "the list left is still there")
         keep("Queue")
         tap(app.buttons["History"].firstMatch, "History")
-        expect(app.staticTexts["Played before"].firstMatch, "the songs played before")
+        expect(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'played before'")).firstMatch,
+               "the songs played before")
         XCTAssertLessThan(app.staticTexts["Northbound"].firstMatch.frame.minY, app.staticTexts["Static Bloom"].firstMatch.frame.minY,
                           "the newest song is on top")
         keep("Queue, history")
-        tap(app.buttons["Up next"].firstMatch, "Up next")
+        tap(app.buttons["History"].firstMatch, "History again")
 
         // Before anything is queued, while the rows are clear of the screen's bottom edge.
         let bars = app.descendants(matching: .any)["Reorder Small Hours"].firstMatch
         XCTAssertTrue(bars.waitForExistence(timeout: 5), "songs have bars")
-        // The simulator takes a second or two to start a drag, so the finger stays down longer.
         let above = app.descendants(matching: .any)["Reorder Northbound"].firstMatch
-        // On a busy Mac it can start later still, so a drag that did not take is held longer.
-        var dragged = false
-        for hold in [2.0, 4, 8] where !dragged {
-            bars.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                .press(forDuration: hold, thenDragTo: above.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)),
-                       withVelocity: .slow, thenHoldForDuration: 4)
-            Thread.sleep(forTimeInterval: 1)
-            dragged = app.staticTexts["Small Hours"].firstMatch.frame.minY < app.staticTexts["Northbound"].firstMatch.frame.minY
-            print("Test note: a \(hold) s hold \(dragged ? "dragged" : "did not drag") the song")
-        }
+        // The bars move the song at once, with no wait before the drag.
+        bars.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: above.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)),
+                   withVelocity: .slow, thenHoldForDuration: 0.5)
+        Thread.sleep(forTimeInterval: 1)
+        let dragged = app.staticTexts["Small Hours"].firstMatch.frame.minY < app.staticTexts["Northbound"].firstMatch.frame.minY
         keep("Queue, song dragged")
-        XCTAssertTrue(dragged, "holding the bars drags the song up")
+        XCTAssertTrue(dragged, "dragging the bars moves the song up")
 
         drag("Marigold", from: 0.85, to: 0.05)
         if app.buttons["Remove"].firstMatch.waitForExistence(timeout: 2) { app.buttons["Remove"].firstMatch.tap() }
@@ -153,7 +149,7 @@ final class ScreenTests: ScreenCase {
 
         drag("Static Bloom", from: 0.15, to: 0.95)
         if app.buttons["Play next"].firstMatch.waitForExistence(timeout: 2) { app.buttons["Play next"].firstMatch.tap() }
-        XCTAssertTrue(app.staticTexts["Added by you"].waitForExistence(timeout: 5), "a swipe right puts it at the top")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Next in queue'")).firstMatch.waitForExistence(timeout: 5), "a swipe right puts it at the top")
         XCTAssertLessThan(app.staticTexts["Static Bloom"].firstMatch.frame.minY, app.staticTexts["Northbound"].firstMatch.frame.minY)
         keep("Queue, song at the top")
 
@@ -173,7 +169,7 @@ final class ScreenTests: ScreenCase {
         tap(app.buttons["Search"].firstMatch, "Search")
         tap(app.textFields.firstMatch, "the search field")
         app.textFields.firstMatch.typeText("daft punk\n")
-        let open = app.buttons["Open"].firstMatch
+        let open = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Daft Punk' AND label CONTAINS 'Artist'")).firstMatch
         guard open.waitForExistence(timeout: 30) else { return keep("Online, no results") }
         open.tap()
         guard app.staticTexts["Popular"].firstMatch.waitForExistence(timeout: 30) else { return keep("Artist, not loaded") }
@@ -188,7 +184,7 @@ final class ScreenTests: ScreenCase {
         if song.waitForExistence(timeout: 5) { song.tap() }
         Thread.sleep(forTimeInterval: 15)
         keep("Artist, song tapped")
-        app.buttons["Open queue"].firstMatch.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: -200, dy: 22)).tap()
+        app.buttons["Save to Liked songs"].firstMatch.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: -200, dy: 22)).tap()
         Thread.sleep(forTimeInterval: 8)
         keep("Player, online")
         for part in 1...4 {
@@ -221,11 +217,12 @@ final class ScreenTests: ScreenCase {
 
     func testPlayer() {
         tap(miniPlayer, "mini player")
-        XCTAssertTrue(app.staticTexts["WHERE YOU LEFT OFF"].waitForExistence(timeout: 5), "the player offers the last song")
+        XCTAssertTrue(app.staticTexts["Where you left off"].waitForExistence(timeout: 5), "the player offers the last song")
         XCTAssertFalse(app.staticTexts["Nothing playing"].exists)
         XCTAssertTrue(app.staticTexts["1:01"].exists, "at the place it was left")
         XCTAssertTrue(app.buttons["Play"].firstMatch.exists, "and shows Play, not Pause")
         keep("Player")
+        tap(app.buttons["Open queue"].firstMatch, "Open queue")
         // Repeat steps through its modes; taps just beside the small icon count.
         let repeatButton = app.buttons["Repeat"].firstMatch
         for mode in ["All", "One song", "Off"] {
@@ -237,7 +234,7 @@ final class ScreenTests: ScreenCase {
     /// A swipe that starts on the artwork scrolls the page, every time.
     func testPlayerScrolls() {
         tap(miniPlayer, "mini player")
-        let related = app.buttons["Related music"].firstMatch
+        let related = app.buttons["Shuffle"].firstMatch
         XCTAssertTrue(related.waitForExistence(timeout: 5))
         let page = app.windows.firstMatch
         func drag(from start: CGFloat, to end: CGFloat) {
@@ -254,5 +251,8 @@ final class ScreenTests: ScreenCase {
             drag(from: 0.45, to: 0.65)
         }
         XCTAssertTrue(moves.allSatisfy { $0 > 15 }, "the player scrolls from its artwork, moved by \(moves)")
+        for _ in 0..<2 { drag(from: 0.4, to: 0.6) }
+        if app.buttons["Close"].firstMatch.exists { drag(from: 0.3, to: 0.9) }
+        expect(miniPlayer, "pulling the player down closes it")
     }
 }

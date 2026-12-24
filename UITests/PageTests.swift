@@ -4,7 +4,7 @@ import XCTest
 /// each, to look over by eye; fails when one does not open.
 final class PageTests: ScreenCase {
     func testEverySettingsPage() {
-        tap(app.buttons["Settings"].firstMatch, "Settings")
+        openDrawer("Settings")
         keep("Settings")
         for page in ["Playback & lyrics", "Downloads & storage", "Home & Library", "Privacy & history",
                      "Backup & restore", "Account & sync", "Wake-up alarm", "About & diagnostics"] {
@@ -36,11 +36,11 @@ final class PageTests: ScreenCase {
     func testEveryLibraryPage() {
         tap(app.buttons["Your Library"].firstMatch, "Your Library")
         for part in ["Playlists", "Downloaded", "Albums", "Artists", "Songs"] {
-            tap(app.buttons[part].firstMatch, part)
+            showPart(part)
             keep("Library, \(part)")
             checkInView(part)
         }
-        tap(app.buttons["Playlists"].firstMatch, "Playlists")
+        showPart("Playlists")
         tap(app.buttons["Grid view"].firstMatch, "Grid view")
         keep("Library, grid")
         tap(app.buttons["List view"].firstMatch, "List view")
@@ -50,11 +50,8 @@ final class PageTests: ScreenCase {
         tap(button(containing: "Short and loved"), "a smart playlist")
         keep("Smart playlist page")
         back()
-        tap(app.buttons["Library tools"].firstMatch, "Library tools")
-        for page in ["Downloads", "Listen later", "Bookmarks", "Hidden", "Recently deleted"] {
-            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", page)).firstMatch
-            reach(row)
-            tap(row, page)
+        for page in ["Listening history", "Downloads", "Listen later", "Bookmarks", "Hidden", "Recently deleted"] {
+            openDrawer(page)
             keep(page)
             if page == "Downloads" {
                 let storage = app.buttons["Storage"].firstMatch
@@ -78,7 +75,7 @@ final class PageTests: ScreenCase {
 
     func testPlaylistOptions() {
         openPlaylist()
-        tap(app.buttons["More"].firstMatch, "playlist menu")
+        tap(pageMenu, "playlist menu")
         keep("Playlist menu")
         closeMenu()
         tap(app.buttons["Sort and filter"].firstMatch, "Sort and filter")
@@ -111,7 +108,7 @@ final class PageTests: ScreenCase {
         // Closing the menu near the top can also pull the player down.
         if !sleep.isHittable { tap(miniPlayer, "mini player again") }
         tap(app.buttons["More"].firstMatch, "More")
-        XCTAssertTrue(app.navigationBars["Song options"].waitForExistence(timeout: 5), "the last song has its options")
+        XCTAssertTrue(songOptions.waitForExistence(timeout: 5), "the last song has its options")
         keep("Player options")
         let car = app.buttons["Car mode"].firstMatch
         reach(car)
@@ -121,14 +118,13 @@ final class PageTests: ScreenCase {
         tap(app.buttons["Open queue"].firstMatch, "Open queue")
         tap(app.buttons["History"].firstMatch, "History")
         keep("Queue, history")
-        tap(app.buttons["Save as playlist"].firstMatch, "Save as playlist")
+        choose("Save as playlist", from: app.buttons["Queue options"].firstMatch)
         keep("Queue, save as playlist")
     }
 
     func testStatsPages() {
         tap(app.buttons["Your Library"].firstMatch, "Your Library")
-        tap(app.buttons["Library tools"].firstMatch, "Library tools")
-        tap(button(containing: "Your stats"), "Your stats")
+        openDrawer("Your stats")
         tap(app.buttons["Quiz"].firstMatch, "Quiz")
         keep("Listening quiz")
     }
@@ -162,10 +158,9 @@ final class PageTests: ScreenCase {
         keep("Larger text, Home")
         tap(app.buttons["Your Library"].firstMatch, "Your Library")
         keep("Larger text, Library")
-        tap(app.buttons["Open queue"].firstMatch, "Open queue")
-        keep("Larger text, Queue")
-        tap(app.buttons["Done"].firstMatch, "Done")
-        tap(app.buttons["Settings"].firstMatch, "Settings")
+        openDrawer("Settings")
         keep("Larger text, Settings")
+        openQueue()
+        keep("Larger text, Queue")
     }
 }
