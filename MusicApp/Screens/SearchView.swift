@@ -225,7 +225,7 @@ struct SearchView: View {
                             .background { TilePaint(hue: TileColor.hue(argb: mood.color) ?? TileColor.hue(for: mood.title)) }
                             .clipShape(RoundedRectangle(cornerRadius: 6))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                 }
             }
         }
@@ -263,7 +263,7 @@ struct SearchView: View {
                     .padding(.vertical, 4)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.tap)
             }
             ForEach(hits.smartPlaylists) { smart in SmartPlaylistRow(smart: smart) }
             ForEach(hits.lists) { item in row(item, in: hits.lists) }
@@ -423,7 +423,7 @@ struct MoodView: View {
     private func load() async {
         do {
             shelves = try await music.shelves(for: mood)
-            problem = nil
+            problem = shelves.isEmpty ? "YouTube Music has nothing here right now." : nil
         } catch {
             problem = "This page did not load: \(PlayerController.describe(error))"
         }

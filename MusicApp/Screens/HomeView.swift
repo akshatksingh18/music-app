@@ -296,7 +296,7 @@ struct HomeView: View {
                 RecapCard(title: "Your week", minutes: recap.minutes, change: recap.change,
                           artist: recap.topArtist?.name, hue: 300)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tap)
         }
     }
 
@@ -313,7 +313,7 @@ struct HomeView: View {
                 RecapCard(title: "Your \(month.name)", minutes: month.minutes, change: month.change(in: months),
                           artist: month.artists.first?.name, song: month.songs.first?.item.title, hue: 262)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tap)
             .contextMenu {
                 if !songs.isEmpty {
                     Button("Play its top \(songs.count)", systemImage: "play.fill") {
@@ -340,7 +340,7 @@ struct HomeView: View {
                         }
                         .frame(width: 148, alignment: .leading)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                 }
                 ForEach(savedPlaylists) { item in
                     ItemCard(item: item) { screens.openOrPlay(item, music) }
@@ -355,7 +355,7 @@ struct HomeView: View {
             guard !Task.isCancelled else { return }
             shelves = feed.shelves
             moods = feed.chips
-            problem = nil
+            problem = shelves.isEmpty ? "YouTube Music sent an empty Home." : nil
             loaded = (Date(), player.state.loggedIn)
         } catch {
             guard !Task.isCancelled else { return }

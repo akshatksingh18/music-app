@@ -338,6 +338,8 @@ struct LoadProblem: View {
     let message: String
     let retry: () -> Void
     @Environment(PlayerController.self) private var player
+    /// The tap shows for a moment, even when the same problem comes straight back.
+    @State private var trying = false
 
     var body: some View {
         VStack(spacing: 10) {
@@ -346,8 +348,16 @@ struct LoadProblem: View {
                 // Requests go through the page, so a page that failed to load comes back first.
                 if player.loadError != nil { player.reload() }
                 retry()
+                trying = true
             }
             .buttonStyle(.bordered)
+            .opacity(trying ? 0 : 1)
+            .overlay { if trying { ProgressView() } }
+            .task(id: trying) {
+                guard trying else { return }
+                try? await Task.sleep(for: .seconds(1.5))
+                trying = false
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 40)
