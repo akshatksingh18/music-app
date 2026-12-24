@@ -109,8 +109,11 @@ final class ScreenTests: ScreenCase {
         // Before anything is queued, while the rows are clear of the screen's bottom edge.
         let bars = app.descendants(matching: .any)["Reorder Small Hours"].firstMatch
         XCTAssertTrue(bars.waitForExistence(timeout: 5), "songs have bars")
-        bars.press(forDuration: 1, thenDragTo: app.descendants(matching: .any)["Reorder Northbound"].firstMatch,
-                   withVelocity: .slow, thenHoldForDuration: 0.5)
+        // The simulator takes a second or two to start a drag, so the finger stays down longer.
+        let above = app.descendants(matching: .any)["Reorder Northbound"].firstMatch
+        bars.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 2, thenDragTo: above.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)),
+                   withVelocity: .slow, thenHoldForDuration: 4)
         Thread.sleep(forTimeInterval: 1)
         keep("Queue, song dragged")
         XCTAssertLessThan(app.staticTexts["Small Hours"].firstMatch.frame.minY, app.staticTexts["Northbound"].firstMatch.frame.minY,

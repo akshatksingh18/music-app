@@ -12,16 +12,14 @@ struct RootView: View {
         @Bindable var screens = screens
         ZStack(alignment: .topLeading) {
             // The download page, covered by the main page (Downloader.pageSize says why).
-            WebViewContainer(webView: player.downloader.webView)
+            WebViewContainer(webView: player.downloader.webView, covered: true)
                 .frame(width: Downloader.pageSize.width, height: Downloader.pageSize.height)
                 // Takes no room, so it never stretches the app (a small phone, the keyboard).
                 .frame(width: 0, height: 0, alignment: .topLeading)
                 .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            WebViewContainer(webView: player.webView)
+            // Covered by the tabs, VoiceOver would still read it; for signing in it must.
+            WebViewContainer(webView: player.webView, covered: !screens.showPage)
                 .ignoresSafeArea(edges: .bottom)
-                // Covered by the tabs, VoiceOver would still read it; for signing in it must.
-                .accessibilityHidden(!screens.showPage)
             tabs
                 .opacity(screens.showPage ? 0 : 1)
                 .allowsHitTesting(!screens.showPage)
@@ -43,7 +41,10 @@ struct RootView: View {
                 notice("YouTube Music did not load", detail: player.loadError ?? "", action: ("Try again", { player.reload() }))
             }
         }
-        .overlay(alignment: .bottom) { UndoToast().padding(.bottom, 124) }
+        .overlay(alignment: .bottom) {
+            // The player and queue sheets show the notice themselves.
+            if !screens.showPlayer, !screens.showDockQueue { UndoToast().padding(.bottom, 124) }
+        }
         .songSheets()
         .sheet(isPresented: $screens.showPlayer) { PlayerView().songSheets() }
         .sheet(isPresented: $screens.showDockQueue, onDismiss: screens.dockQueueClosed) {

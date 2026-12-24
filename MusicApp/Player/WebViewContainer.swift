@@ -6,6 +6,8 @@ import WebKit
 /// recreated, so the page and its audio survive sheets and scene changes.
 struct WebViewContainer: UIViewRepresentable {
     let webView: WKWebView
+    /// Behind the app's own screens: VoiceOver leaves the page out.
+    let covered: Bool
 
     func makeUIView(context: Context) -> UIView {
         let container = UIView()
@@ -15,5 +17,9 @@ struct WebViewContainer: UIViewRepresentable {
         return container
     }
 
-    func updateUIView(_ uiView: UIView, context: Context) {}
+    func updateUIView(_ uiView: UIView, context: Context) {
+        webView.accessibilityElementsHidden = covered
+        // The page's own elements come from another process, which that alone does not cover.
+        webView.scrollView.accessibilityElementsHidden = covered
+    }
 }
