@@ -72,6 +72,7 @@ final class ScreenTests: XCTestCase {
 
     func testTabs() {
         keep("Home")
+        XCTAssertEqual(app.webViews.count, 0, "the covered web page is hidden from VoiceOver")
         checkEnd(of: "Home")
         tap(app.buttons["Search"].firstMatch, "Search")
         keep("Search")

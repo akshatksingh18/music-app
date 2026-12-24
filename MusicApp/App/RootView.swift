@@ -20,6 +20,8 @@ struct RootView: View {
                 .accessibilityHidden(true)
             WebViewContainer(webView: player.webView)
                 .ignoresSafeArea(edges: .bottom)
+                // Covered by the tabs, VoiceOver would still read it; for signing in it must.
+                .accessibilityHidden(!screens.showPage)
             tabs
                 .opacity(screens.showPage ? 0 : 1)
                 .allowsHitTesting(!screens.showPage)
