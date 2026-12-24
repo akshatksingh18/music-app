@@ -198,8 +198,6 @@ struct LyricsExtraMenu: View {
         } label: {
             Label("Translation and pronunciation", systemImage: mode == .off ? "character.bubble" : "character.bubble.fill")
         }
-        // Drawn like the lyrics' other round buttons.
-        .menuStyle(.button)
         .accessibilityValue(mode.title)
     }
 }

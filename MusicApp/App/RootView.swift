@@ -45,9 +45,17 @@ struct RootView: View {
             // The player and queue sheets show the notice themselves.
             if !screens.showPlayer, !screens.showDockQueue { UndoToast().padding(.bottom, 124) }
         }
+        // Over the app, not a full-screen cover: a cover takes what is behind it out of the window,
+        // and YouTube Music's page must stay there to play.
+        .accessibilityHidden(screens.showPlayer)
+        .overlay {
+            ZStack {
+                if screens.showPlayer { PlayerView().songSheets().transition(.move(edge: .bottom)) }
+            }
+            .animation(.snappy(duration: 0.32), value: screens.showPlayer)
+        }
         .songSheets()
         .createSheets()
-        .sheet(isPresented: $screens.showPlayer) { PlayerView().songSheets() }
         .sheet(isPresented: $screens.showDockQueue, onDismiss: screens.dockQueueClosed) {
             QueueView().songSheets()
         }

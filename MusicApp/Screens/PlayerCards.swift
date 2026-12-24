@@ -1,55 +1,23 @@
 import MusicCore
 import SwiftUI
 
-/// Under the full player, scrolled to (Spotify's): the lyrics (unless they are open above), the
-/// next songs and the artist.
+/// Under the full player, scrolled to (Spotify's): the lyrics, the artist and music like the song.
 struct PlayerCards: View {
     let item: MediaItem?
-    let lyricsShown: Bool
     @Environment(MusicService.self) private var music
     @Environment(AppScreens.self) private var screens
-    @Environment(SongColors.self) private var colors
-    @Environment(LibraryStore.self) private var library
     @State private var artist: ArtistPage?
     @State private var artistLoaded: String?
 
     var body: some View {
-        VStack(spacing: 14) {
-            if !lyricsShown, item?.videoId != nil {
-                PlayerCard(title: "Lyrics", fill: colors.card) {
-                    LyricsPanel(item: item, preview: true).frame(height: 320)
-                }
-            }
-            nextCard
+        // Each its own row of the player's lazy stack, so it loads as it comes near.
+        Group {
+            if item?.videoId != nil { LyricsCard(item: item) }
             artistCard
+            if item?.videoId != nil { RelatedCard(item: item).padding(.bottom, 18) }
         }
         .padding(.horizontal, 16)
-    }
-
-    @ViewBuilder
-    private var nextCard: some View {
-        let upcoming = music.upcoming(5)
-        if !upcoming.isEmpty {
-            PlayerCard(title: "Next in queue", actionTitle: "Open queue", action: { screens.showQueue = true }) {
-                VStack(spacing: 10) {
-                    ForEach(Array(upcoming.enumerated()), id: \.offset) { _, song in
-                        Button { screens.showQueue = true } label: {
-                            HStack(spacing: 12) {
-                                Artwork(url: song.thumbnail, size: 44, corner: 4)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(song.title).font(.subheadline).lineLimit(1)
-                                    Text(song.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                                }
-                                Spacer(minLength: 0)
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.tap)
-                        .accessibilityHint("Opens the queue")
-                    }
-                }
-            }
-        }
+        .padding(.bottom, 14)
     }
 
     /// The artist's picture, audience and bio from their YouTube Music page (a tap opens it), and
@@ -62,10 +30,7 @@ struct PlayerCards: View {
             VStack(spacing: 14) {
                 ArtistAboutCard(name: page.title, detail: artist?.detail ?? "", about: artist?.about ?? "",
                                 thumbnail: artist?.thumbnail, heading: "About the artist") {
-                    let following = library.isFollowing(artistId)
-                    Button(following ? "Following" : "Follow") { library.toggleFollow(page) }
-                        .buttonStyle(.bordered).buttonBorderShape(.capsule)
-                        .tint(following ? Color.appAccent : Color.primary)
+                    FollowChip(artist: page)
                 }
                 .onTapGesture { screens.open(.artist(page)) }
                 .accessibilityAction(named: "Open artist") { screens.open(.artist(page)) }
@@ -79,6 +44,37 @@ struct PlayerCards: View {
                 artist = found
                 if artist != nil { artistLoaded = artistId }
             }
+        }
+    }
+}
+
+/// Songs, playlists and artists like the song playing; Show all has every shelf.
+private struct RelatedCard: View {
+    let item: MediaItem?
+    @Environment(MusicService.self) private var music
+    @Environment(AppScreens.self) private var screens
+    @State private var shelf: Shelf?
+
+    var body: some View {
+        PlayerCard(title: "Related music", actionTitle: "Show all", action: { screens.showRelated = true }) {
+            if let shelf {
+                SideShelf {
+                    ForEach(shelf.items.prefix(10)) { song in
+                        ItemCard(item: song, size: 128) {
+                            if song.isTrack { music.play(song, from: shelf.title) } else { screens.openOrPlay(song, music) }
+                        }
+                    }
+                }
+            } else {
+                Text("More like this song, from YouTube Music.").font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .task(id: item?.videoId) {
+            shelf = nil
+            guard let id = item?.videoId, music.player.canStream else { return }
+            let found = try? await music.related(for: id)
+            guard !Task.isCancelled else { return }
+            shelf = found?.first { !$0.items.isEmpty }
         }
     }
 }

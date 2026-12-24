@@ -38,7 +38,7 @@ struct ArtworkFill: View {
 }
 
 /// The player's background (Spotify's): the song's colour (`SongColors`) at the top, fading
-/// darker to the soft black page at the bottom; soft black until the artwork's colour is known.
+/// darker to the bottom; soft black until the artwork's colour is known.
 struct PlayerBackdrop: View {
     @Environment(SongColors.self) private var colors
 
@@ -48,14 +48,33 @@ struct PlayerBackdrop: View {
             if let card = colors.card {
                 LinearGradient(stops: [
                     .init(color: card, location: 0),
-                    .init(color: card.mix(with: .black, by: 0.45), location: 0.6),
-                    .init(color: Color.appPage, location: 1),
+                    .init(color: card.mix(with: .black, by: 0.62), location: 0.9),
+                    .init(color: card.mix(with: .black, by: 0.7), location: 1),
                 ], startPoint: .top, endPoint: .bottom)
                 .transition(.opacity)
             }
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+    }
+}
+
+/// The white round Play and Pause of the player and the lyrics.
+struct PlayingButton: View {
+    var size: CGFloat = 64
+    @Environment(MusicService.self) private var music
+
+    var body: some View {
+        Button { music.playPause() } label: {
+            Image(systemName: music.isPlaying ? "pause.fill" : "play.fill")
+                .font(.system(size: size * 0.44, weight: .bold))
+                .foregroundStyle(Color.black)
+                .offset(x: music.isPlaying ? 0 : size * 0.03)
+                .frame(width: size, height: size)
+                .background(Color.white, in: Circle())
+        }
+        .buttonStyle(.tap)
+        .accessibilityLabel(music.isPlaying ? "Pause" : "Play")
     }
 }
 

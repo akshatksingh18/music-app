@@ -9,27 +9,28 @@ struct ItemActions: View {
     @Environment(AppScreens.self) private var screens
 
     @Environment(SongActions.self) private var actions
+    @Environment(\.optionRows) private var optionRows
     var editLists: (() -> Void)? = nil
     var finish: () -> Void = {}
 
     var body: some View {
         // How often it played here (the 90 days of history kept), as the menu's first line.
-        if item.isTrack, let line = PlayCount(of: item.videoId, in: library.library.history).line(now: Date()) {
+        if !optionRows, item.isTrack, let line = PlayCount(of: item.videoId, in: library.library.history).line(now: Date()) {
             Section { Text(line) }
         }
         if item.isTrack {
             Section {
-                Button("Add to playlist", systemImage: "plus.circle") {
-                    if let editLists { editLists() } else { actions.saving = item }
-                }
                 let liked = library.isLiked(item.videoId)
-                Button(liked ? "Remove from liked songs" : "Like", systemImage: liked ? "heart.slash" : "heart") {
+                Button(liked ? "Remove from liked songs" : "Save to liked songs", systemImage: liked ? "checkmark.circle.fill" : "plus.circle") {
                     if liked {
                         library.toggleLike(item)
                     } else {
                         library.saveToLikes(item)
                     }
                     finish()
+                }
+                Button("Add to playlist", systemImage: "text.badge.plus") {
+                    if let editLists { editLists() } else { actions.saving = item }
                 }
             }
             Section {

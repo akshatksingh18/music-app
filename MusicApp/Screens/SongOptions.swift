@@ -28,32 +28,67 @@ struct SongOptions<Extra: View>: View {
     let item: MediaItem
     @ViewBuilder var extra: () -> Extra
     @Environment(\.dismiss) private var dismiss
+    @Environment(LibraryStore.self) private var library
     @State private var editing = false
 
     var body: some View {
         if editing {
             SaveSongView(item: item)
         } else {
-            NavigationStack {
-                List {
-                    HStack(spacing: 12) {
-                        Artwork(url: item.thumbnail, size: 56, corner: 6)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(item.title).font(.headline)
-                            Text(item.artist).foregroundStyle(.secondary)
+            VStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    Artwork(url: item.thumbnail, size: 48, corner: 4)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.title).font(.body.weight(.medium)).lineLimit(1)
+                        Text([item.artist, item.album].filter { !$0.isEmpty }.joined(separator: " • "))
+                            .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                        if let line = PlayCount(of: item.videoId, in: library.library.history).line(now: Date()) {
+                            Text(line).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
                     }
-                    ItemActions(item: item, editLists: { editing = true }, finish: { dismiss() })
-                    extra()
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 28)
+                .padding(.bottom, 14)
+                Rectangle().fill(Color.white.opacity(0.1)).frame(height: 1)
+                List {
+                    Group {
+                        ItemActions(item: item, editLists: { editing = true }, finish: { dismiss() })
+                        extra()
+                    }
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listSectionSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                 }
                 .environment(\.optionRows, true)
-                .listStyle(.insetGrouped)
+                .environment(\.defaultMinListRowHeight, 54)
+                .labelStyle(OptionLabelStyle())
+                .listStyle(.plain)
+                .listSectionSpacing(0)
+                .scrollContentBackground(.hidden)
+                .contentMargins(.vertical, 6, for: .scrollContent)
                 .tint(.primary)
-                .navigationTitle("Song options")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar { Button("Done") { dismiss() } }
+                .accessibilityIdentifier("Song options")
             }
+            .presentationDetents([.fraction(0.72), .large])
+            .presentationDragIndicator(.visible)
+            .presentationBackground(Color.sheet)
         }
+    }
+}
+
+/// A flat row of the song menu (Spotify's): a grey icon, then the words.
+private struct OptionLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 16) {
+            configuration.icon.font(.title3).foregroundStyle(Color.secondary).frame(width: 26)
+            configuration.title
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: 54)
+        .contentShape(Rectangle())
     }
 }
 
@@ -80,10 +115,10 @@ struct OptionMenu<Content: View>: View {
         if isRow {
             Menu(content: content) {
                 Label(title, systemImage: systemImage)
-                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
                     .contentShape(Rectangle())
             }
-            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
         } else {
             Menu(title, systemImage: systemImage, content: content)
         }

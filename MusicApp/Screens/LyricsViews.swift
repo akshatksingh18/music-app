@@ -1,69 +1,44 @@
 import MusicCore
 import SwiftUI
 
-/// The song's lyrics in place of the artwork: timed lines that follow the song, or plain text.
-/// The expand button opens them full screen.
-struct LyricsPanel: View {
+/// The lyrics card under the player (Spotify's Lyrics preview): the lines being sung on the song's
+/// colour; a tap opens them full screen.
+struct LyricsCard: View {
     let item: MediaItem?
-    /// The card under the player: a white Show lyrics button in place of the small round one.
-    var preview = false
     @Environment(SongColors.self) private var colors
     @Environment(MusicService.self) private var music
-    @Environment(PlayerController.self) private var player
     @State private var lyrics: MusicService.SongLyrics?
     @State private var message: String?
     @State private var fullScreen = false
-    @State private var sharing = false
     @AppStorage("lyricsExtra") private var extraMode: LyricsExtraMode = .off
     @State private var extras: [Int: String] = [:]
     @State private var extrasNote: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            LyricsBody(lyrics: lyrics, message: message, large: false, topInset: 34, videoId: item?.videoId, extras: extras, note: extrasNote)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // Under the lines, never on one.
-            if preview, lyrics != nil {
-                Button { fullScreen = true } label: {
-                    Text("Show lyrics").font(.subheadline.bold()).foregroundStyle(.black)
-                        .padding(.horizontal, 16).frame(height: 36)
-                        .background(.white, in: Capsule()).contentShape(Capsule().inset(by: -6))
+        PlayerCard(title: "Lyrics preview", fill: colors.lyrics) {
+            if let lyrics, !lyrics.instrumental {
+                VStack(alignment: .leading, spacing: 18) {
+                    LyricsPreviewLines(lyrics: lyrics, videoId: item?.videoId)
+                    Button { fullScreen = true } label: {
+                        Text("Show lyrics").font(.footnote.bold()).foregroundStyle(.black)
+                            .padding(.horizontal, 16).frame(height: 34)
+                            .background(.white, in: Capsule()).contentShape(Capsule().inset(by: -6))
+                    }
+                    .buttonStyle(.tap)
                 }
-                .buttonStyle(.tap)
-                .padding(12)
+            } else if let text = lyrics == nil ? message : "Instrumental" {
+                Text(text).foregroundStyle(Color.white.opacity(0.8))
+            } else {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
         }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // Spotify's lyrics card: painted in the song's colour.
-            .background(colors.card ?? Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 12))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(alignment: .topTrailing) {
-                if let lyrics {
-                    HStack(spacing: 8) {
-                        if !lyrics.instrumental {
-                            LyricsExtraMenu(lyrics: lyrics, mode: $extraMode)
-                        }
-                        if lyrics.canShare {
-                            Button("Share lyrics", systemImage: "square.and.arrow.up") { sharing = true }
-                        }
-                        if !preview {
-                            Button("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") { fullScreen = true }
-                        }
-                    }
-                    .labelStyle(.iconOnly)
-                    .font(.footnote.weight(.semibold))
-                    .buttonStyle(CircleIconStyle())
-                    .padding(8)
-                }
-            }
-            .fullScreenCover(isPresented: $fullScreen) { FullLyricsView(item: item, lyrics: lyrics, message: message, extras: extras, note: extrasNote) }
-            .sheet(isPresented: $sharing) {
-                if let lyrics {
-                    LyricsShareView(lyrics: lyrics, title: music.shownTitle, artist: music.shownArtist, artworkURL: player.state.artworkURL)
-                }
-            }
-            .task(id: item?.videoId) { await load() }
-            .modifier(LyricsExtrasLoader(lyrics: lyrics, videoId: item?.videoId, mode: extraMode, extras: $extras, note: $extrasNote))
+        .contentShape(Rectangle())
+        .onTapGesture { if lyrics?.instrumental == false { fullScreen = true } }
+        .fullScreenCover(isPresented: $fullScreen) {
+            LyricsScreen(item: item, lyrics: lyrics, message: message, extras: extras, note: extrasNote, extraMode: $extraMode)
+        }
+        .task(id: item?.videoId) { await load() }
+        .modifier(LyricsExtrasLoader(lyrics: lyrics, videoId: item?.videoId, mode: extraMode, extras: $extras, note: $extrasNote))
     }
 
     private func load() async {
@@ -86,17 +61,44 @@ struct LyricsPanel: View {
     }
 }
 
-/// The small round buttons over the lyrics.
-private struct CircleIconStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .frame(width: 34, height: 34)
-            .foregroundStyle(Color.primary)
-            .background(Color.surfaceRaised, in: Circle())
-            .opacity(configuration.isPressed ? 0.6 : 1)
-            // The gaps between them count too: a miss would jump to the line behind.
-            .contentShape(Circle().inset(by: -5))
+/// Four lines from the one being sung (the first four of lyrics with no times).
+private struct LyricsPreviewLines: View {
+    let lyrics: MusicService.SongLyrics
+    let videoId: String?
+    @Environment(PlayerController.self) private var player
+
+    var body: some View {
+        if let synced = lyrics.synced {
+            TimelineView(.periodic(from: .now, by: 0.25)) { context in
+                let position = player.position(at: context.date) + 0.15 - LyricsTiming.offset(for: videoId)
+                let current = synced.lineIndex(at: position)
+                let first = min(current ?? 0, max(synced.lines.count - 4, 0))
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(synced.lines.dropFirst(first).prefix(4)) { line in
+                        text(line.text, sung: current.map { line.index <= $0 } ?? false)
+                    }
+                }
+                .animation(.easeOut(duration: 0.3), value: current)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(Array(lyrics.indexedLines.lazy.filter { !$0.text.isEmpty }.prefix(4))) { text($0.text, sung: true) }
+            }
+        }
     }
+
+    private func text(_ line: String, sung: Bool) -> some View {
+        Text(line.isEmpty ? "♪" : line)
+            .font(.system(size: 24, weight: .bold))
+            .foregroundStyle(sung ? Color.white : Color.black.opacity(0.7))
+            .lineLimit(2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+extension SongColors {
+    /// The lyrics' own shade: the song's colour a little lighter, so black waiting lines read on it.
+    var lyrics: Color { (card ?? Color.gray).mix(with: .white, by: 0.22) }
 }
 
 extension MusicService.SongLyrics {
@@ -105,20 +107,19 @@ extension MusicService.SongLyrics {
 }
 
 /// Timed lyrics when there are any, else plain text, else a message or a spinner.
-private struct LyricsBody: View {
+struct LyricsBody: View {
     let lyrics: MusicService.SongLyrics?
     let message: String?
-    let large: Bool
-    /// Room for the buttons over the top corner.
-    var topInset: CGFloat = 0
+    @Binding var showTiming: Bool
     let videoId: String?
     var extras: [Int: String] = [:]
     var note: String?
     @AppStorage(LyricsExtraMode.aloneKey) private var extraAlone = false
+    static let lineFont = Font.system(size: 25, weight: .bold)
 
     var body: some View {
         if let lyrics, let synced = lyrics.synced {
-            SyncedLyricsView(lyrics: synced, source: lyrics.source, large: large, topInset: topInset, videoId: videoId, extras: extras, note: note)
+            SyncedLyricsView(lyrics: synced, source: lyrics.source, showTiming: $showTiming, videoId: videoId, extras: extras, note: note)
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
@@ -129,7 +130,7 @@ private struct LyricsBody: View {
                             Text("These lyrics are not timed to the song.").font(.caption).foregroundStyle(.secondary)
                             if extras.isEmpty {
                                 Text(lyrics.plain ?? "")
-                                    .font(large ? .title2.weight(.bold) : .title3.weight(.semibold))
+                                    .font(Self.lineFont)
                                     .lineSpacing(6)
                                     .textSelection(.enabled)
                             } else {
@@ -138,9 +139,9 @@ private struct LyricsBody: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         let extra = extras[line.index]
                                         Text(extraAlone ? extra ?? line.text : line.text)
-                                            .font(large ? .title2.weight(.bold) : .title3.weight(.semibold))
+                                            .font(Self.lineFont)
                                         if let extra, !extraAlone {
-                                            Text(extra).font(large ? .title3 : .body).foregroundStyle(.secondary)
+                                            Text(extra).font(.title3).foregroundStyle(.secondary)
                                         }
                                     }
                                     .textSelection(.enabled)
@@ -155,22 +156,21 @@ private struct LyricsBody: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(large ? 24 : 16)
-                .padding(.top, topInset)
+                .padding(24)
                 .padding(.bottom, lyrics == nil ? 0 : 24)
             }
         }
     }
 }
 
-/// Timed lyrics, line by line (Spotify's and Apple Music's): the line being sung lights up whole
-/// and sits in the upper part of the view; lines already sung fade above it; tap a line to jump
+/// Timed lyrics, line by line (Spotify's): the line being sung turns white and sits in the upper
+/// part of the view; lines still to come wait in black; tap a line to jump
 /// there. Whole lines stay in step where word-by-word filling drifted.
 struct SyncedLyricsView: View {
     let lyrics: SyncedLyrics
     let source: String
-    var large = false
-    var topInset: CGFloat = 0
+    /// The earlier/later buttons, opened from the lyrics' menu.
+    @Binding var showTiming: Bool
     var videoId: String?
     /// A pronunciation or translation under each line, by line index.
     var extras: [Int: String] = [:]
@@ -178,7 +178,6 @@ struct SyncedLyricsView: View {
     @Environment(PlayerController.self) private var player
     /// Akshat's correction for this song: positive shows the lines later.
     @State private var offset: Double = 0
-    @State private var showTiming = false
     @AppStorage(LyricsExtraMode.aloneKey) private var extraAlone = false
 
     /// Lines light up this far ahead of their stamp, so they start as the singing does.
@@ -186,14 +185,13 @@ struct SyncedLyricsView: View {
 
     var body: some View {
         timedLines
-            .overlay(alignment: .bottomTrailing) { timingControl }
+            .overlay(alignment: .bottomTrailing) { if showTiming { timingControl } }
             .task(id: videoId) { offset = LyricsTiming.offset(for: videoId) }
     }
 
-    /// A small button that opens earlier/later nudges, kept per song.
+    /// Earlier/later nudges, kept per song.
     private var timingControl: some View {
         HStack(spacing: 0) {
-            if showTiming {
                 Button { nudge(-0.25) } label: {
                     Label("Earlier", systemImage: "minus").frame(width: 44, height: 44)
                 }
@@ -208,13 +206,12 @@ struct SyncedLyricsView: View {
                 Button { nudge(0.25) } label: {
                     Label("Later", systemImage: "plus").frame(width: 44, height: 44)
                 }
-            }
             Button {
-                withAnimation(.easeOut(duration: 0.2)) { showTiming.toggle() }
+                withAnimation(.easeOut(duration: 0.2)) { showTiming = false }
             } label: {
-                Label(showTiming ? "Hide timing" : "Lyrics timing", systemImage: "timer").frame(width: 44, height: 44)
+                Label("Hide timing", systemImage: "xmark").frame(width: 44, height: 44)
             }
-            .foregroundStyle(offset == 0 ? Color.secondary : Color.appAccent)
+            .foregroundStyle(Color.secondary)
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.tap)
@@ -237,14 +234,14 @@ struct SyncedLyricsView: View {
                 TimelineView(.periodic(from: .now, by: 0.1)) { context in
                     let position = player.position(at: context.date) + lead - offset
                     let current = lyrics.lineIndex(at: position)
-                    VStack(alignment: .leading, spacing: large ? 24 : 18) {
+                    VStack(alignment: .leading, spacing: 22) {
                         ForEach(lyrics.lines) { line in
                             LyricLineText(
                                 text: extraAlone ? extras[line.index] ?? line.text : line.text,
                                 phase: phase(of: line.index, current: current),
-                                font: large ? .title.weight(.bold) : .title2.weight(.bold),
+                                font: LyricsBody.lineFont,
                                 extra: extraAlone ? nil : extras[line.index],
-                                extraFont: large ? .title3.weight(.medium) : .body.weight(.medium))
+                                extraFont: .title3.weight(.medium))
                                 .id(line.index)
                                 .onTapGesture { player.control(.seek(max(line.time + offset, 0))) }
                                 .accessibilityAddTraits(.isButton)
@@ -252,9 +249,8 @@ struct SyncedLyricsView: View {
                         }
                         Text(note.map { "\(source) · \($0)" } ?? source).font(.caption).foregroundStyle(.secondary).padding(.top, 12)
                     }
-                    .padding(large ? 24 : 16)
-                    .padding(.top, topInset)
-                    .padding(.bottom, 200)
+                    .padding(24)
+                        .padding(.bottom, 200)
                     .animation(.easeOut(duration: 0.3), value: current)
                     .onChange(of: current) { _, line in
                         guard let line else { return }
@@ -278,9 +274,7 @@ struct SyncedLyricsView: View {
     }
 }
 
-/// One line on the song's colour: the current one bright white, the rest waiting in softer white
-/// and sung lines fainter still. (Spotify's black waiting lines vanish on this app's darker
-/// cards.)
+/// One line on the song's colour (Spotify's): white once sung, black while it waits.
 private struct LyricLineText: View {
     enum Phase { case sung, current, upcoming }
 
@@ -296,7 +290,7 @@ private struct LyricLineText: View {
             if let extra {
                 Text(extra)
                     .font(extraFont)
-                    .foregroundStyle(Color.white.opacity(phase == .current ? 0.85 : phase == .upcoming ? 0.6 : 0.4))
+                    .foregroundStyle(phase == .upcoming ? Color.black.opacity(0.6) : Color.white.opacity(0.85))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -309,9 +303,9 @@ private struct LyricLineText: View {
         Group {
             switch phase {
             case .sung:
-                Text(shown).foregroundStyle(Color.white.opacity(0.45))
+                Text(shown).foregroundStyle(Color.white.opacity(0.9))
             case .upcoming:
-                Text(shown).foregroundStyle(Color.white.opacity(0.72))
+                Text(shown).foregroundStyle(Color.black.opacity(0.7))
             case .current:
                 Text(shown).foregroundStyle(Color.white)
             }
@@ -319,89 +313,6 @@ private struct LyricLineText: View {
         .font(font)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
-    }
-}
-
-/// Lyrics on the whole screen, with the song and simple controls.
-private struct FullLyricsView: View {
-    let item: MediaItem?
-    let lyrics: MusicService.SongLyrics?
-    let message: String?
-    var extras: [Int: String] = [:]
-    var note: String?
-    @Environment(PlayerController.self) private var player
-    @Environment(MusicService.self) private var music
-    @Environment(SongColors.self) private var colors
-    @Environment(\.dismiss) private var dismiss
-    @State private var sharing = false
-
-    var body: some View {
-        let state = player.state
-        VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                Artwork(url: state.artworkURL, size: 44, corner: 6)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(music.shownTitle).font(.headline).lineLimit(1)
-                    Text(music.shownArtist).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                }
-                Spacer()
-                if let lyrics, lyrics.canShare {
-                    Button("Share lyrics", systemImage: "square.and.arrow.up") { sharing = true }
-                        .labelStyle(.iconOnly)
-                        .font(.title3)
-                        .frame(width: 44, height: 44)
-                        .buttonStyle(.tap)
-                }
-                Button("Close", systemImage: "chevron.down") { dismiss() }
-                    .labelStyle(.iconOnly)
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
-                    .buttonStyle(.tap)
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 10)
-            LyricsBody(lyrics: lyrics, message: message, large: true, videoId: item?.videoId,
-                       extras: extras, note: note)
-                // Lines fade out under the song's name and above the controls.
-                .mask {
-                    VStack(spacing: 0) {
-                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 24)
-                        Color.black
-                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 24)
-                    }
-                }
-            HStack(spacing: 44) {
-                Button("Previous", systemImage: "backward.end.fill") { music.skipToPrevious() }
-                    .font(.title2)
-                Button {
-                    music.playPause()
-                } label: {
-                    Image(systemName: music.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 26, weight: .bold))
-                        .foregroundStyle(Color.black)
-                        .frame(width: 62, height: 62)
-                        .background(Color.white, in: Circle())
-                }
-                .accessibilityLabel(music.isPlaying ? "Pause" : "Play")
-                Button("Next", systemImage: "forward.end.fill") { music.skipToNext() }
-                    .font(.title2)
-            }
-            .labelStyle(.iconOnly)
-            .buttonStyle(.tap)
-            .padding(.vertical, 12)
-        }
-        .background { (colors.card ?? Color.surfaceRaised).ignoresSafeArea() }
-        .preferredColorScheme(.dark)
-        // The screen stays on while a song plays here, as in Car mode.
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = state.isPlaying }
-        .onChange(of: state.isPlaying) { _, playing in UIApplication.shared.isIdleTimerDisabled = playing }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
-        .sheet(isPresented: $sharing) {
-            if let lyrics {
-                LyricsShareView(lyrics: lyrics, title: music.shownTitle, artist: music.shownArtist, artworkURL: state.artworkURL)
-            }
-        }
     }
 }
 

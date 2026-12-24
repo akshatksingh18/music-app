@@ -7,6 +7,8 @@ extension Color {
     static let appAccent = Color(red: 0x36 / 255, green: 0xD3 / 255, blue: 0xB0 / 255)
     /// Tiles and cards on the soft black page (`appPage`): Spotify's #2a2a2a.
     static let surface = Color(white: 0.165)
+    /// The queue's and the song menu's sheets.
+    static let sheet = Color(white: 0.106)
     static let surfaceRaised = Color(white: 0.22)
 }
 
