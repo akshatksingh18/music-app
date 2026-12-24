@@ -13,6 +13,10 @@ final class ScreenTests: ScreenCase {
         tap(app.textFields.firstMatch, "the search field")
         expect(app.staticTexts["Recent searches"].firstMatch, "the field brings recent searches")
         keep("Search, recent")
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.waitForExistence(timeout: 3), miniPlayer.exists {
+            XCTAssertGreaterThanOrEqual(miniPlayer.frame.minY, keyboard.frame.minY, "the keyboard covers the player")
+        }
         tap(app.buttons["Cancel"].firstMatch, "Cancel")
         expectGone(app.staticTexts["Recent searches"].firstMatch, "Cancel goes back to the tiles")
         checkEnd(of: "Search")
@@ -115,6 +119,10 @@ final class ScreenTests: ScreenCase {
         tap(app.buttons["Open queue"].firstMatch, "Open queue")
         XCTAssertTrue(app.staticTexts["Next from Night Drive"].waitForExistence(timeout: 10), "the list left is still there")
         keep("Queue")
+        tap(app.buttons["History"].firstMatch, "History")
+        expect(app.staticTexts["Played before"].firstMatch, "the songs played before")
+        keep("Queue, history")
+        tap(app.buttons["Up next"].firstMatch, "Up next")
 
         // Before anything is queued, while the rows are clear of the screen's bottom edge.
         let bars = app.descendants(matching: .any)["Reorder Small Hours"].firstMatch

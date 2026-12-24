@@ -19,7 +19,20 @@ struct LyricsPanel: View {
     @State private var extrasNote: String?
 
     var body: some View {
-        LyricsBody(lyrics: lyrics, message: message, large: false, topInset: 34, videoId: item?.videoId, extras: extras, note: extrasNote)
+        VStack(alignment: .leading, spacing: 0) {
+            LyricsBody(lyrics: lyrics, message: message, large: false, topInset: 34, videoId: item?.videoId, extras: extras, note: extrasNote)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Under the lines, never on one.
+            if preview, lyrics != nil {
+                Button { fullScreen = true } label: {
+                    Text("Show lyrics").font(.subheadline.bold()).foregroundStyle(.black)
+                        .padding(.horizontal, 16).frame(height: 36)
+                        .background(.white, in: Capsule()).contentShape(Capsule().inset(by: -6))
+                }
+                .buttonStyle(.tap)
+                .padding(12)
+            }
+        }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // Spotify's lyrics card: painted in the song's colour.
             .background(colors.card ?? Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 12))
@@ -41,17 +54,6 @@ struct LyricsPanel: View {
                     .font(.footnote.weight(.semibold))
                     .buttonStyle(CircleIconStyle())
                     .padding(8)
-                }
-            }
-            .overlay(alignment: .bottomLeading) {
-                if preview, lyrics != nil {
-                    Button { fullScreen = true } label: {
-                        Text("Show lyrics").font(.subheadline.bold()).foregroundStyle(.black)
-                            .padding(.horizontal, 16).frame(height: 36)
-                            .background(.white, in: Capsule()).contentShape(Capsule().inset(by: -6))
-                    }
-                    .buttonStyle(.tap)
-                    .padding(12)
                 }
             }
             .fullScreenCover(isPresented: $fullScreen) { FullLyricsView(item: item, lyrics: lyrics, message: message, extras: extras, note: extrasNote) }

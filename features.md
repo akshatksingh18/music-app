@@ -61,7 +61,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   reverse; Edit picks several to play next or remove; a song's menu → Remove from queue takes
   its artist's or album's), then the rest of the phone list or YouTube Music's queue (tap to
   jump). Every song there: swipe right for the top of the queue, left to remove it (Undo), hold
-  its three bars to drag it. History keeps the last five (tap to play next). Lengths and Ends at (only when every length is known); Save as playlist; **Set this queue aside** (switch back
+  its three bars to drag it. History shows the last twenty, newest first (tap to play next). Lengths and Ends at (only when every length is known); Save as playlist; **Set this queue aside** (switch back
   later, Undo). **Tune this radio** (Popular, Discover, Deep cuts, moods, genres) refills a
   radio after the song, which carries on. Queued songs and the
   phone list playing survive closing the app (Resume carries on).

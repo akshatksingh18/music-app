@@ -132,10 +132,10 @@ struct QueueView: View {
     private var playedBefore: some View {
         let current = player.state.videoId
         var seen = Set([current].compactMap { $0 })
-        // History is newest first; the list reads oldest to newest, down to the song playing.
-        let recent = Array(library.library.history.map(\.item)
+        // Newest first, like the history itself.
+        let recent = Array(library.library.history.lazy.map(\.item)
             .filter { $0.videoId.map { seen.insert($0).inserted } ?? false }
-            .prefix(5).reversed())
+            .prefix(20))
         if recent.isEmpty {
             Text("No previous songs yet.").foregroundStyle(.secondary)
         } else {

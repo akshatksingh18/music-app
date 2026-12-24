@@ -77,6 +77,9 @@ struct RootView: View {
         .overlay { if screens.showCreate { CreateCard().transition(.opacity) } }
         .overlay(alignment: .bottom) { ListeningDock() }
         .background(Color.appPage)
+        // The keyboard covers the player and tabs instead of lifting them over the page; each
+        // page still makes room for the keyboard itself.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 
     /// With no connection, the banner opens Downloads when there are any.
