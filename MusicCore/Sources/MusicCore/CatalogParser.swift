@@ -22,8 +22,9 @@ public enum CatalogParser {
             let shelfItems = CatalogParser.items(in: children)
             guard !shelfItems.isEmpty else { return true }
             let rows = children.filter { ($0 as? [String: Any])?["musicResponsiveListItemRenderer"] != nil }.count
+            let about = shelfAbout(value)
             shelves.append(Shelf(title: shelfTitle(value), items: shelfItems, style: rows * 2 > children.count ? .rows : .cards,
-                                 more: moreLink(value)))
+                                 more: moreLink(value), strapline: about.line, picture: about.picture))
             return true
         }
         return shelves

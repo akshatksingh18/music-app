@@ -27,6 +27,8 @@ final class AppScreens {
     var showPlayer = false
     /// The Create button's card over the tabs (`CreateCard`).
     var showCreate = false
+    /// The side drawer over the tabs (`SideDrawer`).
+    var showDrawer = false
     var making: Making?
     var showQueue = false
     var pendingQueue = false
@@ -57,7 +59,6 @@ final class AppScreens {
     }
     /// The player's Related sheet.
     var showRelated = false
-    var settingsRequest: SettingsRequest?
     /// The YouTube Music page itself, in front of the app's screens.
     var showPage = false
     /// How often each tab was tapped while already in front (`select`); its main page watches it.
@@ -67,6 +68,7 @@ final class AppScreens {
     /// main page back to the start (the top, Home's and Library's first view, an empty search).
     func select(_ picked: Tab) {
         showCreate = false
+        showDrawer = false
         guard picked == tab else {
             tab = picked
             return
@@ -93,6 +95,9 @@ final class AppScreens {
         case .library: libraryPath.append(route)
         }
     }
+
+    /// Settings, or the settings matching `query`.
+    func openSettings(_ query: String = "") { open(.settings(query)) }
 
     /// Opens the item's page, or plays it when it has none (songs, radios).
     func openOrPlay(_ item: MediaItem, _ music: MusicService) {
@@ -180,6 +185,8 @@ enum Route: Hashable {
     /// A Library folder of phone playlists, by name.
     case folder(String)
     case librarySearch
+    /// Settings, searched for the text when there is some.
+    case settings(String)
 }
 
 /// Artwork from YouTube Music, or a plain tile while it loads or when there is none. Images
@@ -235,12 +242,12 @@ struct SectionHeader<Trailing: View>: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(.title3.bold())
+            Text(title).font(.title2.bold())
             Spacer()
-            trailing().font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+            trailing().font(.footnote.bold()).foregroundStyle(.secondary)
         }
-        .padding(.top, 24)
-        .padding(.bottom, 10)
+        .padding(.top, 32)
+        .padding(.bottom, 12)
     }
 }
 
@@ -292,7 +299,7 @@ struct ItemRow: View {
             .disabled(unplayable)
             if showsMore { SongMoreButton(item: item) }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 8)
         // With no stream (offline, offline mode), songs not downloaded cannot play.
         .opacity(unplayable ? 0.4 : 1)
         .accessibilityHint(unplayable ? "Not downloaded; needs a connection" : "")
@@ -312,15 +319,19 @@ struct ItemRow: View {
 /// A square card for an album, playlist, mix or song in a shelf.
 struct ItemCard: View {
     let item: MediaItem
-    var size: CGFloat = 148
+    var size: CGFloat = 143
+    /// Off for the title alone (Recents).
+    var showsSubtitle = true
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 4) {
                 Artwork(url: item.artwork(size: 400), size: size, corner: item.kind == .artist ? size / 2 : 4, circle: item.kind == .artist)
-                Text(item.title).font(.subheadline).lineLimit(1)
-                Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(item.title).font(.footnote.bold()).lineLimit(1).padding(.top, 2)
+                if showsSubtitle, !item.subtitle.isEmpty {
+                    Text(item.subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.leading)
+                }
             }
             .frame(width: size, alignment: .leading)
             .contentShape(Rectangle())
@@ -332,9 +343,11 @@ struct ItemCard: View {
 
 /// The system output picker (AirPlay, Bluetooth, speaker).
 struct OutputPicker: UIViewRepresentable {
+    var tint = UIColor.secondaryLabel
+
     func makeUIView(context: Context) -> AVRoutePickerView {
         let picker = AVRoutePickerView()
-        picker.tintColor = .secondaryLabel
+        picker.tintColor = tint
         picker.activeTintColor = UIColor(Color.appAccent)
         return picker
     }

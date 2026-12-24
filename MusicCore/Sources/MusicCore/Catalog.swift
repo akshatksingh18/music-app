@@ -68,12 +68,18 @@ public struct Shelf: Codable, Hashable, Sendable, Identifiable {
     public var style: Style
     /// The shelf's "More" page (YouTube Music's see-all), when it has one.
     public var more: ShelfLink?
+    /// The small line over the title ("Similar to") and the picture beside it, on shelves about
+    /// one artist or song.
+    public var strapline: String?
+    public var picture: URL?
 
-    public init(title: String, items: [MediaItem], style: Style, more: ShelfLink? = nil) {
+    public init(title: String, items: [MediaItem], style: Style, more: ShelfLink? = nil, strapline: String? = nil, picture: URL? = nil) {
         self.title = title
         self.items = items
         self.style = style
         self.more = more
+        self.strapline = strapline
+        self.picture = picture
     }
 
     public var id: String { "\(title)|\(items.first?.id ?? "")" }

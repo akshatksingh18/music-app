@@ -57,6 +57,13 @@ extension CatalogParser {
         }
     }
 
+    /// The small line over a carousel's title and the picture beside it.
+    static func shelfAbout(_ shelf: [String: Any]) -> (line: String?, picture: URL?) {
+        guard let header = dict(dict(shelf["header"])?["musicCarouselShelfBasicHeaderRenderer"]) else { return (nil, nil) }
+        let line = text(header["strapline"])
+        return (line.isEmpty ? nil : line, thumbnail(header))
+    }
+
     static func shelfTitle(_ shelf: [String: Any]) -> String {
         let header = dict(shelf["header"])
         for key in ["musicCarouselShelfBasicHeaderRenderer", "musicImmersiveCarouselShelfBasicHeaderRenderer", "gridHeaderRenderer"] {

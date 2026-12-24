@@ -51,7 +51,6 @@ struct RootView: View {
         .sheet(isPresented: $screens.showDockQueue, onDismiss: screens.dockQueueClosed) {
             QueueView().songSheets()
         }
-        .sheet(item: $screens.settingsRequest) { SettingsView(query: $0.query) }
         // The song's artist and album links and lyrics tab, for its menus and the player.
         .task(id: player.canStream ? player.state.videoId : nil) { await music.loadQueue() }
     }
@@ -76,6 +75,7 @@ struct RootView: View {
         }
         .overlay { if screens.showCreate { CreateCard().transition(.opacity) } }
         .overlay(alignment: .bottom) { ListeningDock() }
+        .overlay { if screens.showDrawer { SideDrawer() } }
         .background(Color.appPage)
         // The keyboard covers the player and tabs instead of lifting them over the page; each
         // page still makes room for the keyboard itself.
@@ -157,6 +157,7 @@ private extension View {
         case .seeAll(let shelf): SeeAllView(shelf: shelf)
         case .folder(let name): PlaylistFolderView(name: name)
         case .librarySearch: LibrarySearchView()
+        case .settings(let query): SettingsView(query: query)
         }
     }
 }

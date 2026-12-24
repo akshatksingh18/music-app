@@ -45,7 +45,8 @@ struct PickCard: View {
     }
 }
 
-/// Your week and Your month: the minutes in large type on a coloured card.
+/// Your week and Your month (Spotify's listening stats): a heading over a flat panel with the
+/// minutes in large type.
 struct RecapCard: View {
     let title: String
     let minutes: Int
@@ -53,31 +54,28 @@ struct RecapCard: View {
     let change: Int?
     let artist: String?
     var song: String?
-    let hue: Double
 
     private var summary: String {
-        [change?.changeLabel, artist.map { "Most \($0)" }].compactMap { $0 }.joined(separator: " · ")
+        [artist.map { "Most played: \($0)" }, change?.changeLabel].compactMap { $0 }.joined(separator: " · ")
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.subheadline.weight(.semibold))
-                Text("\(minutes.formatted()) \(minutes == 1 ? "minute" : "minutes")")
-                    .font(.title.bold())
-                    .foregroundStyle(.white)
-                if !summary.isEmpty { Text(summary).font(.footnote).lineLimit(1) }
-                if let song { Text("Top song: \(song)").font(.footnote).lineLimit(1) }
+        VStack(alignment: .leading, spacing: 0) {
+            SectionHeader(title)
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(minutes.formatted()) min").font(.largeTitle.bold())
+                        .accessibilityLabel("\(minutes) \(minutes == 1 ? "minute" : "minutes")")
+                    if !summary.isEmpty { Text(summary).font(.footnote).foregroundStyle(.secondary).lineLimit(1) }
+                    if let song { Text("Top song: \(song)").font(.footnote).foregroundStyle(.secondary).lineLimit(1) }
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").foregroundStyle(.secondary).accessibilityHidden(true)
             }
-            .foregroundStyle(Color.onTile)
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right").foregroundStyle(Color.onTile).accessibilityHidden(true)
+            .padding(16)
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 8))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .background { TilePaint(hue: hue) }
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .foregroundStyle(.white)
         .contentShape(Rectangle())
-        .padding(.top, 24)
     }
 }

@@ -47,7 +47,7 @@ enum QuickActions {
             model.screens.playerAfterQueue = false
             model.screens.pendingQueue = false
             model.screens.showRelated = false
-            model.screens.settingsRequest = nil
+            model.screens.showDrawer = false
             model.screens.showPage = false
             model.screens.searchPath = []
             model.screens.tab = .search

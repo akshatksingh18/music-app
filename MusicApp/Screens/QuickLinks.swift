@@ -21,9 +21,9 @@ private extension ListeningShortcut {
         case .bookmarks: screens.open(.bookmarks)
         case .stats: screens.open(.stats)
         case .later: screens.open(.later)
-        case .lyrics: screens.settingsRequest = SettingsRequest(query: "lyrics")
-        case .backup: screens.settingsRequest = SettingsRequest(query: "backup")
-        case .privacy, .offline: screens.settingsRequest = SettingsRequest(query: rawValue)
+        case .lyrics: screens.openSettings("lyrics")
+        case .backup: screens.openSettings("backup")
+        case .privacy, .offline: screens.openSettings(rawValue)
         }
     }
 }

@@ -46,7 +46,7 @@ struct HomeView: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .resetsOnRetap(.home) { mood = nil }
-        // Spotify's top: the Settings gear and the chips, no title bar.
+        // Spotify's top: the picture and the chips, no title bar.
         .navigationTitle("Home")
         .toolbar(.hidden, for: .navigationBar)
         .refreshable {
@@ -111,7 +111,7 @@ struct HomeView: View {
     private var yourDownloads: some View {
         let items = player.downloads.items
         SectionHeader(title: "Your downloads") {
-            if !items.isEmpty { NavigationLink("See all", value: Route.downloads) }
+            if !items.isEmpty { NavigationLink("Show all", value: Route.downloads) }
         }
         if items.isEmpty {
             Text("Nothing downloaded yet. Download songs, albums and playlists while online to play them here without a connection.")
@@ -151,8 +151,8 @@ struct HomeView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.surface, in: RoundedRectangle(cornerRadius: 12))
-            .padding(.top, 12)
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 8))
+            .padding(.top, 16)
         }
     }
 
@@ -227,7 +227,7 @@ struct HomeView: View {
         let items = library.library.later
         if !items.isEmpty {
             SectionHeader(title: "Listen later") {
-                Button("See all") { screens.open(.later) }
+                Button("Show all") { screens.open(.later) }
             }
             SideShelf {
                 ForEach(items.prefix(12)) { item in
@@ -270,10 +270,10 @@ struct HomeView: View {
     private var recentlyPlayed: some View {
         let recent = Mixes.recentlyPlayed(history: library.library.history, limit: 12)
         if !recent.isEmpty {
-            SectionHeader("Recently played")
+            SectionHeader("Recents")
             SideShelf {
                 ForEach(recent) { item in
-                    ItemCard(item: item) { music.play(item, from: "Recently played") }
+                    ItemCard(item: item, size: 92, showsSubtitle: false) { music.play(item, from: "Recently played") }
                 }
             }
         }
@@ -286,7 +286,7 @@ struct HomeView: View {
         if recap.plays > 0 {
             NavigationLink(value: Route.stats) {
                 RecapCard(title: "Your week", minutes: recap.minutes, change: recap.change,
-                          artist: recap.topArtist?.name, hue: 300)
+                          artist: recap.topArtist?.name)
             }
             .buttonStyle(.tap)
         }
@@ -303,7 +303,7 @@ struct HomeView: View {
             let songs = library.library.playable(month.songs.map(\.item).filter { $0.videoId != nil })
             NavigationLink(value: Route.stats) {
                 RecapCard(title: "Your \(month.name)", minutes: month.minutes, change: month.change(in: months),
-                          artist: month.artists.first?.name, song: month.songs.first?.item.title, hue: 262)
+                          artist: month.artists.first?.name, song: month.songs.first?.item.title)
             }
             .buttonStyle(.tap)
             .contextMenu {
@@ -326,11 +326,11 @@ struct HomeView: View {
                 ForEach(local) { playlist in
                     NavigationLink(value: Route.localPlaylist(playlist.id)) {
                         VStack(alignment: .leading, spacing: 4) {
-                            PlaylistCover(items: playlist.items, cover: playlist.cover, size: 148)
-                            Text(playlist.name).font(.subheadline).lineLimit(1)
-                            Text(MusicService.songs(playlist.items.count)).font(.caption).foregroundStyle(.secondary)
+                            PlaylistCover(items: playlist.items, cover: playlist.cover, size: 143)
+                            Text(playlist.name).font(.footnote.bold()).foregroundStyle(.white).lineLimit(1).padding(.top, 2)
+                            Text(MusicService.songs(playlist.items.count)).font(.footnote).foregroundStyle(.secondary)
                         }
-                        .frame(width: 148, alignment: .leading)
+                        .frame(width: 143, alignment: .leading)
                     }
                     .buttonStyle(.tap)
                 }
@@ -365,47 +365,5 @@ struct HomeView: View {
         await music.restOfHome(after: first) { shelves = HomeFeed.joined(shelves, $0) }
         // Left before the rest came: Home loads again when it is back.
         if !Task.isCancelled { loaded = (Date(), signedIn) }
-    }
-}
-
-/// One shelf: rows for song lists (first four and Play all), cards for everything else.
-struct ShelfView: View {
-    let shelf: Shelf
-    @Environment(MusicService.self) private var music
-    @Environment(AppScreens.self) private var screens
-
-    var body: some View {
-        if shelf.style == .rows {
-            SectionHeader(title: shelf.title) {
-                HStack(spacing: 16) {
-                    if shelf.more != nil || shelf.items.count > 4 {
-                        Button("See all") { screens.openAll(shelf) }
-                    }
-                    Button("Play all") { music.play(list: shelf.items, startingAt: 0, name: shelf.title) }
-                }
-            }
-            ForEach(Array(shelf.items.prefix(4))) { item in
-                ItemRow(item: item) { open(item) }
-            }
-        } else {
-            SectionHeader(title: shelf.title) {
-                if shelf.more != nil {
-                    Button("See all") { screens.openAll(shelf) }
-                }
-            }
-            SideShelf {
-                ForEach(shelf.items) { item in
-                    ItemCard(item: item) { open(item) }
-                }
-            }
-        }
-    }
-
-    private func open(_ item: MediaItem) {
-        if item.isTrack, shelf.style == .rows, let index = shelf.items.firstIndex(of: item) {
-            music.play(list: shelf.items, startingAt: index, name: shelf.title)
-        } else {
-            screens.openOrPlay(item, music)
-        }
     }
 }

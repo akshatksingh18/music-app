@@ -10,7 +10,7 @@ extension Color {
     }
 
     /// An unpicked chip, see-through so the page's colour shows.
-    static let chip = Color.white.opacity(0.14)
+    static let chip = Color.white.opacity(0.12)
     /// Small text on a painted tile.
     static let onTile = Color.white.opacity(0.82)
 }
@@ -113,9 +113,9 @@ struct FilterChip: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if picked, clears { Image(systemName: "xmark").font(.caption2.bold()).accessibilityHidden(true) }
-                Text(title).font(.subheadline.weight(.medium)).lineLimit(1).fixedSize()
+                Text(title).font(.footnote.weight(.medium)).lineLimit(1).fixedSize()
             }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, 13)
                 .frame(minHeight: 32)
                 .background(picked ? Color.appAccent : Color.chip, in: Capsule())
                 .foregroundStyle(picked ? Color.black : Color.white)

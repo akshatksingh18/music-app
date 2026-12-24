@@ -43,7 +43,7 @@ struct PageRows<Content: View>: View {
         Group { content() }
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 3, leading: 16, bottom: 3, trailing: 16))
+            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
     }
 }
 
@@ -54,38 +54,20 @@ extension View {
     }
 }
 
-struct SettingsButton: View {
-    @Environment(AppScreens.self) private var screens
-
-    var body: some View {
-        Button {
-            screens.settingsRequest = SettingsRequest()
-        } label: {
-            Image(systemName: "gearshape")
-                .font(.title2)
-                // On the page's left margin; the tap area reaches past it to 44 points.
-                .frame(minWidth: 32, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle().inset(by: -6))
-        }
-        .buttonStyle(.tap)
-        .accessibilityLabel("Settings")
-    }
-}
-
-/// A tab's top row (Spotify's): the Settings gear, the title in bold, and its buttons.
+/// A tab's top row (Spotify's): the picture, the title in bold, and its buttons.
 struct TabHeader<Trailing: View>: View {
     let title: String
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
         HStack(spacing: 12) {
-            SettingsButton()
-            Text(title).font(.title2.bold()).lineLimit(1)
+            MenuButton()
+            Text(title).font(.title.weight(.bold)).minimumScaleFactor(0.8).lineLimit(1)
             Spacer(minLength: 0)
             trailing().font(.title3).labelStyle(.iconOnly).buttonStyle(.tap)
         }
-        .padding(.top, 6)
-        .padding(.bottom, 12)
+        .padding(.top, 2)
+        .padding(.bottom, 10)
     }
 }
 

@@ -2,7 +2,7 @@ import MusicCore
 import SwiftUI
 
 /// The mini player above the tab bar, in a muted shade of the song's colour (Spotify's); tap it
-/// for the full player, swipe it for the next or previous song.
+/// for the full player, hold it for the queue and the song's menu, swipe it for the next or previous song.
 struct MiniPlayer: View {
     @Environment(PlayerController.self) private var player
     @Environment(SongColors.self) private var colors
@@ -27,7 +27,7 @@ struct MiniPlayer: View {
                     Artwork(url: artwork, size: 40, corner: 4)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(music.shownTitle)
-                            .font(.subheadline.bold()).lineLimit(1)
+                            .font(.footnote.bold()).lineLimit(1)
                         if let resume {
                             Text(resume.artist.isEmpty ? "Resume" : "Resume · \(resume.artist)").font(.caption).foregroundStyle(Color.onTile).lineLimit(1)
                         } else if !music.shownArtist.isEmpty, !state.adShowing {
@@ -42,6 +42,8 @@ struct MiniPlayer: View {
             .accessibilityHint("Opens the player")
             .accessibilityAction(named: "Previous song") { music.skipToPrevious() }
             .accessibilityAction(named: "Next song") { music.skipToNext() }
+            OutputPicker(tint: .white).frame(width: 40, height: 44)
+                .accessibilityLabel("Play on another device")
             if let item = music.nowPlayingItem {
                 SavePlayingSong(item: item, font: .title2, savedTint: .white)
             }
@@ -50,10 +52,6 @@ struct MiniPlayer: View {
                     .font(.title3).frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(music.isPlaying ? "Pause" : "Play")
-            Button { screens.openQueue() } label: {
-                Image(systemName: "list.bullet").font(.title3).frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .accessibilityLabel("Open queue")
         }
         .buttonStyle(.tap)
         .padding(.horizontal, 8)
@@ -75,6 +73,7 @@ struct MiniPlayer: View {
                 Button("Next song", systemImage: "forward.end") { music.skipToNext() }
                 Button("Previous song", systemImage: "backward.end") { music.skipToPrevious() }
             }
+            Button("Open queue", systemImage: "list.bullet") { screens.openQueue() }
             if !state.adShowing, let item = music.nowPlayingItem { ItemActions(item: item) }
         }
         // Swipe left for the next song, right for the previous one; a short swipe does nothing.
@@ -99,8 +98,7 @@ struct MiniPlayer: View {
             .frame(height: 2)
             .accessibilityHidden(true)
         }
-        .padding(.horizontal, 10)
-        .padding(.bottom, 1)
+        .padding(.horizontal, 8)
         .opacity(state.duration > 0 && !state.adShowing ? 1 : 0)
     }
 }
@@ -187,7 +185,7 @@ struct ListeningDock: View {
                     .padding(screens.showCreate ? 3 : 0)
                     .background { if screens.showCreate { Circle().fill(Color.white) } }
                     .frame(height: 24)
-                Text("Create").font(.caption2.weight(.semibold))
+                Text("Create").font(.caption2.weight(.medium))
             }
             .frame(maxWidth: .infinity, minHeight: 48)
             .contentShape(Rectangle())
@@ -203,8 +201,8 @@ struct ListeningDock: View {
     private func tab(_ tab: AppScreens.Tab, _ title: String, _ icon: String) -> some View {
         Button { screens.select(tab) } label: {
             VStack(spacing: 3) {
-                Image(systemName: icon).font(.title3)
-                Text(title).font(.caption2.weight(.semibold)).multilineTextAlignment(.center)
+                Image(systemName: icon).font(.system(size: 21, weight: screens.tab == tab ? .bold : .regular)).frame(height: 24)
+                Text(title).font(.caption2.weight(.medium)).multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity, minHeight: 48)
             .contentShape(Rectangle())

@@ -1,7 +1,7 @@
 import MusicCore
 import SwiftUI
 
-/// Home's top row (Spotify's): the Settings gear, All, then YouTube Music's mood
+/// Home's top row (Spotify's): the picture that opens the drawer, All, then YouTube Music's mood
 /// chips (Relax, Energize, Workout…). A mood picked shows Home filtered to it; All, or the mood
 /// again, brings Home back.
 struct MoodChipRow: View {
@@ -10,7 +10,7 @@ struct MoodChipRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            SettingsButton()
+            MenuButton()
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     chip("All", on: picked == nil) { picked = nil }
@@ -23,8 +23,8 @@ struct MoodChipRow: View {
             .contentMargins(.trailing, 16, for: .scrollContent)
             .padding(.trailing, -16)
         }
-        .padding(.top, 6)
-        .padding(.bottom, 10)
+        .padding(.top, 2)
+        .padding(.bottom, 6)
     }
 
     private func chip(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {

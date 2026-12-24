@@ -1,11 +1,6 @@
 import MusicCore
 import SwiftUI
 
-struct SettingsRequest: Identifiable {
-    let id = UUID()
-    var query = ""
-}
-
 private enum SettingsGroup: String {
     case playback = "Playback & lyrics", downloads = "Downloads & storage"
     case library = "Home & Library", privacy = "Privacy & history"
@@ -31,7 +26,6 @@ struct SettingsView: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
     @Environment(AppScreens.self) private var screens
-    @Environment(\.dismiss) private var dismiss
     @AppStorage(LRCLIBClient.settingKey) private var syncedLyrics = true
     @AppStorage(LibraryStore.likeAddsKey) private var likeAdds = false
     @AppStorage(LibraryStore.rememberSearchesKey) private var rememberSearches = true
@@ -42,43 +36,61 @@ struct SettingsView: View {
         _query = State(initialValue: query)
     }
 
+    private var searching: Bool { !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
     var body: some View {
-        NavigationStack {
-            Form {
-                HStack {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-                    TextField("Search settings", text: $query)
-                        .autocorrectionDisabled().textInputAutocapitalization(.never)
-                    if !query.isEmpty {
-                        Button("Clear", systemImage: "xmark.circle.fill") { query = "" }
-                            .labelStyle(.iconOnly).foregroundStyle(.secondary).buttonStyle(.tap)
-                    }
-                }
-                if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Section {
-                        offlineMode
-                        privateSession
-                    }
-                    Section("Listening") { groups([.playback, .downloads, .library, .privacy]) }
-                    Section("Account & app") { groups([.backup, .account, .alarm, .about]) }
+        Group {
+            if searching {
+                let matches = SettingsTopic.allCases.filter { $0.matches(query) }
+                if matches.isEmpty {
+                    ContentUnavailableView.search(text: query)
                 } else {
-                    let matches = SettingsTopic.allCases.filter { $0.matches(query) }
-                    if matches.isEmpty {
-                        ContentUnavailableView.search(text: query)
-                    } else {
-                        controls(matches)
-                    }
+                    Form { controls(matches) }
                 }
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .appPage()
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } }
+            } else {
+                groupList
             }
         }
-        .tint(Color.appAccent)
+        .safeAreaInset(edge: .top, spacing: 0) { searchField }
+        .scrollDismissesKeyboard(.interactively)
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// The page as Spotify sets it: two quick switches, then a flat list of subjects.
+    private var groupList: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    QuickSwitch(title: "Offline mode", icon: "arrow.down.circle", hint: "Plays saved songs only and pauses downloads",
+                                isOn: binding(\.offlineMode))
+                    QuickSwitch(title: "Private session", icon: "lock", hint: "Ends six hours after the last song",
+                                isOn: Binding(get: { music.isPrivate }, set: { music.setPrivate($0) }))
+                }
+                .padding(.vertical, 12)
+                groups([.account, .playback, .downloads, .library, .privacy, .backup, .alarm, .about])
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+            TextField("Search settings", text: $query)
+                .autocorrectionDisabled().textInputAutocapitalization(.never)
+            if !query.isEmpty {
+                Button("Clear", systemImage: "xmark.circle.fill") { query = "" }
+                    .labelStyle(.iconOnly).foregroundStyle(.secondary).buttonStyle(.tap)
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 40)
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .background(Color.appPage)
     }
 
     private func groups(_ items: [SettingsGroup]) -> some View {
@@ -86,21 +98,23 @@ struct SettingsView: View {
             NavigationLink {
                 Form { controls(group.details.topics) }
                     .appPage()
+                    .aboveDock()
                     .navigationTitle(group.rawValue)
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } }
-                    }
             } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: group.details.icon).frame(width: 24).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(group.rawValue).font(.body.weight(.semibold))
-                        Text(group.details.hint).font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 16) {
+                    Image(systemName: group.details.icon).font(.title3).frame(width: 28).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(group.rawValue).font(.body)
+                        Text(group.details.hint).font(.footnote).foregroundStyle(.secondary)
                     }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary).accessibilityHidden(true)
                 }
-                .frame(minHeight: 44)
+                .frame(minHeight: 60)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.tap)
         }
     }
 
@@ -193,7 +207,7 @@ struct SettingsView: View {
             let today = player.adTally.counts(on: Date())
             LabeledContent("Ads removed today", value: "\(today.removed)")
             LabeledContent("Ads that still started today", value: "\(today.played)")
-            NavigationLink("Tests and log") { TestPanel(player: player) }
+            NavigationLink("Tests and log") { TestPanel(player: player).aboveDock() }
             Button("Reload the page") { player.reload() }
             LabeledContent("Version", value: PlayerController.versionText)
         } footer: {
@@ -212,7 +226,6 @@ struct SettingsView: View {
                     .foregroundStyle(player.state.loggedIn ? Color.appAccent : .secondary)
             }
             Button(player.state.loggedIn ? "Show the YouTube Music page" : "Sign in on the YouTube Music page") {
-                dismiss()
                 screens.showPage = true
             }
         } header: {
@@ -276,69 +289,30 @@ struct SettingsView: View {
     }
 }
 
-/// Settings → Home & Library: which sections or rows show (all by default).
-struct ShownSectionsSection<Item: HideableSection>: View {
-    let header: String
-    let footer: String
-    /// Where the chosen order is kept, for sections that can be reordered.
-    let orderKey: String?
-    @AppStorage private var hidden: String
-
-    init(key: String, orderKey: String? = nil, header: String, footer: String) {
-        _hidden = AppStorage(wrappedValue: "", key)
-        self.orderKey = orderKey
-        self.header = header
-        self.footer = footer
-    }
-
-    var body: some View {
-        Section {
-            ForEach(Array(Item.allCases)) { item in
-                Toggle(item.title, isOn: Binding(
-                    get: { !Item.hidden(in: hidden).contains(item) },
-                    set: { hidden = Item.storing(item, shown: $0, in: hidden) }))
-            }
-            if !Item.hidden(in: hidden).isEmpty {
-                Button("Show all") { hidden = "" }
-            }
-            if let orderKey {
-                NavigationLink("Order of sections") { SectionOrderView<Item>(key: orderKey, title: header) }
-            }
-        } header: {
-            Text(header)
-        } footer: {
-            Text(footer)
-        }
-    }
-}
-
-/// Drag sections into the order they show in (hidden ones keep their place for when shown).
-private struct SectionOrderView<Item: HideableSection>: View {
+/// One of Settings' two quick switches: a tile that lights up while it is on.
+private struct QuickSwitch: View {
     let title: String
-    @AppStorage private var order: String
-
-    init(key: String, title: String) {
-        _order = AppStorage(wrappedValue: "", key)
-        self.title = title
-    }
+    let icon: String
+    let hint: String
+    @Binding var isOn: Bool
 
     var body: some View {
-        List {
-            Section {
-                ForEach(Item.ordered(in: order)) { Text($0.title) }
-                    .onMove { from, to in
-                        var items = Item.ordered(in: order)
-                        items.move(fromOffsets: from, toOffset: to)
-                        order = Item.storing(order: items)
-                    }
-            } footer: {
-                Text("Drag a section to move it.")
+        Button { isOn.toggle() } label: {
+            HStack(spacing: 10) {
+                Image(systemName: icon).foregroundStyle(isOn ? Color.black : Color.appAccent)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(.footnote.bold())
+                    Text(isOn ? "On" : "Off").font(.caption).opacity(0.7)
+                }
+                Spacer(minLength: 0)
             }
+            .foregroundStyle(isOn ? Color.black : Color.white)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(isOn ? Color.appAccent : Color.surface, in: RoundedRectangle(cornerRadius: 6))
+            .contentShape(Rectangle())
         }
-        .environment(\.editMode, .constant(.active))
-        .navigationTitle("\(title) order")
-        .toolbar {
-            if !order.isEmpty { Button("Reset") { order = "" } }
-        }
+        .buttonStyle(.tap)
+        .accessibilityRepresentation { Toggle(title, isOn: $isOn).accessibilityHint(hint) }
     }
 }
