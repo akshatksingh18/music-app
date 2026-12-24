@@ -12,7 +12,7 @@ struct PlayerCards: View {
     var body: some View {
         // Each its own row of the player's lazy stack, so it loads as it comes near.
         Group {
-            if item?.videoId != nil { LyricsCard(item: item) }
+            if item?.videoId != nil { LyricsPreviewCard(item: item) }
             artistCard
             if item?.videoId != nil { RelatedCard(item: item).padding(.bottom, 18) }
         }

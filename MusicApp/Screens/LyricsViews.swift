@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The lyrics card under the player (Spotify's Lyrics preview): the lines being sung on the song's
 /// colour; a tap opens them full screen.
-struct LyricsCard: View {
+struct LyricsPreviewCard: View {
     let item: MediaItem?
     @Environment(SongColors.self) private var colors
     @Environment(MusicService.self) private var music
