@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: One test to run (such as testQueue, or PageTests for that whole class); all when empty
+        description: Tests to run, separated by spaces (testQueue, PageTests/testSearch or all of PageTests); all when empty
         default: ""
   push:
     branches:
@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: screens-${{ github.ref }}
+  group: screens-${{ github.ref }}-${{ inputs.only }}
   cancel-in-progress: true
 
 env:
@@ -69,11 +69,11 @@ jobs:
         run: |
           set -o pipefail
           only=()
-          case "$ONLY" in
-            "") ;;
-            test*) only=("-only-testing:MusicAppUITests/ScreenTests/$ONLY") ;;
-            *) only=("-only-testing:MusicAppUITests/$ONLY") ;;
-          esac
+          read -ra names <<< "$ONLY"
+          for name in ${names[@]+"${names[@]}"}; do
+            case "$name" in test*) name="ScreenTests/$name" ;; esac
+            only+=("-only-testing:MusicAppUITests/$name")
+          done
           xcodebuild test -project MusicApp.xcodeproj -scheme MusicAppUI -configuration Debug \
             -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -resultBundlePath "$RUNNER_TEMP/screens.xcresult" COMPILER_INDEX_STORE_ENABLE=NO \
