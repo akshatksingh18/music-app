@@ -48,7 +48,7 @@ struct SearchQuickLink: View {
             .frame(minHeight: 48)
             .background(Color.surface, in: RoundedRectangle(cornerRadius: 9))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .padding(.top, 12)
         .accessibilityHint("Opens this shortcut and keeps your search")
     }
@@ -87,6 +87,6 @@ struct LibraryQuickLinks: View {
             .clipShape(RoundedRectangle(cornerRadius: 6))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
     }
 }

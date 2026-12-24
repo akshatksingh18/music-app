@@ -35,7 +35,7 @@ struct PinnedRow: View {
                         }
                         .frame(width: 96)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                     .contextMenu {
                         ItemActions(item: item)
                         Button("Edit pins", systemImage: "pin.circle") { editing = true }

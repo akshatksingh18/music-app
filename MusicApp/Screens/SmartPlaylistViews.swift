@@ -23,7 +23,7 @@ struct SmartPlaylistView: View {
                         Text(smart.summary).font(.footnote).foregroundStyle(.secondary)
                         HStack(spacing: 10) {
                             Button("Play", systemImage: "play.fill") { music.play(list: songs, startingAt: 0, name: smart.name) }
-                                .buttonStyle(.borderedProminent)
+                                .mainButton()
                             Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: songs, name: smart.name) }
                                 .buttonStyle(.bordered)
                         }

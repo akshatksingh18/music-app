@@ -138,7 +138,7 @@ struct FilterChip: View {
                 .foregroundStyle(picked ? Color.black : Color.white)
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .accessibilityAddTraits(picked ? .isSelected : [])
     }
 }

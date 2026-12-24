@@ -77,7 +77,7 @@ private struct MembershipForm: View {
                     HStack {
                         TextField("New playlist name", text: $name)
                         Button("Cancel new playlist", systemImage: "xmark.circle") { creating = false; name = "" }
-                            .labelStyle(.iconOnly).buttonStyle(.plain)
+                            .labelStyle(.iconOnly).buttonStyle(.tap)
                     }
                 } else {
                     Button("New playlist", systemImage: "plus") { creating = true }

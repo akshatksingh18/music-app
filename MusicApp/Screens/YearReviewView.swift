@@ -59,7 +59,7 @@ struct YearSection: View {
                               systemImage: "play.circle")
                             .font(.subheadline).lineLimit(1)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                     .accessibilityHint("Plays it")
                 }
                 ranked("Top songs", summary.songs.prefix(5).map { "\($0.item.title) · \($0.item.artist)" })
@@ -77,7 +77,7 @@ struct YearSection: View {
                     Button("Play top songs", systemImage: "play.fill") {
                         music.play(list: songs, startingAt: 0, name: "Top songs, \(name)")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .mainButton()
                     .disabled(songs.isEmpty)
                     Menu {
                         Button("Save top songs as playlist", systemImage: "text.badge.plus") {
@@ -166,7 +166,7 @@ struct YearSection: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                     .accessibilityHint("Opens your \(String(number))")
                 }
             }

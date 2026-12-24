@@ -43,7 +43,7 @@ struct PlayerCards: View {
                             }
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.tap)
                         .accessibilityHint("Opens the queue")
                     }
                 }
@@ -70,7 +70,7 @@ struct PlayerCards: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.tap)
                 if let about = artist?.about, !about.isEmpty {
                     Text(about).font(.footnote).foregroundStyle(.secondary).lineLimit(4)
                 }
@@ -114,7 +114,7 @@ struct PlayerCard<Content: View>: View {
                     Button(actionTitle, action: action)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.secondary)
-                        .buttonStyle(.plain)
+                        .buttonStyle(.tap)
                 }
             }
             content

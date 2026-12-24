@@ -147,6 +147,12 @@ final class ScreenTests: ScreenCase {
         XCTAssertTrue(app.staticTexts["1:01"].exists, "at the place it was left")
         XCTAssertTrue(app.buttons["Play"].firstMatch.exists, "and shows Play, not Pause")
         keep("Player")
+        // Repeat steps through its modes; taps just beside the small icon count.
+        let repeatButton = app.buttons["Repeat"].firstMatch
+        for mode in ["All", "One song", "Off"] {
+            repeatButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: 17)).tap()
+            wait(for: [expectation(for: NSPredicate(format: "value == %@", mode), evaluatedWith: repeatButton)], timeout: 5)
+        }
         // A swipe that starts on the artwork still scrolls (a little: with nothing playing the
         // page has no cards and ends just past the screen).
         let related = app.buttons["Related music"].firstMatch

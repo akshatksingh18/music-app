@@ -15,7 +15,7 @@ struct FindField: View {
                 Button("Clear", systemImage: "xmark.circle.fill") { text = "" }
                     .labelStyle(.iconOnly)
                     .foregroundStyle(.secondary)
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
             }
         }
         .padding(.horizontal, 10)

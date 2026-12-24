@@ -109,6 +109,10 @@ extension PlayerController {
 
     func updateState(_ reported: PlaybackState) {
         var new = reported
+        if new.repeatMode != repeatMode {
+            sendRepeat()
+            new.repeatMode = repeatMode
+        }
         // The start page's own silent player can say it plays while there is no song at all.
         if new.title.isEmpty, new.videoId == nil {
             new.isPlaying = false
@@ -172,7 +176,6 @@ extension PlayerController {
         trackListening(new, now: now)
         if settings.keepPlayedSongs { offline.observe(new) }
         nowPlaying.update(new)
-        if new.repeatMode != old.repeatMode { onRepeatChanged?() }
     }
 
     /// A paused page reports nothing by itself: ask once more when `SongChange` stops waiting.

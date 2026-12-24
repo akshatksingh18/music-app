@@ -54,7 +54,7 @@ struct DownloadsView: View {
                     .padding(.bottom, 10)
                     HStack(spacing: 10) {
                         Button("Play", systemImage: "play.fill") { music.playDownloads(within: items) }
-                            .buttonStyle(.borderedProminent)
+                            .mainButton()
                         Button("Shuffle", systemImage: "shuffle") { music.playDownloads(shuffled: true, within: items) }
                             .buttonStyle(.bordered)
                     }

@@ -62,7 +62,7 @@ struct ListeningQuizView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.tap)
             }
             if picked != nil {
                 Text(question.fact).foregroundStyle(.secondary)
@@ -70,7 +70,7 @@ struct ListeningQuizView: View {
                     picked = nil
                     index += 1
                 }
-                .buttonStyle(.borderedProminent)
+                .mainButton()
                 .tint(Color.appAccent)
             }
         }
@@ -91,7 +91,7 @@ struct ListeningQuizView: View {
                     index = 0
                     score = 0
                 }
-                .buttonStyle(.borderedProminent)
+                .mainButton()
                 .tint(Color.appAccent)
             }
         }

@@ -51,7 +51,7 @@ struct SettingsView: View {
                         .autocorrectionDisabled().textInputAutocapitalization(.never)
                     if !query.isEmpty {
                         Button("Clear", systemImage: "xmark.circle.fill") { query = "" }
-                            .labelStyle(.iconOnly).buttonStyle(.borderless)
+                            .labelStyle(.iconOnly).foregroundStyle(.secondary).buttonStyle(.tap)
                     }
                 }
                 if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {

@@ -132,7 +132,7 @@ struct SearchView: View {
                 .padding(.vertical, 9)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tap)
         }
         let displayed = hits.displayedIDs
         let items = SearchResults.unique(suggestions.items, excluding: displayed)
@@ -168,6 +168,7 @@ struct SearchView: View {
                     retry()
                 }
                 .labelStyle(.iconOnly)
+                .buttonStyle(.tap)
                 .foregroundStyle(Color.black.opacity(0.5))
             }
         }
@@ -196,7 +197,7 @@ struct SearchView: View {
                     .padding(.vertical, 8)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.tap)
                 .contextMenu {
                     Button("Remove from recent searches", systemImage: "minus.circle", role: .destructive) {
                         library.forgetSearch(text)
@@ -373,9 +374,9 @@ private struct TopResult: View {
                 Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 HStack(spacing: 8) {
                     if item.kind == .artist {
-                        Button("Open", systemImage: "person") { screens.openOrPlay(item, music) }.buttonStyle(.borderedProminent)
+                        Button("Open", systemImage: "person") { screens.openOrPlay(item, music) }.mainButton()
                     } else {
-                        Button("Play", systemImage: "play.fill") { music.play(item) }.buttonStyle(.borderedProminent)
+                        Button("Play", systemImage: "play.fill") { music.play(item) }.mainButton()
                         if let route = AppScreens.route(for: item) {
                             Button("Open") { screens.open(route) }.buttonStyle(.bordered)
                         }
@@ -446,7 +447,7 @@ struct ArtistSongsView: View {
                 } else {
                     HStack(spacing: 10) {
                         Button("Play", systemImage: "play.fill") { music.play(list: songs, startingAt: 0, name: name) }
-                            .buttonStyle(.borderedProminent)
+                            .mainButton()
                         Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: songs, name: name) }
                             .buttonStyle(.bordered)
                     }

@@ -25,7 +25,8 @@ extension MusicService {
     @discardableResult
     func ownQueue() -> Bool {
         guard pageOwnsQueue else { return true }
-        guard let page = queuePage, let current = page.current, !page.upcoming.isEmpty else { return upNext.isPhoneList }
+        guard let page = queuePage, let current = page.current,
+              !page.upcoming.isEmpty || (player.repeatMode == "all" && !page.earlier.isEmpty) else { return upNext.isPhoneList }
         upNext.takeOver(before: page.earlier.map(\.item), current: current, after: page.upcoming.map(\.item),
                         name: playingFrom ?? "YouTube Music", playlistId: page.playlistId)
         radioChips = page.tunings
@@ -109,9 +110,11 @@ extension MusicService {
         syncUpNext()
     }
 
-    /// Repeat was turned on or off during a list's last song.
+    /// Repeat was turned on or off, or a list of the page's arrived while Repeat all is on: the
+    /// page does not repeat its own, so the app takes it over.
     func repeatChanged() {
         if player.state.repeatMode == "all" {
+            if ownQueue() { syncUpNext() }
             loopPhoneListIfRepeating(last: player.state.videoId)
         } else {
             upNext.unloop()

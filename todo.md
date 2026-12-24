@@ -169,7 +169,11 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
 - **Reopening:** pause mid-song, use other apps for an hour, reopen: the song, its place and the
   queue are there, and Play carries on, also from the lock screen.
 - **Lyrics** open while songs change by themselves and by Next: always the song playing.
-- **Repeat one** with a song queued repeats, and Next goes to the queued one.
+- **Repeat** steps through all, one and off in the player and the queue, for page songs and
+  downloads. Repeat one with a song queued repeats, and Next goes to the queued one; Repeat all on
+  an album starts it again.
+- **Near misses:** a tap just beside any player, lyrics or list icon presses it; the lyrics timing
+  buttons never jump the song.
 - **Notifications** while music plays: iOS itself lowers music for a notification's sound; call
   banners should no longer interrupt it.
 - **Swipe the player's artwork** left and right; scrolling and pulling the player down from the

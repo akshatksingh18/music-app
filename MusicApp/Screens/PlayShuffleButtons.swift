@@ -20,7 +20,7 @@ struct PlayShuffleButtons: View {
                     Button("Smart shuffle", systemImage: "sparkles") { music.smartShuffle.toggle() }
                         .labelStyle(.iconOnly)
                         .font(.title2)
-                        .buttonStyle(.plain)
+                        .buttonStyle(.tap)
                         .foregroundStyle(music.smartShuffle ? Color.appAccent : Color.secondary)
                         .accessibilityValue(music.smartShuffle ? "On" : "Off")
                         .accessibilityHint("Mixes suggested songs into shuffles")
@@ -30,7 +30,7 @@ struct PlayShuffleButtons: View {
                     .labelStyle(.iconOnly)
                     .font(.title2)
                     .foregroundStyle(Color.appAccent)
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                 PlayCircleButton { music.play(list: playable, startingAt: 0, name: name, source: source) }
             }
             // A phone list played in order part way: carry on from the song it was at.

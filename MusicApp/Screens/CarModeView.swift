@@ -15,23 +15,25 @@ struct CarModeView: View {
         let liked = library.isLiked(item?.videoId)
         VStack(spacing: 0) {
             HStack {
-                Button("Close car mode", systemImage: "xmark") { dismiss() }
-                    .labelStyle(.iconOnly)
-                    .font(.title)
-                    .frame(width: 64, height: 64)
+                Button { dismiss() } label: {
+                    Label("Close car mode", systemImage: "xmark").labelStyle(.iconOnly)
+                        .font(.title)
+                        .frame(width: 64, height: 64)
+                }
                 Spacer()
                 if let item {
-                    Button(liked ? "Liked" : "Like", systemImage: liked ? "heart.fill" : "heart") {
+                    Button {
                         library.toggleLike(item)
                         tapped += 1
+                    } label: {
+                        Label(liked ? "Liked" : "Like", systemImage: liked ? "heart.fill" : "heart").labelStyle(.iconOnly)
+                            .font(.largeTitle)
+                            .frame(width: 72, height: 64)
                     }
-                    .labelStyle(.iconOnly)
-                    .font(.largeTitle)
                     .foregroundStyle(liked ? Color.appAccent : .primary)
-                    .frame(width: 72, height: 64)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tap)
 
             Spacer()
             VStack(spacing: 10) {
@@ -89,6 +91,6 @@ struct CarModeView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
     }
 }

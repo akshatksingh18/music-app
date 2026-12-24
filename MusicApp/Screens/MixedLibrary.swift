@@ -45,7 +45,7 @@ struct MixedLibrary: View {
                         Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 5, circle: item.kind == .artist)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.tap)
                 .contextMenu {
                     ItemActions(item: item)
                     if store.isSaved(item) {

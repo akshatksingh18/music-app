@@ -80,7 +80,7 @@ struct CollectionView: View {
                     }
                     .font(.subheadline.bold())
                     .foregroundStyle(Color.primary)
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                 } else {
                     Text(page.artist).font(.subheadline.bold())
                 }
@@ -102,13 +102,14 @@ struct CollectionView: View {
                     .labelStyle(.iconOnly)
                     .font(.title2)
                     .foregroundStyle(saved ? Color.appAccent : Color.secondary)
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                     .sensoryFeedback(.selection, trigger: saved)
                 }
-                Menu("More", systemImage: "ellipsis") { ItemActions(item: playable) }
-                    .labelStyle(.iconOnly)
-                    .font(.title2)
-                    .foregroundStyle(Color.secondary)
+                Menu { ItemActions(item: playable) } label: {
+                    Label("More", systemImage: "ellipsis").labelStyle(.iconOnly).font(.title2)
+                        .frame(minWidth: 30, minHeight: 44).contentShape(TapArea())
+                }
+                .foregroundStyle(Color.secondary)
                 Spacer()
                 Button("Shuffle", systemImage: "shuffle") {
                     music.shuffle(list: page.tracks, name: page.title, source: item.browseId.map { page.listItem(browseId: $0) })
@@ -116,7 +117,7 @@ struct CollectionView: View {
                 .labelStyle(.iconOnly)
                 .font(.title2)
                 .foregroundStyle(Color.appAccent)
-                .buttonStyle(.plain)
+                .buttonStyle(.tap)
                 PlayCircleButton { music.play(track: 0, of: page, browseId: item.browseId) }
             }
             .disabled(page.tracks.isEmpty)
@@ -179,7 +180,7 @@ private struct TrackRow: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tap)
             SongMoreButton(item: track)
         }
         .padding(.vertical, 4)
@@ -250,6 +251,7 @@ struct ArtistView: View {
                     DownloadButton(tracks: songs)
                     Button("Shuffle", systemImage: "shuffle") { music.shuffle(list: songs, name: name) }
                         .labelStyle(.iconOnly)
+                        .buttonStyle(.tap)
                         .accessibilityLabel("Shuffle your liked songs by \(page.name)")
                 }
             }
@@ -273,6 +275,7 @@ struct ArtistView: View {
                 SectionHeader(title: "You play most") {
                     Button("Play", systemImage: "play.fill") { music.play(list: songs, startingAt: 0, name: name) }
                         .labelStyle(.iconOnly)
+                        .buttonStyle(.tap)
                         .accessibilityLabel("Play the songs by \(page.name) you play most")
                 }
                 ForEach(Array(songs.prefix(5).enumerated()), id: \.offset) { index, song in
@@ -330,7 +333,7 @@ struct ArtistView: View {
                         .labelStyle(.iconOnly)
                         .font(.title2)
                         .foregroundStyle(.secondary)
-                        .buttonStyle(.plain)
+                        .buttonStyle(.tap)
                 }
                 Spacer()
                 if let shuffle = page.shuffle {

@@ -75,7 +75,7 @@ struct PlayCircleButton: View {
                 .frame(width: size, height: size)
                 .background(Color.appAccent, in: Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .accessibilityLabel(label)
     }
 }

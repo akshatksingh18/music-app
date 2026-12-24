@@ -29,6 +29,15 @@ final class UpNextListTests: XCTestCase {
         XCTAssertEqual(ids(upNext.context), "bcd")
     }
 
+    func testAListTakenOverOnItsLastSongStartsAgainOnceNothingFollows() {
+        var upNext = UpNext()
+        upNext.takeOver(before: songs("ab"), current: song("c"), after: [], name: "Hits", playlistId: "PL1")
+        XCTAssertFalse(upNext.loopIfFinished(last: "c"))
+        upNext.extend(with: [])
+        XCTAssertTrue(upNext.loopIfFinished(last: "c"))
+        XCTAssertEqual(ids(upNext.context), "abc")
+    }
+
     func testShuffleTurnsOnAndOffInTheListsOwnOrder() {
         var upNext = radio()
         XCTAssertFalse(upNext.isShuffled)

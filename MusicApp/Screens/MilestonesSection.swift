@@ -44,7 +44,7 @@ struct MilestonesSection: View {
         .contentShape(.rect)
         if case .song(let item) = milestone.subject, item.videoId != nil {
             Button { music.play(item, from: "Milestones") } label: { label }
-                .buttonStyle(.plain)
+                .buttonStyle(.tap)
                 .accessibilityHint("Plays it")
         } else {
             label.accessibilityElement(children: .combine)

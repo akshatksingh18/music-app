@@ -280,7 +280,7 @@ struct ItemRow: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tap)
             .disabled(unplayable)
             SongMoreButton(item: item)
         }
@@ -316,7 +316,7 @@ struct ItemCard: View {
             .frame(width: size, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .contextMenu { ItemActions(item: item) }
     }
 }

@@ -13,7 +13,7 @@ extension PlayerController {
         saved.onEnded = { [weak self] in
             guard let self else { return }
             // Repeat one: `resume` starts a finished song again from its beginning.
-            if savedRepeat == "one" { saved.resume() } else { onSavedNext?() }
+            if repeatMode == "one" { saved.resume() } else { onSavedNext?() }
         }
         saved.onFailed = { [weak self] reason in self?.savedFailed(reason) }
         downloads.log = { [weak self] text in self?.record(text) }
@@ -49,8 +49,6 @@ extension PlayerController {
         guard let song = downloads.song(videoId) else { return false }
         if !saved.isActive {
             call("pause")
-            // Repeat carries over from what played before.
-            savedRepeat = state.repeatMode
         }
         // The page's background layers must not resume it underneath.
         intent.userPaused()
@@ -104,7 +102,7 @@ extension PlayerController {
     private func savedStateChanged(_ new: PlaybackState) {
         var new = new
         new.loggedIn = state.loggedIn
-        new.repeatMode = savedRepeat
+        new.repeatMode = repeatMode
         let now = Date()
         let old = state
         state = new
@@ -121,6 +119,5 @@ extension PlayerController {
         if old.isPlaying, !new.isPlaying { savedStoppedAt = now }
         trackListening(new, now: now)
         nowPlaying.update(new)
-        if new.repeatMode != old.repeatMode { onRepeatChanged?() }
     }
 }

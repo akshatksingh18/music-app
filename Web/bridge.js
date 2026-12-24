@@ -179,14 +179,22 @@ const MusicAppBridge = (() => {
           seek(value);
           break;
         case 'repeat':
-          if (!click(['ytmusic-player-bar .repeat', '.repeat', '[aria-label^="Repeat"]'])) api.log('No repeat button on the page');
+          // From apps that leave the mode to the page: off, all, one in turn.
+          api.setRepeat(repeat === 'off' ? 'all' : repeat === 'all' ? 'one' : 'off');
           break;
         default:
           api.log(`Unknown command ${name}`);
       }
     };
 
-    api.repeatMode = () => repeatMode(doc.querySelector('ytmusic-player-bar .repeat, .repeat'));
+    // Repeat is the app's: the page at a phone's width has no repeat button. Repeat one starts
+    // the song again (api.js); repeat all is the app's list.
+    let repeat = 'off';
+    api.repeatMode = () => repeat;
+    api.setRepeat = (mode) => {
+      repeat = mode === 'one' || mode === 'all' ? mode : 'off';
+      send(false);
+    };
 
     const snapshot = () => {
       const element = media();
@@ -232,15 +240,7 @@ const MusicAppBridge = (() => {
     win.setInterval(() => send(false), 1000);
   }
 
-  // The page's repeat button names its mode in its title ("Repeat off", "Repeat all", "Repeat one").
-  function repeatMode(button) {
-    const label = button ? String(button.getAttribute('title') || button.getAttribute('aria-label') || '') : '';
-    if (/one/i.test(label)) return 'one';
-    if (/all/i.test(label)) return 'all';
-    return 'off';
-  }
-
-  return { DEDUPE_MS, SEEK_CHECK_MS, bestArtwork, stateKey, claim, seekTo, seekLanded, repeatMode, install };
+  return { DEDUPE_MS, SEEK_CHECK_MS, bestArtwork, stateKey, claim, seekTo, seekLanded, install };
 })();
 
 if (typeof window !== 'undefined' && window.__musicApp) {

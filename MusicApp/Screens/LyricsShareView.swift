@@ -51,7 +51,7 @@ struct LyricsShareView: View {
                                 Text(line).foregroundStyle(isPicked ? Color.primary : Color.secondary)
                             }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.tap)
                         .accessibilityAddTraits(isPicked ? .isSelected : [])
                     }
                 }

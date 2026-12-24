@@ -31,7 +31,7 @@ struct DownloadButton: View {
             Label(label(status), systemImage: icon(status))
                 .labelStyle(.iconOnly)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .font(.title2)
         .foregroundStyle(status == .done || status == .queued ? Color.appAccent : Color.secondary)
         .disabled(tracks.isEmpty)
@@ -122,7 +122,7 @@ struct DownloadingSection: View {
                             Text("\(Int(speed))×").font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                         }
                         Button("Cancel downloading \(item.title)", systemImage: "xmark") { downloader.cancel(item.videoId ?? "") }
-                            .labelStyle(.iconOnly).foregroundStyle(.secondary)
+                            .labelStyle(.iconOnly).foregroundStyle(.secondary).buttonStyle(.tap)
                     }
                 }
                 if details {
@@ -132,7 +132,7 @@ struct DownloadingSection: View {
                             Text(track.title).font(.subheadline).lineLimit(1)
                             Spacer()
                             Button("Cancel \(track.title)", systemImage: "xmark") { downloader.cancel(track.videoId ?? "") }
-                                .labelStyle(.iconOnly).frame(width: 44, height: 44)
+                                .labelStyle(.iconOnly).frame(width: 44, height: 44).foregroundStyle(.secondary).buttonStyle(.tap)
                         }
                     }
                 }

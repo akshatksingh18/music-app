@@ -272,7 +272,7 @@ struct QueueView: View {
                     .labelStyle(.iconOnly)
                     .font(.title3)
                     .foregroundStyle(Color.appAccent)
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                 } else {
                     Image(systemName: "sparkles").foregroundStyle(Color.appAccent).accessibilityLabel("Suggested")
                 }
@@ -317,7 +317,7 @@ struct QueueView: View {
                     }
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tap)
             .listRowSeparator(.hidden)
         } header: {
             Text("Tune this radio")

@@ -25,7 +25,7 @@ struct SongCardView: View {
                             .fontWeight(.semibold)
                             .padding(.horizontal, 12)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .mainButton()
                     .foregroundStyle(.black)
                 } else {
                     ProgressView()

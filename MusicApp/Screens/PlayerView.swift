@@ -73,6 +73,7 @@ struct PlayerView: View {
             Button("Related music") { screens.showRelated = true }
                 .buttonStyle(.bordered).buttonBorderShape(.capsule)
                 .disabled(state.videoId == nil).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 14)
             statusLine
         }
         .padding(.horizontal, 24)
@@ -99,7 +100,7 @@ struct PlayerView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tap)
             .padding(.top, 2)
             .accessibilityLabel("Next: \(next.title)\(next.artist.isEmpty ? "" : " by \(next.artist)")\(then.isEmpty ? "" : ", then \(then)")")
             .accessibilityHint("Opens the queue")
@@ -112,6 +113,7 @@ struct PlayerView: View {
                 .labelStyle(.iconOnly)
                 .font(.title3)
                 .frame(width: 44, height: 44)
+                .buttonStyle(.tap)
             Spacer()
             VStack(spacing: 2) {
                 Text(music.resumeSong == nil ? "PLAYING FROM" : "WHERE YOU LEFT OFF").font(.caption2).foregroundStyle(.secondary)
@@ -128,7 +130,7 @@ struct PlayerView: View {
     }
 
     private var moreIcon: some View {
-        Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44)
+        Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44).contentShape(Rectangle())
     }
 
     private func finishOptions() {
@@ -257,7 +259,7 @@ struct PlayerView: View {
                     Text(artist).foregroundStyle(Color.white.opacity(0.75)).lineLimit(1)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tap)
             if let item { SavePlayingSong(item: item, font: .title) }
         }
     }
@@ -290,7 +292,7 @@ struct PlayerView: View {
                         .labelStyle(.iconOnly)
                         .font(.title3)
                         .foregroundStyle(.primary)
-                        .buttonStyle(.plain)
+                        .buttonStyle(.tap)
                         Spacer()
                     }
                     Text("-" + formatTime(max(duration - shown, 0)))
@@ -333,7 +335,7 @@ struct PlayerView: View {
                 .foregroundStyle(state.repeatMode == "off" ? Color.primary : Color.appAccent)
         }
         .labelStyle(.iconOnly)
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .padding(.vertical, 10)
     }
 
@@ -357,6 +359,7 @@ struct PlayerView: View {
                 Image(systemName: music.sleepTimer == nil ? "moon.zzz" : "moon.zzz.fill")
                     .foregroundStyle(music.sleepTimer == nil ? Color.primary : Color.appAccent)
                     .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .accessibilityLabel("Sleep timer")
             .accessibilityValue(music.sleepTimer == nil ? "Off" : "On")
@@ -371,7 +374,7 @@ struct PlayerView: View {
             }
             .accessibilityLabel("Open queue")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .font(.title3)
     }
 

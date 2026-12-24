@@ -36,7 +36,7 @@ struct PlaylistAvailability: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .onChange(of: check.queuedIDs) { _, ids in submitted.formIntersection(ids) }
         .onChange(of: check.missing.isEmpty) { _, complete in
             if complete { showingMissing = false }
@@ -87,7 +87,7 @@ struct PlaylistAvailability: View {
                 submitted.formUnion(fresh.toDownload.map(\.id))
                 player.downloader.enqueue(fresh.toDownload)
             }
-            .buttonStyle(.borderedProminent).foregroundStyle(.black)
+            .mainButton()
         }
         let own = check.cancellable(from: submitted)
         if !own.isEmpty {
@@ -107,7 +107,7 @@ struct PlaylistAvailability: View {
                 .foregroundStyle(downloadedOnly == on ? Color.black : Color.primary)
                 .frame(minHeight: 44).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .accessibilityAddTraits(downloadedOnly == on ? .isSelected : [])
     }
 }

@@ -144,7 +144,7 @@ struct MixCard: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel("\(title), \(subtitle)")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .contextMenu {
             if let note {
                 Text(note)

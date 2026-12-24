@@ -141,7 +141,7 @@ struct LibraryView: View {
                     .labelStyle(.iconOnly)
                     .font(.title3)
                     .foregroundStyle(Color.onTile)
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                     .frame(width: 44, height: 44)
                 }
             }
@@ -165,14 +165,14 @@ struct LibraryView: View {
                         .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tap)
         }
         Button { section = .songs } label: {
             LibraryRow(title: "Liked songs", subtitle: "\(MusicService.songs(library.library.liked.count)) · on this phone") {
                 LikedCover(size: 56, corner: 6)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
     }
 
     @ViewBuilder
@@ -284,7 +284,7 @@ struct LibraryView: View {
                     Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 6)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tap)
             .contextMenu {
                 ItemActions(item: item)
                 Button("Remove from Library", systemImage: "minus.circle") { library.toggleSaved(item) }
@@ -296,7 +296,7 @@ struct LibraryView: View {
                     Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 6)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tap)
             .contextMenu { ItemActions(item: item) }
         }
     }
@@ -421,7 +421,7 @@ struct LibraryView: View {
                             Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 6)
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                     .contextMenu { menu(item) }
                 }
             }

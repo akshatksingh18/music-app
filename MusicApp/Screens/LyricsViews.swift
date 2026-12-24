@@ -17,7 +17,7 @@ struct LyricsPanel: View {
     @State private var extrasNote: String?
 
     var body: some View {
-        LyricsBody(lyrics: lyrics, message: message, large: false, videoId: item?.videoId, extras: extras, note: extrasNote)
+        LyricsBody(lyrics: lyrics, message: message, large: false, topInset: 34, videoId: item?.videoId, extras: extras, note: extrasNote)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // Spotify's lyrics card: painted in the song's colour.
             .background(colors.card ?? Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 12))
@@ -77,7 +77,8 @@ private struct CircleIconStyle: ButtonStyle {
             .foregroundStyle(Color.primary)
             .background(Color.surfaceRaised, in: Circle())
             .opacity(configuration.isPressed ? 0.6 : 1)
-            .contentShape(Circle())
+            // The gaps between them count too: a miss would jump to the line behind.
+            .contentShape(Circle().inset(by: -5))
     }
 }
 
@@ -91,6 +92,8 @@ private struct LyricsBody: View {
     let lyrics: MusicService.SongLyrics?
     let message: String?
     let large: Bool
+    /// Room for the buttons over the top corner.
+    var topInset: CGFloat = 0
     let videoId: String?
     var extras: [Int: String] = [:]
     var note: String?
@@ -98,7 +101,7 @@ private struct LyricsBody: View {
 
     var body: some View {
         if let lyrics, let synced = lyrics.synced {
-            SyncedLyricsView(lyrics: synced, source: lyrics.source, large: large, videoId: videoId, extras: extras, note: note)
+            SyncedLyricsView(lyrics: synced, source: lyrics.source, large: large, topInset: topInset, videoId: videoId, extras: extras, note: note)
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
@@ -136,6 +139,8 @@ private struct LyricsBody: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(large ? 24 : 16)
+                .padding(.top, topInset)
+                .padding(.bottom, lyrics == nil ? 0 : 24)
             }
         }
     }
@@ -148,6 +153,7 @@ struct SyncedLyricsView: View {
     let lyrics: SyncedLyrics
     let source: String
     var large = false
+    var topInset: CGFloat = 0
     var videoId: String?
     /// A pronunciation or translation under each line, by line index.
     var extras: [Int: String] = [:]
@@ -171,29 +177,35 @@ struct SyncedLyricsView: View {
     private var timingControl: some View {
         HStack(spacing: 0) {
             if showTiming {
-                Button("Earlier", systemImage: "minus") { nudge(-0.25) }
-                    .frame(width: 40, height: 36)
+                Button { nudge(-0.25) } label: {
+                    Label("Earlier", systemImage: "minus").frame(width: 44, height: 44)
+                }
                 Button { nudge(-offset) } label: {
                     Text(offset == 0 ? "In time" : String(format: "%+.2f s", offset))
                         .font(.caption.monospacedDigit())
-                        .frame(minWidth: 64)
+                        .frame(minWidth: 64, minHeight: 44)
                 }
                 .accessibilityLabel("Lyrics timing")
                 .accessibilityValue(offset == 0 ? "In time" : String(format: "%+.2f seconds", offset))
                 .accessibilityHint(offset == 0 ? "" : "Resets the timing")
-                Button("Later", systemImage: "plus") { nudge(0.25) }
-                    .frame(width: 40, height: 36)
+                Button { nudge(0.25) } label: {
+                    Label("Later", systemImage: "plus").frame(width: 44, height: 44)
+                }
             }
-            Button(showTiming ? "Hide timing" : "Lyrics timing", systemImage: "timer") {
+            Button {
                 withAnimation(.easeOut(duration: 0.2)) { showTiming.toggle() }
+            } label: {
+                Label(showTiming ? "Hide timing" : "Lyrics timing", systemImage: "timer").frame(width: 44, height: 44)
             }
-            .frame(width: 36, height: 36)
             .foregroundStyle(offset == 0 ? Color.secondary : Color.appAccent)
         }
         .labelStyle(.iconOnly)
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .font(.footnote.weight(.semibold))
         .background(Color.surfaceRaised.opacity(0.92), in: Capsule())
+        // A tap beside a button must not reach the line behind it.
+        .contentShape(Capsule())
+        .onTapGesture {}
         .padding(10)
     }
 
@@ -224,6 +236,7 @@ struct SyncedLyricsView: View {
                         Text(note.map { "\(source) · \($0)" } ?? source).font(.caption).foregroundStyle(.secondary).padding(.top, 12)
                     }
                     .padding(large ? 24 : 16)
+                    .padding(.top, topInset)
                     .padding(.bottom, 200)
                     .animation(.easeOut(duration: 0.3), value: current)
                     .onChange(of: current) { _, line in
@@ -248,8 +261,9 @@ struct SyncedLyricsView: View {
     }
 }
 
-/// One line on the song's colour (Spotify's): sung lines faded white, the current one bright
-/// white, the rest waiting in dark.
+/// One line on the song's colour: the current one bright white, the rest waiting in softer white
+/// and sung lines fainter still. (Spotify's black waiting lines vanish on this app's darker
+/// cards.)
 private struct LyricLineText: View {
     enum Phase { case sung, current, upcoming }
 
@@ -265,7 +279,7 @@ private struct LyricLineText: View {
             if let extra {
                 Text(extra)
                     .font(extraFont)
-                    .foregroundStyle(phase == .upcoming ? Color.black.opacity(0.45) : Color.white.opacity(phase == .current ? 0.75 : 0.35))
+                    .foregroundStyle(Color.white.opacity(phase == .current ? 0.85 : phase == .upcoming ? 0.6 : 0.4))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -278,9 +292,9 @@ private struct LyricLineText: View {
         Group {
             switch phase {
             case .sung:
-                Text(shown).foregroundStyle(Color.white.opacity(0.5))
+                Text(shown).foregroundStyle(Color.white.opacity(0.45))
             case .upcoming:
-                Text(shown).foregroundStyle(Color.black.opacity(0.62))
+                Text(shown).foregroundStyle(Color.white.opacity(0.72))
             case .current:
                 Text(shown).foregroundStyle(Color.white)
             }
@@ -319,16 +333,27 @@ private struct FullLyricsView: View {
                         .labelStyle(.iconOnly)
                         .font(.title3)
                         .frame(width: 44, height: 44)
+                        .buttonStyle(.tap)
                 }
                 Button("Close", systemImage: "chevron.down") { dismiss() }
                     .labelStyle(.iconOnly)
                     .font(.title3)
                     .frame(width: 44, height: 44)
+                    .buttonStyle(.tap)
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
+            .padding(.bottom, 10)
             LyricsBody(lyrics: lyrics, message: message, large: true, videoId: item?.videoId,
                        extras: extras, note: note)
+                // Lines fade out under the song's name and above the controls.
+                .mask {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 24)
+                        Color.black
+                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 24)
+                    }
+                }
             HStack(spacing: 44) {
                 Button("Previous", systemImage: "backward.fill") { music.skipToPrevious() }
                     .font(.title2)
@@ -346,7 +371,7 @@ private struct FullLyricsView: View {
                     .font(.title2)
             }
             .labelStyle(.iconOnly)
-            .buttonStyle(.plain)
+            .buttonStyle(.tap)
             .padding(.vertical, 12)
         }
         .background { (colors.card ?? Color.surfaceRaised).ignoresSafeArea() }

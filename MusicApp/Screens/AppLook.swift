@@ -71,7 +71,7 @@ struct SettingsButton: View {
                 .frame(width: 32, height: 44, alignment: .leading)
                 .contentShape(Rectangle().inset(by: -6))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .accessibilityLabel("Settings")
     }
 }
@@ -86,7 +86,7 @@ struct TabHeader<Trailing: View>: View {
             SettingsButton()
             Text(title).font(.title2.weight(.heavy)).lineLimit(1)
             Spacer(minLength: 0)
-            trailing().font(.title3).labelStyle(.iconOnly).buttonStyle(.plain)
+            trailing().font(.title3).labelStyle(.iconOnly).buttonStyle(.tap)
         }
         .padding(.top, 6)
         .padding(.bottom, 12)

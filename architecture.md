@@ -106,6 +106,9 @@ is in `MusicCore`, a package tested on Linux in CI.
 - **Song changes.** The page's address changes before its names. `SongChange` holds the new song
   back (`PlaybackState.settled`) until both changed, or 4 s; lyrics, plays and the resume point
   use settled songs only. The song on its way (`startingSong`) is shown meanwhile.
+- **Repeat is the app's** (`PlayerController.repeatMode`): the page has no repeat button at a phone's
+  width. Repeat one starts the song again just before its end (`api.js`; `SavedPlayer` for
+  downloads); Repeat all takes over the page's list, as above, and `UpNext` starts it again.
 - **Phone lists.** `UpNext` keeps Previous, the remaining songs for Shuffle and the original
   order for Repeat all, reshuffled each round when the list plays shuffled. Queue jumps and Resume keep the playlist ID for privacy and the saved
   file flag for offline groups. Only older queues infer file playback from the name Downloads.

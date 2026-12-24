@@ -381,6 +381,7 @@ final class MusicService {
             } else {
                 current = nil
             }
+            if player.repeatMode == "all", pageOwnsQueue { repeatChanged() }
         } catch {
             guard request == queueRequest, !Task.isCancelled, player.state.videoId == videoId, queuePage == nil else { return }
             queueError = PlayerController.describe(error)

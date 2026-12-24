@@ -116,7 +116,7 @@ struct HomeView: View {
         } else {
             HStack(spacing: 12) {
                 Button("Play", systemImage: "play.fill") { music.playDownloads() }
-                    .buttonStyle(.borderedProminent)
+                    .mainButton()
                 Button("Shuffle", systemImage: "shuffle") { music.playDownloads(shuffled: true) }
                     .buttonStyle(.bordered)
             }
@@ -141,7 +141,7 @@ struct HomeView: View {
                     Text("With the spare account: Home becomes yours, and Library shows its saved albums and playlists. Likes and playlists in this app work without it.")
                         .font(.footnote).foregroundStyle(.secondary)
                     Button("Sign in") { screens.showPage = true }
-                        .buttonStyle(.borderedProminent)
+                        .mainButton()
                         .controlSize(.small)
                 }
             }
@@ -172,7 +172,7 @@ struct HomeView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 6))
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                     .contextMenu {
                         if item.browseId != LocalLibrary.likedListId, library.library.jumpBackIn.contains(item) {
                             Button("Remove from Jump back in", systemImage: "minus.circle", role: .destructive) {

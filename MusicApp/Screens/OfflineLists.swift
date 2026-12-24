@@ -81,7 +81,7 @@ struct OfflineGroupView: View {
                 }
                 HStack {
                     Button("Play", systemImage: "play.fill") { play(library.library.playable(tracks), source) }
-                        .buttonStyle(.borderedProminent)
+                        .mainButton()
                     Button("Shuffle", systemImage: "shuffle") {
                         play(SpreadShuffle.shuffled(library.library.playable(tracks)), source, inOrder: false)
                     }

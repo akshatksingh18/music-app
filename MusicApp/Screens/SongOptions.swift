@@ -10,7 +10,7 @@ struct SongMoreButton: View {
         Group {
             if item.isTrack {
                 Button { actions.options = item } label: { icon }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
             } else {
                 Menu { ItemActions(item: item) } label: { icon }
             }

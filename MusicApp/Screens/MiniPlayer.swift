@@ -59,7 +59,7 @@ struct MiniPlayer: View {
             }
             .accessibilityLabel("Open queue")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, minHeight: 56)
         .background {
@@ -130,7 +130,7 @@ struct SavePlayingSong: View {
                 .contentShape(Rectangle())
                 .foregroundStyle(membership.saved ? savedTint : Color.primary)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .accessibilityLabel(membership.saved ? "Edit saved playlists" : "Save to Liked songs")
         .sensoryFeedback(.impact(weight: .light), trigger: taps)
     }
@@ -186,7 +186,7 @@ struct ListeningDock: View {
             .frame(maxWidth: .infinity, minHeight: 48)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .foregroundStyle(screens.tab == tab ? Color.white : Color.white.opacity(0.68))
         .accessibilityAddTraits(screens.tab == tab ? .isSelected : [])
     }

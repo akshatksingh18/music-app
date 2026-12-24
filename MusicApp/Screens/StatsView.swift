@@ -280,7 +280,7 @@ struct StatsView: View {
             .padding(.vertical, 4)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .contextMenu { ArtistTopSongsButtons(name: artist.name, id: artist.sample.artistId) }
     }
 
@@ -299,7 +299,7 @@ struct StatsView: View {
                         }
                         .frame(width: 120)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                 }
             }
         }
@@ -323,7 +323,7 @@ struct StatsView: View {
                     .font(.subheadline)
                     .padding(.vertical, 4)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.tap)
                 .disabled(playlist == nil)
             }
         }

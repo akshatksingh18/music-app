@@ -93,9 +93,9 @@ final class PlayerController {
     @ObservationIgnored var settleTask: Task<Void, Never>?
     /// Where the last song was: from the last launch until one plays, then kept up to date.
     @ObservationIgnored var lastPoint = ResumePoint.load()
-    /// Repeat while saved songs play (off, all, one): the page's button does not reach them.
-    @ObservationIgnored var savedRepeat = "off"
-    /// Repeat changed, here or in the page: MusicService refills or ends its list.
+    /// Repeat (off, all, one), the app's own: the page on a phone has no repeat button.
+    @ObservationIgnored var repeatMode = "off"
+    /// Repeat changed: MusicService refills or ends its list.
     @ObservationIgnored var onRepeatChanged: (() -> Void)?
     /// SponsorBlock's parts to skip, by video, for this session (`PlayerController+Skips`).
     @ObservationIgnored var skipCache: [String: [SkipSegment]] = [:]
@@ -367,11 +367,18 @@ final class PlayerController {
         }
     }
 
-    /// Repeat: off, all, one, in turn. The page's own button, or the app's own for saved songs.
+    /// Repeat: off, all, one, in turn. Repeat one starts the song again here for saved songs and
+    /// in the page script for the page's; repeat all is the app's list starting again.
     func cycleRepeat() {
-        guard saved.isActive else { return call("repeat") }
-        savedRepeat = savedRepeat == "off" ? "all" : savedRepeat == "all" ? "one" : "off"
-        saved.report()
+        repeatMode = repeatMode == "off" ? "all" : repeatMode == "all" ? "one" : "off"
+        state.repeatMode = repeatMode
+        sendRepeat()
+        onRepeatChanged?()
+    }
+
+    /// Tells the page script, now and whenever it reports another mode (a reloaded page).
+    func sendRepeat() {
+        run("window.__musicApp && window.__musicApp.setRepeat && window.__musicApp.setRepeat('\(repeatMode)')")
     }
 
     /// Starts a song and moves to `position` once it plays (Resume after a restart).

@@ -16,7 +16,7 @@ struct ArtistAbout: View {
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .accessibilityLabel("About \(name)")
         .accessibilityHint("Shows the whole bio")
         .sheet(isPresented: $showAll) {

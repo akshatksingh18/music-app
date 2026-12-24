@@ -111,7 +111,7 @@ struct RootView: View {
             Spacer()
             if player.isLoading { ProgressView() }
             Button("Done") { screens.showPage = false }
-                .buttonStyle(.borderedProminent)
+                .mainButton()
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)

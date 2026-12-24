@@ -147,10 +147,16 @@ const MusicAppApi = (() => {
     const adPlaying = () => Boolean(doc.querySelector('.ad-showing, .ad-interrupting'));
     doc.addEventListener('timeupdate', (event) => {
       const media = event.target;
-      if (!api.upNext || !media || !Number.isFinite(media.duration) || media.duration <= 0) return;
+      const again = Boolean(api.repeatMode && api.repeatMode() === 'one');
+      if ((!api.upNext && !again) || !media || !Number.isFinite(media.duration) || media.duration <= 0) return;
       if (media.duration - media.currentTime > HANDOFF_SECONDS || adPlaying()) return;
-      // Repeat one: the page starts the song again itself.
-      if (api.repeatMode && api.repeatMode() === 'one') return;
+      if (again) {
+        // Before the end, where the page would move on to its next song.
+        media.currentTime = 0;
+        const playing = media.play && media.play();
+        if (playing && playing.catch) playing.catch(() => {});
+        return;
+      }
       api.takeUpNext();
     }, true);
   }

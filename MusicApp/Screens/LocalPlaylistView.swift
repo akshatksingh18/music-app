@@ -278,7 +278,7 @@ struct LocalPlaylistView: View {
                     .labelStyle(.iconOnly)
                     .font(.title2)
                     .foregroundStyle(Color.appAccent)
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tap)
                     .frame(width: 44, height: 44)
                 }
                 .contextMenu { ItemActions(item: item) }
@@ -289,6 +289,8 @@ struct LocalPlaylistView: View {
                 Spacer()
                 Button("Refresh", systemImage: "arrow.clockwise") { Task { await loadSuggestions(playlist) } }
                     .labelStyle(.iconOnly)
+                    .buttonStyle(.tap)
+                    .foregroundStyle(Color.appAccent)
                     .disabled(loadingSuggestions)
             }
             .padding(.top, 16)

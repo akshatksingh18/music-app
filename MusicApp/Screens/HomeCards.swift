@@ -36,7 +36,7 @@ struct PickCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 8))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tap)
         .disabled(unplayable)
         // With no stream (offline, offline mode), a song not downloaded cannot play.
         .opacity(unplayable ? 0.4 : 1)

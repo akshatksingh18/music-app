@@ -330,13 +330,14 @@ test('the queued song takes over in the last moment of a song, not before', () =
 test('repeat one keeps the queued song waiting until the song is left', () => {
   const result = loadApiPage(`
     window.__musicApp.setUpNext({ videoId: 'queued3' });
-    window.__musicApp.repeatMode = () => 'one';
-    document.listeners.timeupdate({ target: { duration: 200, currentTime: 199.5 } });
+    window.__musicApp.setRepeat('one');
+    const media = { duration: 200, currentTime: 199.5, plays: 0, play() { this.plays += 1; return Promise.resolve(); } };
+    document.listeners.timeupdate({ target: media });
     const repeating = window.__navigations.length;
     window.__musicApp.command('next');
-    [repeating, window.__navigations.length]
+    [repeating, media.currentTime, media.plays, window.__navigations.length]
   `);
-  assert.deepEqual(JSON.parse(JSON.stringify(result)), [0, 1]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [0, 0, 1, 1]);
 });
 
 test('the song playing, queued again, starts over in place', () => {
@@ -362,13 +363,25 @@ test('request refuses endpoints other than the reads and account sync\'s writes'
   }
 });
 
-test('repeatMode reads the repeat button title', () => {
-  const { result: bridge } = load(['bridge.js'], 'MusicAppBridge');
-  const button = (title) => ({ getAttribute: (name) => (name === 'title' ? title : null) });
-  assert.equal(bridge.repeatMode(button('Repeat one')), 'one');
-  assert.equal(bridge.repeatMode(button('Repeat all')), 'all');
-  assert.equal(bridge.repeatMode(button('Repeat off')), 'off');
-  assert.equal(bridge.repeatMode(null), 'off');
+test('repeat one starts a song again with nothing queued; off and all leave its end alone', () => {
+  const result = loadApiPage(`
+    ['off', 'all', 'one', 'nonsense'].map((mode) => {
+      window.__musicApp.setRepeat(mode);
+      const media = { duration: 200, currentTime: 199.5, play() { return Promise.resolve(); } };
+      document.listeners.timeupdate({ target: media });
+      return [window.__musicApp.repeatMode(), media.currentTime];
+    })
+  `);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [['off', 199.5], ['all', 199.5], ['one', 0], ['off', 199.5]]);
+});
+
+test('the repeat command steps through off, all and one', () => {
+  const result = loadApiPage(`
+    let now = 1e6;
+    Date.now = () => (now += 5000);
+    [1, 2, 3].map(() => { window.__musicApp.command('repeat', 0); return window.__musicApp.repeatMode(); })
+  `);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), ['all', 'one', 'off']);
 });
 
 test('offline helpers read containers, sources, song IDs and base64', () => {
