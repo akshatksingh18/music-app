@@ -245,7 +245,7 @@ struct SearchView: View {
     }
 
     private var chips: some View {
-        SideShelf(spacing: 8) {
+        SideShelf(spacing: 8, showing: filter) {
             ForEach(SearchFilter.allCases, id: \.self) { option in
                 FilterChip(title: option.title, picked: option == filter) {
                     filter = option

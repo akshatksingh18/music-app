@@ -105,7 +105,7 @@ struct LibraryView: View {
 
     /// One line, scrolling sideways when larger text does not fit it; a picked one clears again.
     private var chips: some View {
-        SideShelf(spacing: 8) {
+        SideShelf(spacing: 8, showing: section) {
             ForEach(Part.allCases.filter { $0 != .tools && $0 != .all }, id: \.self) { option in
                 FilterChip(title: option.rawValue, picked: option == section, clears: true) {
                     section = option == section ? .all : option

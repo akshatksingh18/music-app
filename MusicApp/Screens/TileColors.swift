@@ -74,14 +74,22 @@ struct CoverPaint: View {
 /// with a 16-point margin.
 struct SideShelf<Content: View>: View {
     var spacing: CGFloat = 12
+    /// The item to bring fully into view when it changes, such as the picked chip.
+    var showing: AnyHashable?
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: spacing) { content() }
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: spacing) { content() }
+            }
+            .contentMargins(.horizontal, 16, for: .scrollContent)
+            .padding(.horizontal, -16)
+            .onChange(of: showing) { _, item in
+                guard let item else { return }
+                withAnimation(.snappy(duration: 0.25)) { proxy.scrollTo(item) }
+            }
         }
-        .contentMargins(.horizontal, 16, for: .scrollContent)
-        .padding(.horizontal, -16)
     }
 }
 
@@ -118,7 +126,7 @@ struct ArtistChips: View {
 
     var body: some View {
         if names.count > 1 || picked != nil {
-            SideShelf(spacing: 8) {
+            SideShelf(spacing: 8, showing: picked) {
                 ForEach(shown, id: \.self) { name in
                     FilterChip(title: name, picked: picked == name, clears: true) { picked = picked == name ? nil : name }
                 }
