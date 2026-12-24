@@ -235,7 +235,7 @@ final class ActionTests: ScreenCase {
             // The first choice, below the question.
             app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
                 .withOffset(CGVector(dx: app.windows.firstMatch.frame.midX, dy: count.frame.maxY + 95)).tap()
-            let next = app.buttons["See score"].firstMatch.exists ? app.buttons["See score"].firstMatch : app.buttons["Next"].allElementsBoundByIndex.last
+            let next = app.buttons["See score"].firstMatch.exists ? app.buttons["See score"].firstMatch : app.buttons.matching(identifier: "Next").allElementsBoundByIndex.last
             keep("Quiz, answered")
             next?.tap()
         }
