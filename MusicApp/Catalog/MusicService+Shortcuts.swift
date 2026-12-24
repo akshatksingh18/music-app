@@ -12,6 +12,8 @@ extension MusicService {
             if !state.isPlaying { player.control(.play) }
             return state.title
         }
+        // Between two songs: the next one is already on its way.
+        if let startingSong { return startingSong.title }
         if let point = resumePoint, let videoId = point.item.videoId {
             playAnyway = videoId
             let nearEnd = point.item.duration.map { point.position > $0 - 8 } ?? false
@@ -121,6 +123,13 @@ extension MusicService {
     /// Play or pause in both players: with nothing played yet, the last song carries on.
     func playPause() {
         if resumeSong != nil { resume() } else { player.control(.toggle) }
+    }
+
+    /// Siri, Shortcuts and Control Center: with nothing playing, waits for the page before the last
+    /// song or list carries on (a downloaded song needs no page offline).
+    func remote(_ action: (MusicService) -> Void) async {
+        if resumeSong != nil, player.canStream { guard await waitUntilReady() else { return } }
+        action(self)
     }
 
     /// Plays liked songs; false when there are none.

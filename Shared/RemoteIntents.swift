@@ -15,13 +15,7 @@ struct PlayPauseIntent: AudioPlaybackIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         #if !MUSIC_CONTROLS
-        let model = AppModel.shared
-        if model.player.state.title.isEmpty {
-            // Started from a control with nothing loaded: wait for the page, then resume.
-            if await model.music.waitUntilReady() { _ = model.music.resume() }
-        } else {
-            model.player.control(.toggle)
-        }
+        await AppModel.shared.music.remote { $0.playPause() }
         #endif
         return .result()
     }
@@ -34,7 +28,7 @@ struct NextSongIntent: AudioPlaybackIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         #if !MUSIC_CONTROLS
-        AppModel.shared.player.control(.next)
+        await AppModel.shared.music.remote { $0.skipToNext() }
         #endif
         return .result()
     }
@@ -47,7 +41,7 @@ struct PreviousSongIntent: AudioPlaybackIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         #if !MUSIC_CONTROLS
-        AppModel.shared.player.control(.previous)
+        await AppModel.shared.music.remote { $0.skipToPrevious() }
         #endif
         return .result()
     }
@@ -61,7 +55,7 @@ struct LikeSongIntent: AudioPlaybackIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         #if !MUSIC_CONTROLS
         let model = AppModel.shared
-        guard let song = model.music.current ?? model.player.state.item else {
+        guard let song = model.music.nowPlayingItem else {
             return .result(dialog: "Nothing is playing.")
         }
         if model.library.isLiked(song.videoId) {
