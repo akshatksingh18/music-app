@@ -39,6 +39,7 @@ extension View {
 /// the left.
 struct ListPageHeader<Cover: View, Lines: View>: View {
     let title: String
+    @ScaledMetric(relativeTo: .title2) private var titleSize: CGFloat = 24
     @ViewBuilder var cover: () -> Cover
     @ViewBuilder var lines: () -> Lines
 
@@ -51,7 +52,7 @@ struct ListPageHeader<Cover: View, Lines: View>: View {
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 12)
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, 14)
-            Text(title).font(.title2.bold()).lineLimit(3)
+            Text(title).font(.system(size: titleSize, weight: .bold)).lineLimit(3)
             lines().font(.footnote).foregroundStyle(.secondary)
         }
         .padding(.top, 8)

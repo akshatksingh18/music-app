@@ -126,6 +126,24 @@ struct FilterChip: View {
     }
 }
 
+/// A chip's looks for a button or menu that does something (Add, Edit, Sort).
+struct ActionChip: View {
+    let title: String
+    let icon: String
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Image(systemName: icon).font(.caption.bold()).accessibilityHidden(true)
+            Text(title).font(.footnote.weight(.medium)).lineLimit(1).fixedSize()
+        }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 32)
+        .background(Color.chip, in: Capsule())
+        .foregroundStyle(Color.white)
+        .contentShape(Capsule().inset(by: -6))
+    }
+}
+
 /// Artists to narrow a list to, one at a time; tapping the picked one shows every song again.
 /// Nothing for fewer than two artists, unless one is picked.
 struct ArtistChips: View {
@@ -134,11 +152,21 @@ struct ArtistChips: View {
 
     var body: some View {
         if names.count > 1 || picked != nil {
-            SideShelf(spacing: 8, showing: picked) {
-                ForEach(shown, id: \.self) { name in
-                    FilterChip(title: name, picked: picked == name, clears: true) { picked = picked == name ? nil : name }
-                        .id(name)
-                }
+            SideShelf(spacing: 8, showing: picked) { ArtistChipItems(names: names, picked: $picked) }
+        }
+    }
+}
+
+/// The chips alone, for a row that has others too.
+struct ArtistChipItems: View {
+    let names: [String]
+    @Binding var picked: String?
+
+    var body: some View {
+        if names.count > 1 || picked != nil {
+            ForEach(shown, id: \.self) { name in
+                FilterChip(title: name, picked: picked == name, clears: true) { picked = picked == name ? nil : name }
+                    .id(name)
             }
         }
     }

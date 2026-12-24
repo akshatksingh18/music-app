@@ -3,7 +3,6 @@ import SwiftUI
 
 struct PlaylistAvailability: View {
     let tracks: [MediaItem]
-    @Binding var downloadedOnly: Bool
     @Binding var showingMissing: Bool
     @Environment(PlayerController.self) private var player
     @Environment(AppScreens.self) private var screens
@@ -13,26 +12,26 @@ struct PlaylistAvailability: View {
     var body: some View {
         let check = OfflineCheck(tracks: tracks, library: player.downloads.library, queue: player.downloader.state)
         VStack(alignment: .leading, spacing: 6) {
-            if check.total > 0 {
-                Button { screens.open(.downloads) } label: {
-                    Label("\(check.ready) of \(check.total) ready" + progress(check), systemImage: "arrow.down.circle")
-                        .font(.subheadline).foregroundStyle(Color.appAccent)
-                        .frame(minHeight: 44)
-                }
-                .accessibilityHint("Opens downloads")
-                VStack(alignment: .leading, spacing: 6) {
-                    ViewThatFits(in: .horizontal) {
-                        HStack { summary(check) }
-                        VStack(alignment: .leading) { summary(check) }
+            // Nothing kept or on its way: the download button above says it all.
+            if check.ready > 0 || !check.queuedIDs.isEmpty || showingMissing {
+                HStack {
+                    Button { screens.open(.downloads) } label: {
+                        Label("\(check.ready) of \(check.total) ready" + progress(check), systemImage: "arrow.down.circle.fill")
+                            .font(.footnote).foregroundStyle(Color.appAccent).lineLimit(1)
+                            .frame(minHeight: 36)
                     }
-                    ProgressView(value: Double(check.ready), total: Double(check.total))
-                        .tint(Color.appAccent).accessibilityLabel("Available offline")
-                    if showingMissing { controls(check) }
+                    .accessibilityHint("\(offline(check)). Opens downloads")
+                    Spacer(minLength: 0)
+                    if !check.missing.isEmpty {
+                        Button(showingMissing ? "Show all" : "Missing · \(check.missing.count)") { showingMissing.toggle() }
+                            .disabled(editMode?.wrappedValue.isEditing == true)
+                            .font(.footnote.bold()).foregroundStyle(.secondary)
+                            .frame(minHeight: 36)
+                    }
                 }
-                .padding(12)
-                .background(Color.surface, in: RoundedRectangle(cornerRadius: 10))
-                if !showingMissing {
-                    HStack { chip("All songs", false); chip("Downloaded", true) }
+                if showingMissing {
+                    Text(offline(check)).font(.footnote).foregroundStyle(.secondary)
+                    controls(check)
                 }
             }
         }
@@ -62,21 +61,10 @@ struct PlaylistAvailability: View {
         return " · " + (player.downloader.waitingReason ?? "\(check.queuedIDs.count) downloading")
     }
 
-    @ViewBuilder
-    private func summary(_ check: OfflineCheck) -> some View {
+    private func offline(_ check: OfflineCheck) -> String {
         let duration = formatTime(check.seconds)
-        Text(check.unknownDurations == 0 ? "\(duration) offline" :
-             (check.seconds > 0 ? "At least \(duration) offline" : "Duration unavailable"))
-            .font(.subheadline.bold())
-        if !check.missing.isEmpty {
-            Spacer(minLength: 0)
-            Button(showingMissing ? "Show all" : "Missing · \(check.missing.count)") {
-                showingMissing.toggle()
-            }
-            .disabled(editMode?.wrappedValue.isEditing == true)
-            .font(.subheadline.bold()).foregroundStyle(Color.appAccent)
-            .frame(minHeight: 44)
-        }
+        return check.unknownDurations == 0 ? "\(duration) offline"
+            : (check.seconds > 0 ? "At least \(duration) offline" : "Duration unavailable")
     }
 
     @ViewBuilder
@@ -97,17 +85,5 @@ struct PlaylistAvailability: View {
             }
             .frame(minHeight: 44)
         }
-    }
-
-    private func chip(_ title: String, _ on: Bool) -> some View {
-        Button { downloadedOnly = on } label: {
-            Text(title).font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 14).padding(.vertical, 7)
-                .background(downloadedOnly == on ? Color.appAccent : Color.surface, in: Capsule())
-                .foregroundStyle(downloadedOnly == on ? Color.black : Color.primary)
-                .frame(minHeight: 44).contentShape(Rectangle())
-        }
-        .buttonStyle(.tap)
-        .accessibilityAddTraits(downloadedOnly == on ? .isSelected : [])
     }
 }

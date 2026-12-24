@@ -63,7 +63,7 @@ struct PlayerBackdrop: View {
 struct PlayCircleButton: View {
     var label = "Play"
     var systemImage = "play.fill"
-    var size: CGFloat = 54
+    var size: CGFloat = 48
     let action: () -> Void
 
     var body: some View {

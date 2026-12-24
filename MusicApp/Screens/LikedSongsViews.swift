@@ -3,6 +3,8 @@ import SwiftUI
 
 /// Liked songs: find, sort, play and shuffle. In Library's Songs and on its own page.
 struct LikedSongsList: View {
+    /// Its own page, scrolled past the find field at first; nil inside Library.
+    var page: ScrollViewProxy?
     enum Order: String, CaseIterable { case recent = "Recently liked", title = "Title", artist = "Artist", plays = "Most played", played = "Recently played" }
 
     @Environment(MusicService.self) private var music
@@ -25,42 +27,45 @@ struct LikedSongsList: View {
             Text("Songs you like appear here. Use the heart in the player or Like in any song's menu, or import them from Spotify with +.")
                 .foregroundStyle(.secondary).padding(.vertical, 30)
         } else {
-            HStack(spacing: 8) {
-                FindField(prompt: "Find in liked songs", text: $filter)
+            FindField(prompt: "Find in liked songs", text: $filter).padding(.bottom, 8)
+            VStack(alignment: .leading, spacing: 8) {
+                if let page { Text("Liked songs").font(.title.bold()).padding(.top, 24).modifier(HiddenFind(proxy: page, hides: true)) }
+                Text(liked.lengthSummary).font(.footnote).foregroundStyle(.secondary)
+            }
+            PlayShuffleButtons(list: liked, name: artist.map { "Liked songs: \($0)" } ?? "Liked songs", source: .likedList(all.count)) {
+                Button(picking ? "Done selecting" : "Select songs", systemImage: "checkmark.circle") {
+                    picking.toggle()
+                    picked = []
+                }
+                ShareLink(item: LocalLibrary.shareText(name: "Liked songs", items: all)) {
+                    Label("Share song list", systemImage: "square.and.arrow.up")
+                }
+                ShareLink(item: CSVFile(name: "Liked songs", content: .songs(all)), preview: SharePreview("Liked songs.csv")) {
+                    Label("Export as CSV", systemImage: "tablecells")
+                }
+                let copies = library.duplicateCount(inPlaylist: nil)
+                if copies > 0 {
+                    Button("Remove \(copies) duplicate\(copies == 1 ? "" : "s")", systemImage: "square.on.square.dashed") {
+                        library.removeDuplicates(inPlaylist: nil)
+                    }
+                }
+            }
+            SideShelf(spacing: 8, showing: artist) {
                 Menu {
                     Picker("Sort", selection: $order) {
                         ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
                     Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
                     Toggle("Not played yet", systemImage: "sparkle", isOn: $notPlayedOnly)
-                    Section {
-                        Button(picking ? "Done selecting" : "Select songs", systemImage: "checkmark.circle") {
-                            picking.toggle()
-                            picked = []
-                        }
-                        ShareLink(item: LocalLibrary.shareText(name: "Liked songs", items: all)) {
-                            Label("Share song list", systemImage: "square.and.arrow.up")
-                        }
-                        ShareLink(item: CSVFile(name: "Liked songs", content: .songs(all)), preview: SharePreview("Liked songs.csv")) {
-                            Label("Export as CSV", systemImage: "tablecells")
-                        }
-                        let copies = library.duplicateCount(inPlaylist: nil)
-                        if copies > 0 {
-                            Button("Remove \(copies) duplicate\(copies == 1 ? "" : "s")", systemImage: "square.on.square.dashed") {
-                                library.removeDuplicates(inPlaylist: nil)
-                            }
-                        }
-                    }
                 } label: {
-                    Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
-                                .accessibilityLabel("Sort, filter and more")
+                    ActionChip(title: order == .recent ? "Sort" : order.rawValue, icon: "arrow.up.arrow.down")
                 }
+                .accessibilityLabel("Sort and filter")
+                if downloadedOnly { FilterChip(title: "Downloaded", picked: true, clears: true) { downloadedOnly = false } }
+                if notPlayedOnly { FilterChip(title: "Not played yet", picked: true, clears: true) { notPlayedOnly = false } }
+                ArtistChipItems(names: library.library.likedArtists(), picked: $artist)
             }
-            .padding(.bottom, 10)
-            ArtistChips(names: library.library.likedArtists(), picked: $artist)
-                .padding(.bottom, 10)
-            PlayShuffleButtons(list: liked, name: artist.map { "Liked songs: \($0)" } ?? "Liked songs", source: .likedList(all.count))
-            Text(liked.lengthSummary).font(.footnote).foregroundStyle(.secondary).padding(.top, 6)
+            .padding(.bottom, 8)
             if liked.isEmpty {
                 Text("No liked songs match.").foregroundStyle(.secondary).padding(.vertical, 20)
             }
@@ -81,7 +86,7 @@ struct LikedSongsList: View {
                             .font(.title3)
                             .accessibilityHidden(true)
                     }
-                    ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
+                    ItemRow(item: item, isCurrent: item.videoId == player.state.videoId) {
                         if picking {
                             if picked.remove(item.id) == nil { picked.insert(item.id) }
                         } else {
@@ -116,13 +121,12 @@ struct LikedSongsPage: View {
 
     var body: some View {
         let liked = library.library.playable(library.library.liked)
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                Text("Liked songs").font(.title.bold()).padding(.top, 24).padding(.bottom, 14)
-                LikedSongsList()
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) { LikedSongsList(page: proxy) }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 24)
             }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 24)
         }
         // Its cover's indigo from the top, as Spotify's list has a colour of its own.
         .background(alignment: .top) {
@@ -131,7 +135,7 @@ struct LikedSongsPage: View {
                 .ignoresSafeArea(edges: .top)
                 .accessibilityHidden(true)
         }
-        .listTitleBar("Liked songs", after: 50, scrolled: $scrolled, play: liked.isEmpty ? nil : {
+        .listTitleBar("Liked songs", after: 110, scrolled: $scrolled, play: liked.isEmpty ? nil : {
             music.play(list: liked, startingAt: 0, name: "Liked songs")
         })
     }

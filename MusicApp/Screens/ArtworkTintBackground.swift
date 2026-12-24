@@ -19,7 +19,7 @@ private struct ArtworkTintBackground: ViewModifier {
                         .init(color: tint.opacity(0.7), location: 0.45),
                         .init(color: tint.opacity(0), location: 1),
                     ], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 580)
+                        .frame(height: 480)
                         .ignoresSafeArea(edges: .top)
                         .accessibilityHidden(true)
                 }

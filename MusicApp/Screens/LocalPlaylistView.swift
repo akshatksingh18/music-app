@@ -9,33 +9,34 @@ struct LocalPlaylistView: View {
     enum Order: String, CaseIterable { case custom = "Your order", title = "Title", artist = "Artist", plays = "Most played", played = "Recently played" }
 
     let id: UUID
-    @Environment(MusicService.self) private var music
-    @Environment(LibraryStore.self) private var library
-    @Environment(PlayerController.self) private var player
-    @Environment(AppScreens.self) private var screens
+    @Environment(MusicService.self) var music
+    @Environment(LibraryStore.self) var library
+    @Environment(PlayerController.self) var player
+    @Environment(AppScreens.self) var screens
     @Environment(\.dismiss) private var dismiss
-    @State private var renaming = false
-    @State private var confirmingDelete = false
-    @State private var newName = ""
-    @State private var editingAbout = false
-    @State private var newAbout = ""
+    @State var renaming = false
+    @State var confirmingDelete = false
+    @State var newName = ""
+    @State var editingAbout = false
+    @State var newAbout = ""
     /// The song whose note is being written, and the text.
     @State private var noting: String?
     @State private var newNote = ""
     @State private var filter = ""
-    @State private var order: Order = .custom
-    @State private var downloadedOnly = false
+    @State var order: Order = .custom
+    @State var downloadedOnly = false
     /// An artist chip picked: only their songs show.
-    @State private var artist: String?
-    @State private var showingMissing = false
+    @State var artist: String?
+    @State var showingMissing = false
     @State private var suggestions: [MediaItem] = []
     @State private var suggestionsNote: String?
     @State private var loadingSuggestions = false
     @State private var added = 0
-    @State private var editMode: EditMode = .inactive
+    @State var editMode: EditMode = .inactive
     /// Songs picked while editing (their IDs), for the actions bar.
     @State private var selection = Set<String>()
-    @State private var pickingCover = false
+    @State var addingSongs = false
+    @State var pickingCover = false
     @State private var coverPick: PhotosPickerItem?
     @State private var scrolled = false
 
@@ -52,27 +53,34 @@ struct LocalPlaylistView: View {
         if let playlist = library.playlist(id) {
             let shown = arranged(playlist.items)
             let editable = order == .custom && filter.trimmingCharacters(in: .whitespaces).isEmpty && !downloadedOnly && artist == nil
+            ScrollViewReader { proxy in
             List(selection: $selection) {
                 PageRows {
+                    if findable(playlist) {
+                        FindField(prompt: "Find in playlist", text: $filter).padding(.bottom, 8)
+                    }
                     ListPageHeader(title: playlist.name) {
-                        PlaylistCover(items: playlist.items, cover: playlist.cover, size: 240, corner: 4)
+                        PlaylistCover(items: playlist.items, cover: playlist.cover, size: 238, corner: 4)
                     } lines: {
                         Text(playlist.items.lengthSummary)
                         if playlist.playsPrivate { Label("Plays kept private", systemImage: "eye.slash") }
                         if playlist.collectsLikes { Label("Songs you like go here too", systemImage: "heart") }
                     }
+                    .modifier(HiddenFind(proxy: proxy, hides: findable(playlist)))
                     if let about = playlist.about {
                         Text(about).font(.subheadline).foregroundStyle(.secondary)
                             .onTapGesture { newAbout = about; editingAbout = true }
                             .accessibilityAddTraits(.isButton)
                             .accessibilityHint("Edits the description")
                     }
-                    PlayShuffleButtons(list: shown, name: playlist.name, source: .phoneList(playlist))
-                    PlaylistAvailability(tracks: playlist.items, downloadedOnly: $downloadedOnly, showingMissing: $showingMissing)
+                    PlayShuffleButtons(list: shown, name: playlist.name, source: .phoneList(playlist)) { menu(playlist) }
+                    if !editMode.isEditing { actionChips(playlist) }
+                    PlaylistAvailability(tracks: playlist.items, showingMissing: $showingMissing)
                     if !showingMissing { songRows(playlist, shown: shown, editable: editable) }
                 }
             }
             .listStyle(.plain)
+            }
             .environment(\.editMode, $editMode)
             .safeAreaInset(edge: .top) {
                 if editMode.isEditing { selectionBar(playlist, movable: editable) }
@@ -96,80 +104,14 @@ struct LocalPlaylistView: View {
                 if suggestions.isEmpty, !playlist.items.isEmpty { await loadSuggestions(playlist) }
             }
             .artworkTint(playlist.items.first?.artwork(size: 600))
-            .listTitleBar(playlist.name, after: ListPageHeader<EmptyView, EmptyView>.end, scrolled: $scrolled,
+            .listTitleBar(playlist.name, after: ListPageHeader<EmptyView, EmptyView>.end + (findable(playlist) ? 48 : 0), scrolled: $scrolled,
                           play: editMode.isEditing || shown.isEmpty ? nil : {
                               music.play(list: library.library.playable(shown), startingAt: 0, name: playlist.name, source: .phoneList(playlist))
                           })
             .toolbar {
-                // Scrolled, its place goes to Play.
-                if !scrolled || editMode.isEditing {
+                if editMode.isEditing {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button(editMode.isEditing ? "Done" : "Edit") {
-                            showingMissing = false
-                            withAnimation { editMode = editMode.isEditing ? .inactive : .active }
-                        }
-                        .fontWeight(editMode.isEditing ? .bold : .regular)
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu("More", systemImage: "ellipsis.circle") {
-                        Button("Rename", systemImage: "pencil") {
-                            newName = playlist.name
-                            renaming = true
-                        }
-                        Button(playlist.about == nil ? "Add description" : "Edit description", systemImage: "text.alignleft") {
-                            newAbout = playlist.about ?? ""
-                            editingAbout = true
-                        }
-                        Button("Insights", systemImage: "chart.bar") { screens.open(.playlistInsights(id)) }
-                            .disabled(playlist.items.isEmpty)
-                        Button("Start playlist radio", systemImage: "dot.radiowaves.left.and.right") {
-                            // A private playlist's name stays out of the plays' record.
-                            music.startRadio(from: playlist.items, name: playlist.playsPrivate ? "Playlist radio" : "\(playlist.name) radio")
-                        }
-                        .disabled(playlist.items.isEmpty || !player.canStream)
-                        Button(playlist.pinned ? "Unpin" : "Pin to top of Library", systemImage: playlist.pinned ? "pin.slash" : "pin") {
-                            library.togglePin(id)
-                        }
-                        Button("Duplicate", systemImage: "plus.square.on.square") {
-                            if let copy = library.duplicatePlaylist(id) { screens.open(.localPlaylist(copy)) }
-                        }
-                        let others = library.library.orderedPlaylists.filter { $0.id != id }
-                        if !others.isEmpty {
-                            Menu("Combine with", systemImage: "arrow.triangle.merge") {
-                                ForEach(others) { other in
-                                    Button(other.name) {
-                                        if let combined = library.combinePlaylists(id, with: other.id) { screens.open(.localPlaylist(combined)) }
-                                    }
-                                }
-                            }
-                        }
-                        Toggle(isOn: Binding(get: { playlist.addsToTop }, set: { library.setAddsToTop($0, ofPlaylist: id) })) {
-                            Label("Add new songs at the top", systemImage: "arrow.up.to.line")
-                        }
-                        Toggle(isOn: Binding(get: { playlist.playsPrivate }, set: { library.setPlaysPrivate($0, ofPlaylist: id) })) {
-                            Label("Keep plays private", systemImage: "eye.slash")
-                        }
-                        Toggle(isOn: Binding(get: { playlist.collectsLikes }, set: { library.setCollectsLikes($0, ofPlaylist: id) })) {
-                            Label("Add songs I like here too", systemImage: "heart.text.square")
-                        }
-                        Button("Choose cover photo", systemImage: "photo") { pickingCover = true }
-                        if playlist.cover != nil {
-                            Button("Remove cover photo", systemImage: "photo.badge.minus") { library.setCover(nil, ofPlaylist: id) }
-                        }
-                        ShareLink(item: LocalLibrary.shareText(name: playlist.name, about: playlist.about, items: playlist.items, notes: playlist.notes)) {
-                            Label("Share song list", systemImage: "square.and.arrow.up")
-                        }
-                        ShareLink(item: CSVFile(name: playlist.name, content: .songs(playlist.items)), preview: SharePreview(playlist.name + ".csv")) {
-                            Label("Export as CSV", systemImage: "tablecells")
-                        }
-                        let copies = library.duplicateCount(inPlaylist: id)
-                        if copies > 0 {
-                            Button("Remove \(copies) duplicate\(copies == 1 ? "" : "s")", systemImage: "square.on.square.dashed") {
-                                library.removeDuplicates(inPlaylist: id)
-                            }
-                        }
-                        Button("Delete playlist", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                        Button("Done") { withAnimation { editMode = .inactive } }.fontWeight(.bold)
                     }
                 }
             }
@@ -185,6 +127,7 @@ struct LocalPlaylistView: View {
             } message: {
                 Text("Shown under the name and in Share song list. Leave it empty to remove it.")
             }
+            .sheet(isPresented: $addingSongs) { AddSongsView(playlistId: id) }
             .alert("Song note", isPresented: Binding(get: { noting != nil }, set: { if !$0 { noting = nil } })) {
                 TextField("Note", text: $newNote, axis: .vertical)
                 Button("Cancel", role: .cancel) {}
@@ -205,26 +148,13 @@ struct LocalPlaylistView: View {
         }
     }
 
+    /// Longer lists get a find field, over the cover until pulled down.
+    private func findable(_ playlist: LocalPlaylist) -> Bool { playlist.items.count > 8 || !filter.isEmpty }
+
     @ViewBuilder
     private func songRows(_ playlist: LocalPlaylist, shown: [MediaItem], editable: Bool) -> some View {
-        if playlist.items.count > 8 || !filter.isEmpty || order != .custom {
-            HStack(spacing: 8) {
-                FindField(prompt: "Find in playlist", text: $filter)
-                Menu {
-                    Picker("Sort", selection: $order) {
-                        ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                    }
-                    Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
-                } label: {
-                    Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
-                        .accessibilityLabel("Sort and filter")
-                }
-            }
-        }
-        ArtistChips(names: LocalLibrary.artistChips(for: playlist.items), picked: $artist)
         ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
-            ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true,
-                    note: item.videoId.flatMap { playlist.notes[$0] }) {
+            ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, note: item.videoId.flatMap { playlist.notes[$0] }) {
                 // While editing, a tap picks the row; the row's button keeps it from the list.
                 if editMode.isEditing {
                     selection.formSymmetricDifference([item.id])
@@ -245,7 +175,11 @@ struct LocalPlaylistView: View {
             suggestionsSection(playlist)
         }
         if playlist.items.isEmpty {
-            Text("Choose Add to playlist from a song’s menu.").foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Add songs here, or choose Add to playlist from a song’s menu.").foregroundStyle(.secondary)
+                Button("Add songs") { addingSongs = true }.mainButton()
+            }
+            .padding(.vertical, 12)
         } else if shown.isEmpty {
             Text(downloadedOnly && filter.isEmpty && artist == nil ? "No songs downloaded yet." : "No songs match.")
                 .foregroundStyle(.secondary)
@@ -272,7 +206,7 @@ struct LocalPlaylistView: View {
                     }
                     .labelStyle(.iconOnly)
                     .font(.title2)
-                    .foregroundStyle(Color.appAccent)
+                    .foregroundStyle(Color.secondary)
                     .buttonStyle(.tap)
                     .frame(width: 44, height: 44)
                 }
@@ -280,7 +214,7 @@ struct LocalPlaylistView: View {
             }
         } header: {
             HStack {
-                Text("Suggested songs").font(.headline).foregroundStyle(.primary)
+                Text("Recommended songs").font(.title3.bold()).foregroundStyle(.white)
                 Spacer()
                 Button("Refresh", systemImage: "arrow.clockwise") { Task { await loadSuggestions(playlist) } }
                     .labelStyle(.iconOnly)

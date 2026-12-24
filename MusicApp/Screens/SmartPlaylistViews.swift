@@ -13,37 +13,38 @@ struct SmartPlaylistView: View {
     @State private var editing = false
     @State private var confirmingDelete = false
     @State private var duplicating = false
+    @State private var scrolled = false
 
     var body: some View {
         if let smart = library.library.smartPlaylist(id) {
             let songs = library.library.songs(of: smart, now: Date(), isDownloaded: { player.downloads.contains($0) })
             List {
                 PageRows {
-                    Section {
-                        Text(smart.summary).font(.footnote).foregroundStyle(.secondary)
-                        PlayShuffleButtons(list: songs, name: smart.name)
+                    ListPageHeader(title: smart.name) {
+                        PlaylistCover(items: songs, cover: nil, size: 238, corner: 4)
+                    } lines: {
+                        Text(smart.summary)
+                        Text(songs.lengthSummary)
+                    }
+                    PlayShuffleButtons(list: songs, name: smart.name) {
+                        Button("Edit rules", systemImage: "slider.horizontal.3") { editing = true }
+                        Button("Duplicate", systemImage: "plus.square.on.square") { duplicating = true }
+                        SaveAsPlaylistButton(name: smart.name, items: songs)
+                        Button("Delete smart playlist", systemImage: "trash", role: .destructive) { confirmingDelete = true }
                     }
                     Section {
                         ForEach(Array(songs.enumerated()), id: \.element.id) { index, item in
                             ItemRow(item: item) { music.play(list: songs, startingAt: index, name: smart.name) }
                         }
                     } footer: {
-                        Text(songs.isEmpty ? "No songs match these rules yet." : MusicService.songs(songs.count))
+                        if songs.isEmpty { Text("No songs match these rules yet.") }
                     }
                 }
             }
             .listStyle(.plain)
-            .navigationTitle(smart.name)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu("More", systemImage: "ellipsis.circle") {
-                        Button("Edit rules", systemImage: "slider.horizontal.3") { editing = true }
-                        Button("Duplicate", systemImage: "plus.square.on.square") { duplicating = true }
-                        SaveAsPlaylistButton(name: smart.name, items: songs)
-                        Button("Delete smart playlist", systemImage: "trash", role: .destructive) { confirmingDelete = true }
-                    }
-                }
-            }
+            .artworkTint(songs.first?.artwork(size: 600))
+            .listTitleBar(smart.name, after: ListPageHeader<EmptyView, EmptyView>.end, scrolled: $scrolled,
+                          play: songs.isEmpty ? nil : { music.play(list: songs, startingAt: 0, name: smart.name) })
             .sheet(isPresented: $editing) { SmartPlaylistForm(smart: smart) }
             .sheet(isPresented: $duplicating) { SmartPlaylistForm(smart: smart.copy()) }
             .confirmationDialog("Delete \(smart.name)?", isPresented: $confirmingDelete, titleVisibility: .visible) {

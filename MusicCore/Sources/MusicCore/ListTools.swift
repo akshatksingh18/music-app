@@ -210,7 +210,7 @@ extension Array where Element == MediaItem {
         return seconds > 0 ? now.addingTimeInterval(seconds) : nil
     }
 
-    /// "12 songs · 48 min" (or "1 h 5 min"); "48 min+" when some lengths are not known, and only
+    /// "12 songs • 48 min" (or "1 h 5 min"); "48 min+" when some lengths are not known, and only
     /// the count when none is.
     public var lengthSummary: String {
         let songs = count == 1 ? "1 song" : "\(count) songs"
@@ -219,6 +219,6 @@ extension Array where Element == MediaItem {
         let seconds = known.reduce(0, +)
         let minutes = Int((seconds / 60).rounded())
         let length = minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
-        return "\(songs) · \(length)\(known.count < count ? "+" : "")"
+        return "\(songs) • \(length)\(known.count < count ? "+" : "")"
     }
 }
