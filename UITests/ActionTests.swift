@@ -92,26 +92,35 @@ final class ActionTests: ScreenCase {
             NSPredicate(format: "label CONTAINS '16 songs'")).firstMatch, "Undo brings both songs back")
     }
 
+    /// Opens the song's options and chooses one, inside a submenu when named.
+    private func pick(_ option: String, in menu: String? = nil) {
+        let more = app.buttons["More for Northbound"].firstMatch
+        // In full view and at rest first, or the tap only stops the scroll.
+        for _ in 0..<3 where !more.exists { app.swipeDown() }
+        reach(more)
+        tap(more, "options of Northbound")
+        for name in [menu, option].compactMap({ $0 }) {
+            let choice = row(name)
+            _ = choice.waitForExistence(timeout: 3)
+            reach(choice)
+            tap(choice, name)
+        }
+        Thread.sleep(forTimeInterval: 1)
+    }
+
     func testSongMenu() {
         openPlaylist()
-        let more = app.buttons["More for Northbound"].firstMatch
-        /// Opens the song's options and chooses one, inside a submenu when named.
-        func pick(_ option: String, in menu: String? = nil) {
-            tap(more, "options of Northbound")
-            for name in [menu, option].compactMap({ $0 }) {
-                let choice = row(name)
-                _ = choice.waitForExistence(timeout: 3)
-                reach(choice)
-                tap(choice, name)
-            }
-            Thread.sleep(forTimeInterval: 1)
-        }
         pick("Remove from liked songs")
         pick("Like")
         pick("Play next")
         pick("Add to queue")
         pick("Listen later")
         pick("Remove from Listen later")
+        keep("Playlist, a song's options tried")
+    }
+
+    func testHidingSongs() {
+        openPlaylist()
         pick("Snooze for 30 days", in: "Hide or snooze")
         pick("Unsnooze", in: "Hide or snooze")
         pick("Don't suggest this song", in: "Hide or snooze")
