@@ -61,7 +61,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   reverse; Edit picks several to play next or remove; a song's menu → Remove from queue takes
   its artist's or album's), then the rest of the phone list or YouTube Music's queue (tap to
   jump). Every song there: swipe right for the top of the queue, left to remove it (Undo), hold
-  its three bars to drag it. History keeps the last five (tap to play next). Lengths and Ends at; Save as playlist; **Set this queue aside** (switch back
+  its three bars to drag it. History keeps the last five (tap to play next). Lengths and Ends at (only when every length is known); Save as playlist; **Set this queue aside** (switch back
   later, Undo). **Tune this radio** (Popular, Discover, Deep cuts, moods, genres) refills a
   radio after the song, which carries on. Queued songs and the
   phone list playing survive closing the app (Resume carries on).
@@ -111,7 +111,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (cards; See all), Recently played, Your week, Your month (in a month's first week, last
   month's minutes, top artist and song; long press plays or shares), New from
   artists you follow (about a year of albums and singles), the account's shelves (song lists as
-  rows, else cards) and Your playlists (pins first). Home & Library hides any (Show all) or
+  rows, else cards; the further ones follow the first few) and Your playlists (pins first). Home & Library hides any (Show all) or
   reorders them. It reloads after 30 minutes or a sign-in change; signed out, asks to sign in.
 - **Made for you** (coloured posters, each mix its own colour, name and tilted cover), from history: On repeat, a
   mix per top artist, Rediscover, a time-of-day mix (songs played around this hour in 30 days),

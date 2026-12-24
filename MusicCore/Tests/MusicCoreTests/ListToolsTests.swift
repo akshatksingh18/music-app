@@ -106,7 +106,10 @@ final class LengthSummaryTests: XCTestCase {
         let songs = [MediaItem(kind: .song, title: "A", videoId: "a", duration: 2_400),
                      MediaItem(kind: .song, title: "B", videoId: "b", duration: 1_500),
                      MediaItem(kind: .song, title: "C", videoId: "c")]
-        XCTAssertEqual(songs.lengthSummary, "3 songs · 1 h 5 min")
+        XCTAssertEqual(songs.lengthSummary, "3 songs · 1 h 5 min+", "one length is not known")
+        XCTAssertEqual(Array(songs.prefix(2)).lengthSummary, "2 songs · 1 h 5 min")
+        XCTAssertEqual(Array(songs.suffix(1)).lengthSummary, "1 song", "never 0 min")
+        XCTAssertEqual([MediaItem]().lengthSummary, "0 songs")
         XCTAssertEqual(Array(songs.prefix(1)).lengthSummary, "1 song · 40 min")
     }
 
@@ -114,8 +117,8 @@ final class LengthSummaryTests: XCTestCase {
         let now = Date(timeIntervalSince1970: 1_000_000)
         let songs = [MediaItem(kind: .song, title: "A", videoId: "a", duration: 200),
                      MediaItem(kind: .song, title: "B", videoId: "b")]
-        XCTAssertEqual(songs.endTime(leftOfSong: 100, now: now), now.addingTimeInterval(300),
-                       "the rest of the song and the known lengths")
+        XCTAssertEqual(Array(songs.prefix(1)).endTime(leftOfSong: 100, now: now), now.addingTimeInterval(300))
+        XCTAssertNil(songs.endTime(leftOfSong: 100, now: now), "a length that is not known gives no time")
         XCTAssertEqual([MediaItem]().endTime(leftOfSong: -5, now: now), nil, "nothing left")
         XCTAssertEqual([MediaItem]().endTime(leftOfSong: 60, now: now), now.addingTimeInterval(60))
     }

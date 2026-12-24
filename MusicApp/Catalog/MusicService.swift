@@ -173,6 +173,19 @@ final class MusicService {
         return try await fetch("browse", body) { CatalogParser.homeFeed(in: $0) }
     }
 
+    /// The shelves after Home's first ones, a part at a time (YouTube Music's page asks for them as
+    /// it scrolls). A part that does not load ends it: Home keeps what it has.
+    func restOfHome(after first: HomeFeed, parts: Int = 5, add: ([Shelf]) -> Void) async {
+        var token = first.continuation
+        for _ in 0..<parts {
+            guard let current = token, !Task.isCancelled,
+                  let feed = try? await fetch("browse", ["continuation": current], parse: { CatalogParser.homeFeed(in: $0) }),
+                  !Task.isCancelled else { return }
+            add(feed.shelves)
+            token = feed.continuation == current ? nil : feed.continuation
+        }
+    }
+
     func moods() async throws -> [MoodGroup] {
         try await fetch("browse", ["browseId": "FEmusic_moods_and_genres"]) { CatalogParser.moodGroups(in: $0) }
     }

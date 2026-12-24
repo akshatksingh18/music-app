@@ -93,6 +93,38 @@ final class CatalogParserTests: XCTestCase {
         XCTAssertTrue(CatalogParser.homeChips(in: ["chips": [other, bare]]).isEmpty, "other pages and Home unfiltered are no moods")
     }
 
+    func testHomeGoesOnAfterItsFirstShelves() throws {
+        let first = CatalogParser.homeFeed(in: try fixture("home"))
+        XCTAssertEqual(first.continuation?.isEmpty, false, "Home's first answer names the next one")
+        func shelf(_ title: String, _ id: String) -> [String: Any] {
+            ["musicCarouselShelfRenderer": [
+                "header": ["musicCarouselShelfBasicHeaderRenderer": ["title": ["runs": [["text": title]]]]],
+                "contents": [["musicTwoRowItemRenderer": [
+                    "title": ["runs": [["text": "List \(id)"]]],
+                    "navigationEndpoint": ["browseEndpoint": [
+                        "browseId": "VLPL\(id)",
+                        "browseEndpointContextSupportedConfigs": ["browseEndpointContextMusicConfig": [
+                            "pageType": "MUSIC_PAGE_TYPE_PLAYLIST"]]]]]]]]]
+        }
+        let next: [String: Any] = ["continuationContents": ["sectionListContinuation": [
+            "contents": [shelf("Mixed for you", "one")],
+            "continuations": [["nextContinuationData": ["continuation": "part-3"]]]]]]
+        let more = CatalogParser.homeFeed(in: next)
+        XCTAssertEqual(more.shelves.map(\.title), ["Mixed for you"])
+        XCTAssertEqual(more.continuation, "part-3")
+
+        let newer: [String: Any] = ["onResponseReceivedActions": [["appendContinuationItemsAction": [
+            "continuationItems": [shelf("Long listens", "two"), ["continuationItemRenderer": [
+                "continuationEndpoint": ["continuationCommand": ["token": "part-4"]]]]]]]]]
+        XCTAssertEqual(CatalogParser.homeFeed(in: newer).shelves.map(\.title), ["Long listens"])
+        XCTAssertEqual(CatalogParser.homeFeed(in: newer).continuation, "part-4")
+
+        let last: [String: Any] = ["continuationContents": ["sectionListContinuation": ["contents": [shelf("Last", "three")]]]]
+        XCTAssertNil(CatalogParser.homeFeed(in: last).continuation)
+        XCTAssertEqual(HomeFeed.joined(more.shelves, more.shelves + CatalogParser.shelves(in: last)).map(\.title),
+                       ["Mixed for you", "Last"], "a shelf already there is not repeated")
+    }
+
     func testMoodsComeInTwoGroupsWithPagesAndColours() throws {
         let groups = CatalogParser.moodGroups(in: try fixture("moods"))
         XCTAssertEqual(groups.map(\.title), ["Moods & moments", "Genres"])

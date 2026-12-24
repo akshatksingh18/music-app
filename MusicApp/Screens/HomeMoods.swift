@@ -62,6 +62,7 @@ struct MoodShelves: View {
             guard !Task.isCancelled else { return }
             shelves = feed.shelves
             if shelves.isEmpty { problem = "YouTube Music has nothing for \(mood.title) right now." }
+            await music.restOfHome(after: feed) { shelves = HomeFeed.joined(shelves, $0) }
         } catch {
             guard !Task.isCancelled else { return }
             problem = "\(mood.title) did not load: \(PlayerController.describe(error))"

@@ -342,13 +342,14 @@ struct HomeView: View {
     }
 
     private func load() async {
+        var first: HomeFeed?
         do {
             let feed = try await loadWithRetry { try await music.home() }
             guard !Task.isCancelled else { return }
             shelves = feed.shelves
             moods = feed.chips
             problem = shelves.isEmpty ? "YouTube Music sent an empty Home." : nil
-            loaded = (Date(), player.state.loggedIn)
+            first = feed
         } catch {
             guard !Task.isCancelled else { return }
             problem = "YouTube Music did not load: \(PlayerController.describe(error))"
@@ -359,6 +360,11 @@ struct HomeView: View {
         } else {
             savedPlaylists = []
         }
+        guard let first else { return }
+        let signedIn = player.state.loggedIn
+        await music.restOfHome(after: first) { shelves = HomeFeed.joined(shelves, $0) }
+        // Left before the rest came: Home loads again when it is back.
+        if !Task.isCancelled { loaded = (Date(), signedIn) }
     }
 }
 

@@ -202,17 +202,23 @@ extension Array where Element == MediaItem {
 
 extension Array where Element == MediaItem {
     /// When the song playing and these songs after it end (Pocket Casts' and Plexamp's finish
-    /// time): what is left of the song plus their known lengths; nil when that adds up to nothing.
+    /// time): what is left of the song plus their lengths; nil when that adds up to nothing or a song's
+    /// length is not known (songs from Home's rows come without one).
     public func endTime(leftOfSong: Double, now: Date) -> Date? {
-        let seconds = Swift.max(0, leftOfSong) + reduce(0) { $0 + Swift.max(0, $1.duration ?? 0) }
+        guard allSatisfy({ ($0.duration ?? 0) > 0 }) else { return nil }
+        let seconds = Swift.max(0, leftOfSong) + reduce(0) { $0 + ($1.duration ?? 0) }
         return seconds > 0 ? now.addingTimeInterval(seconds) : nil
     }
 
-    /// "12 songs · 48 min" (or "1 h 5 min"), from the songs' known lengths.
+    /// "12 songs · 48 min" (or "1 h 5 min"); "48 min+" when some lengths are not known, and only
+    /// the count when none is.
     public var lengthSummary: String {
-        let seconds = reduce(0) { $0 + ($1.duration ?? 0) }
+        let songs = count == 1 ? "1 song" : "\(count) songs"
+        let known = compactMap(\.duration).filter { $0 > 0 }
+        guard !known.isEmpty else { return songs }
+        let seconds = known.reduce(0, +)
         let minutes = Int((seconds / 60).rounded())
         let length = minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
-        return "\(count == 1 ? "1 song" : "\(count) songs") · \(length)"
+        return "\(songs) · \(length)\(known.count < count ? "+" : "")"
     }
 }
