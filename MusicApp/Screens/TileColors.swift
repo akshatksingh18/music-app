@@ -87,7 +87,10 @@ struct SideShelf<Content: View>: View {
             .padding(.horizontal, -16)
             .onChange(of: showing) { _, item in
                 guard let item else { return }
-                withAnimation(.snappy(duration: 0.25)) { proxy.scrollTo(item) }
+                // Once a picked chip has its new width: it grows by its cross.
+                Task { @MainActor in
+                    withAnimation(.snappy(duration: 0.25)) { proxy.scrollTo(item, anchor: .center) }
+                }
             }
         }
     }

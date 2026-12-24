@@ -39,7 +39,8 @@ final class PageTests: ScreenCase {
             tap(app.buttons[part].firstMatch, part)
             keep("Library, \(part)")
             let chip = app.buttons[part].firstMatch.frame
-            XCTAssertTrue(chip.minX >= 0 && chip.maxX <= app.frame.maxX, "\(part) is cut off at the edge: \(chip)")
+            XCTAssertTrue(chip.minX >= 0 && chip.maxX <= app.frame.maxX,
+                          "\(part) is cut off at the edge: \(chip)")
         }
         tap(app.buttons["Playlists"].firstMatch, "Playlists")
         tap(app.buttons["Grid view"].firstMatch, "Grid view")
