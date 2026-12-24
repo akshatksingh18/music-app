@@ -60,6 +60,10 @@ Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
 - `mockups/tidy-tiles.html` — Home, Search and Your Library beside a colourful pass: tiles, page end and
   colour strength, built with Colour posters and Fade. Browse tiles have no covers in the app
   (YouTube Music sends none). Uses the same shared CSS and script.
+- `mockups/spotify-match.html` — every main page of build 194 beside a full Spotify layout, thirteen
+  pages, both phones interactive, with switches for colour, player and the top-left button; waits
+  for Akshat's pick. `spotify-match.js` holds the pages and notes, `spotify-match-parts.js` the
+  icons, covers and made-up music, `spotify-match.css` both looks.
 - `scripts/check-app.py` — bundle and IPA check (`--controls` for the IPA with the extension); runs in CI.
 - `scripts/check-docs.py` — fails on history in the standard docs, warns about source files over
   500 lines; runs on every push (`.github/workflows/docs.yml`).

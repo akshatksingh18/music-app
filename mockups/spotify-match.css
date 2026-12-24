@@ -1,0 +1,86 @@
+/* The Now beside Spotify-layout comparison: page chrome, the parts both phones share, then each phone's own look. */
+:root{--accent:#2fd0b0;--ink:#1c2320}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;background:#e6e9e6;color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+button:focus-visible{outline:2px solid #4b8bff;outline-offset:2px}
+header{background:#fff;border-bottom:1px solid #cfd5d0;padding:14px 22px}
+h1{font-size:20px;margin:0}header p{margin:2px 0 10px;color:#58625c}
+nav,#picks,.seg{display:flex;flex-wrap:wrap;gap:6px}
+nav button{padding:7px 12px;border-radius:8px;background:#edf0ed}
+nav button.on,.seg button.on{background:var(--ink);color:#fff}
+#picks{margin-top:12px;gap:8px 26px}#picks div{display:flex;align-items:center;gap:8px}
+.seg{background:#edf0ed;border-radius:8px;padding:3px}.seg button{padding:5px 11px;border-radius:6px}
+main{display:flex;gap:28px;padding:20px 22px;align-items:flex-start;overflow-x:auto}
+section h2{font-size:15px;margin:0 0 8px}
+.slot{width:calc(390px*var(--fit,1));height:calc(844px*var(--fit,1));flex:none}
+.phone{width:390px;height:844px;transform:scale(var(--fit,1));transform-origin:0 0;border-radius:44px;overflow:hidden;position:relative;background:#121212;color:#fff;font-size:16px;line-height:1.3;box-shadow:0 0 0 9px #0b0d0c,0 14px 40px #0004}
+aside{flex:1;min-width:270px;max-width:420px}aside h3{margin:0 0 6px;font-size:18px}aside h4{margin:16px 0 4px;font-size:14px}aside ul{margin:0;padding-left:18px}aside li{margin:5px 0}
+@media(max-width:900px){main{flex-wrap:wrap}}
+
+/* shared parts */
+.status{position:absolute;inset:0 0 auto;height:47px;z-index:9;display:flex;justify-content:space-between;padding:15px 30px 0 40px;font-size:15px;font-weight:600;pointer-events:none}
+.view{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:0 16px 170px}
+.view::-webkit-scrollbar,.strip::-webkit-scrollbar{display:none}
+svg.i{display:block;flex:none}.art{display:block;flex:none;border-radius:4px;overflow:hidden}.round{border-radius:50%}
+.txt{flex:1;min-width:0;display:block}.txt b,.txt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.txt b{font-weight:400}.txt small{font-size:13px;color:#b3b3b3;margin-top:2px}
+.row{display:flex;align-items:center;gap:12px;width:100%}.row>button:first-child:not(.hit){display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.hit{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.strip{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}.strip>*{flex:none}
+.card{display:block}.card b,.card small{display:block;overflow:hidden;text-overflow:ellipsis}.card small{font-size:13px;color:#b3b3b3}
+.on-c{color:var(--accent)!important}.go{background:var(--accent);color:#000;border-radius:50%;display:grid;place-items:center;flex:none}
+.tabs{display:flex}.tabs button{flex:1;display:grid;justify-items:center;gap:3px;color:#b3b3b3;height:48px;align-content:center}.tabs .on{color:#fff}
+.dock{position:absolute;inset:auto 0 0;z-index:5;padding:40px 8px 30px;background:linear-gradient(transparent,#121212f0 56%,#121212);pointer-events:none}.dock>*{pointer-events:auto}
+.mini{display:flex;align-items:center;position:relative;overflow:hidden;height:56px;padding-left:8px;border-radius:8px}.mini>button:first-child{display:flex;align-items:center;gap:8px;flex:1;min-width:0}.mini .txt b{font-size:14px;font-weight:600}.mini .txt small{font-size:13px;margin:0}
+.line{height:2px;background:#fff3;border-radius:2px;position:relative}.line i{position:absolute;inset:0 auto 0 0;width:28%;background:#fff;border-radius:2px}.mini .line{position:absolute;inset:auto 8px 0}
+.back{width:44px;height:44px;border-radius:50%;background:#0006;display:grid;place-items:center;position:absolute;left:16px;top:47px;z-index:6}
+.shade{position:absolute;inset:0;background:#000a;z-index:10;width:100%;cursor:default}
+.sheet{position:absolute;z-index:11;scrollbar-width:none;overflow-y:auto}
+.g2{display:grid;grid-template-columns:1fr 1fr}
+.lyric{font-weight:700;margin:0}
+
+/* build 194 */
+.old .top{display:flex;align-items:center;gap:8px;height:56px;margin-top:47px}.old .top strong{font-size:21px;flex:1;margin-left:6px}
+.old .chip{height:32px;padding:0 14px;border-radius:16px;background:#2e2e2e;font-size:15px;font-weight:500}.old .chip.on{background:var(--accent);color:#000}
+.old h2{font-size:20px;font-weight:600;margin:26px 0 10px}.old .card{width:148px}.old .card b{font-weight:400;margin-top:6px;white-space:nowrap}
+.old .row{height:56px}.old .go{width:54px;height:54px}.old .tabs button{font-size:11px;font-weight:600}.old .mini{background:#3b3b3b}
+.old .poster{width:148px;height:148px;border-radius:6px;padding:12px;font-size:20px;font-weight:600;line-height:1.2;position:relative;overflow:hidden}.old .poster .art{position:absolute;right:-12px;bottom:-10px;transform:rotate(15deg)}
+.old .field{display:flex;align-items:center;gap:10px;height:48px;border-radius:5px;background:#fff;color:#666;padding:0 13px;width:100%}.old .mood{height:72px;border-radius:5px;padding:12px;font-weight:600;align-content:start}
+.old .sheet.full{inset:47px 0 0;background:#1c1c1e;border-radius:36px 36px 0 0;padding:16px}
+.old .bar{display:flex;align-items:center;justify-content:center;height:44px;font-size:17px;font-weight:600;position:relative}.old .done{position:absolute;right:0;background:#2c2c2e;border-radius:22px;height:44px;padding:0 16px;color:var(--accent);font-weight:500;display:flex;align-items:center;gap:16px}
+.old .box{background:#2c2c2e;border-radius:26px;padding:0 20px;margin:34px 0 0}.old .box>button,.old .box>div{display:flex;align-items:center;gap:16px;min-height:52px;width:100%;border-bottom:1px solid #444}.old .box>:last-child{border:0}.old .box .txt small{color:#8e8e93}
+.old .seg2{display:flex;background:#2c2c2e;border-radius:17px;padding:2px;margin:12px 0}.old .seg2 button{flex:1;text-align:center;font-size:13px;font-weight:600;height:30px;border-radius:15px}.old .seg2 .on{background:#666}
+.old .cap{color:#8e8e93;font-size:16px;font-weight:600;margin:22px 0 8px}
+.old .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 18px}.old .quick button{height:48px;background:#2a2a2a;border-radius:4px;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
+.old .pbody{inset:47px 0 0;border-radius:36px 36px 0 0;padding:8px 24px 30px;background:linear-gradient(#3a3a3a,#121212 45%)}
+
+/* Spotify layout */
+.neu{--pad:16px}
+.neu .top{display:flex;align-items:center;gap:8px;height:48px;margin-top:48px}.neu .top strong{font-size:24px;font-weight:700;letter-spacing:-.5px;flex:1}
+.neu .me{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f3a65a,#a2447c);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.neu .chip{height:32px;padding:0 12px;border-radius:16px;background:#2a2a2a;font-size:13px}.neu .chip.on{background:var(--accent);color:#000}.neu .chip.line1{background:none;border:1px solid #777}
+.neu h2{font-size:22px;font-weight:700;letter-spacing:-.4px;margin:32px 0 12px;display:flex;align-items:center;justify-content:space-between}.neu h2 button{font-size:13px;font-weight:700;color:#b3b3b3;letter-spacing:0}
+.neu .card{width:147px}.neu .card b{font-size:13px;font-weight:700;margin-top:8px;white-space:nowrap}.neu .card small{margin-top:6px;line-height:18px;max-height:36px}
+.neu .tile{height:48px;border-radius:4px;background:#2a2a2a;overflow:hidden;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;line-height:1.35}.neu .tile .art{border-radius:0}.neu .tile span:not(.art){flex:1}
+.neu .row{height:64px}.neu .lib{height:80px}.neu .go{width:48px;height:48px}.neu .tabs{margin-top:4px}.neu .tabs button{font-size:11px}
+.neu .mini{background:var(--dark)}
+.neu .field{display:flex;align-items:center;gap:12px;height:48px;border-radius:5px;background:#fff;color:#121212;padding:0 14px;width:100%;font-size:16px}
+.neu .cat{border-radius:5px;padding:8px;font-weight:700;position:relative;overflow:hidden;align-content:start}.neu .cat .art{position:absolute;right:-8px;bottom:-6px;transform:rotate(22deg);box-shadow:0 3px 10px #0006}
+.neu .fade{margin:0 -16px;padding:47px 16px 0}
+.neu .acts{display:flex;align-items:center;height:64px}.neu .acts .sp{flex:1}.neu .peek{width:30px;height:38px;border-radius:5px;overflow:hidden;box-shadow:0 0 0 2px #aaa,4px 2px 0 0 #666;margin-right:12px}.neu .peek .art{border-radius:0}
+.neu .pop{position:absolute;inset:47px 0 0;height:48px;z-index:6}
+.neu .sheet{inset:auto 8px 8px;max-height:560px;background:#262626;border-radius:32px;padding:8px 16px 14px}.neu .sheet.tall{inset:47px 0 0;max-height:none;border-radius:32px 32px 0 0;background:#1b1b1b}
+.neu .grab{width:36px;height:4px;border-radius:2px;background:#777;margin:3px auto 12px;display:block}
+.neu .sheet .hd{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #3c3c3c;margin-bottom:6px}
+.neu .act{display:flex;align-items:center;gap:12px;height:54px;width:100%;font-size:16px}
+.neu .player{background:linear-gradient(var(--c),color-mix(in srgb,var(--c),#000 62%) 760px,#121212 1000px);padding:0 24px 40px}.neu .player.dark{background:linear-gradient(#2f2f2f,#121212 420px)}
+.neu .panel{border-radius:12px;padding:16px;margin:0 -8px 16px;background:#242424}
+.neu .white{background:#fff;color:#000;border-radius:16px;height:32px;padding:0 16px;font-weight:700;font-size:14px}
+.neu .drawer{position:absolute;inset:0 39px 0 0;background:#1a1a1a;z-index:11;padding:62px 16px}
+.neu .drawer .act{height:48px}
+.neu .setrow{display:flex;align-items:center;gap:12px;height:60px;width:100%}
+.neu .bar{display:flex;align-items:center;justify-content:center;height:44px;margin-top:47px;font-weight:700}
+.neu .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.neu .pair button{height:72px;background:#232323;border-radius:6px;display:grid;justify-items:center;align-content:center;gap:4px;font-size:13px;text-align:center}
+.old .poster .art{z-index:0}.old .poster b{position:relative;z-index:1;font-weight:600;text-shadow:0 0 6px #0006}.old .poster+small{display:block;margin-top:6px}
+.old .mood,.neu .cat{display:flex;align-items:flex-start}
+svg.round[width="390"],svg.round[width="374"]{border-radius:0}
