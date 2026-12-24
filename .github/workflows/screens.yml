@@ -78,7 +78,12 @@ jobs:
             -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -resultBundlePath "$RUNNER_TEMP/screens.xcresult" COMPILER_INDEX_STORE_ENABLE=NO \
             ${only[@]+"${only[@]}"} \
-            | grep -E "error:|warning: unre|Test Case|Executed|TEST|BUILD" || exit 1
+            | tee "$RUNNER_TEMP/test.log" | grep -E "error:|warning: unre|Test Case|Executed|TEST|BUILD" || exit 1
+          # Every name asked for ran: xcodebuild calls a run that matched no test a success.
+          for name in ${names[@]+"${names[@]}"}; do
+            grep -qE "Test Case .*[. ]${name##*/}[] ].*passed|Test Suite '${name##*/}' passed" "$RUNNER_TEMP/test.log" \
+              || { echo "::error::$name did not run"; exit 1; }
+          done
       - name: Take the screenshots out of the results
         if: ${{ !cancelled() }}
         run: |
