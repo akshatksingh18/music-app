@@ -36,7 +36,7 @@ Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
   or synthetic fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
 - `UITests/` — the simulator screen test: opens the screens with a made-up library
   (`MusicApp/App/DemoLibrary.swift`, simulator only) and checks each page ends above the mini player
-  (`ScreenTests`); `PageTests` walks every other page, menu and option. `ScreenCase` is what they share.
+  (`ScreenTests`); `PageTests` walks every other page, menu and option; `ActionTests` presses the options and checks what they do. `ScreenCase` is what they share.
 - `.github/workflows/screens.yml` — runs it by hand or on a `ui-check/**` branch; its screenshots
   are the run's artifact for three days.
 - `Web/` — the scripts injected into the YouTube Music page (including `api.js`: catalogue

@@ -3,23 +3,6 @@ import XCTest
 /// Walks through every other page, menu and option a person can reach and keeps a screenshot of
 /// each, to look over by eye; fails when one does not open.
 final class PageTests: ScreenCase {
-    /// Back to the page before, by its bar's first button.
-    private func back() {
-        let button = app.navigationBars.buttons.firstMatch
-        if button.waitForExistence(timeout: 5) { button.tap() }
-    }
-
-    /// Closes an open menu without choosing anything.
-    private func closeMenu() {
-        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).tap()
-        Thread.sleep(forTimeInterval: 0.8)
-    }
-
-    /// Scrolls down until `element` can be tapped.
-    private func reach(_ element: XCUIElement) {
-        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp() }
-    }
-
     func testEverySettingsPage() {
         tap(app.buttons["Settings"].firstMatch, "Settings")
         keep("Settings")

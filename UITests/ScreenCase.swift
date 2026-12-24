@@ -67,6 +67,62 @@ class ScreenCase: XCTestCase {
         XCTAssertLessThanOrEqual(end, miniPlayer.frame.minY + 1, "\(page) ends above the mini player", file: file, line: line)
     }
 
+    /// Back to the page before, by its bar's first button.
+    func back() {
+        let button = app.navigationBars.buttons.firstMatch
+        if button.waitForExistence(timeout: 5) { button.tap() }
+    }
+
+    /// Closes an open menu without choosing anything.
+    func closeMenu() {
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).tap()
+        Thread.sleep(forTimeInterval: 0.8)
+    }
+
+    /// Scrolls down until `element` can be tapped.
+    func reach(_ element: XCUIElement) {
+        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp() }
+    }
+
+    /// Taps a menu's button and then one of its choices.
+    func choose(_ option: String, from menu: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        tap(menu, "the menu with \(option)", file: file, line: line)
+        let choice = app.buttons[option].firstMatch
+        if choice.waitForExistence(timeout: 5), !choice.isHittable { app.swipeUp() }
+        tap(choice, option, file: file, line: line)
+    }
+
+    /// Types into an alert's field in place of what it holds, and taps its button.
+    func answer(_ text: String, _ button: String, file: StaticString = #filePath, line: UInt = #line) {
+        let alert = app.alerts.firstMatch
+        guard alert.waitForExistence(timeout: 5) else { return XCTFail("no question for \(button)", file: file, line: line) }
+        // A long description's field grows, so it is a text view.
+        let field = alert.textFields.firstMatch.exists ? alert.textFields.firstMatch : alert.textViews.firstMatch
+        field.tap()
+        let old = field.value as? String ?? ""
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + text)
+        alert.buttons[button].firstMatch.tap()
+    }
+
+    func expect(_ element: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
+        if !element.waitForExistence(timeout: 6) {
+            keep("wrong, \(what)")
+            XCTFail(what, file: file, line: line)
+        }
+    }
+
+    func expectGone(_ element: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
+        if !element.waitForNonExistence(timeout: 6) {
+            keep("wrong, \(what)")
+            XCTFail(what, file: file, line: line)
+        }
+    }
+
+    func openLibrary(_ part: String? = nil) {
+        tap(app.buttons["Your Library"].firstMatch, "Your Library")
+        if let part { tap(app.buttons[part].firstMatch, part) }
+    }
+
     func openPlaylist() {
         tap(app.buttons["Your Library"].firstMatch, "Your Library")
         tap(button(containing: "Night Drive"), "Night Drive")
