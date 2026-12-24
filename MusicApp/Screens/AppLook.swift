@@ -64,7 +64,7 @@ struct SettingsButton: View {
             Image(systemName: "gearshape")
                 .font(.title2)
                 // On the page's left margin; the tap area reaches past it to 44 points.
-                .frame(width: 32, height: 44, alignment: .leading)
+                .frame(minWidth: 32, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle().inset(by: -6))
         }
         .buttonStyle(.tap)

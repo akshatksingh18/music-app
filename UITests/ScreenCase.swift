@@ -38,10 +38,13 @@ class ScreenCase: XCTestCase {
         }
         // A chip past the edge of its row: drag the row, as a finger would.
         let screen = app.windows.firstMatch.frame
-        for _ in 0..<4 where element.frame.midX > screen.maxX - 8 {
+        for _ in 0..<4 {
+            let middle = element.frame.midX
+            guard middle > screen.maxX - 8 || middle < 8 else { break }
+            let left: CGFloat = middle < 8 ? 1 : -1
             let row = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: screen.width * 0.8, dy: element.frame.midY))
-            row.press(forDuration: 0.05, thenDragTo: row.withOffset(CGVector(dx: -screen.width * 0.6, dy: 0)))
+                .withOffset(CGVector(dx: screen.width * (0.5 - 0.3 * left), dy: element.frame.midY))
+            row.press(forDuration: 0.05, thenDragTo: row.withOffset(CGVector(dx: screen.width * 0.6 * left, dy: 0)))
         }
         if let shot { keep(shot) }
         element.tap()
@@ -82,9 +85,10 @@ class ScreenCase: XCTestCase {
         if button.waitForExistence(timeout: 5) { button.tap() }
     }
 
-    /// Closes an open menu without choosing anything.
-    func closeMenu() {
-        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).tap()
+    /// Closes an open menu without choosing anything. A held row's menu ignores a tap on the
+    /// status bar, so that one is closed from the tab bar (0.97).
+    func closeMenu(at height: CGFloat = 0.03) {
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: height)).tap()
         Thread.sleep(forTimeInterval: 0.8)
     }
 

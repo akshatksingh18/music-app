@@ -33,7 +33,9 @@ final class ScreenTests: ScreenCase {
         keep("Playlist")
         tap(app.buttons["Paper Lanterns"].firstMatch, "artist chip")
         keep("Playlist, one artist")
-        tap(app.buttons["Paper Lanterns"].firstMatch, "artist chip again")
+        // By place: a chip that has just been picked reads as not tappable to the test, not to a finger.
+        app.buttons["Paper Lanterns"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        expect(app.staticTexts["Northbound"].firstMatch, "the picked chip clears with another tap")
         tap(app.navigationBars.buttons["Edit"].firstMatch, "Edit")
         app.swipeUp()
         // Not the first song: the mini player names that one too.
@@ -169,7 +171,7 @@ final class ScreenTests: ScreenCase {
         if song.waitForExistence(timeout: 5) { song.tap() }
         Thread.sleep(forTimeInterval: 15)
         keep("Artist, song tapped")
-        miniPlayer.tap()
+        app.buttons["Open queue"].firstMatch.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: -200, dy: 22)).tap()
         Thread.sleep(forTimeInterval: 8)
         keep("Player, online")
         for part in 1...4 {

@@ -85,7 +85,7 @@ final class PageTests: ScreenCase {
         closeMenu()
         app.staticTexts["Northbound"].firstMatch.press(forDuration: 1.2)
         keep("Song, held")
-        closeMenu()
+        closeMenu(at: 0.97)
         tap(app.buttons["More for Glass Harbour"].firstMatch, "song options")
         keep("Song options")
         app.swipeUp()
