@@ -76,7 +76,7 @@ jobs:
           done
           xcodebuild test -project MusicApp.xcodeproj -scheme MusicAppUI -configuration Debug \
             -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            -resultBundlePath "$RUNNER_TEMP/screens.xcresult" COMPILER_INDEX_STORE_ENABLE=NO \
+            -resultBundlePath "$RUNNER_TEMP/screens.xcresult" COMPILER_INDEX_STORE_ENABLE=NO SWIFT_COMPILATION_MODE=wholemodule \
             ${only[@]+"${only[@]}"} > "$RUNNER_TEMP/test.log" && passed=yes || passed=no
           # Straight to a file: the test tool stalls inside the app while its log waits to be read.
           grep -E "error:|warning: unre|Test Case|Test note|Executed|TEST|BUILD" "$RUNNER_TEMP/test.log" || true

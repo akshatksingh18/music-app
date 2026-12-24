@@ -87,7 +87,7 @@ struct MadeForYouShelf: View {
     }
 
     @ViewBuilder
-    private func shelf<Cards: View>(@ViewBuilder _ cards: () -> Cards) -> some View {
+    private func shelf<Cards: View>(@ViewBuilder _ cards: @escaping () -> Cards) -> some View {
         if asPage {
             LazyVGrid(columns: [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 24) { cards() }
                 .padding(.top, 12)
