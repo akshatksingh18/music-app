@@ -47,7 +47,7 @@ struct SearchView: View {
                             query = $0
                             run()
                         }
-                    } else if player.canStream { moodGrid } else { offlineNotice(empty: false) }
+                    } else if player.canStream { BrowseTiles(moods: moods) } else { offlineNotice(empty: false) }
                 } else {
                     let shortcut = typing || filter == .all ? ListeningShortcut.match(term) : nil
                     if let shortcut { SearchQuickLink(shortcut: shortcut) { fieldFocused = false } }
@@ -63,7 +63,13 @@ struct SearchView: View {
                     } else if let problem {
                         LoadProblem(message: problem) { retry() }
                     } else if filter == .all, let results {
-                        allResults(results.excluding(hits.displayedIDs), hasLocal: !hits.isEmpty || shortcut != nil)
+                        let others = results.excluding(hits.displayedIDs)
+                        if others.isEmpty, hits.isEmpty, shortcut == nil {
+                            Text("Nothing found.").foregroundStyle(.secondary).padding(.vertical, 30)
+                        } else {
+                            if !hits.isEmpty, !others.isEmpty { SectionHeader("From YouTube Music") }
+                            SearchResultList(results: others, query: submitted) { library.recordFound($0) }
+                        }
                     } else {
                         let displayed = hits.displayedIDs
                         let remaining = SearchResults.unique(filtered, excluding: displayed)
@@ -95,7 +101,7 @@ struct SearchView: View {
         }
         .onDisappear { fieldFocused = false }
         .scrollDismissesKeyboard(.immediately)
-        // Spotify's top: the Settings gear and the title, no title bar.
+        // Spotify's top: the picture and the title, no title bar.
         .navigationTitle("Search")
         .toolbar(.hidden, for: .navigationBar)
         .task(id: player.canStream) {
@@ -197,8 +203,8 @@ struct SearchView: View {
                 }
             }
             .padding(.horizontal, 12)
-            .frame(minHeight: 48)
-            .background(searching ? Color.surfaceRaised : Color.white, in: RoundedRectangle(cornerRadius: searching ? 24 : 6))
+            .frame(minHeight: searching ? 40 : 48)
+            .background(searching ? Color.surfaceRaised : Color.white, in: RoundedRectangle(cornerRadius: searching ? 20 : 6))
             // The whole field takes the tap, not only its line of text.
             .contentShape(Rectangle())
             .onTapGesture { fieldFocused = true }
@@ -220,41 +226,17 @@ struct SearchView: View {
         retry()
     }
 
-    @ViewBuilder
-    private var moodGrid: some View {
-        ForEach(moods) { group in
-            SectionHeader(group.title)
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)], spacing: 16) {
-                ForEach(group.moods) { mood in
-                    // Spotify's browse tiles: the mood's own hue, its name in bold white.
-                    NavigationLink(value: Route.mood(mood)) {
-                        Text(mood.title)
-                            .font(.headline)
-                            .foregroundStyle(Color.white)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                            .padding(12)
-                            .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
-                            .background { TilePaint(hue: TileColor.hue(argb: mood.color) ?? TileColor.hue(for: mood.title)) }
-                            .clipShape(RoundedRectangle(cornerRadius: 4))
-                    }
-                    .buttonStyle(.tap)
-                }
-            }
-        }
-    }
-
     private var chips: some View {
         SideShelf(spacing: 8, showing: filter) {
-            ForEach(SearchFilter.allCases, id: \.self) { option in
-                FilterChip(title: option.title, picked: option == filter) {
-                    filter = option
+            ForEach([SearchFilter.artists, .songs, .playlists, .albums, .videos], id: \.self) { option in
+                FilterChip(title: option.title, picked: option == filter, clears: true) {
+                    filter = option == filter ? .all : option
                     run()
                 }
                 .id(option)
             }
         }
-        .padding(.top, 12)
+        .padding(.vertical, 8)
     }
 
     /// Matches among the phone's own songs and playlists, above YouTube Music's results.
@@ -274,7 +256,7 @@ struct SearchView: View {
                         }
                         Spacer(minLength: 0)
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 8)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.tap)
@@ -286,42 +268,6 @@ struct SearchView: View {
                     library.recordFound(item)
                     music.play(list: songs, startingAt: index, name: "Your library: \(term)")
                 }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func allResults(_ results: SearchResults, hasLocal: Bool) -> some View {
-        if results.isEmpty && !hasLocal {
-            Text("Nothing found.").foregroundStyle(.secondary).padding(.vertical, 30)
-        } else {
-            if let top = results.top {
-                SectionHeader("Top result")
-                TopResult(item: top) { library.recordFound(top) }
-            }
-            if !results.songs.isEmpty {
-                SectionHeader(title: "Songs") { Button("More") { filter = .songs; run() } }
-                ForEach(Array(results.songs.prefix(3))) { item in row(item, in: results.songs) }
-            }
-            cards("Albums", results.albums)
-            cards("Playlists", results.playlists)
-            if !results.artists.isEmpty {
-                SectionHeader("Artists")
-                ForEach(Array(results.artists.prefix(3))) { item in row(item, in: results.artists) }
-            }
-            if !results.videos.isEmpty {
-                SectionHeader("Videos")
-                ForEach(Array(results.videos.prefix(3))) { item in row(item, in: results.videos) }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func cards(_ title: String, _ items: [MediaItem]) -> some View {
-        if !items.isEmpty {
-            SectionHeader(title)
-            SideShelf {
-                ForEach(items) { item in ItemCard(item: item) { library.recordFound(item); screens.openOrPlay(item, music) } }
             }
         }
     }

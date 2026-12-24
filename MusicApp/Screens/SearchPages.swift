@@ -34,7 +34,7 @@ struct RecentSearches: View {
                         Text(text).lineLimit(1)
                         Spacer(minLength: 0)
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 8)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.tap)
@@ -55,44 +55,6 @@ struct RecentSearches: View {
             .foregroundStyle(.secondary)
             .frame(width: 36, height: 44)
             .buttonStyle(.tap)
-    }
-}
-
-/// The top search result with Play and Radio.
-struct TopResult: View {
-    let item: MediaItem
-    /// Told when it is played or opened, for Recent searches.
-    var opened: () -> Void = {}
-    @Environment(MusicService.self) private var music
-    @Environment(AppScreens.self) private var screens
-
-    var body: some View {
-        HStack(spacing: 14) {
-            Artwork(url: item.artwork(size: 300), size: 84, corner: item.kind == .artist ? 42 : 8, circle: item.kind == .artist)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.title).font(.headline).lineLimit(2)
-                Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                HStack(spacing: 8) {
-                    if item.kind == .artist {
-                        Button("Open", systemImage: "person") { opened(); screens.openOrPlay(item, music) }.mainButton()
-                    } else {
-                        Button("Play", systemImage: "play.fill") { opened(); music.play(item) }.mainButton()
-                        if let route = AppScreens.route(for: item) {
-                            Button("Open") { opened(); screens.open(route) }.buttonStyle(.bordered)
-                        }
-                    }
-                    if item.isTrack {
-                        Button("Radio", systemImage: "dot.radiowaves.left.and.right") { music.startRadio(item) }.buttonStyle(.bordered)
-                    }
-                }
-                .controlSize(.small)
-                .padding(.top, 6)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(14)
-        .background(Color.surface, in: RoundedRectangle(cornerRadius: 8))
-        .contextMenu { ItemActions(item: item) }
     }
 }
 

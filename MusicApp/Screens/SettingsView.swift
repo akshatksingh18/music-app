@@ -147,8 +147,8 @@ struct SettingsView: View {
                 ShownSectionsSection<HomeSection>(key: HomeView.hiddenKey, orderKey: HomeView.orderKey, header: "Home",
                     footer: "Hidden sections leave Home. New from artists you follow is not loaded while hidden. Your downloads still comes first offline.")
             case .library:
-                ShownSectionsSection<LibraryShortcut>(key: LibraryView.hiddenKey, header: "Library",
-                    footer: "Hide shortcuts in Library. Liked songs, playlists and Hidden always show.")
+                ShownSectionsSection<LibraryShortcut>(key: LibraryView.hiddenKey, header: "Side menu",
+                    footer: "Hide shortcuts in the menu behind the round picture. Listening history, Hidden and Settings always show.")
             case .privacy:
                 Section {
                     privateSession

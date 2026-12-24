@@ -4,6 +4,8 @@ import SwiftUI
 /// Home's Made for you shelf: lists made on the phone from what was played and liked (On
 /// repeat, Discover, artist mixes, Rediscover, years ago, Forgotten favourites).
 struct MadeForYouShelf: View {
+    /// Two to a row on a page of its own, in place of Home's sideways shelf.
+    var asPage = false
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
 
@@ -27,8 +29,8 @@ struct MadeForYouShelf: View {
         let newFinds = library.library.playable(library.library.newSongs(days: 30, now: now).map(\.item))
         if !radios.isEmpty || onRepeat.count >= 3 || rediscover.count >= 3 || timeMix != nil || forgotten.count >= 5
             || !yearsAgo.isEmpty || recentlyLiked.count >= 5 || discover.count >= 5 || newFinds.count >= 5 {
-            SectionHeader("Made for you")
-            SideShelf {
+            if !asPage { SectionHeader("Made for you") }
+            shelf {
                 if let timeMix {
                     MixCard(title: timeMix.title, hue: 205, subtitle: "What you play around this time", items: timeMix.items) {
                         music.shuffle(list: timeMix.items, name: timeMix.title)
@@ -78,6 +80,19 @@ struct MadeForYouShelf: View {
                     }
                 }
             }
+        } else if asPage {
+            ContentUnavailableView("Made for you", systemImage: "sparkles",
+                                   description: Text("Play and like some songs, and mixes made from them appear here."))
+        }
+    }
+
+    @ViewBuilder
+    private func shelf<Cards: View>(@ViewBuilder _ cards: () -> Cards) -> some View {
+        if asPage {
+            LazyVGrid(columns: [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 24) { cards() }
+                .padding(.top, 12)
+        } else {
+            SideShelf(content: cards)
         }
     }
 }
@@ -111,7 +126,7 @@ struct MixCard: View {
     }
     @Environment(MusicService.self) private var music
 
-    private static let side: CGFloat = 148
+    private static let side: CGFloat = 143
 
     var body: some View {
         Button(action: action) {
@@ -137,7 +152,7 @@ struct MixCard: View {
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 6))
                     .accessibilityHidden(true)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
             }
             .frame(width: Self.side, alignment: .leading)
             .contentShape(Rectangle())

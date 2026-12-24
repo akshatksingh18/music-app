@@ -97,12 +97,12 @@ struct PhonePlaylistRow: View {
         let ready = Set(playlist.items.compactMap(\.videoId)).intersection(player.downloads.songs.map(\.videoId)).count
         let songs = ready > 0 ? "\(ready) of \(playlist.items.count) downloaded" : MusicService.songs(playlist.items.count)
         guard side == nil else { return songs }
-        return (playlist.pinned ? "Pinned · " : "") + songs + " · your playlist" + (playlist.playsPrivate ? " · private plays" : "")
+        return "Playlist • " + songs + (playlist.playsPrivate ? " • private plays" : "")
     }
 
     var body: some View {
         NavigationLink(value: Route.localPlaylist(playlist.id)) {
-            LibraryEntry(title: playlist.name, subtitle: subtitle, side: side) {
+            LibraryEntry(title: playlist.name, subtitle: subtitle, side: side, pinned: playlist.pinned) {
                 PlaylistCover(items: playlist.items, cover: playlist.cover, size: $0)
             }
         }
@@ -146,7 +146,7 @@ struct FolderRow: View {
 
     var body: some View {
         NavigationLink(value: Route.folder(name)) {
-            LibraryEntry(title: name, subtitle: "\(count) playlist\(count == 1 ? "" : "s") · folder", side: side) {
+            LibraryEntry(title: name, subtitle: "Folder • \(count) playlist\(count == 1 ? "" : "s")", side: side) {
                 IconTile(systemName: "folder.fill", tint: .appAccent, size: $0)
             }
         }

@@ -53,37 +53,3 @@ struct SearchQuickLink: View {
         .accessibilityHint("Opens this shortcut and keeps your search")
     }
 }
-
-struct LibraryQuickLinks: View {
-    let hidden: Set<LibraryShortcut>
-    @Environment(AppScreens.self) private var screens
-    @Environment(\.dynamicTypeSize) private var textSize
-
-    var body: some View {
-        if !hidden.isSuperset(of: [.downloads, .bookmarks, .stats]) {
-            let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-            layout {
-                if !hidden.contains(.downloads) { tile(.downloads) }
-                if !hidden.contains(.bookmarks) { tile(.bookmarks) }
-                if !hidden.contains(.stats) { tile(.stats) }
-            }
-            .padding(.bottom, 12)
-        }
-    }
-
-    private func tile(_ shortcut: ListeningShortcut) -> some View {
-        Button { shortcut.open(in: screens) } label: {
-            HStack(spacing: 8) {
-                Image(systemName: shortcut.icon).foregroundStyle(Color.appAccent)
-                Text(shortcut.rawValue).font(.footnote.bold()).lineLimit(1).minimumScaleFactor(0.75)
-                Spacer(minLength: 0)
-            }
-            .foregroundStyle(.white)
-            .padding(10)
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-            .background(Color.surface, in: RoundedRectangle(cornerRadius: 4))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.tap)
-    }
-}

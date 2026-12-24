@@ -1,3 +1,4 @@
+import MusicCore
 import SwiftUI
 
 /// The round picture at the top left of every tab (Spotify's); it opens the side drawer.
@@ -42,6 +43,7 @@ struct SideDrawer: View {
     @Environment(AppScreens.self) private var screens
     @Environment(LibraryStore.self) private var library
     @Environment(PlayerController.self) private var player
+    @AppStorage(LibraryView.hiddenKey) private var hiddenRows = ""
     @State private var drag: CGFloat = 0
 
     var body: some View {
@@ -70,6 +72,13 @@ struct SideDrawer: View {
         .accessibilityAction(.escape) { close() }
     }
 
+    /// Songs and artists never played, snoozed, not suggested or kept private.
+    private var hiddenCount: Int {
+        let phone = library.library
+        return phone.hidden.count + phone.hiddenArtists.count + phone.snoozed.count + phone.unsuggested.count
+            + phone.unsuggestedArtists.count + phone.privateSongs.count
+    }
+
     private var panel: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -83,14 +92,15 @@ struct SideDrawer: View {
                 .accessibilityElement(children: .combine)
                 .padding(.bottom, 14)
                 Divider().padding(.bottom, 8)
-                row("Your stats", "chart.bar", .stats)
+                let off = LibraryShortcut.hidden(in: hiddenRows)
+                if !off.contains(.stats) { row("Your stats", "chart.bar", .stats) }
                 row("Listening history", "clock.arrow.circlepath", .history)
-                row("Downloads", "arrow.down.circle", .downloads, count: player.downloads.songs.count)
-                row("Listen later", "clock", .later, count: library.library.later.count)
-                row("Bookmarks", "bookmark", .bookmarks, count: library.library.bookmarks.count)
+                if !off.contains(.downloads) { row("Downloads", "arrow.down.circle", .downloads, count: player.downloads.songs.count) }
+                if !off.contains(.listenLater) { row("Listen later", "clock", .later, count: library.library.later.count) }
+                if !off.contains(.bookmarks) { row("Bookmarks", "bookmark", .bookmarks, count: library.library.bookmarks.count) }
                 row("Wake-up alarm", "alarm", .settings("alarm"))
                 Divider().padding(.vertical, 8)
-                row("Hidden", "eye.slash", .hidden, count: library.library.hidden.count + library.library.hiddenArtists.count)
+                row("Hidden", "eye.slash", .hidden, count: hiddenCount)
                 row("Recently deleted", "trash", .recentlyDeleted)
                 row("Settings", "gearshape", .settings(""))
             }

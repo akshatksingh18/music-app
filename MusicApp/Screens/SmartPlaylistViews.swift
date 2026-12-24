@@ -67,7 +67,7 @@ struct SmartPlaylistRow: View {
 
     var body: some View {
         NavigationLink(value: Route.smartPlaylist(smart.id)) {
-            LibraryEntry(title: smart.name, subtitle: "Smart playlist · " + smart.summary, side: side) {
+            LibraryEntry(title: smart.name, subtitle: "Smart playlist • " + smart.summary, side: side) {
                 IconTile(systemName: "wand.and.stars", size: $0)
             }
         }

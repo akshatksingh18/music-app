@@ -18,6 +18,7 @@ struct LibraryEntry<Cover: View>: View {
     let subtitle: String
     var side: CGFloat?
     var centered = false
+    var pinned = false
     @ViewBuilder var cover: (CGFloat) -> Cover
 
     var body: some View {
@@ -32,7 +33,7 @@ struct LibraryEntry<Cover: View>: View {
             .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
             .contentShape(Rectangle())
         } else {
-            LibraryRow(title: title, subtitle: subtitle) { cover(64) }
+            LibraryRow(title: title, subtitle: subtitle, pinned: pinned) { cover(64) }
         }
     }
 }
@@ -40,6 +41,8 @@ struct LibraryEntry<Cover: View>: View {
 struct LibraryRow<Icon: View>: View {
     let title: String
     let subtitle: String
+    /// Shows the teal pin before the line under the title.
+    var pinned = false
     @ViewBuilder var icon: () -> Icon
 
     var body: some View {
@@ -47,7 +50,13 @@ struct LibraryRow<Icon: View>: View {
             icon().accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).lineLimit(1)
-                Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                HStack(spacing: 5) {
+                    if pinned {
+                        Image(systemName: "pin.fill").font(.caption2).rotationEffect(.degrees(45))
+                            .foregroundStyle(Color.appAccent).accessibilityLabel("Pinned")
+                    }
+                    Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                }
             }
             Spacer(minLength: 0)
         }

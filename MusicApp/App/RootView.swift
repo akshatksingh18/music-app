@@ -157,6 +157,7 @@ private extension View {
         case .seeAll(let shelf): SeeAllView(shelf: shelf)
         case .folder(let name): PlaylistFolderView(name: name)
         case .librarySearch: LibrarySearchView()
+        case .madeForYou: MadeForYouPage()
         case .settings(let query): SettingsView(query: query)
         }
     }

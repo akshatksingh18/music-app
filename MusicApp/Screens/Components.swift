@@ -185,6 +185,7 @@ enum Route: Hashable {
     /// A Library folder of phone playlists, by name.
     case folder(String)
     case librarySearch
+    case madeForYou
     /// Settings, searched for the text when there is some.
     case settings(String)
 }
@@ -269,6 +270,10 @@ struct ItemRow: View {
     var holdOpensMenu = true
     /// Off where the row ends in something else (the cross in recent searches).
     var showsMore = true
+    /// Says what each row is ("Song • …"), in a list of mixed kinds.
+    var namesKind = false
+    /// Ends in the plus or tick that saves the song.
+    var savesSong = false
     let action: () -> Void
     @Environment(PlayerController.self) private var player
 
@@ -298,6 +303,7 @@ struct ItemRow: View {
             .buttonStyle(.tap)
             .disabled(unplayable)
             if showsMore { SongMoreButton(item: item) }
+            if savesSong { SavePlayingSong(item: item, font: .title3).padding(.leading, -12) }
         }
         .padding(.vertical, 8)
         // With no stream (offline, offline mode), songs not downloaded cannot play.
@@ -311,6 +317,11 @@ struct ItemRow: View {
     private var subtitle: String {
         var text = item.subtitle.isEmpty ? item.artist : item.subtitle
         if text.isEmpty, item.kind == .artist { text = "Artist" }
+        if namesKind, item.kind != .unknown {
+            let kind = item.kind.rawValue.capitalized
+            let detail = item.artist.isEmpty ? text : item.artist
+            text = detail.isEmpty || detail.hasPrefix(kind) ? (detail.isEmpty ? kind : detail) : "\(kind) • \(detail)"
+        }
         if showsDuration, let duration = item.duration { text += (text.isEmpty ? "" : " · ") + formatTime(duration) }
         return text
     }

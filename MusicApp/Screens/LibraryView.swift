@@ -6,7 +6,7 @@ import SwiftUI
 struct LibraryView: View {
     enum Part: String, CaseIterable {
         case all = "All", playlists = "Playlists", downloaded = "Downloaded", albums = "Albums"
-        case artists = "Artists", songs = "Songs", tools = "Library tools"
+        case artists = "Artists", songs = "Songs"
     }
 
     @Environment(MusicService.self) private var music
@@ -15,6 +15,8 @@ struct LibraryView: View {
     @Environment(AppScreens.self) private var screens
 
     @State private var section: Part = .all
+    /// Under Playlists: only the ones made here, or only YouTube Music's; nil for both.
+    @State private var byYou: Bool?
     @AppStorage("mixedByName") private var byName = false
     @AppStorage("playlistOrder") private var playlistOrder: PlaylistOrder = .custom
     @AppStorage("albumOrder") private var albumOrder: AlbumOrder = .saved
@@ -22,9 +24,8 @@ struct LibraryView: View {
     @AppStorage("downloadedPlaylistsOnly") private var downloadedOnly = false
     /// Followed artists by name instead of newest follow first.
     @AppStorage("followedByName") private var followedByName = false
-    /// Settings → Home & Library's hidden rows.
+    /// Settings → Home & Library's hidden rows of the side drawer.
     static let hiddenKey = "libraryHiddenRows"
-    @AppStorage(hiddenKey) private var hiddenRows = ""
     /// Playlists, albums and artists as a grid of covers (Apple Music's) instead of rows.
     @AppStorage("libraryGrid") private var grid = false
     @State private var width: CGFloat = 390
@@ -40,10 +41,8 @@ struct LibraryView: View {
                 sortRow
                 switch section {
                 case .all:
-                    LibraryQuickLinks(hidden: LibraryShortcut.hidden(in: hiddenRows))
                     pinnedAndLiked
                     MixedLibrary(side: tileSide, byName: byName, account: savedPlaylists + savedAlbums)
-                    tools
                 case .downloaded:
                     NavigationLink(value: Route.downloads) {
                         LibraryRow(title: "Downloads", subtitle: "\(MusicService.songs(player.downloads.songs.count)) ready") {
@@ -60,7 +59,6 @@ struct LibraryView: View {
                             }
                         }
                     }
-                case .tools: tools
                 case .playlists: playlists
                 case .songs: likedSongs
                 case .albums: albums
@@ -75,6 +73,8 @@ struct LibraryView: View {
             VStack(spacing: 0) {
                 TabHeader(title: "Your Library") {
                     HStack(spacing: 20) {
+                        NavigationLink(value: Route.downloads) { Image(systemName: "arrow.down.circle") }
+                            .accessibilityLabel("Downloads")
                         NavigationLink(value: Route.librarySearch) { Image(systemName: "magnifyingglass") }
                             .accessibilityLabel("Search your library")
                         Button("Add", systemImage: "plus") {
@@ -88,9 +88,9 @@ struct LibraryView: View {
             .padding(.bottom, 8)
             .background { Color.appPage.ignoresSafeArea(edges: .top) }
         }
-        .resetsOnRetap(.library) { section = .all }
+        .resetsOnRetap(.library) { show(.all) }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        // Spotify's top: the Settings gear, the title and its buttons, no title bar.
+        // Spotify's top: the picture, the title and its buttons, no title bar.
         .navigationTitle("Library")
         .toolbar(.hidden, for: .navigationBar)
         .task(id: player.canStream ? player.state.loggedIn : nil) {
@@ -103,46 +103,92 @@ struct LibraryView: View {
         }
     }
 
-    /// One line, scrolling sideways when larger text does not fit it; a picked one clears again.
+    /// One line of chips (Spotify's): a picked one stands alone with a cross before it, and
+    /// Playlists then offers whose.
     private var chips: some View {
         SideShelf(spacing: 8, showing: section) {
-            ForEach(Part.allCases.filter { $0 != .tools && $0 != .all }, id: \.self) { option in
-                FilterChip(title: option.rawValue, picked: option == section, clears: true) {
-                    section = option == section ? .all : option
+            if section == .all {
+                ForEach(Part.allCases.filter { $0 != .all }, id: \.self) { option in
+                    FilterChip(title: option.rawValue, picked: false) { show(option) }.id(option)
                 }
-                .id(option)
+            } else {
+                Button { show(.all) } label: {
+                    Image(systemName: "xmark").font(.footnote.bold())
+                        .frame(width: 32, height: 32)
+                        .background(Color.chip, in: Circle())
+                        .contentShape(Circle().inset(by: -6))
+                }
+                .buttonStyle(.tap)
+                .accessibilityLabel("Clear filter")
+                FilterChip(title: section.rawValue, picked: true) { show(.all) }.id(section)
+                if section == .playlists {
+                    FilterChip(title: "By you", picked: byYou == true) { byYou = byYou == true ? nil : true }
+                    FilterChip(title: "By YouTube Music", picked: byYou == false) { byYou = byYou == false ? nil : false }
+                }
             }
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     }
 
+    private func show(_ part: Part) {
+        withAnimation(.snappy(duration: 0.22)) {
+            section = part
+            byYou = nil
+        }
+    }
+
+    /// The sort at the left and rows or covers at the right.
     private var sortRow: some View {
         HStack {
-            if section == .all {
-                Menu {
-                    Picker("Sort", selection: $byName) {
-                        Text("Recents").tag(false)
-                        Text("Name").tag(true)
-                    }
-                } label: {
-                    Label(byName ? "Name" : "Recents", systemImage: "arrow.up.arrow.down")
-                }
-            }
+            sortMenu.foregroundStyle(.white)
             Spacer()
-            Button("Library tools") { section = section == .tools ? .all : .tools }
-                .foregroundStyle(section == .tools ? Color.appAccent : Color.onTile)
-            if section != .songs && section != .tools {
+            if section != .songs {
                 Button(grid ? "List view" : "Grid view", systemImage: grid ? "list.bullet" : "square.grid.2x2") {
                     withAnimation(.easeInOut(duration: 0.2)) { grid.toggle() }
                 }
                 .labelStyle(.iconOnly)
-                .font(.title3)
-                .foregroundStyle(Color.onTile)
+                .font(.body)
                 .buttonStyle(.tap)
-                .frame(width: 44, height: 44)
+                .frame(width: 44, height: 44, alignment: .trailing)
             }
         }
-        .font(.subheadline).frame(minHeight: 44)
+        .font(.footnote.weight(.medium)).frame(minHeight: 44)
+    }
+
+    @ViewBuilder
+    private var sortMenu: some View {
+        switch section {
+        case .all:
+            Menu {
+                Picker("Sort", selection: $byName) {
+                    Text("Recents").tag(false)
+                    Text("Name").tag(true)
+                }
+            } label: {
+                Label(byName ? "Name" : "Recents", systemImage: "arrow.up.arrow.down")
+            }
+        case .playlists where library.library.playlists.count > 1:
+            Menu {
+                Picker("Sort playlists", selection: $playlistOrder) {
+                    ForEach(PlaylistOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
+            } label: {
+                Label(playlistOrder.rawValue + (downloadedOnly ? ", downloaded" : ""), systemImage: "arrow.up.arrow.down")
+            }
+            .accessibilityLabel("Sort playlists: \(playlistOrder.rawValue)" + (downloadedOnly ? ", downloaded only" : ""))
+        case .albums where library.library.saved.contains { $0.kind == .album } || !savedAlbums.isEmpty:
+            Menu {
+                Picker("Sort albums", selection: $albumOrder) {
+                    ForEach(AlbumOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+            } label: {
+                Label(albumOrder.rawValue, systemImage: "arrow.up.arrow.down")
+            }
+            .accessibilityLabel("Sort albums: \(albumOrder.rawValue)")
+        default:
+            EmptyView()
+        }
     }
 
     @ViewBuilder
@@ -162,8 +208,8 @@ struct LibraryView: View {
             }
             .buttonStyle(.tap)
         }
-        Button { section = .songs } label: {
-            LibraryRow(title: "Liked songs", subtitle: "\(MusicService.songs(library.library.liked.count)) · on this phone") {
+        Button { show(.songs) } label: {
+            LibraryRow(title: "Liked songs", subtitle: "Playlist • \(MusicService.songs(library.library.liked.count))", pinned: true) {
                 LikedCover(size: 64, corner: 4)
             }
         }
@@ -173,22 +219,6 @@ struct LibraryView: View {
     @ViewBuilder
     private var playlists: some View {
         pinnedAndLiked
-        if library.library.playlists.count > 1 {
-            HStack {
-                Text("Your playlists").font(.subheadline.bold())
-                Spacer()
-                Menu {
-                    Picker("Sort playlists", selection: $playlistOrder) {
-                        ForEach(PlaylistOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                    }
-                    Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
-                } label: {
-                    Label(playlistOrder.rawValue + (downloadedOnly ? ", downloaded" : ""), systemImage: "arrow.up.arrow.down").font(.footnote)
-                }
-                .accessibilityLabel("Sort playlists: \(playlistOrder.rawValue)" + (downloadedOnly ? ", downloaded only" : ""))
-            }
-            .padding(.top, 12)
-        }
         if let side = tileSide {
             LazyVGrid(columns: LibraryGrid.columns, alignment: .leading, spacing: 18) { playlistEntries(side: side) }
                 .padding(.top, 8)
@@ -197,102 +227,50 @@ struct LibraryView: View {
         }
     }
 
-    @ViewBuilder
-    private var tools: some View {
-        // Settings → Home & Library can hide these shortcut rows.
-        let shortcutsHidden = LibraryShortcut.hidden(in: hiddenRows)
-        if section == .tools, !shortcutsHidden.contains(.downloads) {
-            NavigationLink(value: Route.downloads) {
-                let waiting = player.downloader.state.saved.count
-                LibraryRow(title: "Downloads", subtitle: "\(MusicService.songs(player.downloads.songs.count)) · "
-                    + (waiting > 0 ? "\(waiting) downloading" : "plays with no connection")) {
-                    IconTile(systemName: "arrow.down.circle")
-                }
-            }
-            .buttonStyle(.plain)
-        }
-        if section == .tools, !shortcutsHidden.contains(.stats) {
-            NavigationLink(value: Route.stats) {
-                LibraryRow(title: "Your stats", subtitle: statsLine) { IconTile(systemName: "chart.bar") }
-            }
-            .buttonStyle(.plain)
-        }
-        if !shortcutsHidden.contains(.listenLater), !library.library.later.isEmpty {
-            NavigationLink(value: Route.later) {
-                let count = library.library.later.count
-                LibraryRow(title: "Listen later", subtitle: count == 1 ? "1 to get to" : "\(count) to get to") {
-                    IconTile(systemName: "clock")
-                }
-            }
-            .buttonStyle(.plain)
-        }
-        if section == .tools, !shortcutsHidden.contains(.bookmarks), !library.library.bookmarks.isEmpty {
-            NavigationLink(value: Route.bookmarks) {
-                let count = library.library.bookmarks.count
-                LibraryRow(title: "Bookmarks", subtitle: count == 1 ? "1 moment" : "\(count) moments") { IconTile(systemName: "bookmark") }
-            }
-            .buttonStyle(.plain)
-        }
-        // Last: the songs and artists kept from playing (the Artists tab has the ones played most).
-        if !library.library.hidden.isEmpty || !library.library.hiddenArtists.isEmpty || !library.library.snoozed.isEmpty
-            || !library.library.unsuggested.isEmpty || !library.library.unsuggestedArtists.isEmpty
-            || !library.library.privateSongs.isEmpty {
-            NavigationLink(value: Route.hidden) {
-                LibraryRow(title: "Hidden", subtitle: library.hiddenSummary) { IconTile(systemName: "eye.slash") }
-            }
-            .buttonStyle(.plain)
-        }
-        let deleted = library.library.recentlyDeleted(now: Date()).count
-        if deleted > 0 {
-            NavigationLink(value: Route.recentlyDeleted) {
-                LibraryRow(title: "Recently deleted", subtitle: deleted == 1 ? "1 playlist to restore" : "\(deleted) playlists to restore") {
-                    IconTile(systemName: "trash")
-                }
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
     /// Folders, then the playlists in none (the others open from their folder): rows, or tiles
     /// `side` wide.
     @ViewBuilder
     private func playlistEntries(side: CGFloat?) -> some View {
-        ForEach(library.library.folders, id: \.self) { name in
-            FolderRow(name: name, count: library.library.playlists.filter { $0.folder == name }.count, side: side)
+        if byYou != false {
+            ForEach(library.library.folders, id: \.self) { name in
+                FolderRow(name: name, count: library.library.playlists.filter { $0.folder == name }.count, side: side)
+            }
+            ForEach(library.library.orderedPlaylists(by: playlistOrder).filter {
+                $0.folder == nil && (!downloadedOnly || library.library.playlists.count < 2 || player.downloads.isKept(LocalLibrary.phoneListId($0.id)))
+            }) { playlist in
+                PhonePlaylistRow(playlist: playlist, side: side)
+            }
+            ForEach(library.library.smartPlaylists) { smart in
+                SmartPlaylistRow(smart: smart, side: side)
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(smart.id, shuffled: false) }
+                        Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(smart.id, shuffled: true) }
+                    }
+            }
         }
-        ForEach(library.library.orderedPlaylists(by: playlistOrder).filter {
-            $0.folder == nil && (!downloadedOnly || library.library.playlists.count < 2 || player.downloads.isKept(LocalLibrary.phoneListId($0.id)))
-        }) { playlist in
-            PhonePlaylistRow(playlist: playlist, side: side)
-        }
-        ForEach(library.library.smartPlaylists) { smart in
-            SmartPlaylistRow(smart: smart, side: side)
-                .buttonStyle(.plain)
+        if byYou != true {
+            ForEach(library.library.saved.filter { $0.kind != .album }) { item in
+                Button { screens.openOrPlay(item, music) } label: {
+                    LibraryEntry(title: item.title, subtitle: "Saved playlist" + (item.subtitle.isEmpty ? "" : " · \(item.subtitle)"), side: side) {
+                        Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 4)
+                    }
+                }
+                .buttonStyle(.tap)
                 .contextMenu {
-                    Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(smart.id, shuffled: false) }
-                    Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(smart.id, shuffled: true) }
-                }
-        }
-        ForEach(library.library.saved.filter { $0.kind != .album }) { item in
-            Button { screens.openOrPlay(item, music) } label: {
-                LibraryEntry(title: item.title, subtitle: "Saved playlist" + (item.subtitle.isEmpty ? "" : " · \(item.subtitle)"), side: side) {
-                    Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 4)
+                    ItemActions(item: item)
+                    Button("Remove from Library", systemImage: "minus.circle") { library.toggleSaved(item) }
                 }
             }
-            .buttonStyle(.tap)
-            .contextMenu {
-                ItemActions(item: item)
-                Button("Remove from Library", systemImage: "minus.circle") { library.toggleSaved(item) }
-            }
-        }
-        ForEach(savedPlaylists) { item in
-            Button { screens.openOrPlay(item, music) } label: {
-                LibraryEntry(title: item.title, subtitle: "saved in YouTube Music", side: side) {
-                    Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 4)
+            ForEach(savedPlaylists) { item in
+                Button { screens.openOrPlay(item, music) } label: {
+                    LibraryEntry(title: item.title, subtitle: "saved in YouTube Music", side: side) {
+                        Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 4)
+                    }
                 }
+                .buttonStyle(.tap)
+                .contextMenu { ItemActions(item: item) }
             }
-            .buttonStyle(.tap)
-            .contextMenu { ItemActions(item: item) }
         }
     }
 
@@ -303,19 +281,6 @@ struct LibraryView: View {
     @ViewBuilder
     private var albums: some View {
         let phoneAlbums = albumOrder.sorted(library.library.saved.filter { $0.kind == .album })
-        if phoneAlbums.count + savedAlbums.count > 1 {
-            HStack {
-                Spacer()
-                Menu {
-                    Picker("Sort albums", selection: $albumOrder) {
-                        ForEach(AlbumOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                    }
-                } label: {
-                    Label(albumOrder.rawValue, systemImage: "arrow.up.arrow.down").font(.footnote)
-                }
-                .accessibilityLabel("Sort albums: \(albumOrder.rawValue)")
-            }
-        }
         if !phoneAlbums.isEmpty {
             SectionHeader("Saved in this app")
             entries(phoneAlbums) { item in
@@ -428,12 +393,6 @@ struct LibraryView: View {
         }
     }
 
-    private var statsLine: String {
-        let week = ListeningStats(history: library.library.history, days: 7, now: Date())
-        let streak = week.streak > 1 ? " · \(week.streak)-day streak" : ""
-        return "\(week.minutes) minutes this week" + streak
-    }
-
     /// The artist's YouTube Music page when a played song linked it, else a songs search.
     private func artistRoute(_ artist: ArtistPlays) -> Route {
         let linked = library.library.history.first { $0.item.artist == artist.name && $0.item.artistId != nil }?.item.artistId
@@ -452,21 +411,5 @@ struct LibraryView: View {
             guard !Task.isCancelled else { return }
             albumsProblem = "Albums did not load: \(PlayerController.describe(error))"
         }
-    }
-}
-
-extension LibraryStore {
-    /// "3 songs, 1 artist" for Library's Hidden row.
-    var hiddenSummary: String {
-        let songs = library.hidden.count, artists = library.hiddenArtists.count, snoozed = library.snoozed.count
-        let parts = [songs > 0 ? "\(songs) song\(songs == 1 ? "" : "s")" : nil,
-                     artists > 0 ? "\(artists) artist\(artists == 1 ? "" : "s")" : nil]
-        let never = parts.compactMap { $0 }.joined(separator: ", ")
-        let resting = snoozed > 0 ? "\(snoozed) snoozed" : ""
-        let quiet = library.unsuggested.count + library.unsuggestedArtists.count
-        let unsuggested = quiet == 0 ? "" : "\(quiet) not suggested"
-        let keptPrivate = library.privateSongs.isEmpty ? "" : "\(library.privateSongs.count) private"
-        return [never.isEmpty ? "" : never + " never played", resting, unsuggested, keptPrivate]
-            .filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
