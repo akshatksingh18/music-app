@@ -78,7 +78,9 @@ struct PlayerCards: View {
             .task(id: artistId) {
                 guard artistLoaded != artistId else { return }
                 artist = nil
-                artist = try? await music.artist(artistId)
+                let found = try? await music.artist(artistId)
+                guard !Task.isCancelled else { return }
+                artist = found
                 if artist != nil { artistLoaded = artistId }
             }
         }

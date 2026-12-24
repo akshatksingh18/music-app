@@ -251,7 +251,8 @@ struct ItemRow: View {
     var showsDuration = false
     /// A note shown under the song (a phone playlist's Playlist Notes).
     var note: String?
-    /// Off where holding the row drags it (the queue): the menu would open first. ⋯ has the same.
+    /// Off where holding the row does something else (drags it in the queue, a bookmark's own
+    /// menu); ⋯ has the same.
     var holdOpensMenu = true
     let action: () -> Void
     @Environment(PlayerController.self) private var player

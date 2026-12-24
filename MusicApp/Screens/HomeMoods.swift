@@ -58,9 +58,12 @@ struct MoodShelves: View {
         problem = nil
         do {
             let feed = try await loadWithRetry { try await music.home(mood: mood) }
+            // Another mood was picked meanwhile.
+            guard !Task.isCancelled else { return }
             shelves = feed.shelves
             if shelves.isEmpty { problem = "YouTube Music has nothing for \(mood.title) right now." }
         } catch {
+            guard !Task.isCancelled else { return }
             problem = "\(mood.title) did not load: \(PlayerController.describe(error))"
         }
     }

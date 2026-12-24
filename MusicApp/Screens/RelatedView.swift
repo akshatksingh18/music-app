@@ -41,15 +41,21 @@ struct RelatedView: View {
 
     private func load() async {
         guard let videoId = item?.videoId else {
+            shelves = []
+            problem = nil
             loading = false
             return
         }
         loading = true
         problem = nil
         do {
-            shelves = try await music.related(for: videoId)
+            let found = try await music.related(for: videoId)
+            // Another song came on meanwhile: these are not its shelves.
+            guard !Task.isCancelled else { return }
+            shelves = found
         } catch {
-            problem = error.localizedDescription
+            guard !Task.isCancelled else { return }
+            problem = PlayerController.describe(error)
         }
         loading = false
     }

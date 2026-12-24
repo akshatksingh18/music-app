@@ -19,7 +19,6 @@ struct ListenLaterView: View {
                     .swipeActions {
                         Button("Remove", systemImage: "clock.badge.xmark", role: .destructive) { library.toggleLater(item) }
                     }
-                    .contextMenu { ItemActions(item: item) }
                 }
             }
         }

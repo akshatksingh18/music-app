@@ -13,7 +13,7 @@ struct BookmarksView: View {
                 ForEach(library.library.bookmarks) { bookmark in
                     let time = formatTime(bookmark.position)
                     HStack {
-                        ItemRow(item: bookmark.item) { music.play(bookmark: bookmark) }
+                        ItemRow(item: bookmark.item, holdOpensMenu: false) { music.play(bookmark: bookmark) }
                         Text(time)
                             .font(.footnote.monospacedDigit())
                             .foregroundStyle(Color.appAccent)
