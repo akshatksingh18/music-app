@@ -66,7 +66,8 @@ struct PlayerView: View {
         .sheet(isPresented: $screens.showRelated, onDismiss: screens.presentPendingQueue) {
             RelatedView(item: nowPlaying).songSheets()
         }
-        .fullScreenCover(isPresented: $carMode) { CarModeView() }
+        // A clear cover keeps what is behind it in the window, where the web page has to stay to play.
+        .fullScreenCover(isPresented: $carMode) { CarModeView().presentationBackground(.clear) }
         .sensoryFeedback(.impact(weight: .light), trigger: likeTaps)
         .sensoryFeedback(.selection, trigger: swipes)
     }

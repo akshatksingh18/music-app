@@ -36,6 +36,8 @@ struct LyricsCard: View {
         .onTapGesture { if lyrics?.instrumental == false { fullScreen = true } }
         .fullScreenCover(isPresented: $fullScreen) {
             LyricsScreen(item: item, lyrics: lyrics, message: message, extras: extras, note: extrasNote, extraMode: $extraMode)
+                // Clear, so the web page behind stays in the window and keeps playing.
+                .presentationBackground(.clear)
         }
         .task(id: item?.videoId) { await load() }
         .modifier(LyricsExtrasLoader(lyrics: lyrics, videoId: item?.videoId, mode: extraMode, extras: $extras, note: $extrasNote))
