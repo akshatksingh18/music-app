@@ -74,8 +74,8 @@ struct CoverPaint: View {
 /// with a 16-point margin.
 struct SideShelf<Content: View>: View {
     var spacing: CGFloat = 12
-    /// The item to bring fully into view when it changes, such as the picked chip.
-    var showing: AnyHashable?
+    /// The `id` of the item to bring fully into view when it changes, such as the picked chip.
+    var showing: (any Hashable)?
     @ViewBuilder var content: () -> Content
 
     var body: some View {
@@ -85,14 +85,19 @@ struct SideShelf<Content: View>: View {
             }
             .contentMargins(.horizontal, 16, for: .scrollContent)
             .padding(.horizontal, -16)
-            .onChange(of: showing) { _, item in
-                guard let item else { return }
+            .onChange(of: showing.map { AnyHashable($0) }) {
+                guard let showing else { return }
                 // Once a picked chip has its new width: it grows by its cross.
                 Task { @MainActor in
-                    withAnimation(.snappy(duration: 0.25)) { proxy.scrollTo(item, anchor: .center) }
+                    withAnimation(.snappy(duration: 0.25)) { scroll(proxy, to: showing) }
                 }
             }
         }
+    }
+
+    /// The scroll finds an `id` by its own type, never as an `AnyHashable`.
+    private func scroll(_ proxy: ScrollViewProxy, to id: some Hashable) {
+        proxy.scrollTo(id, anchor: .center)
     }
 }
 
@@ -132,6 +137,7 @@ struct ArtistChips: View {
             SideShelf(spacing: 8, showing: picked) {
                 ForEach(shown, id: \.self) { name in
                     FilterChip(title: name, picked: picked == name, clears: true) { picked = picked == name ? nil : name }
+                        .id(name)
                 }
             }
         }

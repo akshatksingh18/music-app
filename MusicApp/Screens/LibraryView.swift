@@ -110,6 +110,7 @@ struct LibraryView: View {
                 FilterChip(title: option.rawValue, picked: option == section, clears: true) {
                     section = option == section ? .all : option
                 }
+                .id(option)
             }
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)

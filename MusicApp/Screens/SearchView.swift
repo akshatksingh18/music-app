@@ -251,6 +251,7 @@ struct SearchView: View {
                     filter = option
                     run()
                 }
+                .id(option)
             }
         }
         .padding(.top, 12)
