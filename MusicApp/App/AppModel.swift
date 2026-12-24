@@ -14,6 +14,7 @@ final class AppModel {
     let colors = SongColors()
 
     private init() {
+        assert(AppDelegate.launched, "web views made before the app has launched crash on touch")
         #if DEBUG && targetEnvironment(simulator)
         DemoLibrary.writeIfAsked()
         #endif

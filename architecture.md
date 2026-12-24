@@ -298,8 +298,11 @@ phone except YouTube Music's page and the artwork it names.
 - **Spare Google account, data on the phone.** Recommendations come from a spare account;
   history and stats stay on the phone, likes and playlists reach the account only by sync.
 - **Built with the newest Xcode for the phone's iOS** (Xcode 27.2 for iOS 27), the web view in
-  a plain UIKit container, swipe-back off: an Xcode 26.6 build crashed in UIKit's touch
-  delivery on the first tap on iOS 27.
+  a plain UIKit container, swipe-back off.
+- **Web views are made only after iOS has launched the app:** `AppModel` is first made in
+  `AppWindow`'s body or by an intent, never as a property of the `App` struct. Made earlier, the
+  page crashes in UIKit's touch delivery (`_delayTouchesForEvent`) on the first touch, whatever
+  the Xcode. A debug assertion in `AppModel` and `testSignInPage` guard it.
 - **Reference:** Kaset (`sozercan/kaset`, MIT), a macOS client of the same design; its parser
   approach and search params are credited.
 

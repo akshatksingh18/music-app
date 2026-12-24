@@ -144,7 +144,7 @@ final class PlayerController {
         configuration.userContentController.add(proxy, contentWorld: .page, name: "musicApp")
         webView = WKWebView(frame: .zero, configuration: configuration)
         // Off: WebKit's swipe-back recognizers are the web view's extra gestures, and UIKit's
-        // touch delivery crashed with them on iOS 27 (architecture.md). The page has its own back.
+        // touch delivery crashed with them on iOS 27. The page has its own back.
         webView.allowsBackForwardNavigationGestures = false
         webView.navigationDelegate = proxy
         webView.uiDelegate = proxy

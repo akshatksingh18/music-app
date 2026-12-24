@@ -180,6 +180,28 @@ final class ScreenTests: ScreenCase {
         }
     }
 
+    /// The YouTube Music page takes touches: a web view made too early in the launch crashes on
+    /// the first one, and nobody can sign in. Nothing is signed in here.
+    func testSignInPage() {
+        let signIn = app.buttons["Sign in"].firstMatch
+        XCTAssertTrue(signIn.waitForExistence(timeout: 60), "Home offers signing in")
+        tap(signIn, "Sign in")
+        let page = app.webViews.firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 20), "the page is on the screen")
+        keep("Sign-in page")
+        page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertEqual(app.state, .runningForeground, "the app survives a tap on the page")
+        app.swipeUp()
+        app.swipeDown()
+        page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1)
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertEqual(app.state, .runningForeground, "the app survives scrolling and holding the page")
+        keep("Sign-in page, touched")
+        tap(app.buttons["Done"].firstMatch, "Done")
+        expect(miniPlayer, "Done goes back to the app")
+    }
+
     func testPlayer() {
         tap(miniPlayer, "mini player")
         XCTAssertTrue(app.staticTexts["WHERE YOU LEFT OFF"].waitForExistence(timeout: 5), "the player offers the last song")
