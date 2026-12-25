@@ -201,6 +201,8 @@ final class ActionTests: ScreenCase {
         expectGone(app.staticTexts["Northbound"].firstMatch, "the song is no longer liked")
         tap(app.buttons["Undo"].firstMatch, "Undo")
         expect(app.staticTexts["Northbound"].firstMatch, "Undo likes it again")
+        tap(app.buttons["Done selecting"].firstMatch, "the bar's ✕")
+        expectGone(app.staticTexts["Pick songs"], "picking is over")
     }
 
     func testSmartPlaylist() {

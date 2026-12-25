@@ -173,7 +173,7 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
 ## 4. Additional phone checks
 
 - **Queue:** in a YouTube Music list, swipe a song right (top of the queue) and left (removed, Undo
-  brings it back), and hold its bars to drag it. Each chip of Tune this radio changes the songs below.
+  brings it back), and drag its bars at once, with no hold. Each chip of Tune this radio changes the songs below.
 - **Shuffle** turns teal, in the player and the queue alike, and off returns to the list's order.
 - **Reopening:** pause mid-song, use other apps for an hour, reopen: the song, its place and the
   queue are there, and Play carries on, also from the lock screen.

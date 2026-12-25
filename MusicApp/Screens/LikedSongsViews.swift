@@ -71,7 +71,8 @@ struct LikedSongsList: View {
             }
             if picking {
                 SongPickBar(picked: liked.filter { picked.contains($0.id) }, name: "Liked songs",
-                            removeLabel: "Remove from liked songs") {
+                            removeLabel: "Remove from liked songs", done: { picking = false; picked = [] }) {
+                    if picked.count == all.count { picking = false }
                     library.unlike(liked.filter { picked.contains($0.id) })
                     picked = []
                 }

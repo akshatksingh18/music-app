@@ -154,7 +154,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Missing shows the gaps and queues just those songs, even offline. Cancel affects only
   requests from that check. Saved lists open offline, including partial lists.
 - **Liked songs:** length, artist chips (3+ liked songs), search and sort (most or recently
-  played too); the sort menu has Select songs (as a playlist's Edit; remove unlikes, Undo),
+  played too); ⋯ has Select songs (as a playlist's Edit, ✕ ends it; remove unlikes, Undo),
   Share song list, Remove duplicates and Not played yet (no play in history or months).
 - **Continue:** liked songs or a phone playlist played part way shows Continue: <song> under
   Play until it ends.

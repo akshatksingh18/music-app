@@ -13,12 +13,18 @@ struct SongPickBar: View {
     let removeLabel: String
     /// Moves the picked songs to the top (true) or bottom; nil hides Move.
     var move: ((Bool) -> Void)?
+    /// Leaves picking, with an ✕ at the start; nil where the page has its own Done.
+    var done: (() -> Void)?
     let remove: () -> Void
     @Environment(LibraryStore.self) private var library
     @Environment(MusicService.self) private var music
 
     var body: some View {
         HStack(spacing: 18) {
+            if let done {
+                Button("Done selecting", systemImage: "xmark", action: done)
+                    .labelStyle(.iconOnly).buttonStyle(.tap).foregroundStyle(.white)
+            }
             Text(picked.isEmpty ? "Pick songs" : "\(picked.count) picked")
                 .font(.subheadline.bold())
             Spacer()
