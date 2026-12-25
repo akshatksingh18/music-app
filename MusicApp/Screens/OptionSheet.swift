@@ -276,20 +276,38 @@ private extension View {
     }
 }
 
-/// A long press of UIKit's own: it cancels the tap and the scroll under the finger, where
-/// SwiftUI's leaves the button to act on release.
+/// A long press of UIKit's own. The button under the finger has the touch from the start, so the
+/// hold runs beside it and, once it counts, cancels it and any scroll: letting go does nothing more.
 private struct HoldGesture: UIGestureRecognizerRepresentable {
     let action: () -> Void
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
 
     func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
         let press = UILongPressGestureRecognizer()
         press.minimumPressDuration = 0.4
+        press.delegate = context.coordinator
         return press
     }
 
     func handleUIGestureRecognizerAction(_ press: UILongPressGestureRecognizer, context: Context) {
         guard press.state == .began else { return }
+        for other in context.coordinator.beside.allObjects where other.isEnabled {
+            other.isEnabled = false
+            other.isEnabled = true
+        }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         action()
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        let beside = NSHashTable<UIGestureRecognizer>.weakObjects()
+
+        func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+            // Of two holds on one spot only one counts.
+            guard !(other is UILongPressGestureRecognizer) else { return false }
+            beside.add(other)
+            return true
+        }
     }
 }
