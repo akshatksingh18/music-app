@@ -22,10 +22,10 @@ struct BookmarksView: View {
                     .swipeActions {
                         Button("Delete", systemImage: "trash", role: .destructive) { library.deleteBookmark(bookmark) }
                     }
-                    .contextMenu {
+                    .holdOptions(OptionHead(bookmark.item)) {
                         Button("Play from \(time)", systemImage: "play.fill") { music.play(bookmark: bookmark) }
                         if let link = bookmark.item.shareLink(at: bookmark.position) {
-                            ShareLink(item: link) { Label("Share from \(time)", systemImage: "square.and.arrow.up") }
+                            ShareLink(item: link) { Label("Share from \(time)", systemImage: "square.and.arrow.up") }.optionShare()
                         }
                         Button("Delete", systemImage: "trash", role: .destructive) { library.deleteBookmark(bookmark) }
                     }

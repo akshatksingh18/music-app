@@ -46,7 +46,7 @@ struct MixedLibrary: View {
                     }
                 }
                 .buttonStyle(.tap)
-                .contextMenu {
+                .holdOptions(OptionHead(item)) {
                     ItemActions(item: item)
                     if store.isSaved(item) {
                         Button("Remove from Library", systemImage: "minus.circle") { store.toggleSaved(item) }
@@ -62,7 +62,7 @@ struct MixedLibrary: View {
         }
         ForEach(store.library.smartPlaylists) { list in
             SmartPlaylistRow(smart: list, side: side)
-                .contextMenu {
+                .holdOptions(OptionHead(list.name, detail: "Smart playlist")) {
                     Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(list.id, shuffled: false) }
                     Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(list.id, shuffled: true) }
                 }

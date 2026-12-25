@@ -13,6 +13,11 @@ Compare the phone with the Spotify app (look only).
   nothing. Open the keyboard in Search: the player stays above it and the last result is reachable.
 - Search opens on its tiles; the field brings the keyboard and recents; open a result, come back:
   it is first there. Its cross removes it, Cancel returns to the tiles.
+- Swipe right on Home, Search and Your Library: the side drawer follows the finger; a short swipe
+  springs back. Shelves and chips still scroll, up and down too, and a pushed page still swipes back.
+- Hold a song, card and playlist: the options sheet comes up without opening or playing it, and does
+  not change height. Share, Add to playlist, Car mode and a sort each work from it.
+- Play a song from an album: its cover, not a video picture, in the player, queue and lock screen.
 - Create (+) opens and closes its card; New playlist opens the new playlist.
 - A playlist, album, artist and Liked songs: big picture on top; scrolled, the name and Play sit in
   the bar, and back to the top they leave it. White text reads on yellow and green covers.
@@ -91,7 +96,7 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
 - See all on a Home shelf, a mood's shelf and an artist's Albums opens the full list (cards,
   or songs with Play all); a song shelf with more than four songs shows them all.
 - VoiceOver: the mini player reads the song and opens the player (next and previous as
-  actions); the player reads position, repeat and sleep timer; "…" menus say what they do.
+  actions); the player reads position, repeat and sleep timer; "…" buttons say what they do.
 - A playlist of a few hundred songs lists all of them (they fill in after the first ones), and
   Download on it queues all of them.
 - Online: Downloads → Play plays from the phone, Next and Previous step through them, and the

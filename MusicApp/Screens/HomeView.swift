@@ -177,7 +177,8 @@ struct HomeView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.tap)
-                    .contextMenu {
+                    .holdOptions(OptionHead(item)) {
+                        Button("Open", systemImage: "arrow.right.circle") { openList(item) }
                         if item.browseId != LocalLibrary.likedListId, library.library.jumpBackIn.contains(item) {
                             Button("Remove from Jump back in", systemImage: "minus.circle", role: .destructive) {
                                 library.forgetList(item)
@@ -306,13 +307,13 @@ struct HomeView: View {
                           artist: month.artists.first?.name, song: month.songs.first?.item.title)
             }
             .buttonStyle(.tap)
-            .contextMenu {
+            .holdOptions(OptionHead("Your \(month.name)")) {
                 if !songs.isEmpty {
                     Button("Play its top \(songs.count)", systemImage: "play.fill") {
                         music.play(list: songs, startingAt: 0, name: "Top songs, \(month.title)")
                     }
                 }
-                ReceiptShareLink(period: month.title, lines: ListeningReceipt.lines(month.songs), plays: month.plays, minutes: month.minutes)
+                ReceiptShareLink(period: month.title, lines: ListeningReceipt.lines(month.songs), plays: month.plays, minutes: month.minutes).optionShare()
             }
         }
     }

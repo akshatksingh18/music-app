@@ -41,7 +41,7 @@ struct PickCard: View {
         // With no stream (offline, offline mode), a song not downloaded cannot play.
         .opacity(unplayable ? 0.4 : 1)
         .accessibilityHint(unplayable ? "Not downloaded; needs a connection" : "Plays the song")
-        .contextMenu { ItemActions(item: song) }
+        .holdOptions(song)
     }
 }
 

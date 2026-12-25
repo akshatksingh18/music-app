@@ -86,10 +86,9 @@ class ScreenCase: XCTestCase {
         if button.waitForExistence(timeout: 5) { button.tap() }
     }
 
-    /// Closes an open menu without choosing anything. A held row's menu ignores a tap on the
-    /// status bar, so that one is closed from the tab bar (0.97).
-    func closeMenu(at height: CGFloat = 0.03) {
-        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: height)).tap()
+    /// Closes an open menu's sheet without choosing anything: a tap above it.
+    func closeMenu() {
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
         Thread.sleep(forTimeInterval: 0.8)
     }
 
@@ -123,7 +122,7 @@ class ScreenCase: XCTestCase {
     func choose(_ option: String, from menu: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         tap(menu, "the menu with \(option)", file: file, line: line)
         let choice = app.buttons[option].firstMatch
-        if choice.waitForExistence(timeout: 5), !choice.isHittable { app.swipeUp() }
+        if choice.waitForExistence(timeout: 5) { reach(choice) }
         tap(choice, option, file: file, line: line)
     }
 

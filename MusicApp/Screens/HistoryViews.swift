@@ -30,14 +30,15 @@ struct HistoryView: View {
         .navigationTitle("History")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu("More", systemImage: "ellipsis") {
+                OptionsButton("History") {
                     Button(music.isPrivate ? "End private session" : "Start private session",
                            systemImage: music.isPrivate ? "eye" : "eye.slash") {
                         music.setPrivate(!music.isPrivate)
                     }
                     Button("Clear history", systemImage: "trash", role: .destructive) { confirmingClear = true }
                         .disabled(plays.isEmpty)
-                }
+                } label: { Image(systemName: "ellipsis") }
+                .accessibilityLabel("More")
                 .tint(.white)
             }
         }
@@ -102,7 +103,7 @@ struct HiddenSongsView: View {
                             .swipeActions {
                                 Button("Unsnooze", systemImage: "moon.zzz") { library.unsnooze(entry.item.videoId) }.tint(Color.appAccent)
                             }
-                            .contextMenu {
+                            .holdOptions(OptionHead(entry.item)) {
                                 Button("Unsnooze", systemImage: "moon.zzz") { library.unsnooze(entry.item.videoId) }
                             }
                         }
@@ -119,7 +120,7 @@ struct HiddenSongsView: View {
                                 Button("Unhide", systemImage: "eye") { library.toggleHiddenArtist(artist.title, id: artist.browseId) }
                                     .tint(Color.appAccent)
                             }
-                            .contextMenu {
+                            .holdOptions(OptionHead(artist)) {
                                 Button("Unhide", systemImage: "eye") { library.toggleHiddenArtist(artist.title, id: artist.browseId) }
                             }
                         }
@@ -151,7 +152,7 @@ struct HiddenSongsView: View {
                                 Text(artist.title).lineLimit(1)
                             }
                             .swipeActions { suggestAgain(artist).tint(Color.appAccent) }
-                            .contextMenu { suggestAgain(artist) }
+                            .holdOptions(OptionHead(artist)) { suggestAgain(artist) }
                         }
                     } header: {
                         Text("Artists not suggested")
@@ -199,6 +200,6 @@ private struct HiddenSongRow: View {
             }
         }
         .swipeActions { Button(action, systemImage: icon, action: perform).tint(Color.appAccent) }
-        .contextMenu { Button(action, systemImage: icon, action: perform) }
+        .holdOptions(OptionHead(item)) { Button(action, systemImage: icon, action: perform) }
     }
 }

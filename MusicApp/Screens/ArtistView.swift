@@ -156,7 +156,7 @@ struct ArtistView: View {
                 if let browseId = item.browseId {
                     let artist = MediaItem(kind: .artist, title: page.name, thumbnail: page.thumbnail, browseId: browseId)
                     FollowChip(artist: artist)
-                    Menu {
+                    OptionsButton(OptionHead(artist)) {
                         if let radio = page.radio {
                             Button("\(page.name) mix", systemImage: "dot.radiowaves.left.and.right") {
                                 music.play(radio, from: "\(page.name) mix")
@@ -234,7 +234,7 @@ private struct ArtistReleases: View {
                     SongMoreButton(item: release)
                 }
                 .frame(minHeight: 104)
-                .contextMenu { ItemActions(item: release) }
+                .holdOptions(release)
             }
         }
     }

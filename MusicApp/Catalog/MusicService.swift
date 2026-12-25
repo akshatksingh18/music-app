@@ -248,7 +248,11 @@ final class MusicService {
     /// An album or playlist page.
     func collection(_ browseId: String) async throws -> CollectionPage {
         let page = try await fetch("browse", ["browseId": browseId]) { CatalogParser.collection(in: $0) }
-        guard let page else { throw PlayerController.PageError.noAnswer }
+        guard var page else { throw PlayerController.PageError.noAnswer }
+        if page.kind == .album {
+            page.tracks = downloadTracks(of: page)
+            for track in page.tracks { if let id = track.videoId { player.albumCovers[id] = track.thumbnail } }
+        }
         return page
     }
 
@@ -380,7 +384,10 @@ final class MusicService {
         var body: [String: Any] = ["videoId": videoId, "isAudioOnly": true]
         if let list = player.state.playlistId { body["playlistId"] = list }
         do {
-            let page = try await fetch("next", body) { CatalogParser.queue(in: $0) }
+            var page = try await fetch("next", body) { CatalogParser.queue(in: $0) }
+            for (index, entry) in (page?.entries ?? []).enumerated() {
+                if let id = entry.item.videoId, let cover = player.albumCovers[id] { page?.entries[index].item.thumbnail = cover }
+            }
             guard request == queueRequest, !Task.isCancelled, player.state.videoId == videoId else { return }
             if let page, let kept = queuePage, kept.playlistId == page.playlistId, kept.current?.videoId == videoId {
                 queuePage = kept.refreshed(with: page)

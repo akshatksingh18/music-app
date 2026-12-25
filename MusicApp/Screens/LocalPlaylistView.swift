@@ -210,7 +210,6 @@ struct LocalPlaylistView: View {
                     .buttonStyle(.tap)
                     .frame(width: 44, height: 44)
                 }
-                .contextMenu { ItemActions(item: item) }
             }
         } header: {
             HStack {

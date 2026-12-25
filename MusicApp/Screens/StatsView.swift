@@ -184,11 +184,11 @@ struct StatsView: View {
         let top = library.library.playable(stats.topSongs.prefix(50).map(\.item))
         let name = "Top songs, \(period.title)"
         SectionHeader(title: "Top songs") {
-            Menu("Play") {
+            OptionsButton(name) {
                 Button("Play top \(top.count)", systemImage: "play.fill") { music.play(list: top, startingAt: 0, name: name) }
                 Button("Shuffle top \(top.count)", systemImage: "shuffle") { music.shuffle(list: top, name: name) }
                 SaveAsPlaylistButton(name: "Top songs, " + Date().formatted(.dateTime.month(.abbreviated).year()), items: top)
-            }
+            } label: { Text("Play") }
             .disabled(top.isEmpty)
         }
         ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
@@ -241,11 +241,11 @@ struct StatsView: View {
             let items = library.library.playable(new.map(\.item))
             let name = "New songs, \(period.title)"
             SectionHeader(title: "New songs") {
-                Menu("Play") {
+                OptionsButton(name) {
                     Button("Play all \(items.count)", systemImage: "play.fill") { music.play(list: items, startingAt: 0, name: name) }
                     Button("Shuffle them", systemImage: "shuffle") { music.shuffle(list: items, name: name) }
                     SaveAsPlaylistButton(name: "New songs, " + Date().formatted(.dateTime.month(.abbreviated).year()), items: items)
-                }
+                } label: { Text("Play") }
                 .disabled(items.isEmpty)
             }
             let shown = Array(new.prefix(showAllNewSongs ? 50 : 5))
@@ -281,7 +281,7 @@ struct StatsView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.tap)
-        .contextMenu { ArtistTopSongsButtons(name: artist.name, id: artist.sample.artistId) }
+        .holdOptions(OptionHead(artist.name, cover: artist.sample.thumbnail, circle: true)) { ArtistTopSongsButtons(name: artist.name, id: artist.sample.artistId) }
     }
 
     /// The albums played most: cards that open the album, or play its songs played here.
@@ -378,7 +378,7 @@ private struct MonthsSection: View {
             ForEach(months) { month in
                 let songs = library.library.playable(month.songs.map(\.item).filter { $0.videoId != nil })
                 let name = month.title
-                Menu {
+                OptionsButton(name) {
                     Button("Play its top \(songs.count)", systemImage: "play.fill") {
                         music.play(list: songs, startingAt: 0, name: "Top songs, \(name)")
                     }
@@ -386,7 +386,7 @@ private struct MonthsSection: View {
                     if let first = month.first, first.item.videoId != nil {
                         Button("Play its first song", systemImage: "1.circle") { music.play(first.item, from: "First song, \(name)") }
                     }
-                    ReceiptShareLink(period: name, lines: ListeningReceipt.lines(month.songs), plays: month.plays, minutes: month.minutes)
+                    ReceiptShareLink(period: name, lines: ListeningReceipt.lines(month.songs), plays: month.plays, minutes: month.minutes).optionShare()
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).font(.headline)

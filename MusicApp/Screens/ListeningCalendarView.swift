@@ -71,11 +71,11 @@ struct ListeningCalendarView: View {
         return HStack {
             Text(summary(day)).font(.subheadline.bold())
             Spacer()
-            Menu("Play") {
+            OptionsButton(name) {
                 Button("Play \(MusicService.songs(songs.count))", systemImage: "play.fill") { music.play(list: songs, startingAt: 0, name: name) }
                 Button("Shuffle them", systemImage: "shuffle") { music.shuffle(list: songs, name: name) }
                 SaveAsPlaylistButton(name: name, items: songs)
-            }
+            } label: { Text("Play").font(.subheadline.bold()).foregroundStyle(Color.appAccent) }
             .disabled(songs.isEmpty)
         }
         .frame(minHeight: 44)

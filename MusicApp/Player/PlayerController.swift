@@ -19,6 +19,7 @@ final class PlayerController {
     static let tickInterval: TimeInterval = 5
 
     var state = PlaybackState()
+    @ObservationIgnored var albumCovers: [String: URL] = [:]  // See `withAlbumCover`.
     var counters: TestCounters
     private(set) var log: EventLog
     /// Set here and by the background watchdog (`+Background`).

@@ -24,6 +24,7 @@ struct LikedSongsList: View {
         let all = library.library.liked
         let liked = sorted(all)
         if all.isEmpty {
+            if page != nil { Text("Liked songs").font(.title.bold()).padding(.top, 24) }
             ContentUnavailableView("No liked songs yet", systemImage: "heart",
                                    description: Text("Use the plus in the player or Save to liked songs in any song's menu, or import them from Spotify with +."))
                 .padding(.top, 80)
@@ -41,9 +42,11 @@ struct LikedSongsList: View {
                 ShareLink(item: LocalLibrary.shareText(name: "Liked songs", items: all)) {
                     Label("Share song list", systemImage: "square.and.arrow.up")
                 }
+                .optionShare()
                 ShareLink(item: CSVFile(name: "Liked songs", content: .songs(all)), preview: SharePreview("Liked songs.csv")) {
                     Label("Export as CSV", systemImage: "tablecells")
                 }
+                .optionShare()
                 let copies = library.duplicateCount(inPlaylist: nil)
                 if copies > 0 {
                     Button("Remove \(copies) duplicate\(copies == 1 ? "" : "s")", systemImage: "square.on.square.dashed") {
@@ -52,10 +55,8 @@ struct LikedSongsList: View {
                 }
             }
             SideShelf(spacing: 8, showing: artist) {
-                Menu {
-                    Picker("Sort", selection: $order) {
-                        ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                    }
+                OptionsButton("Sort and filter") {
+                    ChoiceRows(all: Order.allCases, picked: $order) { $0.rawValue }
                     Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
                     Toggle("Not played yet", systemImage: "sparkle", isOn: $notPlayedOnly)
                 } label: {
@@ -115,7 +116,7 @@ struct LikedSongsList: View {
     }
 }
 
-/// Liked songs as a page of its own (from Home's Jump back in).
+/// Liked songs as a page of its own (from Your Library and Home's Jump back in).
 struct LikedSongsPage: View {
     @Environment(LibraryStore.self) private var library
     @Environment(MusicService.self) private var music

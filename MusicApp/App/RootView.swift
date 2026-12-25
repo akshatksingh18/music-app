@@ -69,15 +69,15 @@ struct RootView: View {
         let picked = Binding(get: { screens.tab }, set: { screens.select($0) })
         return TabView(selection: picked) {
             SwiftUI.Tab("Home", systemImage: "house", value: AppScreens.Tab.home) {
-                NavigationStack(path: $screens.homePath) { HomeView().appPage().aboveDock().withRoutes() }
+                NavigationStack(path: $screens.homePath) { HomeView().appPage().aboveDock().pullsDrawer().withRoutes() }
                     .toolbar(.hidden, for: .tabBar)
             }
             SwiftUI.Tab("Search", systemImage: "magnifyingglass", value: AppScreens.Tab.search) {
-                NavigationStack(path: $screens.searchPath) { SearchView().appPage().aboveDock().withRoutes() }
+                NavigationStack(path: $screens.searchPath) { SearchView().appPage().aboveDock().pullsDrawer().withRoutes() }
                     .toolbar(.hidden, for: .tabBar)
             }
             SwiftUI.Tab("Your Library", systemImage: "books.vertical", value: AppScreens.Tab.library) {
-                NavigationStack(path: $screens.libraryPath) { LibraryView().appPage().aboveDock().withRoutes() }
+                NavigationStack(path: $screens.libraryPath) { LibraryView().appPage().aboveDock().pullsDrawer().withRoutes() }
                     .toolbar(.hidden, for: .tabBar)
             }
         }

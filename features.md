@@ -6,12 +6,13 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - Native Home, Search and Your Library over YouTube Music (spare account). Retap to reset.
   Laid out as Spotify: flat black tabs with their title and chips pinned, colour from covers, cards
-  and browse tiles, teal for what is picked. The round picture at the top left opens the **side
-  drawer**: Your stats, Listening history, Downloads, Listen later, Bookmarks, Wake-up alarm,
+  and browse tiles, teal for what is picked. The round picture at the top left, or a
+  swipe right on any of the three, opens the **side drawer**: Your stats, Listening history, Downloads, Listen later, Bookmarks, Wake-up alarm,
   Hidden, Recently deleted and Settings. The mini player, a muted shade of the artwork, shows
   progress, plays, saves, picks the output, swipes to skip and holds a menu (Open queue, the
   song's options). **Create** (+ in the tab bar, or Library's +) makes a playlist or smart
-  playlist, or imports.
+  playlist, or imports. **Options** (every ⋯, sort button and long press) come up from the bottom
+  as a sheet: the cover and name, then full-width rows, the picked one ticked.
 - **Ads removed** in four layers (`architecture.md`); switchable to compare.
 - **Audio only:** the page's player uses its lowest video quality, since no video shows.
 - **Speed** (player menu): 0.75–2×; Only for this song keeps a speed for that song alone (300
@@ -30,7 +31,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Full player**, full screen in the cover's colour (the arrow or a pull down closes it): the
   last song at the place it was left and Play before anything plays (also from the lock screen and
   headphones, and after iOS closed the page in the background); source, title and artist links when
-  available online. Artwork shrinks on pause (double tap likes with heart and haptic; swipe left
+  available online. An album's songs show its cover. Artwork (double tap likes with heart and haptic; swipe left
   for next, right for previous), + to like (Edit or Undo), a bar that thickens while dragged,
   shuffle, previous, a round play/pause, next, **sleep timer** (15–90 minutes, end of the song,
   after 3 or 5 songs or the phone list; while it runs, Add 10 minutes or One more song; Settings →
@@ -153,7 +154,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   ready counts and a Downloaded filter. Offline check on phone playlists totals saved audio.
   Missing shows the gaps and queues just those songs, even offline. Cancel affects only
   requests from that check. Saved lists open offline, including partial lists.
-- **Liked songs:** length, artist chips (3+ liked songs), search and sort (most or recently
+- **Liked songs** (its row in Your Library opens the page): length, artist chips (3+ liked songs), search and sort (most or recently
   played too); ⋯ has Select songs (as a playlist's Edit, ✕ ends it; remove unlikes, Undo),
   Share song list, Remove duplicates and Not played yet (no play in history or months).
 - **Continue:** liked songs or a phone playlist played part way shows Continue: <song> under

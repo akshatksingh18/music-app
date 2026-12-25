@@ -68,7 +68,7 @@ struct MiniPlayer: View {
         }
         .contentShape(Rectangle())
         // Long-press for the song's menu (like, add to playlist, go to album…) without opening the player.
-        .contextMenu {
+        .holdOptions(OptionHead(music.shownTitle, detail: music.shownArtist, cover: artwork)) {
             if music.resumeSong == nil {
                 Button("Next song", systemImage: "forward.end") { music.skipToNext() }
                 Button("Previous song", systemImage: "backward.end") { music.skipToPrevious() }

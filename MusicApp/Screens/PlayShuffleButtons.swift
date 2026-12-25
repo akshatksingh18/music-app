@@ -19,9 +19,9 @@ struct PlayShuffleButtons<Options: View>: View {
             HStack(spacing: 18) {
                 PeekCover(url: list.first?.thumbnail)
                 DownloadButton(tracks: list, listId: source?.browseId).disabled(list.isEmpty)
-                Menu {
+                OptionsButton(OptionHead(name, detail: MusicService.songs(list.count), cover: list.first?.thumbnail)) {
                     options()
-                    Section {
+                    Group {
                         if source?.browseId?.hasPrefix("phone:") ?? false {
                             @Bindable var music = music
                             Toggle("Smart shuffle", systemImage: "sparkles", isOn: $music.smartShuffle)

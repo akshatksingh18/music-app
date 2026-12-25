@@ -108,7 +108,7 @@ struct CollectionView: View {
                     OfflineGroup(id: $0, title: page.title, kind: page.kind,
                                  ids: page.tracks.compactMap(\.videoId), completeList: page.continuation == nil)
                 })
-                Menu { ItemActions(item: playable) } label: { MoreLabel() }.accessibilityLabel("More")
+                OptionsButton(OptionHead(playable)) { ItemActions(item: playable) } label: { MoreLabel() }.accessibilityLabel("More")
                 Spacer()
                 ShuffleButton {
                     music.shuffle(list: page.tracks, name: page.title, source: item.browseId.map { page.listItem(browseId: $0) })
@@ -209,6 +209,6 @@ private struct TrackRow: View {
         }
         .padding(.vertical, 8)
         .opacity(!player.canStream && !player.downloads.contains(track.videoId) ? 0.4 : 1)
-        .contextMenu { ItemActions(item: track) }
+        .holdOptions(track)
     }
 }

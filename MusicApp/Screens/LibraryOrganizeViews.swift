@@ -36,7 +36,7 @@ struct PinnedRow: View {
                         .frame(width: 96)
                     }
                     .buttonStyle(.tap)
-                    .contextMenu {
+                    .holdOptions(OptionHead(item)) {
                         ItemActions(item: item)
                         Button("Edit pins", systemImage: "pin.circle") { editing = true }
                     }
@@ -107,13 +107,13 @@ struct PhonePlaylistRow: View {
             }
         }
         .buttonStyle(.plain)
-        .contextMenu {
+        .holdOptions(OptionHead(playlist.name, detail: MusicService.songs(playlist.items.count), cover: playlist.items.first?.thumbnail)) {
             Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(playlist.id, shuffled: false) }
             Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(playlist.id, shuffled: true) }
             Button(playlist.pinned ? "Unpin" : "Pin to top", systemImage: playlist.pinned ? "pin.slash" : "pin") {
                 library.togglePin(playlist.id)
             }
-            Menu("Move to folder", systemImage: "folder") {
+            OptionMenu("Move to folder", systemImage: "folder") {
                 ForEach(library.library.folders.filter { $0 != playlist.folder }, id: \.self) { name in
                     Button(name) { library.move(playlist: playlist.id, toFolder: name) }
                 }
@@ -152,7 +152,7 @@ struct FolderRow: View {
         }
         .buttonStyle(.plain)
         // Pocket Casts' folder menus: play the folder's songs without opening it.
-        .contextMenu {
+        .holdOptions(OptionHead(name, detail: "Folder")) {
             Button("Play", systemImage: "play.fill") { music.playFolder(name, shuffled: false) }
             Button("Shuffle", systemImage: "shuffle") { music.playFolder(name, shuffled: true) }
         }
@@ -193,7 +193,10 @@ struct PlaylistFolderView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 // With songs, the buttons above them have these.
-                if songs.isEmpty { Menu("More", systemImage: "ellipsis") { folderOptions }.tint(.white) }
+                if songs.isEmpty {
+                    OptionsButton(name) { folderOptions } label: { Image(systemName: "ellipsis") }
+                        .accessibilityLabel("More").tint(.white)
+                }
             }
         }
         .alert("Rename folder", isPresented: $renaming) {

@@ -160,10 +160,7 @@ struct MixCard: View {
             .accessibilityLabel("\(title), \(subtitle)")
         }
         .buttonStyle(.tap)
-        .contextMenu {
-            if let note {
-                Text(note)
-            }
+        .holdOptions(OptionHead(title, detail: note ?? subtitle, cover: artwork)) {
             if let renew {
                 Button("New picks", systemImage: "arrow.clockwise", action: renew)
             }

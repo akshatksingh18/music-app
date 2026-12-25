@@ -58,7 +58,7 @@ struct LyricsScreen: View {
                 Text(music.shownArtist).font(.footnote).foregroundStyle(Color.white.opacity(0.85)).lineLimit(1)
             }
             .frame(maxWidth: .infinity)
-            Menu {
+            OptionsButton(OptionHead(music.shownTitle, detail: "Lyrics")) {
                 if let lyrics {
                     if !lyrics.instrumental { LyricsExtraMenu(lyrics: lyrics, mode: $extraMode) }
                     if lyrics.synced != nil {

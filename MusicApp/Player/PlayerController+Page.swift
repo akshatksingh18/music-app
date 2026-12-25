@@ -129,8 +129,17 @@ extension PlayerController {
         }
     }
 
+    /// A song of an album opened here shows the album's cover, as its page does, where YouTube
+    /// Music sends a picture from its video.
+    private func withAlbumCover(_ state: PlaybackState) -> PlaybackState {
+        guard let videoId = state.videoId, let cover = albumCovers[videoId] else { return state }
+        var state = state
+        state.artworkURL = cover
+        return state
+    }
+
     func updateState(_ reported: PlaybackState) {
-        var new = reported
+        var new = withAlbumCover(reported)
         if new.repeatMode != repeatMode {
             sendRepeat()
             new.repeatMode = repeatMode

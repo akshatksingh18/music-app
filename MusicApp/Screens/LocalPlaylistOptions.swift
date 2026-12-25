@@ -16,17 +16,15 @@ extension LocalPlaylistView {
                     withAnimation { editMode = .active }
                 } label: { ActionChip(title: "Edit", icon: "line.3.horizontal") }
                     .buttonStyle(.tap)
-                Menu {
-                    Picker("Sort", selection: $order) {
-                        ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                    }
+                OptionsButton("Sort and filter") {
+                    ChoiceRows(all: Order.allCases, picked: $order) { $0.rawValue }
                     Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
                 } label: {
                     ActionChip(title: order == .custom ? "Sort" : order.rawValue, icon: "arrow.up.arrow.down")
                 }
                 .accessibilityLabel("Sort and filter")
             }
-            Menu {
+            OptionsButton(OptionHead(playlist.name, detail: "Name & details", cover: playlist.items.first?.thumbnail)) {
                 naming(playlist)
             } label: { ActionChip(title: "Name & details", icon: "pencil") }
             if downloadedOnly {
@@ -71,7 +69,7 @@ extension LocalPlaylistView {
         }
         let others = library.library.orderedPlaylists.filter { $0.id != id }
         if !others.isEmpty {
-            Menu("Combine with", systemImage: "arrow.triangle.merge") {
+            OptionMenu("Combine with", systemImage: "arrow.triangle.merge") {
                 ForEach(others) { other in
                     Button(other.name) {
                         if let combined = library.combinePlaylists(id, with: other.id) { screens.open(.localPlaylist(combined)) }
@@ -91,9 +89,11 @@ extension LocalPlaylistView {
         ShareLink(item: LocalLibrary.shareText(name: playlist.name, about: playlist.about, items: playlist.items, notes: playlist.notes)) {
             Label("Share song list", systemImage: "square.and.arrow.up")
         }
+        .optionShare()
         ShareLink(item: CSVFile(name: playlist.name, content: .songs(playlist.items)), preview: SharePreview(playlist.name + ".csv")) {
             Label("Export as CSV", systemImage: "tablecells")
         }
+        .optionShare()
         let copies = library.duplicateCount(inPlaylist: id)
         if copies > 0 {
             Button("Remove \(copies) duplicate\(copies == 1 ? "" : "s")", systemImage: "square.on.square.dashed") {

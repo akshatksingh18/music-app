@@ -38,7 +38,7 @@ struct RecentSearches: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.tap)
-                .contextMenu {
+                .holdOptions(OptionHead(text, detail: "Recent search")) {
                     Button("Remove from recent searches", systemImage: "minus.circle", role: .destructive) {
                         library.forgetSearch(text)
                     }

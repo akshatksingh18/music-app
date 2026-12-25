@@ -14,8 +14,6 @@ struct PlayerView: View {
     @AppStorage(PlaybackSpeed.pitchKey) private var pitchFollows = false
     @State private var carMode = false
     @State private var options: MediaItem?
-    @State private var pendingCar = false
-    @State private var pendingPage = false
     /// Bumped by a like from a double tap, for the haptic and the heart that flashes.
     @State private var likeTaps = 0
     @State private var heartFlash = false
@@ -59,8 +57,8 @@ struct PlayerView: View {
         // The app's notices (Undo a skip, a like) sit under this page; at the top, clear of the controls.
         .overlay(alignment: .top) { UndoToast().padding(.top, 52) }
         .onAppear { screens.presentPendingQueue() }
-        .sheet(item: $options, onDismiss: finishOptions) { item in
-            SongOptions(item: item) { Section { playerOptions(item) } }
+        .sheet(item: $options) { item in
+            SongOptions(item: item) { playerOptions(item) }
         }
         .sheet(isPresented: $screens.showQueue) { QueueView().songSheets() }
         .sheet(isPresented: $screens.showRelated, onDismiss: screens.presentPendingQueue) {
@@ -103,7 +101,7 @@ struct PlayerView: View {
             if let item = nowPlaying ?? music.resumeSong {
                 Button { options = item } label: { moreIcon }.accessibilityLabel("More")
             } else {
-                Menu { playerOptions(nil) } label: { moreIcon }.accessibilityLabel("More")
+                OptionsButton("Player") { playerOptions(nil) } label: { moreIcon }.accessibilityLabel("More")
             }
         }
         .padding(.horizontal, -12)
@@ -114,26 +112,20 @@ struct PlayerView: View {
         Image(systemName: "ellipsis").font(.title3).foregroundStyle(.white).frame(width: 44, height: 44).contentShape(Rectangle())
     }
 
-    private func finishOptions() {
-        if pendingCar { pendingCar = false; carMode = true }
-        if pendingPage { pendingPage = false; close(); screens.showPage = true }
-    }
-
     @ViewBuilder private func playerOptions(_ item: MediaItem?) -> some View {
         if let item, let id = item.videoId, id == player.state.videoId {
             let position = player.state.position
             Button("Bookmark \(formatTime(position))", systemImage: "bookmark") {
                 library.addBookmark(item, at: position)
-                options = nil
             }
             if let link = item.shareLink(at: position) {
-                ShareLink(item: link) { Label("Share from \(formatTime(position))", systemImage: "square.and.arrow.up") }
+                ShareLink(item: link) { Label("Share from \(formatTime(position))", systemImage: "square.and.arrow.up") }.optionShare()
             }
         }
         OptionMenu("Sleep timer", systemImage: "moon.zzz") { SleepOptions() }
         OptionMenu("Speed: \(PlaybackSpeed.label(player.speed))", systemImage: "gauge.with.dots.needle.67percent") {
-            Picker("Speed", selection: Binding(get: { player.speed }, set: { player.setSpeed($0) })) {
-                ForEach(PlaybackSpeed.choices, id: \.self) { Text(PlaybackSpeed.label($0)).tag($0) }
+            ChoiceRows(all: PlaybackSpeed.choices, picked: Binding(get: { player.speed }, set: { player.setSpeed($0) })) {
+                PlaybackSpeed.label($0)
             }
             Toggle("Only for this song", systemImage: "music.note",
                    isOn: Binding(get: { player.hasOwnSpeed }, set: { player.setOwnSpeed($0) }))
@@ -141,24 +133,21 @@ struct PlayerView: View {
             Toggle("Pitch follows speed", systemImage: "waveform.path",
                    isOn: Binding(get: { pitchFollows }, set: { player.setPitchFollows($0) }))
         }
-        Button("Car mode", systemImage: "car") { if options == nil { carMode = true } else { pendingCar = true; options = nil } }
+        Button("Car mode", systemImage: "car") { carMode = true }
         Button(music.isPrivate ? "End private session" : "Private session", systemImage: music.isPrivate ? "eye" : "eye.slash") {
             music.setPrivate(!music.isPrivate)
         }
         Button("Show the YouTube Music page", systemImage: "safari") {
-            pendingPage = true
-            if options == nil { finishOptions() } else { options = nil }
+            close()
+            screens.showPage = true
         }
     }
 
     private func artwork(_ state: PlaybackState) -> some View {
         GeometryReader { geometry in
             let side = min(geometry.size.width, geometry.size.height)
-            let resting = !music.isPlaying && !state.adShowing && nowPlaying != nil
             Artwork(url: music.resumeSong.map { music.resumeCover(of: $0) } ?? state.artworkURL, size: side, corner: 8)
                 .shadow(color: .black.opacity(0.45), radius: 22, y: 14)
-                .scaleEffect(resting ? 0.86 : 1)
-                .animation(.spring(response: 0.45, dampingFraction: 0.75), value: resting)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .overlay { HeartFlash(on: heartFlash) }
         }
@@ -298,7 +287,7 @@ struct PlayerView: View {
             Button("Next", systemImage: "forward.end.fill") { music.skipToNext() }
                 .font(.title)
             Spacer()
-            Menu { SleepOptions() } label: {
+            OptionsButton("Sleep timer") { SleepOptions() } label: {
                 Image(systemName: music.sleepTimer == nil ? "moon.zzz" : "moon.zzz.fill")
                     .font(.title2)
                     .foregroundStyle(music.sleepTimer == nil ? Color.primary : Color.appAccent)

@@ -36,19 +36,19 @@ struct SongPickBar: View {
                     music.startRadio(from: picked, name: picked.count == 1 ? "\(picked[0].title) radio" : "Radio from \(picked.count) songs")
                 }
                 if let move {
-                    Menu("Move", systemImage: "arrow.up.arrow.down") {
+                    OptionsButton("Move \(MusicService.songs(picked.count))") {
                         Button("Move to top", systemImage: "arrow.up.to.line") { move(true) }
                         Button("Move to bottom", systemImage: "arrow.down.to.line") { move(false) }
-                    }
+                    } label: { Label("Move", systemImage: "arrow.up.arrow.down") }
                 }
-                Menu("Add to playlist", systemImage: "text.badge.plus") {
+                OptionsButton("Add \(MusicService.songs(picked.count)) to") {
                     ForEach(library.library.orderedPlaylists.filter { $0.id != playlistId }) { other in
                         Button(other.name) {
                             let added = library.add(picked, toPlaylist: other.id)
                             library.notify("Added \(MusicService.songs(added)) to \(other.name)")
                         }
                     }
-                }
+                } label: { Label("Add to playlist", systemImage: "text.badge.plus") }
                 Button(removeLabel, systemImage: "trash", role: .destructive, action: remove)
             }
             .labelStyle(.iconOnly)

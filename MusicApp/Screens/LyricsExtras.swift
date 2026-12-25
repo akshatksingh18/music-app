@@ -177,27 +177,19 @@ struct LyricsExtrasLoader: ViewModifier {
     }
 }
 
-/// The lyrics' button for the second line.
+/// The second line, among the lyrics' options.
 struct LyricsExtraMenu: View {
     let lyrics: MusicService.SongLyrics
     @Binding var mode: LyricsExtraMode
     @AppStorage(LyricsExtraMode.aloneKey) private var alone = false
 
     var body: some View {
-        Menu {
-            Picker("Under each line", selection: $mode) {
-                Text(LyricsExtraMode.off.title).tag(LyricsExtraMode.off)
-                if lyrics.needsPronunciation || mode == .pronunciation {
-                    Text(LyricsExtraMode.pronunciation.title).tag(LyricsExtraMode.pronunciation)
-                }
-                Text(LyricsExtraMode.translation.title).tag(LyricsExtraMode.translation)
-            }
+        OptionMenu("Translation and pronunciation", systemImage: mode == .off ? "character.bubble" : "character.bubble.fill") {
+            let spoken = lyrics.needsPronunciation || mode == .pronunciation
+            ChoiceRows(all: spoken ? [.off, .pronunciation, .translation] : [.off, .translation], picked: $mode) { $0.title }
             if mode != .off {
                 Toggle("Hide the original lines", systemImage: "eye.slash", isOn: $alone)
             }
-        } label: {
-            Label("Translation and pronunciation", systemImage: mode == .off ? "character.bubble" : "character.bubble.fill")
         }
-        .accessibilityValue(mode.title)
     }
 }

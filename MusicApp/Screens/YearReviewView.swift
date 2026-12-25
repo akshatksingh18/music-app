@@ -29,11 +29,10 @@ struct YearSection: View {
                     Text(year.map { "Your \(String($0))" } ?? "All time").font(.title3.bold())
                     Spacer()
                     if years.count > 1 {
-                        Menu {
+                        OptionsButton("Pick a year") {
                             // 0 stands for All time.
-                            Picker("Year", selection: Binding(get: { year ?? 0 }, set: { allTime = $0 == 0; if $0 != 0 { picked = $0 } })) {
-                                Text("All time").tag(0)
-                                ForEach(years, id: \.self) { Text(String($0)).tag($0) }
+                            ChoiceRows(all: [0] + years, picked: Binding(get: { year ?? 0 }, set: { allTime = $0 == 0; if $0 != 0 { picked = $0 } })) {
+                                $0 == 0 ? "All time" : String($0)
                             }
                         } label: {
                             Label("Year", systemImage: "calendar").labelStyle(.iconOnly).frame(width: 36, height: 36)
@@ -79,7 +78,7 @@ struct YearSection: View {
                     }
                     .mainButton()
                     .disabled(songs.isEmpty)
-                    Menu {
+                    OptionsButton(year.map { "Your \(String($0))" } ?? "All time") {
                         Button("Save top songs as playlist", systemImage: "text.badge.plus") {
                             library.createPlaylist(named: "Top songs, \(name)", items: songs)
                             library.notify("Saved \(MusicService.songs(songs.count)) as Top songs, \(name)")
@@ -89,17 +88,19 @@ struct YearSection: View {
                             ShareLink(item: Image(uiImage: image), preview: SharePreview(YearCard.title(of: summary), image: Image(uiImage: image))) {
                                 Label("Share card", systemImage: "square.and.arrow.up")
                             }
+                            .optionShare()
                         }
                         if !artistCards.isEmpty {
-                            Menu("Share an artist card", systemImage: "person.crop.square") {
+                            OptionMenu("Share an artist card", systemImage: "person.crop.square") {
                                 ForEach(artistCards) { card in
                                     ShareLink(item: Image(uiImage: card.image), preview: SharePreview(card.name, image: Image(uiImage: card.image))) {
                                         Text(card.name)
                                     }
+                                    .optionShare()
                                 }
                             }
                         }
-                        ReceiptShareLink(period: name, lines: ListeningReceipt.lines(summary.songs), plays: summary.plays, minutes: summary.minutes)
+                        ReceiptShareLink(period: name, lines: ListeningReceipt.lines(summary.songs), plays: summary.plays, minutes: summary.minutes).optionShare()
                     } label: {
                         Label("More", systemImage: "ellipsis.circle").labelStyle(.iconOnly).frame(width: 36, height: 36)
                     }

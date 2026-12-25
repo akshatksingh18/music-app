@@ -44,10 +44,8 @@ struct DownloadsView: View {
                     .pickerStyle(.segmented).padding(.bottom, 10)
                     HStack(spacing: 8) {
                         FindField(prompt: "Find in downloads", text: $filter)
-                        Menu {
-                            Picker("Sort", selection: $order) {
-                                ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                            }
+                        OptionsButton("Sort") {
+                            ChoiceRows(all: Order.allCases, picked: $order) { $0.rawValue }
                         } label: {
                             Image(systemName: "arrow.up.arrow.down").frame(width: 36, height: 36)
                                 .accessibilityLabel("Sort")

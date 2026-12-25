@@ -1,5 +1,6 @@
 import MusicCore
 import SwiftUI
+import UIKit
 
 /// The round picture at the top left of every tab (Spotify's); it opens the side drawer.
 struct MenuButton: View {
@@ -39,6 +40,7 @@ struct MePicture: View {
 
 /// The side drawer (Spotify's): the pages about the listener and Settings, one tap from any tab.
 /// It lies over the whole app but a strip at the right; a tap there, or a swipe left, closes it.
+/// A swipe right on a tab's main page pulls it out (`pullsDrawer`).
 struct SideDrawer: View {
     @Environment(AppScreens.self) private var screens
     @Environment(LibraryStore.self) private var library
@@ -48,7 +50,7 @@ struct SideDrawer: View {
 
     var body: some View {
         ZStack(alignment: .leading) {
-            Color.black.opacity(0.6).ignoresSafeArea()
+            Color.black.opacity(0.6 * (1 - screens.drawerPull)).ignoresSafeArea()
                 .onTapGesture { close() }
                 .accessibilityLabel("Close menu")
                 .accessibilityAddTraits(.isButton)
@@ -56,6 +58,7 @@ struct SideDrawer: View {
             panel
                 .padding(.trailing, 39)
                 .offset(x: drag)
+                .visualEffect { [pull = screens.drawerPull] panel, frame in panel.offset(x: -frame.size.width * pull) }
                 .transition(.move(edge: .leading))
         }
         .gesture(
@@ -135,5 +138,75 @@ struct SideDrawer: View {
 
     private func close() {
         withAnimation(.snappy(duration: 0.24)) { screens.showDrawer = false }
+    }
+}
+
+extension View {
+    /// On a tab's main page: a swipe right pulls the side drawer out with the finger.
+    func pullsDrawer() -> some View { modifier(DrawerPull()) }
+}
+
+private struct DrawerPull: ViewModifier {
+    @Environment(AppScreens.self) private var screens
+
+    func body(content: Content) -> some View {
+        content.gesture(RightwardPan { state, moved, speed in
+            switch state {
+            case .began:
+                screens.drawerPull = 1
+                screens.showDrawer = true
+            case .changed:
+                screens.drawerPull = 1 - min(max(moved, 0), 1)
+            case .ended where moved > 0.25 && speed > -0.5 || speed > 0.8:
+                withAnimation(.snappy(duration: 0.24)) { screens.drawerPull = 0 }
+            default:
+                withAnimation(.snappy(duration: 0.2)) { screens.drawerPull = 1 } completion: {
+                    // Unless another swipe has caught it since.
+                    guard screens.drawerPull == 1 else { return }
+                    screens.showDrawer = false
+                    screens.drawerPull = 0
+                }
+            }
+        })
+    }
+}
+
+/// A one-finger drag that starts to the right, told in screen widths. Up, down and left stay the
+/// page's, and a row of cards scrolled along goes back first.
+private struct RightwardPan: UIGestureRecognizerRepresentable {
+    let onChange: (UIGestureRecognizer.State, CGFloat, CGFloat) -> Void
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.maximumNumberOfTouches = 1
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
+        let width = max(pan.view?.window?.bounds.width ?? 0, 1)
+        onChange(pan.state, pan.translation(in: nil).x / width, pan.velocity(in: nil).x / width)
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+            guard let pan = gesture as? UIPanGestureRecognizer, let window = pan.view?.window else { return false }
+            let speed = pan.velocity(in: nil)
+            guard speed.x > 0, speed.x > abs(speed.y) * 1.5 else { return false }
+            var view = window.hitTest(pan.location(in: window), with: nil)
+            while let under = view {
+                if let scroll = under as? UIScrollView, scroll.contentSize.width > scroll.bounds.width + 1,
+                   scroll.contentOffset.x > 1 - scroll.adjustedContentInset.left { return false }
+                view = under.superview
+            }
+            return true
+        }
+
+        /// Scrolling waits to hear whether this drag is the drawer's.
+        func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+            other is UIPanGestureRecognizer
+        }
     }
 }

@@ -31,6 +31,8 @@ final class AppScreens {
     var showCreate = false
     /// The side drawer over the tabs (`SideDrawer`).
     var showDrawer = false
+    /// How much of the drawer is still off the screen while a swipe pulls it out: 1 all, 0 none.
+    var drawerPull: CGFloat = 0
     var making: Making?
     var showQueue = false
     var pendingQueue = false
@@ -281,7 +283,7 @@ struct ItemRow: View {
     @Environment(PlayerController.self) private var player
 
     var body: some View {
-        if holdOpensMenu { row.contextMenu { ItemActions(item: item) } } else { row }
+        if holdOpensMenu { row.holdOptions(item) } else { row }
     }
 
     private var row: some View {
@@ -351,7 +353,7 @@ struct ItemCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.tap)
-        .contextMenu { ItemActions(item: item) }
+        .holdOptions(item)
     }
 }
 

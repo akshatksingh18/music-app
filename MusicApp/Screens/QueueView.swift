@@ -83,7 +83,7 @@ struct QueueView: View {
             if editMode.isEditing {
                 Button("Done") { withAnimation { editMode = .inactive } }.fontWeight(.bold).frame(minHeight: 44)
             } else {
-                Menu {
+                OptionsButton("Queue") {
                     if !history, !music.upNext.queued.isEmpty {
                         Button("Edit queue", systemImage: "checkmark.circle") { withAnimation { editMode = .active } }
                     }
@@ -110,10 +110,10 @@ struct QueueView: View {
             let mode = player.state.repeatMode
             Button { player.cycleRepeat() } label: { QueueTool("Repeat", mode == "one" ? "repeat.1" : "repeat", on: mode != "off") }
                 .accessibilityValue(mode == "one" ? "One song" : mode == "all" ? "All" : "Off")
-            Menu { SleepOptions() } label: { QueueTool("Timer", "moon.zzz", on: music.sleepTimer != nil) }
+            OptionsButton("Sleep timer") { SleepOptions() } label: { QueueTool("Timer", "moon.zzz", on: music.sleepTimer != nil) }
                 .accessibilityLabel("Sleep timer")
             let tunings = player.canStream ? music.tunings : []
-            Menu {
+            OptionsButton("Tune this radio") {
                 ForEach(tunings) { tuning in
                     Toggle(tuning.title, isOn: Binding(get: { tuning.isSelected }, set: { _ in music.tune(tuning) }))
                 }
@@ -238,14 +238,14 @@ struct QueueView: View {
                     Spacer()
                     // Shuffle and the sorts share one menu so the header fits a phone's width.
                     if items.count > 1 {
-                        Menu("Sort") {
+                        OptionsButton("Sort what is next in queue") {
                             if items.count > 2 {
                                 Button("Shuffle", systemImage: "shuffle") { music.shuffleQueued() }
                             }
                             ForEach(UpNext.QueueOrder.allCases, id: \.self) { order in
                                 Button(order.rawValue) { music.sortQueued(order) }
                             }
-                        }
+                        } label: { Text("Sort") }
                         .foregroundStyle(.white)
                         .padding(.trailing, 8)
                     }

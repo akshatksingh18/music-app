@@ -261,6 +261,14 @@ phone except YouTube Music's page and the artwork it names.
   `PlayerBackdrop` and lyrics (lightened, so black waiting lines read). A tab pins its title and chips in a top safe-area inset;
   `listTitleBar` moves a list's name and Play into the bar once its header has scrolled away.
   `CreateCard` lies over the tabs under the dock, and `createSheets` hosts what it opens. `SideShelf` runs shelves and chips to the screen edges.
+- **Options:** `OptionSheet` is every menu: `OptionsButton` for a button, `holdOptions` for a long
+  press (a UIKit recognizer, so the hold never also taps), `OptionMenu` for a group that opens in
+  place, `ChoiceRows` for one of several. A row closes the sheet first and acts once it is gone, so
+  it can open another; a `ShareLink` needs the sheet under it and takes `optionShare`.
+- **Side drawer swipe:** `pullsDrawer` puts a UIKit pan on the three main pages only. It starts
+  just for a mostly level drag to the right, and not over a row of cards that can still scroll back.
+- **Album covers:** YouTube Music gives some album songs their video's picture. An album opened here
+  notes its cover per song (`albumCovers`), which the player, lock screen and queue then use.
 - **Page end:** `ListeningDock` lies over the tabs and fades the page out. It measures itself, and
   `aboveDock` gives every tab page and pushed page that much bottom safe area: an inset around the
   `TabView` is not relied on to reach scroll views inside its navigation stacks.
@@ -271,7 +279,7 @@ phone except YouTube Music's page and the artwork it names.
   full-screen cover, which would take the web page behind it out of the window and stop the music;
   fills the screen (`containerRelativeFrame`)
   in a scroll view, cards below (lazy; the artist's page once per artist). **Library grid:**
-  `LibraryEntry` is a row, or a tile given a cover side, so the rows' menus stay one.
+  `LibraryEntry` is a row, or a tile given a cover side, so the rows' options stay one.
 
 - **Queue drags:** `DragBars` keeps the order being dragged in `QueueDrag` and writes it once, on
   release, and only if the queue is still the one shown. The bars carry a UIKit pan of their

@@ -96,8 +96,12 @@ final class ActionTests: ScreenCase {
         let first = row(menu ?? option)
         bring(first)
         tap(first, menu ?? option)
-        // A submenu's choices are all on the screen at once.
-        if menu != nil { tap(row(option), option) }
+        // A group opens its choices under it, scrolled to the top.
+        if menu != nil {
+            Thread.sleep(forTimeInterval: 0.6)
+            reach(row(option))
+            tap(row(option), option)
+        }
         Thread.sleep(forTimeInterval: 1)
     }
 
@@ -142,7 +146,7 @@ final class ActionTests: ScreenCase {
         keep("Playlist, empty")
         tap(app.buttons["More"].firstMatch, "More")
         expect(app.buttons["Delete playlist"].firstMatch, "an empty playlist still has its menu")
-        closeMenu(at: 0.97)
+        closeMenu()
         back()
         showPart("Playlists")
         expect(row("Fresh"), "the new playlist is in the list")
@@ -203,6 +207,64 @@ final class ActionTests: ScreenCase {
         expect(app.staticTexts["Northbound"].firstMatch, "Undo likes it again")
         tap(app.buttons["Done selecting"].firstMatch, "the bar's ✕")
         expectGone(app.staticTexts["Pick songs"], "picking is over")
+    }
+
+    /// Your Library's Liked songs row opens the list as a page, not the Songs filter.
+    func testLikedSongsPage() {
+        openLibrary()
+        tap(row("Liked songs"), "Liked songs")
+        expect(app.buttons["Sort and filter"].firstMatch, "the page opens")
+        keep("Liked songs, its page")
+        back()
+        expect(row("Liked songs"), "back in Your Library")
+    }
+
+    func testDrawerSwipe() {
+        let page = app.windows.firstMatch
+        func drag(from: CGFloat, to: CGFloat, at y: CGFloat) {
+            page.coordinate(withNormalizedOffset: CGVector(dx: from, dy: y))
+                .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: to, dy: y)))
+        }
+        let inside = app.buttons["Listening history"].firstMatch
+        for tab in ["Home", "Search", "Your Library"] {
+            tap(app.buttons[tab].firstMatch, tab)
+            drag(from: 0.2, to: 0.9, at: 0.5)
+            expect(inside, "a swipe right on \(tab) opens the side menu")
+            keep("Side menu, swiped in on \(tab)")
+            drag(from: 0.8, to: 0.1, at: 0.5)
+            expectGone(inside, "a swipe left closes it")
+            // Too short to mean it.
+            drag(from: 0.3, to: 0.42, at: 0.5)
+            expectGone(inside, "a short swipe on \(tab) opens nothing")
+        }
+        // A row of chips scrolled along goes back first.
+        let chips = app.buttons["Playlists"].firstMatch
+        let y = chips.frame.midY / page.frame.height
+        drag(from: 0.9, to: 0.2, at: y)
+        drag(from: 0.4, to: 0.9, at: y)
+        expectGone(inside, "the chips scroll back instead")
+        // A page further in keeps iOS's swipe back.
+        openPlaylist()
+        drag(from: 0.3, to: 0.95, at: 0.5)
+        expectGone(inside, "no side menu on a playlist")
+    }
+
+    /// Holding a row or card opens its options and does nothing else.
+    func testHolding() {
+        openLibrary()
+        let running = row("Running")
+        reach(running)
+        running.press(forDuration: 1)
+        XCTAssertTrue(songOptions.waitForExistence(timeout: 5), "a held playlist shows its options")
+        keep("Library, playlist held")
+        closeMenu()
+        expectGone(songOptions, "a tap above closes them")
+        XCTAssertTrue(row("Running").isHittable, "holding does not open the playlist")
+        openPlaylist()
+        app.staticTexts["Glass Harbour"].firstMatch.press(forDuration: 1)
+        XCTAssertTrue(songOptions.waitForExistence(timeout: 5), "a held song shows its options")
+        closeMenu()
+        expectGone(songOptions, "a tap above closes them")
     }
 
     func testSmartPlaylist() {
@@ -266,8 +328,12 @@ final class ActionTests: ScreenCase {
         tap(speed, "Speed")
         keep("Player, speeds")
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH '1.5'")).firstMatch, "1.5 times")
+        tap(app.buttons["More"].firstMatch, "More, again")
         expect(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Speed: 1.5'")).firstMatch, "the speed is kept")
+        reach(row("Private session"))
         tap(row("Private session"), "Private session")
+        tap(app.buttons["More"].firstMatch, "More, in private")
+        reach(row("End private session"))
         expect(row("End private session"), "the private session is on")
         keep("Player options, private session on")
         tap(row("End private session"), "End private session")

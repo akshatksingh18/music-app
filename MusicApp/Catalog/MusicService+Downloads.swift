@@ -65,7 +65,7 @@ extension MusicService {
         }
     }
 
-    /// An album's tracks carry neither its name nor its artwork; downloads keep both.
+    /// An album's tracks carry neither its name nor its artwork; here they get both.
     func downloadTracks(of page: CollectionPage) -> [MediaItem] {
         page.tracks.map { track in
             var track = track

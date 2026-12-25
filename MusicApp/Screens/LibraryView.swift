@@ -158,29 +158,22 @@ struct LibraryView: View {
     private var sortMenu: some View {
         switch section {
         case .all:
-            Menu {
-                Picker("Sort", selection: $byName) {
-                    Text("Recents").tag(false)
-                    Text("Name").tag(true)
-                }
+            OptionsButton("Sort by") {
+                ChoiceRows(all: [false, true], picked: $byName) { $0 ? "Name" : "Recents" }
             } label: {
                 Label(byName ? "Name" : "Recents", systemImage: "arrow.up.arrow.down")
             }
         case .playlists where library.library.playlists.count > 1:
-            Menu {
-                Picker("Sort playlists", selection: $playlistOrder) {
-                    ForEach(PlaylistOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
+            OptionsButton("Sort playlists") {
+                ChoiceRows(all: PlaylistOrder.allCases, picked: $playlistOrder) { $0.rawValue }
                 Toggle("Downloaded only", systemImage: "arrow.down.circle", isOn: $downloadedOnly)
             } label: {
                 Label(playlistOrder.rawValue + (downloadedOnly ? ", downloaded" : ""), systemImage: "arrow.up.arrow.down")
             }
             .accessibilityLabel("Sort playlists: \(playlistOrder.rawValue)" + (downloadedOnly ? ", downloaded only" : ""))
         case .albums where library.library.saved.contains { $0.kind == .album } || !savedAlbums.isEmpty:
-            Menu {
-                Picker("Sort albums", selection: $albumOrder) {
-                    ForEach(AlbumOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
+            OptionsButton("Sort albums") {
+                ChoiceRows(all: AlbumOrder.allCases, picked: $albumOrder) { $0.rawValue }
             } label: {
                 Label(albumOrder.rawValue, systemImage: "arrow.up.arrow.down")
             }
@@ -207,7 +200,7 @@ struct LibraryView: View {
             }
             .buttonStyle(.tap)
         }
-        Button { show(.songs) } label: {
+        Button { screens.open(.liked) } label: {
             LibraryRow(title: "Liked songs", subtitle: "Playlist • \(MusicService.songs(library.library.liked.count))", pinned: true) {
                 LikedCover(size: 64, corner: 4)
             }
@@ -242,7 +235,7 @@ struct LibraryView: View {
             ForEach(library.library.smartPlaylists) { smart in
                 SmartPlaylistRow(smart: smart, side: side)
                     .buttonStyle(.plain)
-                    .contextMenu {
+                    .holdOptions(OptionHead(smart.name, detail: "Smart playlist")) {
                         Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(smart.id, shuffled: false) }
                         Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(smart.id, shuffled: true) }
                     }
@@ -256,7 +249,7 @@ struct LibraryView: View {
                     }
                 }
                 .buttonStyle(.tap)
-                .contextMenu {
+                .holdOptions(OptionHead(item)) {
                     ItemActions(item: item)
                     Button("Remove from Library", systemImage: "minus.circle") { library.toggleSaved(item) }
                 }
@@ -268,7 +261,7 @@ struct LibraryView: View {
                     }
                 }
                 .buttonStyle(.tap)
-                .contextMenu { ItemActions(item: item) }
+                .holdOptions(item)
             }
         }
     }
@@ -314,11 +307,8 @@ struct LibraryView: View {
         if !followed.isEmpty {
             SectionHeader(title: "Following") {
                 if followed.count > 1 {
-                    Menu {
-                        Picker("Sort artists", selection: $followedByName) {
-                            Text("Recently followed").tag(false)
-                            Text("Name").tag(true)
-                        }
+                    OptionsButton("Sort artists") {
+                        ChoiceRows(all: [false, true], picked: $followedByName) { $0 ? "Name" : "Recently followed" }
                     } label: {
                         Label(followedByName ? "Name" : "Recently followed", systemImage: "arrow.up.arrow.down")
                     }
@@ -333,7 +323,7 @@ struct LibraryView: View {
                         }
                     }
                     .buttonStyle(.plain)
-                    .contextMenu {
+                    .holdOptions(OptionHead(artist)) {
                         PinButton(item: artist)
                         Button("Unfollow", systemImage: "minus.circle") { library.toggleFollow(artist) }
                     }
@@ -353,7 +343,7 @@ struct LibraryView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .contextMenu { ArtistTopSongsButtons(name: artist.name, id: artist.sample.artistId) }
+                .holdOptions(OptionHead(artist.name, cover: artist.sample.thumbnail, circle: true)) { ArtistTopSongsButtons(name: artist.name, id: artist.sample.artistId) }
             }
         }
     }
@@ -381,13 +371,13 @@ struct LibraryView: View {
                         }
                     }
                     .buttonStyle(.tap)
-                    .contextMenu { menu(item) }
+                    .holdOptions(OptionHead(item)) { menu(item) }
                 }
             }
         } else {
             ForEach(items) { item in
-                ItemRow(item: item) { screens.openOrPlay(item, music) }
-                    .contextMenu { menu(item) }
+                ItemRow(item: item, holdOpensMenu: false) { screens.openOrPlay(item, music) }
+                    .holdOptions(OptionHead(item)) { menu(item) }
             }
         }
     }
