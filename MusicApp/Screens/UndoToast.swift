@@ -15,17 +15,25 @@ struct UndoToast: View {
 #endif
 
     var body: some View {
-        if let note = library.undoNote {
-            HStack(spacing: 12) {
-                Text(note.message).font(.subheadline).lineLimit(2)
-                Spacer(minLength: 0)
+        // The same way in and out as the app's other overlays: with a move and no animation to run
+        // it, iOS showed the notice on the phone but let every tap through to what lay behind.
+        ZStack {
+            if let note = library.undoNote { notice(note).transition(.opacity) }
+        }
+        .animation(.easeOut(duration: 0.2), value: library.undoNote?.id)
+    }
+
+    private func notice(_ note: LibraryStore.UndoNote) -> some View {
+        HStack(spacing: 18) {
+            Text(note.message).font(.subheadline).lineLimit(2)
+            Spacer(minLength: 0)
+            Group {
                 if note.opensQueue && !screens.showQueue && !screens.showDockQueue {
                     Button("Open") {
                         library.dismissUndo(note.id)
                         screens.openQueue()
                     }
                     .accessibilityLabel("Open queue")
-                    .font(.subheadline.bold()).foregroundStyle(Color.appAccent)
                 }
                 if let song = note.editSong {
                     Button("Edit") {
@@ -33,28 +41,23 @@ struct UndoToast: View {
                         actions.saving = song
                     }
                     .accessibilityLabel("Edit playlists for \(song.title)")
-                    .font(.subheadline.bold()).foregroundStyle(Color.appAccent)
                 }
-                if note.canUndo {
-                    Button("Undo") { library.undoLast() }
-                        .font(.subheadline.bold())
-                        .foregroundStyle(Color.appAccent)
-                }
+                if note.canUndo { Button("Undo") { library.undoLast() } }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 12))
-            .padding(.horizontal, 12)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
-            .id(note.id)
-            .task(id: note.id) {
-                try? await Task.sleep(for: .seconds(Self.seconds))
-                guard !Task.isCancelled else { return }
-                withAnimation { library.dismissUndo(note.id) }
-            }
-            .onAppear {
-                AccessibilityNotification.Announcement(!note.canUndo ? note.message : "\(note.message). Undo available.").post()
-            }
+            .buttonStyle(.tap)
+            .font(.subheadline.bold()).foregroundStyle(Color.appAccent)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 12))
+        // A tap beside the buttons stays here instead of playing the song behind.
+        .background { Color.clear.contentShape(Rectangle()).onTapGesture {}.accessibilityHidden(true) }
+        .padding(.horizontal, 12)
+        .task(id: note.id) {
+            AccessibilityNotification.Announcement(!note.canUndo ? note.message : "\(note.message). Undo available.").post()
+            try? await Task.sleep(for: .seconds(Self.seconds))
+            guard !Task.isCancelled else { return }
+            library.dismissUndo(note.id)
         }
     }
 }
