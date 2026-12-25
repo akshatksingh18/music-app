@@ -68,8 +68,7 @@ final class ScreenTests: ScreenCase {
     }
 
     func testStats() {
-        tap(app.buttons["Your Library"].firstMatch, "Your Library")
-        tap(button(containing: "stats"), "Stats")
+        openDrawer("Your stats")
         keep("Stats")
         let day = button(containing: " min · ")
         for _ in 0..<4 where !day.isHittable { app.swipeUp() }
