@@ -8,7 +8,7 @@ passed with 433 MusicCore tests, 67 web tests, the Apple decoder check and both 
 passed for the queue, Liked songs, picking and hiding songs, bookmarks, the library pages and the player, in separate runs.
 The downloaded archives match the draft checksums. Installed on the spare iPhone (iOS 27.3.1), where the
 queue drag, notice buttons (Undo, Edit), Show lyrics, selecting in Liked songs and the empty Downloads and
-Hidden pages passed, and on the main iPhone.
+Hidden pages passed. Installed on the main iPhone too, not checked there.
 
 Installed build 185 (0.125.0, `8dc365e`) remains recoverable from draft `build-185`
 (plain SHA-256 `639c4a9e…126d7f3`, controls `78882e53…68de6e2`, dSYM
