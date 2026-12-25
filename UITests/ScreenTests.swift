@@ -130,10 +130,11 @@ final class ScreenTests: ScreenCase {
         let bars = app.descendants(matching: .any)["Reorder Small Hours"].firstMatch
         XCTAssertTrue(bars.waitForExistence(timeout: 5), "songs have bars")
         let above = app.descendants(matching: .any)["Reorder Northbound"].firstMatch
-        // The bars move the song at once, with no wait before the drag.
+        // The bars move the song at once. Fast and with no hold: a slow drag passes through iOS's own
+        // hold to reorder instead, whatever the bars do.
         bars.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .press(forDuration: 0.05, thenDragTo: above.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)),
-                   withVelocity: .slow, thenHoldForDuration: 0.5)
+            .press(forDuration: 0, thenDragTo: above.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)),
+                   withVelocity: .fast, thenHoldForDuration: 0.5)
         Thread.sleep(forTimeInterval: 1)
         let dragged = app.staticTexts["Small Hours"].firstMatch.frame.minY < app.staticTexts["Northbound"].firstMatch.frame.minY
         keep("Queue, song dragged")
