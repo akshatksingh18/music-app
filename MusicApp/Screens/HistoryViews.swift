@@ -175,7 +175,8 @@ struct HiddenSongsView: View {
         .listStyle(.plain)
         .overlay {
             if hidden.isEmpty, artists.isEmpty, snoozed.isEmpty, unsuggested.isEmpty, quietArtists.isEmpty, privateSongs.isEmpty {
-                Text("Songs and artists you choose not to play or suggest, songs snoozed and songs kept private appear here.").foregroundStyle(.secondary).padding()
+                ContentUnavailableView("Nothing hidden", systemImage: "eye.slash",
+                                       description: Text("Songs and artists you choose not to play or suggest, songs snoozed and songs kept private appear here."))
             }
         }
         .navigationTitle("Hidden")

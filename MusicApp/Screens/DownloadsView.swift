@@ -33,8 +33,9 @@ struct DownloadsView: View {
                     .padding(.bottom, 10)
                 }
                 if downloads.songs.isEmpty {
-                    Text("Tap Download on a song's menu, an album, a playlist or Liked songs. Downloaded songs play here with no connection.")
-                        .foregroundStyle(.secondary).padding(.vertical, 30)
+                    ContentUnavailableView("Nothing downloaded", systemImage: "arrow.down.circle",
+                                           description: Text("Tap Download on a song's menu, an album, a playlist or Liked songs. Downloaded songs play here with no connection."))
+                        .padding(.top, 80)
                 } else {
                     Picker("View downloads", selection: $lists) {
                         Text("Lists").tag(true)
