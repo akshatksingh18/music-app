@@ -145,7 +145,9 @@ final class ScreenTests: ScreenCase {
         if app.buttons["Remove"].firstMatch.waitForExistence(timeout: 2) { app.buttons["Remove"].firstMatch.tap() }
         XCTAssertTrue(app.staticTexts["Marigold"].waitForNonExistence(timeout: 5), "a swipe left removes the song")
         keep("Queue, song removed")
-        tap(app.buttons["Undo"].firstMatch, "Undo")
+        // The player behind the queue has the same notice near its top; the queue's is the lowest.
+        XCTAssertTrue(app.buttons["Undo"].firstMatch.waitForExistence(timeout: 5), "a removal can be undone")
+        app.buttons.matching(identifier: "Undo").allElementsBoundByIndex.max { $0.frame.minY < $1.frame.minY }?.tap()
         XCTAssertTrue(app.staticTexts["Marigold"].waitForExistence(timeout: 5), "Undo brings it back")
 
         drag("Static Bloom", from: 0.15, to: 0.95)

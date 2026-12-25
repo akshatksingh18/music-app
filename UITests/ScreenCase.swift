@@ -88,7 +88,13 @@ class ScreenCase: XCTestCase {
 
     /// Closes an open menu's sheet without choosing anything: a tap above it.
     func closeMenu() {
-        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
+        let sheet = app.scrollViews["Song options"].firstMatch
+        for _ in 0..<3 {
+            // Just above a sheet of part height; a full one leaves only the strip at the top.
+            let low = sheet.exists && sheet.frame.minY > 200
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: low ? 0.12 : 0.05)).tap()
+            if sheet.waitForNonExistence(timeout: 2) { break }
+        }
         Thread.sleep(forTimeInterval: 0.8)
     }
 
@@ -121,7 +127,9 @@ class ScreenCase: XCTestCase {
     /// Taps a menu's button and then one of its choices.
     func choose(_ option: String, from menu: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         tap(menu, "the menu with \(option)", file: file, line: line)
-        let choice = app.buttons[option].firstMatch
+        // An option that turns on and off is a switch.
+        let choice = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND elementType IN %@", option,
+            [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.switch.rawValue])).firstMatch
         if choice.waitForExistence(timeout: 5) { reach(choice) }
         tap(choice, option, file: file, line: line)
     }

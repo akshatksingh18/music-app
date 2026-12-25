@@ -25,6 +25,8 @@ struct PlayerView: View {
 
     /// How far the page is pulled down past its top; let go far enough, it closes.
     @State private var pull: CGFloat = 0
+    /// Scrolling back up to the top never closes the player; a pull that starts there does.
+    @State private var pullsFromTop = false
 
     private func close() { screens.showPlayer = false }
 
@@ -46,8 +48,12 @@ struct PlayerView: View {
             withAnimation(.easeOut(duration: 0.2)) { atCards = now }
         }
         .onScrollGeometryChange(for: CGFloat.self) { max(-($0.contentOffset.y + $0.contentInsets.top), 0) } action: { _, now in pull = now }
-        .onScrollPhaseChange { old, new in
-            if old == .interacting, new != .interacting, pull > 70 { close() }
+        .onScrollPhaseChange { old, new, scroll in
+            if new == .interacting {
+                pullsFromTop = scroll.geometry.contentOffset.y + scroll.geometry.contentInsets.top < 1
+            } else if old == .interacting, pullsFromTop, pull > 70 {
+                close()
+            }
         }
         .background { PlayerBackdrop().offset(y: pull) }
         .accessibilityAction(.escape) { close() }
