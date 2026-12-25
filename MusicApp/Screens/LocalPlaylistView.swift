@@ -57,7 +57,7 @@ struct LocalPlaylistView: View {
             List(selection: $selection) {
                 PageRows {
                     if findable(playlist) {
-                        FindField(prompt: "Find in playlist", text: $filter).padding(.bottom, 8)
+                        FindField(prompt: "Find in playlist", text: $filter).fadesUnderBar().padding(.bottom, 8)
                     }
                     ListPageHeader(title: playlist.name) {
                         PlaylistCover(items: playlist.items, cover: playlist.cover, size: 238, corner: 4)
@@ -105,7 +105,7 @@ struct LocalPlaylistView: View {
             }
             .artworkTint(playlist.items.first?.artwork(size: 600))
             .listTitleBar(playlist.name, after: ListPageHeader<EmptyView, EmptyView>.end + (findable(playlist) ? 48 : 0), scrolled: $scrolled,
-                          play: editMode.isEditing || shown.isEmpty ? nil : {
+                          keepsBar: editMode.isEditing, play: editMode.isEditing || shown.isEmpty ? nil : {
                               music.play(list: library.library.playable(shown), startingAt: 0, name: playlist.name, source: .phoneList(playlist))
                           })
             .toolbar {

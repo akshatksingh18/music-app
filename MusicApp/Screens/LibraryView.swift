@@ -38,7 +38,8 @@ struct LibraryView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                sortRow
+                // Songs have their own sort, under their buttons.
+                if section == .songs { Color.clear.frame(height: 8) } else { sortRow }
                 switch section {
                 case .all:
                     pinnedAndLiked
@@ -142,15 +143,13 @@ struct LibraryView: View {
         HStack {
             sortMenu.foregroundStyle(.white)
             Spacer()
-            if section != .songs {
-                Button(grid ? "List view" : "Grid view", systemImage: grid ? "list.bullet" : "square.grid.2x2") {
-                    withAnimation(.easeInOut(duration: 0.2)) { grid.toggle() }
-                }
-                .labelStyle(.iconOnly)
-                .font(.body)
-                .buttonStyle(.tap)
-                .frame(width: 44, height: 44, alignment: .trailing)
+            Button(grid ? "List view" : "Grid view", systemImage: grid ? "list.bullet" : "square.grid.2x2") {
+                withAnimation(.easeInOut(duration: 0.2)) { grid.toggle() }
             }
+            .labelStyle(.iconOnly)
+            .font(.body)
+            .buttonStyle(.tap)
+            .frame(width: 44, height: 44, alignment: .trailing)
         }
         .font(.footnote.weight(.medium)).frame(minHeight: 44)
     }

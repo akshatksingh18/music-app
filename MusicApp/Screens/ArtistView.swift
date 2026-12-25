@@ -42,9 +42,6 @@ struct ArtistView: View {
         .artworkTint(page.flatMap { MediaItem(kind: .artist, title: "", thumbnail: $0.thumbnail).artwork(size: 600) })
         // The picture runs to the top of the screen, under the bar.
         .ignoresSafeArea(.container, edges: .top)
-        // Until the name has scrolled away the bar shows nothing over the picture.
-        .toolbarBackgroundVisibility(scrolled ? .automatic : .hidden, for: .navigationBar)
-        .scrollEdgeEffectHidden(!scrolled, for: .top)
         .listTitleBar(page?.name ?? item.title, after: 270, scrolled: $scrolled, play: page.flatMap { self.play($0) })
         .task { if page == nil { await load() } }
     }

@@ -27,7 +27,7 @@ struct LikedSongsList: View {
             Text("Songs you like appear here. Use the plus in the player or Save to liked songs in any song's menu, or import them from Spotify with +.")
                 .foregroundStyle(.secondary).padding(.vertical, 30)
         } else {
-            FindField(prompt: "Find in liked songs", text: $filter).padding(.bottom, 8)
+            FindField(prompt: "Find in liked songs", text: $filter).fadesUnderBar().padding(.bottom, 8)
             VStack(alignment: .leading, spacing: 8) {
                 if let page { Text("Liked songs").font(.title.bold()).padding(.top, 24).modifier(HiddenFind(proxy: page, hides: true)) }
                 Text(liked.lengthSummary).font(.footnote).foregroundStyle(.secondary)

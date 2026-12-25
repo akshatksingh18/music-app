@@ -26,6 +26,7 @@ struct CollectionView: View {
                     let findable = page.tracks.count >= Self.findFrom
                     if findable {
                         FindField(prompt: "Find in \(page.kind == .album ? "album" : "playlist")", text: $find)
+                            .fadesUnderBar()
                             .padding(.vertical, 8)
                     }
                     header(page).modifier(HiddenFind(proxy: proxy, hides: findable))
