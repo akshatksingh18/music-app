@@ -111,6 +111,7 @@ struct SettingsView: View {
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary).accessibilityHidden(true)
                 }
+                .padding(.vertical, 6)
                 .frame(minHeight: 60)
                 .contentShape(Rectangle())
             }
@@ -307,7 +308,7 @@ private struct QuickSwitch: View {
                 Spacer(minLength: 0)
             }
             .foregroundStyle(isOn ? Color.black : Color.white)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 12).padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(isOn ? Color.appAccent : Color.surface, in: RoundedRectangle(cornerRadius: 6))
             .contentShape(Rectangle())

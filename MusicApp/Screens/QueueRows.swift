@@ -126,10 +126,11 @@ struct QueueTool: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Image(systemName: icon).font(.title3).frame(height: 24)
+            Image(systemName: icon).font(.title3).frame(minHeight: 24)
             Text(title).font(.caption2).lineLimit(1).minimumScaleFactor(0.8)
         }
         .foregroundStyle(on ? Color.appAccent : Color.white)
+        .padding(.vertical, 6)
         .frame(maxWidth: 72, minHeight: 56)
         .background(Color.chip, in: RoundedRectangle(cornerRadius: 6))
         .contentShape(Rectangle())
