@@ -3,9 +3,12 @@
 Current: build 196 (0.132.1) from `4b8962d`, release `build-196`, in
 `../final-ipas/music-app/testing/`: `MusicApp-0.132.1-196-4b8962dc366f.ipa` (SHA-256
 `1e3c7526…adacd67`, staged in Downloads) and `…-controls.ipa` (`470bd134…63839ff`), dSYM UUID
-`470D376D-72B8-398D-995F-FB215201D4D2`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51541092578)
-passed with 431 MusicCore tests, 67 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51541247624) passed for the song options, other pages, and dragging in the queue, in separate runs.
-The downloaded archives match the draft checksums. Installation and phone checks are pending.
+`470D376D-72B8-398D-995F-FB215201D4D2`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51756139378)
+passed with 431 MusicCore tests, 67 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51749529372)
+passed for the queue, Liked songs, picking and hiding songs, bookmarks, the library pages and the player, in separate runs.
+The downloaded archives match the draft checksums. Installed on the spare iPhone (iOS 27.3.1), where the
+queue drag, notice buttons (Undo, Edit), Show lyrics, selecting in Liked songs and the empty Downloads and
+Hidden pages passed; the main iPhone has build 195.
 
 Installed build 185 (0.125.0, `8dc365e`) remains recoverable from draft `build-185`
 (plain SHA-256 `639c4a9e…126d7f3`, controls `78882e53…68de6e2`, dSYM
