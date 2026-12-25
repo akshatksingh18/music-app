@@ -46,7 +46,7 @@ struct DragBars: View {
             .foregroundStyle(held ? Color.white : Color.secondary)
             .frame(width: 44, height: 48)
             .contentShape(Rectangle())
-            .gesture(UpDownDrag { phase, distance in
+            .overlay(UpDownDrag { phase, distance in
                 switch phase {
                 case .began, .changed:
                     held = true
@@ -80,34 +80,42 @@ struct DragBars: View {
     }
 }
 
-/// A drag that only takes up and down, before the list scrolls; a sideways one is left to the
-/// row's swipes, so a swipe can start on the bars too.
-private struct UpDownDrag: UIGestureRecognizerRepresentable {
+/// A drag that only takes up and down, before the list scrolls or lifts the row; a sideways one is
+/// left to the row's swipes, so a swipe can start on the bars too. A view of its own over the bars:
+/// as a SwiftUI gesture the list took the drag first.
+private struct UpDownDrag: UIViewRepresentable {
     let onChange: (UIGestureRecognizer.State, CGFloat) -> Void
 
-    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
-    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-        let pan = UIPanGestureRecognizer()
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.dragged))
         pan.maximumNumberOfTouches = 1
         pan.delegate = context.coordinator
-        return pan
+        view.addGestureRecognizer(pan)
+        return view
     }
 
-    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
-        // In the window: the row itself moves while it is dragged.
-        onChange(pan.state, pan.translation(in: nil).y)
-    }
+    func updateUIView(_ view: UIView, context: Context) { context.coordinator.onChange = onChange }
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var onChange: ((UIGestureRecognizer.State, CGFloat) -> Void)?
+
+        @objc func dragged(_ pan: UIPanGestureRecognizer) {
+            // In the window: the row itself moves while it is dragged.
+            onChange?(pan.state, pan.translation(in: nil).y)
+        }
+
         func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
             guard let pan = gesture as? UIPanGestureRecognizer else { return true }
             let speed = pan.velocity(in: nil)
             return abs(speed.y) >= abs(speed.x)
         }
 
+        /// Scrolling, the sheet's pull and iOS's hold to reorder all wait for this one.
         func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
-            other is UIPanGestureRecognizer
+            true
         }
     }
 }

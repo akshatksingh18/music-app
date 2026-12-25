@@ -19,6 +19,8 @@ struct ArtworkFill: View {
                 }
             }
             .clipped()
+            // Clipping only hides: the cut-off part of the picture would still take taps meant for what is beside it.
+            .contentShape(Rectangle())
             .accessibilityHidden(true)
             .task(id: url) {
                 guard let url else {

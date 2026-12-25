@@ -20,6 +20,7 @@ struct PlaylistCover: View {
                 .scaledToFill()
                 .frame(width: size, height: size)
                 .clipShape(RoundedRectangle(cornerRadius: corner))
+                .contentShape(Rectangle())
                 .accessibilityHidden(true)
         } else {
             artworks

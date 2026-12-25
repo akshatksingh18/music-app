@@ -222,6 +222,7 @@ struct Artwork: View {
         }
         .frame(width: size, height: size)
         .clipShape(circle ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: corner)))
+        .contentShape(Rectangle())
         // Covers are decoration for VoiceOver; the title beside them says what it is.
         .accessibilityHidden(true)
         .task(id: url) {
