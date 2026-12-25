@@ -30,7 +30,7 @@ struct HistoryView: View {
         .navigationTitle("History")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu("More", systemImage: "ellipsis.circle") {
+                Menu("More", systemImage: "ellipsis") {
                     Button(music.isPrivate ? "End private session" : "Start private session",
                            systemImage: music.isPrivate ? "eye" : "eye.slash") {
                         music.setPrivate(!music.isPrivate)
@@ -38,6 +38,7 @@ struct HistoryView: View {
                     Button("Clear history", systemImage: "trash", role: .destructive) { confirmingClear = true }
                         .disabled(plays.isEmpty)
                 }
+                .tint(.white)
             }
         }
         .confirmationDialog("Clear all \(plays.count) plays" + (library.library.months.isEmpty ? "?" : " and past months?"), isPresented: $confirmingClear, titleVisibility: .visible) {

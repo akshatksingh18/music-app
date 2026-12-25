@@ -77,7 +77,7 @@ final class PageTests: ScreenCase {
         openPlaylist()
         tap(pageMenu, "playlist menu")
         keep("Playlist menu")
-        closeMenu()
+        closeMenu(at: 0.97)
         tap(app.buttons["Sort and filter"].firstMatch, "Sort and filter")
         keep("Playlist, sort and filter")
         closeMenu()

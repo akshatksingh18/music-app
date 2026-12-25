@@ -18,7 +18,7 @@ struct PlayShuffleButtons<Options: View>: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 18) {
                 PeekCover(url: list.first?.thumbnail)
-                DownloadButton(tracks: list, listId: source?.browseId)
+                DownloadButton(tracks: list, listId: source?.browseId).disabled(list.isEmpty)
                 Menu {
                     options()
                     Section {
@@ -26,13 +26,13 @@ struct PlayShuffleButtons<Options: View>: View {
                             @Bindable var music = music
                             Toggle("Smart shuffle", systemImage: "sparkles", isOn: $music.smartShuffle)
                         }
-                        QueueSongsButtons(songs: list, name: name)
+                        QueueSongsButtons(songs: list, name: name).disabled(list.isEmpty)
                     }
                 } label: { MoreLabel() }
                 .accessibilityLabel("More")
                 Spacer()
-                ShuffleButton { music.shuffle(list: list, name: name, source: source) }
-                PlayCircleButton { music.play(list: playable, startingAt: 0, name: name, source: source) }
+                ShuffleButton { music.shuffle(list: list, name: name, source: source) }.disabled(list.isEmpty)
+                PlayCircleButton { music.play(list: playable, startingAt: 0, name: name, source: source) }.disabled(list.isEmpty)
             }
             // A phone list played in order part way: carry on from the song it was at.
             if let index = music.listProgress.continueIndex(inList: source?.browseId, items: playable) {
@@ -48,7 +48,6 @@ struct PlayShuffleButtons<Options: View>: View {
         }
         .buttonStyle(.tap)
         .padding(.bottom, 8)
-        .disabled(list.isEmpty)
     }
 }
 

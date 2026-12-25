@@ -140,7 +140,8 @@ final class ScreenTests: ScreenCase {
         keep("Queue, song dragged")
         XCTAssertTrue(dragged, "dragging the bars moves the song up")
 
-        drag("Marigold", from: 0.85, to: 0.05)
+        // From the bars: only up and down is theirs.
+        drag("Marigold", from: 0.9, to: 0.05)
         if app.buttons["Remove"].firstMatch.waitForExistence(timeout: 2) { app.buttons["Remove"].firstMatch.tap() }
         XCTAssertTrue(app.staticTexts["Marigold"].waitForNonExistence(timeout: 5), "a swipe left removes the song")
         keep("Queue, song removed")

@@ -179,7 +179,7 @@ struct PlaylistFolderView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if !songs.isEmpty {
-                    PlayShuffleButtons(list: songs, name: name).padding(.vertical, 12)
+                    PlayShuffleButtons(list: songs, name: name) { folderOptions }.padding(.vertical, 12)
                 }
                 ForEach(playlists) { PhonePlaylistRow(playlist: $0) }
             }
@@ -192,16 +192,8 @@ struct PlaylistFolderView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu("Folder", systemImage: "ellipsis.circle") {
-                    Button("Rename", systemImage: "pencil") {
-                        newName = name
-                        renaming = true
-                    }
-                    Button("Remove folder", systemImage: "folder.badge.minus", role: .destructive) {
-                        library.removeFolder(name)
-                        dismiss()
-                    }
-                }
+                // With songs, the buttons above them have these.
+                if songs.isEmpty { Menu("More", systemImage: "ellipsis") { folderOptions }.tint(.white) }
             }
         }
         .alert("Rename folder", isPresented: $renaming) {
@@ -215,6 +207,18 @@ struct PlaylistFolderView: View {
             }
         } message: {
             Text("Removing a folder keeps its playlists in Library.")
+        }
+    }
+
+    @ViewBuilder
+    private var folderOptions: some View {
+        Button("Rename", systemImage: "pencil") {
+            newName = name
+            renaming = true
+        }
+        Button("Remove folder", systemImage: "folder.badge.minus", role: .destructive) {
+            library.removeFolder(name)
+            dismiss()
         }
     }
 }

@@ -186,7 +186,11 @@ class ScreenCase: XCTestCase {
     var pageMenu: XCUIElement {
         let menu = app.buttons["More"].firstMatch
         _ = menu.waitForExistence(timeout: 5)
-        for _ in 0..<4 where !(menu.exists && menu.isHittable) { app.swipeDown(); Thread.sleep(forTimeInterval: 0.6) }
+        // The list keeps a button that has scrolled away, and calls it tappable; its place decides.
+        for _ in 0..<8 where !(menu.exists && menu.frame.minY > 130 && menu.frame.maxY < miniPlayer.frame.minY) {
+            app.swipeDown()
+            Thread.sleep(forTimeInterval: 0.6)
+        }
         return menu
     }
 

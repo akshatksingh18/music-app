@@ -37,7 +37,7 @@ struct DragBars: View {
     let list: QueueDrag.List
     @Binding var drag: QueueDrag
     let move: (IndexSet, Int) -> Void
-    @GestureState private var held = false
+    @State private var held = false
 
     private static let rowHeight: CGFloat = 64
 
@@ -46,17 +46,20 @@ struct DragBars: View {
             .foregroundStyle(held ? Color.white : Color.secondary)
             .frame(width: 44, height: 48)
             .contentShape(Rectangle())
-            .highPriorityGesture(
-                DragGesture(minimumDistance: 2, coordinateSpace: .global)
-                    .updating($held) { _, held, _ in held = true }
-                    .onChanged { follow($0.translation.height) }
-                    .onEnded { _ in drop() }
-            )
-            // Cut off (a call, the sheet closing): the song goes back.
-            .onChange(of: held) { _, held in
-                guard !held else { return }
-                Task { @MainActor in if drag.list == list, drag.order.contains(where: { $0.id == row.id }) { drag = QueueDrag() } }
-            }
+            .gesture(UpDownDrag { phase, distance in
+                switch phase {
+                case .began, .changed:
+                    held = true
+                    follow(distance)
+                case .ended:
+                    held = false
+                    drop()
+                default:
+                    // Cut off (a call, the sheet closing): the song goes back.
+                    held = false
+                    if drag.list == list { drag = QueueDrag() }
+                }
+            })
             .sensoryFeedback(.selection, trigger: drag.steps)
             .accessibilityLabel("Reorder \(title)")
     }
@@ -74,6 +77,38 @@ struct DragBars: View {
         let steps = drag.list == list ? drag.steps : 0
         drag = QueueDrag()
         if steps != 0 { move(IndexSet(integer: row.index), row.index + steps + (steps > 0 ? 1 : 0)) }
+    }
+}
+
+/// A drag that only takes up and down, before the list scrolls; a sideways one is left to the
+/// row's swipes, so a swipe can start on the bars too.
+private struct UpDownDrag: UIGestureRecognizerRepresentable {
+    let onChange: (UIGestureRecognizer.State, CGFloat) -> Void
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.maximumNumberOfTouches = 1
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
+        // In the window: the row itself moves while it is dragged.
+        onChange(pan.state, pan.translation(in: nil).y)
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+            guard let pan = gesture as? UIPanGestureRecognizer else { return true }
+            let speed = pan.velocity(in: nil)
+            return abs(speed.y) >= abs(speed.x)
+        }
+
+        func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+            other is UIPanGestureRecognizer
+        }
     }
 }
 

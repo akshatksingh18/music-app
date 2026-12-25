@@ -20,17 +20,18 @@ struct DownloadsView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 let items = shown
-                Text("\(MusicService.songs(downloads.songs.count)) ready")
-                    .font(.title2.bold()).padding(.bottom, 8)
+                if !downloads.songs.isEmpty {
+                    Text("\(MusicService.songs(downloads.songs.count)) ready").font(.title2.bold()).padding(.bottom, 8)
+                }
                 DownloadingSection()
-                HStack(alignment: .firstTextBaseline) {
-                    Text(summary).font(.footnote).foregroundStyle(.secondary)
-                    Spacer()
-                    if !downloads.songs.isEmpty {
+                if !downloads.songs.isEmpty {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("\(Self.size(downloads.totalBytes)) on this phone").font(.footnote).foregroundStyle(.secondary)
+                        Spacer()
                         NavigationLink("Storage") { DownloadsStorageView() }.font(.footnote)
                     }
+                    .padding(.bottom, 10)
                 }
-                .padding(.bottom, 10)
                 if downloads.songs.isEmpty {
                     Text("Tap Download on a song's menu, an album, a playlist or Liked songs. Downloaded songs play here with no connection.")
                         .foregroundStyle(.secondary).padding(.vertical, 30)
@@ -93,11 +94,6 @@ struct DownloadsView: View {
         case .plays: return library.library.mostPlayedFirst(found)
         case .played: return library.library.recentlyPlayedFirst(found)
         }
-    }
-
-    private var summary: String {
-        let count = downloads.songs.count
-        return "\(count) song\(count == 1 ? "" : "s") · \(Self.size(downloads.totalBytes)) on this phone"
     }
 
     static func size(_ bytes: Int) -> String {

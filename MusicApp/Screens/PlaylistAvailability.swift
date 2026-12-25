@@ -11,9 +11,9 @@ struct PlaylistAvailability: View {
 
     var body: some View {
         let check = OfflineCheck(tracks: tracks, library: player.downloads.library, queue: player.downloader.state)
-        VStack(alignment: .leading, spacing: 6) {
-            // Nothing kept or on its way: the download button above says it all.
-            if check.ready > 0 || !check.queuedIDs.isEmpty || showingMissing {
+        // Nothing kept or on its way: the download button above says it all, with no empty row here.
+        if check.ready > 0 || !check.queuedIDs.isEmpty || showingMissing {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Button { screens.open(.downloads) } label: {
                         Label("\(check.ready) of \(check.total) ready" + progress(check), systemImage: "arrow.down.circle.fill")
@@ -34,11 +34,11 @@ struct PlaylistAvailability: View {
                     controls(check)
                 }
             }
-        }
-        .buttonStyle(.tap)
-        .onChange(of: check.queuedIDs) { _, ids in submitted.formIntersection(ids) }
-        .onChange(of: check.missing.isEmpty) { _, complete in
-            if complete { showingMissing = false }
+            .buttonStyle(.tap)
+            .onChange(of: check.queuedIDs) { _, ids in submitted.formIntersection(ids) }
+            .onChange(of: check.missing.isEmpty) { _, complete in
+                if complete { showingMissing = false }
+            }
         }
         if showingMissing {
             ForEach(check.missing) { song in

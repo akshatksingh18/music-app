@@ -53,7 +53,7 @@ struct LyricsPreviewCard: View {
         do {
             let found = try await music.songLyrics(for: item)
             // Another song came on meanwhile: these are not its lyrics.
-            guard !Task.isCancelled, music.nowPlayingItem?.videoId == item.videoId else { return }
+            guard !Task.isCancelled, (music.nowPlayingItem ?? music.resumeSong)?.videoId == item.videoId else { return }
             lyrics = found
             if lyrics == nil { message = "No lyrics found for this song." }
         } catch {

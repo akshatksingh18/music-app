@@ -40,7 +40,7 @@ struct PlayerView: View {
                 page(state)
                     // The first card peeks in under the buttons.
                     .containerRelativeFrame(.vertical) { height, _ in max(640, height - 52) }
-                PlayerCards(item: nowPlaying)
+                PlayerCards(item: nowPlaying ?? music.resumeSong)
             }
         }
         .scrollIndicators(.hidden)
@@ -54,7 +54,7 @@ struct PlayerView: View {
         .background { PlayerBackdrop().offset(y: pull) }
         .accessibilityAction(.escape) { close() }
         .overlay(alignment: .top) {
-            if atCards, let item = nowPlaying { PlayerSlimBar(item: item).transition(.opacity) }
+            if atCards, let item = nowPlaying ?? music.resumeSong { PlayerSlimBar(item: item).transition(.opacity) }
         }
         // The app's notices (Undo a skip, a like) sit under this page; at the top, clear of the controls.
         .overlay(alignment: .top) { UndoToast().padding(.top, 52) }
