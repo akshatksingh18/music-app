@@ -67,10 +67,11 @@ class ScreenCase: XCTestCase {
     /// Scrolls to the end, keeps a screenshot, and checks the last line clears the mini player.
     func checkEnd(of page: String, file: StaticString = #filePath, line: UInt = #line) {
         var last: CGFloat = -1
-        for _ in 0..<14 {
+        for _ in 0..<30 {
             app.swipeUp(velocity: .fast)
             let end = pageEnd()
-            if end == last { break }
+            // Shelves still arriving from YouTube Music make the page longer: carry on below them.
+            if end == last, end <= miniPlayer.frame.minY + 1 { break }
             last = end
         }
         keep("\(page), end")

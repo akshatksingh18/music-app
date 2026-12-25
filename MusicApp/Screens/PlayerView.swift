@@ -111,7 +111,7 @@ struct PlayerView: View {
     }
 
     private var moreIcon: some View {
-        Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44).contentShape(Rectangle())
+        Image(systemName: "ellipsis").font(.title3).foregroundStyle(.white).frame(width: 44, height: 44).contentShape(Rectangle())
     }
 
     private func finishOptions() {
@@ -238,7 +238,7 @@ struct PlayerView: View {
                 }
             }
             .buttonStyle(.tap)
-            if let item { SavePlayingSong(item: item, font: .title) }
+            if let song = item ?? music.resumeSong { SavePlayingSong(item: song, font: .title) }
         }
     }
 
