@@ -27,7 +27,9 @@ struct SongPickBar: View {
             }
             Text(picked.isEmpty ? "Pick songs" : "\(picked.count) picked")
                 .font(.subheadline.bold())
-            Spacer()
+                // One line on narrow phones too, so the list below does not move at the first pick.
+                .lineLimit(1).minimumScaleFactor(0.75)
+            Spacer(minLength: 0)
             Group {
                 QueueSongsButtons(songs: picked, name: name)
                 Button("Start a radio from these", systemImage: "dot.radiowaves.left.and.right") {
