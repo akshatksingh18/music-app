@@ -29,12 +29,14 @@ struct LyricsPicker: View {
                     ProgressView().frame(maxWidth: .infinity)
                 }
             }
+            .scrollContentBackground(.hidden)
             .buttonStyle(.tap)
             .navigationTitle("Other lyrics")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
+        .presentationBackground(Color.sheet)
         .preferredColorScheme(.dark)
         .task { await load() }
     }
