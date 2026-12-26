@@ -37,7 +37,7 @@ final class CatalogParserTests: XCTestCase {
     func testExplicitSongsAndAlbumsAreMarked() throws {
         let songs = CatalogParser.shelves(in: try fixture("search-songs"))[0].items
         XCTAssertEqual(songs.filter { $0.isExplicit == true }.count, 5)
-        XCTAssertNil(songs[0].isExplicit)
+        XCTAssertEqual(songs.filter { $0.isExplicit == nil }.count, 15, "the others carry no mark")
         let albums = try XCTUnwrap(CatalogParser.artist(in: try fixture("artist"))).shelves.flatMap(\.items)
         XCTAssertTrue(albums.contains { $0.kind == .album && $0.isExplicit == true }, "a card's badge is under its title")
         let old = try JSONDecoder().decode(MediaItem.self, from: Data(#"{"kind":"song","title":"A","subtitle":"","artist":"","album":""}"#.utf8))
