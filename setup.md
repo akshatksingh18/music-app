@@ -3,12 +3,13 @@
 Current: build 200 (0.134.2) from `56905b5`, release `build-200`, in
 `../final-ipas/music-app/testing/`: `MusicApp-0.134.2-200-56905b54ccdf.ipa` (SHA-256
 `8c6595d3…a4d281f`, staged in Downloads) and `…-controls.ipa` (`5b3f8d7c…685f5d5`), dSYM UUID
-`EE432385-A658-3F04-A777-6373151B75E8`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51909504280)
-passed with 433 MusicCore tests, 67 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51899404015)
+`EE432385-A658-3F04-A777-6373151B75E8`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51913491123)
+passed with 433 MusicCore tests, 67 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51912936713)
 passed for the main pages, the library pages, menus and options, in separate runs, and for an artist and the player online.
-The downloaded archives match the draft checksums. Build 198 on the spare iPhone (iOS 27.3.1): the
-side drawer swipes, the player closed by a slow pull and a quick flick, the artwork swipe to the next song, Pause and resume on
-an album, Pause on an artist, a playlist and Liked songs, the name in the player, the notices, category colours and Search's title passed.
+The downloaded archives match the draft checksums. On the spare iPhone (iOS 27.3.1) swipes on the
+artwork, mini player and car mode change the song, also late in one and over a button. Passed there on build 198: the
+side drawer swipes, the player closed by a slow pull and a quick flick, Pause and resume on
+an album, Pause on an artist, a playlist and Liked songs, the name in the player, the notices, category colours and Search's title.
 
 Installed build 185 (0.125.0, `8dc365e`) remains recoverable from draft `build-185`
 (plain SHA-256 `639c4a9e…126d7f3`, controls `78882e53…68de6e2`, dSYM

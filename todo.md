@@ -20,8 +20,7 @@ Compare the phone with the Spotify app (look only).
 - Create (+) opens and closes its card; New playlist opens the new playlist.
 - A playlist, album, artist and Liked songs: big picture on top; scrolled, the name and Play sit in
   the bar, and back to the top they leave it. White text reads on yellow and green covers.
-- Player: a swipe right on the artwork, the mini player or car mode plays the song before, also late in a song; the
-  name at its top adds no second copy of a page already showing. Scrolled down: the slim bar, Lyrics preview, About the
+- Player, scrolled down: the slim bar, Lyrics preview, About the
   artist, Explore and Related music. Full-screen lyrics read on light and dark covers.
 - Queue: drag the bars at once, up and down, also past the screen's edge; Shuffle, Repeat, Timer,
   Tune and History at its end.
