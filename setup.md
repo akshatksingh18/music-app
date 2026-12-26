@@ -3,14 +3,16 @@
 Current: build 203 (0.136.0) from `0bcf715`, release `build-203`, in
 `../final-ipas/music-app/testing/`: `MusicApp-0.136.0-203-0bcf715cd760.ipa` (SHA-256
 `b0dce7ef…ab6fb7a`, staged in Downloads) and `…-controls.ipa` (`05e312fb…338cae9`), dSYM UUID
-`0F71330E-FED1-331D-9DC3-ADC31630B16A`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51922935886)
-passed with 434 MusicCore tests, 68 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51916943651)
+`0F71330E-FED1-331D-9DC3-ADC31630B16A`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51935029127)
+passed with 441 MusicCore tests, 68 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51931421773)
 passed for the main pages, the library pages, menus and options, in separate runs, and for an artist and the player online.
 The downloaded archives match the draft checksums. On the spare iPhone (iOS 27.3.1) swipes on the
 artwork, mini player and car mode change the song, also late in one and over a button. Passed there on build 198: the
 side drawer swipes, the player closed by a slow pull and a quick flick, Pause and resume on
 an album, Pause on an artist, a playlist and Liked songs, the name in the player, the notices, category colours and Search's title. Passed there
-on build 202: five downloads started while a song plays, which keeps playing. On build 201: the marks on the album playing,
+on build 203: an album with music videos plays and downloads its own recordings, the next song follows also when locked, the album
+playing is named and marked after a relaunch and carries on, Other lyrics (pick and undo), pasted song and playlist links, and an
+artist's releases show what plays and is downloaded. On build 202: five downloads started while a song plays, which keeps playing. On build 201: the marks on the album playing,
 pictures of an album and an artist, and a 5-minute sleep timer.
 
 Installed build 185 (0.125.0, `8dc365e`) remains recoverable from draft `build-185`
