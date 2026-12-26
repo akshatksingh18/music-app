@@ -59,7 +59,7 @@ struct PlayerView: View {
         .gesture(DirectedPan(way: .down, allowed: { scrubbing == nil }) { state, moved, speed in
             switch state {
             case .began, .changed: pull = max(moved, 0)
-            case .ended where moved > 0.2 && speed > -0.3 || speed > 0.7: close()
+            case .ended where moved > 0.15 && speed > -0.3 || speed > 0.7: close()
             default: withAnimation(.snappy(duration: 0.25)) { pull = 0 }
             }
         })

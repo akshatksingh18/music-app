@@ -42,9 +42,11 @@ struct DirectedPan: UIGestureRecognizerRepresentable {
 
         func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
             guard let pan = gesture as? UIPanGestureRecognizer, let window = pan.view?.window, allowed() else { return false }
+            // A flick over in a moment has moved before it has a speed.
             let speed = pan.velocity(in: nil)
-            let along = way.along(speed)
-            guard along > 0, along > abs(way == .down ? speed.x : speed.y) * 1.5 else { return false }
+            let drag = speed == .zero ? pan.translation(in: nil) : speed
+            let along = way.along(drag)
+            guard along > 0, along > abs(way == .down ? drag.x : drag.y) * 1.5 else { return false }
             // A row of cards or a page scrolled along goes back to its start first.
             var view = window.hitTest(pan.location(in: window), with: nil)
             while let under = view {

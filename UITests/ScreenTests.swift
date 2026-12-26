@@ -264,8 +264,8 @@ final class ScreenTests: ScreenCase {
         expect(miniPlayer, "pulling the player down closes it")
         tap(miniPlayer, "mini player")
         XCTAssertTrue(related.waitForExistence(timeout: 5))
-        page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
-            .press(forDuration: 0.02, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)),
+        page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+            .press(forDuration: 0.02, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55)),
                    withVelocity: XCUIGestureVelocity(rawValue: 1500), thenHoldForDuration: 0)
         expectGone(related, "a short flick down closes it")
     }
