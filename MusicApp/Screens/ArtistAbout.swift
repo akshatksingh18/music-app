@@ -78,6 +78,7 @@ struct ArtistAbout: View {
                 }
             }
             .presentationDetents([.medium, .large])
+            .presentationBackground(Color.sheet)
             .preferredColorScheme(.dark)
         }
     }
