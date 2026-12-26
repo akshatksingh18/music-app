@@ -268,8 +268,9 @@ phone except YouTube Music's page and the artwork it names.
 - **Side drawer and player swipes:** `DirectedPan`, a UIKit pan that starts only for a drag mostly
   one way and cancels the press under it, which SwiftUI's own drag does not. `pullsDrawer` puts one
   on the three main pages (not over a row of cards that can still scroll back), the open drawer has
-  one to the left, and the player one downwards, from its page's top only. The artwork has one
-  sideways, to change song: SwiftUI's drag there took fast flicks down from the page.
+  one to the left, and the player one downwards, from its page's top only. The artwork, mini
+  player and car mode have one sideways, to change song: SwiftUI's drag took fast flicks down from the
+  page, and lost to the button under it on the mini player.
 - **The list playing:** `playingFrom` is its name and `playingSource` its page, which counts only
   while the name is the same (`MusicService+List`). A `PlaySource` tells a page's Play whether it is on.
 - **Album covers:** YouTube Music gives some album songs their video's picture. An album opened here

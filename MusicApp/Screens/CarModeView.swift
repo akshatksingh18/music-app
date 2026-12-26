@@ -67,13 +67,11 @@ struct CarModeView: View {
         .padding(.horizontal, 20)
         .background(Color.black.ignoresSafeArea())
         .contentShape(Rectangle())
-        .gesture(
-            DragGesture(minimumDistance: 40).onEnded { drag in
-                guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
-                if drag.translation.width < 0 { music.skipToNext() } else { music.swipeToPrevious() }
-                tapped += 1
-            }
-        )
+        .gesture(DirectedPan(way: .sideways) { state, moved, _ in
+            guard state == .ended, abs(moved) > 0.1 else { return }
+            if moved < 0 { music.skipToNext() } else { music.swipeToPrevious() }
+            tapped += 1
+        })
         .sensoryFeedback(.impact(weight: .medium), trigger: tapped)
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }

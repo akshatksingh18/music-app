@@ -240,6 +240,13 @@ final class ActionTests: ScreenCase {
             drag(from: 0.3, to: 0.42, at: 0.5, speed: 150)
             expectGone(inside, "a short swipe on \(tab) opens nothing")
         }
+        // On the mini player a swipe changes the song: never a tap on it, nor the side menu.
+        let bar = miniPlayer.frame.midY / page.frame.height
+        for (from, to) in [(0.6, 0.15), (0.15, 0.6)] {
+            drag(from: from, to: to, at: bar)
+            expectGone(inside, "no side menu from the mini player")
+            XCTAssertTrue(miniPlayer.isHittable, "a swipe on the mini player leaves the player closed")
+        }
         // A row of chips scrolled along goes back first.
         let chips = app.buttons["Playlists"].firstMatch
         let y = chips.frame.midY / page.frame.height

@@ -77,14 +77,11 @@ struct MiniPlayer: View {
             if !state.adShowing, let item = music.nowPlayingItem { ItemActions(item: item) }
         }
         // Swipe left for the next song, right for the previous one; a short swipe does nothing.
-        .gesture(
-            DragGesture(minimumDistance: 30).onEnded { drag in
-                guard music.resumeSong == nil, abs(drag.translation.width) > 60,
-                      abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
-                if drag.translation.width < 0 { music.skipToNext() } else { music.swipeToPrevious() }
-                swipes += 1
-            }
-        )
+        .gesture(DirectedPan(way: .sideways) { state, moved, _ in
+            guard state == .ended, music.resumeSong == nil, abs(moved) > 0.15 else { return }
+            if moved < 0 { music.skipToNext() } else { music.swipeToPrevious() }
+            swipes += 1
+        })
         .sensoryFeedback(.selection, trigger: swipes)
     }
 
