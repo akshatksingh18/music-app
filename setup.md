@@ -3,14 +3,15 @@
 Current: build 204 (0.137.0) from `87a0a18`, release `build-204`, in
 `../final-ipas/music-app/testing/`: `MusicApp-0.137.0-204-87a0a1872d61.ipa` (SHA-256
 `e67ed9e6…b30ec6a`, staged in Downloads) and `…-controls.ipa` (`55c2bfb9…cd71b83`), dSYM UUID
-`B3775782-BE9A-350F-808C-AEEB72EF5B6E`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51935029127)
-passed with 441 MusicCore tests, 68 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51931421773)
+`B3775782-BE9A-350F-808C-AEEB72EF5B6E`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51946878018)
+passed with 448 MusicCore tests, 68 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51942572077)
 passed for the main pages, the library pages, menus and options, in separate runs, and for an artist and the player online.
 The downloaded archives match the draft checksums. On the spare iPhone (iOS 27.3.1) swipes on the
 artwork, mini player and car mode change the song, also late in one and over a button. Passed there on build 198: the
 side drawer swipes, the player closed by a slow pull and a quick flick, Pause and resume on
 an album, Pause on an artist, a playlist and Liked songs, the name in the player, the notices, category colours and Search's title. Passed there
-on build 203: an album with music videos plays and downloads its own recordings, the next song follows also when locked, the album
+on build 204: covers sliding in on an artwork swipe, a YouTube Music playlist sorted by title and played in that order,
+Shuffle again, a song kept in Speed dial, history by day, song credits, downloads paused across a relaunch, and Storage. On build 203: an album with music videos plays and downloads its own recordings, the next song follows also when locked, the album
 playing is named and marked after a relaunch and carries on, Other lyrics (pick and undo), pasted song and playlist links, and an
 artist's releases show what plays and is downloaded. On build 202: five downloads started while a song plays, which keeps playing. On build 201: the marks on the album playing,
 pictures of an album and an artist, and a 5-minute sleep timer.
