@@ -55,10 +55,14 @@ struct CollectionView: View {
         }
         }
         .artworkTint(page.flatMap { MediaItem(kind: .album, title: "", thumbnail: $0.thumbnail).artwork(size: 600) })
-        .listTitleBar(page?.title ?? item.title, after: (page?.tracks.count ?? 0) >= Self.findFrom ? 350 : 300, scrolled: $scrolled, play: page.map { page in
+        .listTitleBar(page?.title ?? item.title, after: (page?.tracks.count ?? 0) >= Self.findFrom ? 350 : 300, scrolled: $scrolled, source: page.map(source), play: page.map { page in
             return { music.play(track: 0, of: page, browseId: item.browseId) }
         })
         .task { if page == nil { await load() } }
+    }
+
+    private func source(_ page: CollectionPage) -> PlaySource {
+        PlaySource(name: page.title, list: item.browseId.map { page.listItem(browseId: $0) })
     }
 
     /// The list as one item, for its menu.
@@ -113,7 +117,7 @@ struct CollectionView: View {
                 ShuffleButton {
                     music.shuffle(list: page.tracks, name: page.title, source: item.browseId.map { page.listItem(browseId: $0) })
                 }
-                PlayCircleButton { music.play(track: 0, of: page, browseId: item.browseId) }
+                PlayCircleButton(source: source(page)) { music.play(track: 0, of: page, browseId: item.browseId) }
             }
             .disabled(page.tracks.isEmpty)
             .padding(.top, 4)

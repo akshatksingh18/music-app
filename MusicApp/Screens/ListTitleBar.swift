@@ -9,7 +9,9 @@ private struct ListTitleBar: ViewModifier {
     @Binding var scrolled: Bool
     /// Another bar sits under this one (the picked songs' actions): its background stays.
     let keepsBar: Bool
+    let source: PlaySource?
     let play: (() -> Void)?
+    @Environment(MusicService.self) private var music
 
     func body(content: Content) -> some View {
         content
@@ -27,7 +29,12 @@ private struct ListTitleBar: ViewModifier {
                 }
                 if scrolled, let play {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Play", systemImage: "play.fill", action: play).tint(Color.appAccent)
+                        let current = source.map { music.isCurrent($0) } ?? false
+                        let pauses = current && music.isPlaying
+                        Button(pauses ? "Pause" : "Play", systemImage: pauses ? "pause.fill" : "play.fill") {
+                            if current { music.playPause() } else { play() }
+                        }
+                        .tint(Color.appAccent)
                     }
                 }
             }
@@ -35,9 +42,19 @@ private struct ListTitleBar: ViewModifier {
 }
 
 extension View {
-    func listTitleBar(_ title: String, after: CGFloat, scrolled: Binding<Bool>, keepsBar: Bool = false,
+    func listTitleBar(_ title: String, after: CGFloat, scrolled: Binding<Bool>, keepsBar: Bool = false, source: PlaySource? = nil,
                       play: (() -> Void)? = nil) -> some View {
-        modifier(ListTitleBar(title: title, after: after, scrolled: scrolled, keepsBar: keepsBar, play: play))
+        modifier(ListTitleBar(title: title, after: after, scrolled: scrolled, keepsBar: keepsBar, source: source, play: play))
+    }
+
+    /// A page's own colour from the top, fading into the black (Spotify's lists and categories).
+    func topFade(_ color: Color) -> some View {
+        background(alignment: .top) {
+            LinearGradient(colors: [color, .clear], startPoint: .top, endPoint: .bottom)
+                .frame(height: 420)
+                .ignoresSafeArea(edges: .top)
+                .accessibilityHidden(true)
+        }
     }
 
     /// A find field fades as it goes up behind the bar, so the clear bar never shows it.

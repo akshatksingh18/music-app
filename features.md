@@ -28,7 +28,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   carries on by itself, unless something else is playing).
 - **Lock screen and Control Center:** title, artist, artwork, play/pause, next, previous and
   scrubbing.
-- **Full player**, full screen in the cover's colour (the arrow or a pull down closes it): the
+- **Full player**, full screen in the cover's colour (the arrow or a pull down, which it follows,
+  closes it; the name at the top opens the list or artist playing): the
   last song at the place it was left and Play before anything plays (also from the lock screen and
   headphones, and after iOS closed the page in the background); source, title and artist links when
   available online. An album's songs show its cover. Artwork (double tap likes with heart and haptic; swipe left
@@ -157,9 +158,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Liked songs** (its row in Your Library opens the page): length, artist chips (3+ liked songs), search and sort (most or recently
   played too); ⋯ has Select songs (as a playlist's Edit, ✕ ends it; remove unlikes, Undo),
   Share song list, Remove duplicates and Not played yet (no play in history or months).
+- **The big play button** of a list, album or artist, and the one in its bar, is Pause while that
+  list plays; paused, it carries on.
 - **Continue:** liked songs or a phone playlist played part way shows Continue: <song> under
   Play until it ends.
-- **Undo** (above the mini player or atop the player, 6 s): unliking, hiding, snoozing,
+- **Undo** (a white notice above the mini player or atop the player, 6 s): unliking, hiding, snoozing,
   removing a playlist's songs, deleting a playlist, and Next 10 s+ into a song not near its
   end (back to it, where it was, unskipped).
 - **Phone playlists:** create, rename, reorder, remove, delete (asks; side drawer → Recently

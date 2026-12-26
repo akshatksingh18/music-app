@@ -32,6 +32,8 @@ final class MusicService {
     @ObservationIgnored var refillTask: Task<Void, Never>?
     /// The list or radio the music is playing from, when the app started it.
     var playingFrom: String?
+    /// That list itself, for as long as `playingFrom` keeps its name (`playingList`).
+    var playingSource: (name: String, list: MediaItem)?
     /// The page's queue for the song playing, shared by the player and Queue.
     var queuePage: QueuePage?
     @ObservationIgnored private var queueRequest = UUID()

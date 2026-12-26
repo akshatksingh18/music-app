@@ -105,7 +105,8 @@ struct LocalPlaylistView: View {
             }
             .artworkTint(playlist.items.first?.artwork(size: 600))
             .listTitleBar(playlist.name, after: ListPageHeader<EmptyView, EmptyView>.end + (findable(playlist) ? 48 : 0), scrolled: $scrolled,
-                          keepsBar: editMode.isEditing, play: editMode.isEditing || shown.isEmpty ? nil : {
+                          keepsBar: editMode.isEditing, source: PlaySource(name: playlist.name, list: .phoneList(playlist)),
+                          play: editMode.isEditing || shown.isEmpty ? nil : {
                               music.play(list: library.library.playable(shown), startingAt: 0, name: playlist.name, source: .phoneList(playlist))
                           })
             .toolbar {

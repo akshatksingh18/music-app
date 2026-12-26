@@ -80,24 +80,28 @@ struct PlayingButton: View {
     }
 }
 
-/// The big round play button of list headers (Spotify's): teal, with a black symbol.
+/// The big round play button of list headers (Spotify's): teal, with a black symbol; Pause while
+/// its own list plays.
 struct PlayCircleButton: View {
     var label = "Play"
-    var systemImage = "play.fill"
     var size: CGFloat = 48
+    let source: PlaySource
     let action: () -> Void
+    @Environment(MusicService.self) private var music
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
+        let current = music.isCurrent(source)
+        let pauses = current && music.isPlaying
+        Button { if current { music.playPause() } else { action() } } label: {
+            Image(systemName: pauses ? "pause.fill" : "play.fill")
                 .font(.system(size: size * 0.4, weight: .bold))
                 .foregroundStyle(Color.black)
-                .offset(x: systemImage == "play.fill" ? size * 0.03 : 0)
+                .offset(x: pauses ? 0 : size * 0.03)
                 .frame(width: size, height: size)
                 .background(Color.appAccent, in: Circle())
         }
         .buttonStyle(.tap)
-        .accessibilityLabel(label)
+        .accessibilityLabel(pauses ? "Pause" : label)
     }
 }
 

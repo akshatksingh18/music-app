@@ -40,7 +40,7 @@ struct PlayShuffleButtons<Options: View>: View {
                 .accessibilityLabel("More")
                 Spacer()
                 ShuffleButton { music.shuffle(list: list, name: name, source: source) }.disabled(list.isEmpty)
-                PlayCircleButton { music.play(list: playable, startingAt: 0, name: name, source: source) }.disabled(list.isEmpty)
+                PlayCircleButton(source: PlaySource(name: name, list: source)) { music.play(list: playable, startingAt: 0, name: name, source: source) }.disabled(list.isEmpty)
             }
             // A phone list played in order part way: carry on from the song it was at.
             if let index = music.listProgress.continueIndex(inList: source?.browseId, items: playable) {

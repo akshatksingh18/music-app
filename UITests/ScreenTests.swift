@@ -18,6 +18,11 @@ final class ScreenTests: ScreenCase {
             XCTAssertGreaterThanOrEqual(miniPlayer.frame.minY, keyboard.frame.minY, "the keyboard covers the player")
         }
         tap(app.buttons["Cancel"].firstMatch, "Cancel")
+        let top = app.textFields.firstMatch.frame.minY
+        app.swipeUp()
+        XCTAssertTrue(app.textFields.firstMatch.isHittable, "the field stays as the tiles scroll")
+        XCTAssertLessThan(app.textFields.firstMatch.frame.minY, top - 20, "and moves up as the title scrolls away")
+        keep("Search, scrolled")
         expectGone(app.staticTexts["Recent searches"].firstMatch, "Cancel goes back to the tiles")
         checkEnd(of: "Search")
         tap(app.buttons["Your Library"].firstMatch, "Your Library")
@@ -257,5 +262,11 @@ final class ScreenTests: ScreenCase {
         for _ in 0..<2 { drag(from: 0.4, to: 0.6) }
         if app.buttons["Close"].firstMatch.exists { drag(from: 0.3, to: 0.9) }
         expect(miniPlayer, "pulling the player down closes it")
+        tap(miniPlayer, "mini player")
+        XCTAssertTrue(related.waitForExistence(timeout: 5))
+        page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+            .press(forDuration: 0.02, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)),
+                   withVelocity: XCUIGestureVelocity(rawValue: 1500), thenHoldForDuration: 0)
+        expectGone(related, "a short flick down closes it")
     }
 }

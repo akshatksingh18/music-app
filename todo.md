@@ -14,14 +14,16 @@ Compare the phone with the Spotify app (look only).
 - Search opens on its tiles; the field brings the keyboard and recents; open a result, come back:
   it is first there. Its cross removes it, Cancel returns to the tiles.
 - Swipe right on Home, Search and Your Library: the side drawer follows the finger; a short swipe
-  springs back. Shelves and chips still scroll, up and down too, and a pushed page still swipes back.
+  springs back. A swipe left on one of its rows closes it and opens nothing. Shelves and chips still scroll, up and down too, and a pushed page still swipes back.
 - Hold a song, card and playlist: the options sheet comes up without opening or playing it, and does
   not change height. Share, Add to playlist, Car mode and a sort each work from it.
 - Play a song from an album: its cover, not a video picture, in the player, queue and lock screen.
 - Create (+) opens and closes its card; New playlist opens the new playlist.
 - A playlist, album, artist and Liked songs: big picture on top; scrolled, the name and Play sit in
   the bar, and back to the top they leave it. White text reads on yellow and green covers.
-- Player: opens over the app and the music never stops; pull down, the arrow, and a swipe on the
+- Play a playlist, an album, an artist and Liked songs: the big button is Pause, and Play again when
+  paused; the name at the top of the player opens each one.
+- Player: opens over the app and the music never stops; a slow pull and a quick flick down, the arrow, and a swipe on the
   artwork (next, previous) do not fight; scrolled down: the slim bar, Lyrics preview, About the
   artist, Explore and Related music. Full-screen lyrics read on light and dark covers.
 - Queue: drag the bars at once, up and down, also past the screen's edge; Shuffle, Repeat, Timer,

@@ -36,6 +36,7 @@ extension MusicService {
             upNext.endContext()
             player.play(videoId: item.videoId, playlistId: list)
             playingFrom = context ?? item.title
+            noteSource(item)
             if !isPrivate { library.noteList(item) }
         case .artist, .unknown:
             return
@@ -74,6 +75,7 @@ extension MusicService {
             library.noteList(source)
         }
         playingFrom = name
+        if let source { noteSource(source) }
         syncUpNext()
     }
 
@@ -121,6 +123,7 @@ extension MusicService {
         } else {
             play(list: page.tracks, startingAt: 0, name: name)
         }
+        noteSource(page.listItem(browseId: browseId))
         return true
     }
 
@@ -136,6 +139,7 @@ extension MusicService {
         } else {
             play(list: page.tracks, startingAt: index, name: page.title)
         }
+        if let browseId { noteSource(page.listItem(browseId: browseId)) }
     }
 
     /// Match the sections in Queue when previewing or saving what plays next.

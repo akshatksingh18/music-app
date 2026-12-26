@@ -40,57 +40,22 @@ struct SearchView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                if term.isEmpty {
-                    if searching, hasRecents {
-                        RecentSearches {
-                            query = $0
-                            run()
-                        }
-                    } else if player.canStream { BrowseTiles(moods: moods) } else { offlineNotice(empty: false) }
-                } else {
-                    let shortcut = typing || filter == .all ? ListeningShortcut.match(term) : nil
-                    if let shortcut { SearchQuickLink(shortcut: shortcut) { fieldFocused = false } }
-                    let hits = local
-                    if !typing { chips }
-                    onThisPhone(hits)
-                    if !player.canStream {
-                        offlineNotice(empty: hits.isEmpty && shortcut == nil)
-                    } else if typing {
-                        suggestionList(hits)
-                    } else if loading {
-                        ProgressView().frame(maxWidth: .infinity).padding(.vertical, 30)
-                    } else if let problem {
-                        LoadProblem(message: problem) { retry() }
-                    } else if filter == .all, let results {
-                        let others = results.excluding(hits.displayedIDs)
-                        if others.isEmpty, hits.isEmpty, shortcut == nil {
-                            Text("Nothing found.").foregroundStyle(.secondary).padding(.vertical, 30)
-                        } else {
-                            if !hits.isEmpty, !others.isEmpty { SectionHeader("From YouTube Music") }
-                            SearchResultList(results: others, query: submitted) { library.recordFound($0) }
-                        }
-                    } else {
-                        let displayed = hits.displayedIDs
-                        let remaining = SearchResults.unique(filtered, excluding: displayed)
-                        if remaining.isEmpty && hits.isEmpty { Text("No matches.").padding(.vertical, 30) }
-                        ForEach(remaining) { item in row(item, in: remaining) }
-                    }
+            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
+                // The title scrolls away and makes room while searching; the field stays at the top.
+                if !searching { TabHeader(title: "Search") { EmptyView() } }
+                Section { underField } header: {
+                    field
+                        .padding(.top, searching ? 8 : 0)
+                        .padding(.bottom, 8)
+                        .background { Color.appPage.padding(.horizontal, -16) }
                 }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
-        // The field stays at the top as the page scrolls; the title makes room while searching.
+        // Behind the clock, so nothing shows above the field.
         .safeAreaInset(edge: .top, spacing: 0) {
-            VStack(spacing: 0) {
-                if !searching { TabHeader(title: "Search") { EmptyView() } }
-                field
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, searching ? 8 : 0)
-            .padding(.bottom, 8)
-            .background { Color.appPage.ignoresSafeArea(edges: .top) }
+            Color.clear.frame(height: 0).background { Color.appPage.ignoresSafeArea(edges: .top) }
         }
         .onChange(of: fieldFocused) { _, focused in
             if focused { withAnimation(.easeOut(duration: 0.2)) { searching = true } }
@@ -123,6 +88,47 @@ struct SearchView: View {
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled, let found = try? await music.suggestions(text) else { return }
             if !Task.isCancelled, term == text { suggestions = found }
+        }
+    }
+
+    /// Under the field: the browse tiles or recent searches, then suggestions and results.
+    @ViewBuilder
+    private var underField: some View {
+        if term.isEmpty {
+            if searching, hasRecents {
+                RecentSearches {
+                    query = $0
+                    run()
+                }
+            } else if player.canStream { BrowseTiles(moods: moods) } else { offlineNotice(empty: false) }
+        } else {
+            let shortcut = typing || filter == .all ? ListeningShortcut.match(term) : nil
+            if let shortcut { SearchQuickLink(shortcut: shortcut) { fieldFocused = false } }
+            let hits = local
+            if !typing { chips }
+            onThisPhone(hits)
+            if !player.canStream {
+                offlineNotice(empty: hits.isEmpty && shortcut == nil)
+            } else if typing {
+                suggestionList(hits)
+            } else if loading {
+                ProgressView().frame(maxWidth: .infinity).padding(.vertical, 30)
+            } else if let problem {
+                LoadProblem(message: problem) { retry() }
+            } else if filter == .all, let results {
+                let others = results.excluding(hits.displayedIDs)
+                if others.isEmpty, hits.isEmpty, shortcut == nil {
+                    Text("Nothing found.").foregroundStyle(.secondary).padding(.vertical, 30)
+                } else {
+                    if !hits.isEmpty, !others.isEmpty { SectionHeader("From YouTube Music") }
+                    SearchResultList(results: others, query: submitted) { library.recordFound($0) }
+                }
+            } else {
+                let displayed = hits.displayedIDs
+                let remaining = SearchResults.unique(filtered, excluding: displayed)
+                if remaining.isEmpty && hits.isEmpty { Text("No matches.").padding(.vertical, 30) }
+                ForEach(remaining) { item in row(item, in: remaining) }
+            }
         }
     }
 

@@ -13,10 +13,10 @@ struct BrowseTiles: View {
 
     var body: some View {
         LazyVGrid(columns: Self.columns, spacing: 14) {
-            category("New releases", 0xDC148C, .mood(Self.newReleases), mood: Self.newReleases)
-            category("Charts", 0x006450, .mood(Self.charts), mood: Self.charts)
-            category("Made for you", 0x8D67AB, .madeForYou, cover: library.library.history.first?.item.artwork(size: 200))
-            category("Your top songs", 0x1E3264, .stats, cover: library.library.liked.first?.artwork(size: 200))
+            category("New releases", .mood(Self.newReleases), mood: Self.newReleases)
+            category("Charts", .mood(Self.charts), mood: Self.charts)
+            category("Made for you", .madeForYou, color: Color(rgb: 0x8D67AB), cover: library.library.history.first?.item.artwork(size: 200))
+            category("Your top songs", .stats, color: Color(rgb: 0x1E3264), cover: library.library.liked.first?.artwork(size: 200))
         }
         .padding(.top, 8)
         ForEach(moods) { group in
@@ -24,7 +24,7 @@ struct BrowseTiles: View {
             LazyVGrid(columns: Self.columns, spacing: 16) {
                 ForEach(group.moods) { mood in
                     NavigationLink(value: Route.mood(mood)) {
-                        BrowseTile(title: mood.title, color: BrowseTile.color(for: mood.title), height: 104, coverSide: 72, mood: mood)
+                        BrowseTile(title: mood.title, color: mood.browseColor, height: 104, coverSide: 72, mood: mood)
                     }
                     .buttonStyle(.tap)
                 }
@@ -32,11 +32,22 @@ struct BrowseTiles: View {
         }
     }
 
-    private func category(_ title: String, _ color: UInt32, _ route: Route, mood: Mood? = nil, cover: URL? = nil) -> some View {
+    private func category(_ title: String, _ route: Route, mood: Mood? = nil, color: Color = .surfaceRaised, cover: URL? = nil) -> some View {
         NavigationLink(value: route) {
-            BrowseTile(title: title, color: Color(rgb: color), height: 64, coverSide: 56, mood: mood, fixedCover: cover)
+            BrowseTile(title: title, color: mood?.browseColor ?? color, height: 64, coverSide: 56, mood: mood, fixedCover: cover)
         }
         .buttonStyle(.tap)
+    }
+}
+
+extension Mood {
+    /// Its browse tile's colour, which also fades down from its page's top.
+    var browseColor: Color {
+        switch id {
+        case BrowseTiles.newReleases.id: Color(rgb: 0xDC148C)
+        case BrowseTiles.charts.id: Color(rgb: 0x006450)
+        default: BrowseTile.color(for: title)
+        }
     }
 }
 

@@ -206,6 +206,14 @@ struct LibraryView: View {
             }
         }
         .buttonStyle(.tap)
+        .holdOptions(OptionHead("Liked songs", detail: MusicService.songs(library.library.liked.count), cover: library.library.liked.first?.thumbnail)) {
+            Group {
+                Button("Play", systemImage: "play.fill") { music.playLiked(shuffled: false) }
+                Button("Shuffle", systemImage: "shuffle") { music.playLiked(shuffled: true) }
+                QueueSongsButtons(songs: library.library.liked, name: "Liked songs")
+            }
+            .disabled(library.library.liked.isEmpty)
+        }
     }
 
     @ViewBuilder

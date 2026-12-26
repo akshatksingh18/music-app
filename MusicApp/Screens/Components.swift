@@ -121,6 +121,8 @@ final class AppScreens {
 
     /// The page an item opens: albums and playlists their track list, artists their page.
     static func route(for item: MediaItem) -> Route? {
+        if item.browseId == LocalLibrary.likedListId { return .liked }
+        if let id = item.phonePlaylistId { return .localPlaylist(id) }
         switch item.kind {
         case .album, .playlist:
             // Radios and mixes ("RD…") without a page of their own just play.

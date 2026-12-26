@@ -265,8 +265,12 @@ phone except YouTube Music's page and the artwork it names.
   press (a UIKit recognizer, so the hold never also taps), `OptionMenu` for a group that opens in
   place, `ChoiceRows` for one of several. A row closes the sheet first and acts once it is gone, so
   it can open another; a `ShareLink` needs the sheet under it and takes `optionShare`.
-- **Side drawer swipe:** `pullsDrawer` puts a UIKit pan on the three main pages only. It starts
-  just for a mostly level drag to the right, and not over a row of cards that can still scroll back.
+- **Side drawer and player swipes:** `DirectedPan`, a UIKit pan that starts only for a drag mostly
+  one way and cancels the press under it, which SwiftUI's own drag does not. `pullsDrawer` puts one
+  on the three main pages (not over a row of cards that can still scroll back), the open drawer has
+  one to the left, and the player one downwards, from its page's top only.
+- **The list playing:** `playingFrom` is its name and `playingSource` its page, which counts only
+  while the name is the same (`MusicService+List`). A `PlaySource` tells a page's Play whether it is on.
 - **Album covers:** YouTube Music gives some album songs their video's picture. An album opened here
   notes its cover per song (`albumCovers`), which the player, lock screen and queue then use.
 - **Page end:** `ListeningDock` lies over the tabs and fades the page out. It measures itself, and

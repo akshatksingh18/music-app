@@ -78,6 +78,7 @@ struct MoodView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+        .topFade(mood.browseColor)
         .navigationTitle(mood.title)
         .task { if shelves.isEmpty { await load() } }
     }

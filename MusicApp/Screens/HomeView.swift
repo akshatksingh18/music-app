@@ -164,7 +164,7 @@ struct HomeView: View {
         if !tiles.isEmpty {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(tiles) { item in
-                    Button { openList(item) } label: {
+                    Button { screens.openOrPlay(item, music) } label: {
                         HStack(spacing: 10) {
                             tileArt(item)
                             Text(item.title).font(.footnote.weight(.semibold)).lineLimit(2).multilineTextAlignment(.leading)
@@ -178,7 +178,7 @@ struct HomeView: View {
                     }
                     .buttonStyle(.tap)
                     .holdOptions(OptionHead(item)) {
-                        Button("Open", systemImage: "arrow.right.circle") { openList(item) }
+                        Button("Open", systemImage: "arrow.right.circle") { screens.openOrPlay(item, music) }
                         if item.browseId != LocalLibrary.likedListId, library.library.jumpBackIn.contains(item) {
                             Button("Remove from Jump back in", systemImage: "minus.circle", role: .destructive) {
                                 library.forgetList(item)
@@ -253,16 +253,6 @@ struct HomeView: View {
             PlaylistCover(items: playlist.items, cover: playlist.cover, size: 48, corner: 0)
         } else {
             Artwork(url: item.artwork(size: 200), size: 48, corner: 0, circle: false)
-        }
-    }
-
-    private func openList(_ item: MediaItem) {
-        if item.browseId == LocalLibrary.likedListId {
-            screens.open(.liked)
-        } else if let id = item.phonePlaylistId {
-            screens.open(.localPlaylist(id))
-        } else {
-            screens.openOrPlay(item, music)
         }
     }
 

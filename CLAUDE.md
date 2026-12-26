@@ -23,7 +23,7 @@ Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
   library store, the LRCLIB lyrics client, the ListenBrainz scrobbler, account sync), `Screens/`
   (Home, Search, Library, player, car mode, queue, settings, shared components,
   `MixedLibrary`, `ButtonStyles` (every plain button uses `.tap`, main ones `mainButton()`), `PlayShuffleButtons`, `PlaylistAvailability`, `OfflineLists`, `OptionSheet` (every menu: the sheet, its rows, groups, choices and long press), `SongOptions`,
-  `SideDrawer`, `HomeView` with `ShelfView` and `ShownSections`, `BrowseTiles`, `SearchResultList`,
+  `SideDrawer`, `DirectedPan`, `HomeView` with `ShelfView` and `ShownSections`, `BrowseTiles`, `SearchResultList`,
   `LocalPlaylistOptions`, `AddSongsView`, `ArtistView`, `LyricsScreen`, `QueueRows`, `SaveSongView`, `CreateCard`, `ListTitleBar`, `PlayerSlimBar`, `PlaylistCover`, `SearchPages`, `QuickLinks`, `TileColors`, `HomeCards`, `LibraryBackupSection` and `SleepOptions`), `Player/` (web
   player, bridge, lock screen, keep-alive, crash recorder, test counters, saving songs, the
   download queue and its hidden page, downloads and their player, SponsorBlock skips).

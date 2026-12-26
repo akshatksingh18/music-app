@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// "Removed from liked songs · Undo" for a few seconds after a removal from the phone library
-/// (unlike, out of a playlist, a deleted playlist), above the mini player.
+/// (unlike, out of a playlist, a deleted playlist), above the
+/// mini player: white with dark text (Spotify's).
 struct UndoToast: View {
     @Environment(LibraryStore.self) private var library
 
@@ -25,7 +26,7 @@ struct UndoToast: View {
 
     private func notice(_ note: LibraryStore.UndoNote) -> some View {
         HStack(spacing: 18) {
-            Text(note.message).font(.subheadline).lineLimit(2)
+            Text(note.message).font(.subheadline.weight(.medium)).foregroundStyle(.black).lineLimit(2)
             Spacer(minLength: 0)
             Group {
                 if note.opensQueue && !screens.showQueue && !screens.showDockQueue {
@@ -45,11 +46,12 @@ struct UndoToast: View {
                 if note.canUndo { Button("Undo") { library.undoLast() } }
             }
             .buttonStyle(.tap)
-            .font(.subheadline.bold()).foregroundStyle(Color.appAccent)
+            .font(.subheadline.bold()).foregroundStyle(Color(red: 0.02, green: 0.46, blue: 0.37))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Color.surfaceRaised, in: RoundedRectangle(cornerRadius: 12))
+        .background(.white, in: RoundedRectangle(cornerRadius: 8))
+        .shadow(color: .black.opacity(0.3), radius: 8, y: 3)
         // A tap beside the buttons stays here instead of playing the song behind.
         .background { Color.clear.contentShape(Rectangle()).onTapGesture {}.accessibilityHidden(true) }
         .padding(.horizontal, 12)

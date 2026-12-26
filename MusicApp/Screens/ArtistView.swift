@@ -42,7 +42,8 @@ struct ArtistView: View {
         .artworkTint(page.flatMap { MediaItem(kind: .artist, title: "", thumbnail: $0.thumbnail).artwork(size: 600) })
         // The picture runs to the top of the screen, under the bar.
         .ignoresSafeArea(.container, edges: .top)
-        .listTitleBar(page?.name ?? item.title, after: 270, scrolled: $scrolled, play: page.flatMap { self.play($0) })
+        .listTitleBar(page?.name ?? item.title, after: 270, scrolled: $scrolled, source: PlaySource(list: page.map(artist)),
+                      play: page.flatMap { self.play($0) })
         .task { if page == nil { await load() } }
     }
 
@@ -103,9 +104,22 @@ struct ArtistView: View {
     /// Plays the top songs in order, or the artist's shuffle when it has none.
     private func play(_ page: ArtistPage) -> (() -> Void)? {
         if let songs = page.topSongs {
-            return { music.play(list: songs.items, startingAt: 0, name: "\(page.name): top songs") }
+            return {
+                music.play(list: songs.items, startingAt: 0, name: "\(page.name): top songs")
+                music.noteSource(artist(page))
+            }
         }
-        return page.shuffle.map { shuffle in { music.play(shuffle, from: "\(page.name): shuffle") } }
+        return page.shuffle.map { shuffle in { play(shuffle, page, "shuffle") } }
+    }
+
+    /// The artist's own shuffle or mix, which the player's name for it leads back from.
+    private func play(_ list: MediaItem, _ page: ArtistPage, _ what: String) {
+        music.play(list, from: "\(page.name): \(what)")
+        music.noteSource(artist(page))
+    }
+
+    private func artist(_ page: ArtistPage) -> MediaItem {
+        MediaItem(kind: .artist, title: page.name, thumbnail: page.thumbnail, browseId: item.browseId)
     }
 
     @ViewBuilder
@@ -123,6 +137,7 @@ struct ArtistView: View {
                 Text("\(index + 1)").font(.callout.monospacedDigit()).frame(width: 14).accessibilityHidden(true)
                 ItemRow(item: song, isCurrent: song.videoId == player.state.videoId) {
                     music.play(list: shelf.items, startingAt: index, name: "\(page.name): top songs")
+                    music.noteSource(artist(page))
                 }
             }
         }
@@ -153,13 +168,14 @@ struct ArtistView: View {
             }
             HStack(spacing: 16) {
                 PeekCover(url: page.topSongs?.items.first?.thumbnail ?? page.thumbnail)
-                if let browseId = item.browseId {
-                    let artist = MediaItem(kind: .artist, title: page.name, thumbnail: page.thumbnail, browseId: browseId)
+                if item.browseId != nil {
+                    let artist = self.artist(page)
                     FollowChip(artist: artist)
                     OptionsButton(OptionHead(artist)) {
                         if let radio = page.radio {
                             Button("\(page.name) mix", systemImage: "dot.radiowaves.left.and.right") {
                                 music.play(radio, from: "\(page.name) mix")
+                                music.noteSource(artist)
                             }
                         }
                         ItemActions(item: artist)
@@ -168,10 +184,10 @@ struct ArtistView: View {
                 }
                 Spacer()
                 if let shuffle = page.shuffle {
-                    ShuffleButton(label: "Shuffle \(page.name)") { music.play(shuffle, from: "\(page.name): shuffle") }
+                    ShuffleButton(label: "Shuffle \(page.name)") { play(shuffle, page, "shuffle") }
                 }
                 if let play = self.play(page) {
-                    PlayCircleButton(label: "Play \(page.name)", action: play)
+                    PlayCircleButton(label: "Play \(page.name)", source: PlaySource(list: artist(page)), action: play)
                 }
             }
         }

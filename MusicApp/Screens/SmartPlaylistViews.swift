@@ -43,7 +43,7 @@ struct SmartPlaylistView: View {
             }
             .listStyle(.plain)
             .artworkTint(songs.first?.artwork(size: 600))
-            .listTitleBar(smart.name, after: ListPageHeader<EmptyView, EmptyView>.end, scrolled: $scrolled,
+            .listTitleBar(smart.name, after: ListPageHeader<EmptyView, EmptyView>.end, scrolled: $scrolled, source: PlaySource(name: smart.name),
                           play: songs.isEmpty ? nil : { music.play(list: songs, startingAt: 0, name: smart.name) })
             .sheet(isPresented: $editing) { SmartPlaylistForm(smart: smart) }
             .sheet(isPresented: $duplicating) { SmartPlaylistForm(smart: smart.copy()) }

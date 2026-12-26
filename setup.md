@@ -3,7 +3,7 @@
 Current: build 197 (0.133.0) from `26c3c47`, release `build-197`, in
 `../final-ipas/music-app/testing/`: `MusicApp-0.133.0-197-26c3c47016ac.ipa` (SHA-256
 `ff542d75…63ae5b5`, staged in Downloads) and `…-controls.ipa` (`2b99547e…b5a3af3`), dSYM UUID
-`C54673D5-47A9-3C72-8B9E-479C8C9CB764`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51756139378)
+`C54673D5-47A9-3C72-8B9E-479C8C9CB764`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51880802015)
 passed with 433 MusicCore tests, 67 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51877925062)
 passed for the queue, Liked songs, picking and hiding songs, bookmarks, the library pages and the player, in separate runs.
 The downloaded archives match the draft checksums. Installed on the spare iPhone (iOS 27.3.1), where the

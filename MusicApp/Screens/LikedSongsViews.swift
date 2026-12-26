@@ -124,6 +124,7 @@ struct LikedSongsPage: View {
 
     var body: some View {
         let liked = library.library.playable(library.library.liked)
+        let source = MediaItem.likedList(library.library.liked.count)
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) { LikedSongsList(page: proxy) }
@@ -132,14 +133,10 @@ struct LikedSongsPage: View {
             }
         }
         // Its cover's indigo from the top, as Spotify's list has a colour of its own.
-        .background(alignment: .top) {
-            LinearGradient(colors: [Color(red: 0.24, green: 0.2, blue: 0.56), .clear], startPoint: .top, endPoint: .bottom)
-                .frame(height: 420)
-                .ignoresSafeArea(edges: .top)
-                .accessibilityHidden(true)
-        }
-        .listTitleBar("Liked songs", after: 110, scrolled: $scrolled, play: liked.isEmpty ? nil : {
-            music.play(list: liked, startingAt: 0, name: "Liked songs")
+        .topFade(Color(red: 0.24, green: 0.2, blue: 0.56))
+        .listTitleBar("Liked songs", after: 110, scrolled: $scrolled, source: PlaySource(name: "Liked songs", list: source),
+                      play: liked.isEmpty ? nil : {
+            music.play(list: liked, startingAt: 0, name: "Liked songs", source: source)
         })
     }
 }

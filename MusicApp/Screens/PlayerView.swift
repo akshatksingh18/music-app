@@ -23,10 +23,8 @@ struct PlayerView: View {
     /// Scrolled down to the cards: the song and Play stay at the top.
     @State private var atCards = false
 
-    /// How far the page is pulled down past its top; let go far enough, it closes.
+    /// How far down the finger has pulled the player; let go far or fast enough, it closes.
     @State private var pull: CGFloat = 0
-    /// Scrolling back up to the top never closes the player; a pull that starts there does.
-    @State private var pullsFromTop = false
 
     private func close() { screens.showPlayer = false }
 
@@ -47,21 +45,26 @@ struct PlayerView: View {
         .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > 520 } action: { _, now in
             withAnimation(.easeOut(duration: 0.2)) { atCards = now }
         }
-        .onScrollGeometryChange(for: CGFloat.self) { max(-($0.contentOffset.y + $0.contentInsets.top), 0) } action: { _, now in pull = now }
-        .onScrollPhaseChange { old, new, scroll in
-            if new == .interacting {
-                pullsFromTop = scroll.geometry.contentOffset.y + scroll.geometry.contentInsets.top < 1
-            } else if old == .interacting, pullsFromTop, pull > 70 {
-                close()
-            }
-        }
-        .background { PlayerBackdrop().offset(y: pull) }
+        .background { PlayerBackdrop() }
         .accessibilityAction(.escape) { close() }
         .overlay(alignment: .top) {
             if atCards, let item = nowPlaying ?? music.resumeSong { PlayerSlimBar(item: item).transition(.opacity) }
         }
         // The app's notices (Undo a skip, a like) sit under this page; at the top, clear of the controls.
         .overlay(alignment: .top) { UndoToast().padding(.top, 52) }
+        // From the page's top a drag down moves the whole player with the finger (Spotify's).
+        .visualEffect { [pull = pull] page, frame in
+            page.offset(y: (frame.size.height + frame.safeAreaInsets.top + frame.safeAreaInsets.bottom) * pull)
+        }
+        .gesture(DirectedPan(way: .down, allowed: { scrubbing == nil }) { state, moved, speed in
+            switch state {
+            case .began, .changed: pull = max(moved, 0)
+            case .ended where moved > 0.2 && speed > -0.3 || speed > 0.7: close()
+            default: withAnimation(.snappy(duration: 0.25)) { pull = 0 }
+            }
+        })
+        // Opened again while it was still sliding away.
+        .onChange(of: screens.showPlayer) { _, shown in if shown { pull = 0 } }
         .onAppear { screens.presentPendingQueue() }
         .sheet(item: $options) { item in
             SongOptions(item: item) { playerOptions(item) }
@@ -101,8 +104,15 @@ struct PlayerView: View {
                 .frame(width: 44, height: 44)
                 .buttonStyle(.tap)
             Spacer()
-            Text(music.resumeSong == nil ? music.playingFrom ?? "YouTube Music" : "Where you left off")
-                .font(.footnote.bold()).lineLimit(1)
+            let from = Text(music.resumeSong == nil ? music.playingFrom ?? "YouTube Music" : "Where you left off")
+                .font(.footnote.bold())
+            if let page = fromPage {
+                Button { screens.open(page) } label: { from.lineLimit(1).frame(minHeight: 44).contentShape(Rectangle()) }
+                    .buttonStyle(.tap)
+                    .accessibilityHint("Opens the list playing")
+            } else {
+                from.lineLimit(1)
+            }
             Spacer()
             if let item = nowPlaying ?? music.resumeSong {
                 Button { options = item } label: { moreIcon }.accessibilityLabel("More")
@@ -112,6 +122,14 @@ struct PlayerView: View {
         }
         .padding(.horizontal, -12)
         .padding(.top, 2)
+    }
+
+    /// The page of the list playing, behind its name.
+    private var fromPage: Route? {
+        guard music.resumeSong == nil else { return nil }
+        if let list = music.playingList { return AppScreens.route(for: list) }
+        if music.upNext.usesSavedFiles { return .downloads }
+        return library.library.smartPlaylists.first { $0.name == music.playingFrom }.map { .smartPlaylist($0.id) }
     }
 
     private var moreIcon: some View {
