@@ -174,6 +174,7 @@ enum Route: Hashable {
     /// An album or playlist page (`browseId`).
     case collection(MediaItem)
     case history
+    case whatsNew
     case localPlaylist(UUID)
     case smartPlaylist(UUID)
     case bookmarks

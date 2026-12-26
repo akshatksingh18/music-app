@@ -62,6 +62,14 @@ extension LibraryStore {
         notify(kept ? "Speed dial no longer keeps \(item.title)" : "Kept \(item.title) in Speed dial")
     }
 
+    func moveDial(from source: IndexSet, to destination: Int) {
+        update { $0.moveDial(from: source, to: destination) }
+    }
+
+    func removeDial(at offsets: IndexSet) {
+        update { $0.removeDial(at: offsets) }
+    }
+
     func toggleUnsuggestedArtist(_ name: String, id: String?, thumbnail: URL? = nil) {
         update { $0.toggleUnsuggestedArtist(name: name, id: id, thumbnail: thumbnail) }
     }

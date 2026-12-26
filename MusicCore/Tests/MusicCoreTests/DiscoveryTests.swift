@@ -19,6 +19,14 @@ final class DiscoveryTests: XCTestCase {
         XCTAssertNil(Releases.year(of: MediaItem(kind: .album, title: "A", subtitle: "Mira • 12 songs")))
     }
 
+    func testReleasesAreNewOnceAfterTheFirstLook() {
+        let one = MediaItem(kind: .album, title: "One", browseId: "1"), two = MediaItem(kind: .album, title: "Two", browseId: "2")
+        XCTAssertTrue(Releases.unseen([one], seen: []).isEmpty, "nothing is new on the first look")
+        let seen = Releases.seen([one], before: [])
+        XCTAssertEqual(Releases.unseen([two, one], seen: seen), [two])
+        XCTAssertEqual(Releases.seen([two], before: seen), ["2", "1"], "one missing from a load stays seen")
+    }
+
     func testRecentReleasesFromAnArtistPageNewestFirstEachOnce() throws {
         let page = try XCTUnwrap(CatalogParser.artist(in: try fixture("artist")))
         let newest = Releases.recent(from: [page], since: 2025)

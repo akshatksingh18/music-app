@@ -212,6 +212,7 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
 - **Share as picture** in a song's, album's, playlist's, artist's and Liked songs' menu, to Photos and to Messages.
 - **Hide the original lines** in the lyrics' speech-bubble menu, with Pronunciation, also full screen.
 - A smart playlist with a length and Leave out songs I skip often.
+- **Hold Next or Previous** in the player: the bar winds and the song plays on from there; a tap still changes the song.
 - In the queue's Edit, tapping a song's name picks it, and tapping again unpicks it.
 
 - Verify speed and pitch, CSV history export, playlist descriptions, Siri mixes and Picture in Picture.

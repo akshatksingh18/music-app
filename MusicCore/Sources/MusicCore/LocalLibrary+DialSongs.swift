@@ -22,4 +22,14 @@ extension LocalLibrary {
         dialSongs.append(item)
         return true
     }
+
+    /// Reorders the kept songs (Edit Speed dial), as a list's drag does.
+    public mutating func moveDial(from source: IndexSet, to destination: Int) {
+        dialSongs.reorder(from: source, to: destination)
+    }
+
+    /// Lets the kept songs at `offsets` go (Edit Speed dial).
+    public mutating func removeDial(at offsets: IndexSet) {
+        for index in offsets.sorted().reversed() where dialSongs.indices.contains(index) { dialSongs.remove(at: index) }
+    }
 }

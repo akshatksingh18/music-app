@@ -332,19 +332,20 @@ struct PlayerView: View {
     }
 
     private func controls(_ state: PlaybackState) -> some View {
-        HStack {
+        let length = music.resumePoint == nil && state.duration > 0 && !state.adShowing ? state.duration : nil
+        return HStack {
             Button("Shuffle", systemImage: "shuffle") { music.toggleShuffle() }
                 .font(.title2.weight(.medium))
                 .frame(width: 44, height: 44)
                 .foregroundStyle(music.upNext.isShuffled ? Color.appAccent : Color.primary)
                 .accessibilityValue(music.upNext.isShuffled ? "On" : "Off")
             Spacer()
-            Button("Previous", systemImage: "backward.end.fill") { music.skipToPrevious() }
+            HoldToWindButton(title: "Previous", icon: "backward.end.fill", forward: false, length: length, place: $scrubbing) { music.skipToPrevious() }
                 .font(.title)
             Spacer()
             PlayingButton()
             Spacer()
-            Button("Next", systemImage: "forward.end.fill") { music.skipToNext() }
+            HoldToWindButton(title: "Next", icon: "forward.end.fill", forward: true, length: length, place: $scrubbing) { music.skipToNext() }
                 .font(.title)
             Spacer()
             OptionsButton("Sleep timer") { SleepOptions() } label: {

@@ -8,16 +8,22 @@ struct HistoryView: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
     @State private var confirmingClear = false
+    @State private var find = ""
 
     var body: some View {
         let plays = library.library.history
         let items = plays.map(\.item)
+        let days = HistoryDay.days(of: plays, find: find)
         List {
             PageRows {
+                if plays.count >= 15 {
+                    FindField(prompt: "Find in history", text: $find).padding(.top, 4)
+                    if days.isEmpty { Text("No songs match.").foregroundStyle(.secondary).padding(.vertical, 20) }
+                }
                 if music.isPrivate {
                     PrivateSessionBanner().listRowSeparator(.hidden)
                 }
-                ForEach(HistoryDay.days(of: plays)) { day in
+                ForEach(days) { day in
                     Text(name(of: day.id)).font(.title3.bold())
                         .padding(.top, 20).padding(.bottom, 4)
                         .accessibilityAddTraits(.isHeader)

@@ -45,37 +45,48 @@ struct PinnedRow: View {
                 }
             }
             .padding(.bottom, 12)
-            .sheet(isPresented: $editing) { EditPinsView() }
+            .sheet(isPresented: $editing) {
+                EditOrderView(title: "Edit pins", items: { library.library.pins },
+                              move: { library.movePins(from: $0, to: $1) }, remove: { library.unpin(at: $0) }) {
+                    "\($0) of \(LocalLibrary.pinLimit) pins. Drag to reorder; delete to unpin."
+                }
+            }
         }
     }
 }
 
-/// Edit pins: drag to reorder the cards at the top of Library, or delete to unpin.
-private struct EditPinsView: View {
-    @Environment(LibraryStore.self) private var library
+/// Edit pins (the cards at the top of Library) and Edit Speed dial: drag to reorder, or delete.
+struct EditOrderView: View {
+    let title: String
+    /// Read here, so the list follows each change.
+    let items: () -> [MediaItem]
+    let move: (IndexSet, Int) -> Void
+    let remove: (IndexSet) -> Void
+    /// The line under the list, for how many there are.
+    let note: (Int) -> String
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    ForEach(library.library.pins) { item in
+                    ForEach(items()) { item in
                         HStack(spacing: 12) {
                             Artwork(url: item.thumbnail, size: 44, corner: 6, circle: item.kind == .artist)
                             Text(item.title).lineLimit(1)
                         }
                     }
-                    .onMove { library.movePins(from: $0, to: $1) }
-                    .onDelete { library.unpin(at: $0) }
+                    .onMove(perform: move)
+                    .onDelete(perform: remove)
                 } footer: {
-                    Text("\(library.library.pins.count) of \(LocalLibrary.pinLimit) pins. Drag to reorder; delete to unpin.")
+                    Text(note(items().count))
                 }
             }
             .environment(\.editMode, .constant(.active))
-            .navigationTitle("Edit pins")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() }.fontWeight(.bold) }
-            .onChange(of: library.library.pins.isEmpty) { _, empty in if empty { dismiss() } }
+            .onChange(of: items().isEmpty) { _, empty in if empty { dismiss() } }
         }
     }
 }

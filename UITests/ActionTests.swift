@@ -128,6 +128,10 @@ final class ActionTests: ScreenCase {
         expect(dial, "Home has the Speed dial")
         app.swipeUp(velocity: .slow)
         keep("Home, a song kept in Speed dial")
+        tap(app.buttons["Edit Speed dial"].firstMatch, "Edit Speed dial")
+        expect(app.navigationBars["Edit Speed dial"], "its songs can be put in order")
+        keep("Edit Speed dial")
+        tap(app.buttons["Done"].firstMatch, "Done")
     }
 
     func testHidingSongs() {
@@ -231,6 +235,10 @@ final class ActionTests: ScreenCase {
         tap(row("Liked songs"), "Liked songs")
         expect(app.buttons["Sort and filter"].firstMatch, "the page opens")
         keep("Liked songs, its page")
+        choose("Title", from: app.buttons["Sort and filter"].firstMatch)
+        back()
+        tap(row("Liked songs"), "Liked songs again")
+        expect(app.staticTexts["Title"].firstMatch, "the sort is kept")
         back()
         expect(row("Liked songs"), "back in Your Library")
     }

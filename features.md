@@ -7,7 +7,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - Native Home, Search and Your Library over YouTube Music (spare account). Retap to reset.
   Laid out as Spotify: flat black tabs with their title and chips pinned, colour from covers, cards
   and browse tiles, teal for what is picked. The round picture at the top left, or a
-  swipe right on any of the three, opens the **side drawer**: Your stats, Listening history, Downloads, Listen later, Bookmarks, Wake-up alarm,
+  swipe right on any of the three, opens the **side drawer**: Your stats, What's new, Listening history, Downloads, Listen later, Bookmarks, Wake-up alarm,
   Hidden, Recently deleted and Settings. The mini player, a muted shade of the artwork, shows
   progress, plays, saves, picks the output, swipes to skip and holds a menu (Open queue, the
   song's options). **Create** (+ in the tab bar, or Library's +) makes a playlist or smart
@@ -34,7 +34,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   headphones, and after iOS closed the page in the background); source, title and artist links when
   available online. An album's songs show its cover. Artwork (double tap likes with heart and haptic; swipe left
   for next, right for the song before, their covers sliding in beside it, which the Previous button only reaches in the first three seconds), + to like (Edit or Undo), a bar that thickens while dragged,
-  shuffle, previous, a round play/pause, next, **sleep timer** (5–90 minutes, end of the song,
+  shuffle, previous, a round play/pause, next (previous and next, held, wind through the song, faster after two seconds), **sleep timer** (5–90 minutes, end of the song,
   after 3 or 5 songs or the phone list; while it runs, Add 10 minutes or One more song; Settings →
   Playback & lyrics can start it by itself for songs played in chosen night hours, off by default,
   and turning it off lasts that night), output picker, share, queue, a line while a sleep timer or
@@ -118,10 +118,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   downloads first (Play, Shuffle, the latest twelve, Show all); then eight tiles (lists played
   lately, then Liked songs, playlists, saved lists, artists; long press removes a played one,
   Undo), Made for you, Speed dial (nine songs gone back to lately, recent plays weighing more; tap plays with
-  radio; whole rows of three; **Keep in Speed dial** in a song's menu holds it there, first), Pick of the day (a card in its cover's colour; a liked song a day, ones unplayed for 14 days first), Listen later
+  radio; whole rows of three; **Keep in Speed dial** in a song's menu holds it there, first; Edit reorders those), Pick of the day (a card in its cover's colour; a liked song a day, ones unplayed for 14 days first), Listen later
   (cards; Show all), Recently played, Your week, Your month (in a month's first week, last
   month's minutes, top artist and song; long press plays or shares), New from
-  artists you follow (about a year of albums and singles), the account's shelves (song lists as
+  artists you follow (about a year of albums and singles; Show all: **What's new**, also in the side drawer,
+  which counts the ones out since it was last open and lists them first), the account's shelves (song lists as
   rows, else cards; the further ones follow the first few) and Your playlists (pins first). Home & Library hides any (Show all) or
   reorders them. It reloads after 30 minutes or a sign-in change; signed out, asks to sign in.
 - **Made for you** (coloured posters, each mix its own colour, name and tilted cover), from history: On repeat, a
@@ -138,7 +139,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   An artist result can be followed in the list. A pasted YouTube or YouTube Music link offers its
   song, album, playlist or artist instead.
 - **Album and playlist pages:** artwork, artist link, year, length and your plays, download,
-  save and ⋯, Shuffle, Play, the track list (up to 5,000; Find from 15 tracks, and in a playlist Sort: title, artist, album; it plays in that order), the shelves
+  save and ⋯, Shuffle, Play, the track list (up to 5,000; Find from 15 tracks, and in a playlist Sort: title, artist, album; it plays in that order, kept for each playlist; ⋯ → **Select songs**: play next, queue, add to a playlist, download or like the ones picked), the shelves
   under it. An album plays and downloads its own recordings, never the music videos' sound (songs
   already downloaded or liked as a video stay). Its menu anywhere: Play next and Add to queue for all (up to 500), Add songs to
   playlist (or a new one named after it), Like all songs.
@@ -163,7 +164,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Missing shows the gaps and queues just those songs, even offline. Cancel affects only
   requests from that check. Saved lists open offline, including partial lists.
 - **Liked songs** (its row in Your Library opens the page): length, artist chips (3+ liked songs), search and sort (most or recently
-  played too); ⋯ has Select songs (as a playlist's Edit, ✕ ends it; remove unlikes, Undo),
+  played too; kept); ⋯ has Select songs (as a playlist's Edit, ✕ ends it; remove unlikes, Undo),
   Share song list, Remove duplicates and Not played yet (no play in history or months).
 - **The big play button** of a list, album or artist, and the one in its bar, is Pause while that
   list plays; paused, it carries on.
@@ -177,7 +178,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   recently played or changed, name; kept; or downloaded only), duplicate, a description
   (searched, shared), four-artwork covers or a cover photo (More), new songs at the end or
   top, Edit to pick songs (play next, queue, move to top or bottom, add to another playlist,
-  remove; Undo), length, find, sort (title, artist, most or recently played, your order), song
+  remove; Undo), length, find, sort (title, artist, most or recently played, your order; kept for each), song
   notes (swipe right → Note; shown under it, shared), Combine with another, Suggested songs
   (from its three newest; + adds, Refresh). More → Add songs I like here too (liked songs join
   it, not imports; unliking leaves them), Share song list, Remove duplicates (same song, or
@@ -210,7 +211,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   follow date; a played-most artist's long press plays your top songs by them.
   **Home & Library** hides Downloads, Your stats, Listen later or Bookmarks.
 - **Plays** are kept 90 days for Recently played, stats, mixes and Resume (side drawer → Listening
-  history lists them);
+  history lists them by day, with Find);
   Privacy & history exports CSV or clears plays, months and skips after confirmation.
 - **Saved and account lists:** albums and playlists saved here, then the account's; artists
   played most and followed.

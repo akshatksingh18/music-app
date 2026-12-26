@@ -50,10 +50,17 @@ final class PageTests: ScreenCase {
         tap(button(containing: "Short and loved"), "a smart playlist")
         keep("Smart playlist page")
         back()
-        for page in ["Listening history", "Downloads", "Listen later", "Bookmarks", "Hidden", "Recently deleted"] {
+        for page in ["What's new", "Listening history", "Downloads", "Listen later", "Bookmarks", "Hidden", "Recently deleted"] {
             openDrawer(page)
             if page == "Listening history" { expect(app.staticTexts["Yesterday"].firstMatch, "the history is by day") }
             keep(page)
+            if page == "Listening history" {
+                let find = app.textFields["Find in history"].firstMatch
+                tap(find, "Find in history")
+                find.typeText("marigold\n")
+                expectGone(app.staticTexts["Glass Harbour"].firstMatch, "only the songs found show")
+                keep("Listening history, searched")
+            }
             if page == "Downloads" {
                 let storage = app.buttons["Storage"].firstMatch
                 if storage.waitForExistence(timeout: 2) {

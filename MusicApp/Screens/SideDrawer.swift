@@ -44,7 +44,9 @@ struct SideDrawer: View {
     @Environment(AppScreens.self) private var screens
     @Environment(LibraryStore.self) private var library
     @Environment(PlayerController.self) private var player
+    @Environment(MusicService.self) private var music
     @AppStorage(LibraryView.hiddenKey) private var hiddenRows = ""
+    @AppStorage(WhatsNewView.seenKey) private var seenReleases = ""
 
     var body: some View {
         ZStack(alignment: .leading) {
@@ -89,6 +91,7 @@ struct SideDrawer: View {
                 Divider().padding(.bottom, 8)
                 let off = LibraryShortcut.hidden(in: hiddenRows)
                 if !off.contains(.stats) { row("Your stats", "chart.bar", .stats) }
+                row("What's new", "bell", .whatsNew, count: Releases.unseen(music.releases, seen: seenReleases.lines).count)
                 row("Listening history", "clock.arrow.circlepath", .history)
                 if !off.contains(.downloads) { row("Downloads", "arrow.down.circle", .downloads, count: player.downloads.songs.count) }
                 if !off.contains(.listenLater) { row("Listen later", "clock", .later, count: library.library.later.count) }

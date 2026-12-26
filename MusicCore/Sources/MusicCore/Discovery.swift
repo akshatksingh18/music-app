@@ -13,7 +13,7 @@ public enum Releases {
 
     /// Albums and singles from `since` on, newest year first (page and shelf order within a
     /// year), each once.
-    public static func recent(from pages: [ArtistPage], since: Int, limit: Int = 20) -> [MediaItem] {
+    public static func recent(from pages: [ArtistPage], since: Int, limit: Int = 40) -> [MediaItem] {
         var found: [(year: Int, order: Int, item: MediaItem)] = []
         var seen = Set<String>()
         var order = 0
@@ -35,6 +35,17 @@ public enum Releases {
             .sorted { $0.year != $1.year ? $0.year > $1.year : $0.order < $1.order }
             .prefix(limit)
             .map(\.item)
+    }
+
+    /// The releases that were not in What's new when it was last open; none before its first time.
+    public static func unseen(_ releases: [MediaItem], seen: [String]) -> [MediaItem] {
+        seen.isEmpty ? [] : releases.filter { !seen.contains($0.browseId ?? $0.title) }
+    }
+
+    /// What's new was opened: its releases join the ones seen, the latest 300 kept.
+    public static func seen(_ releases: [MediaItem], before: [String]) -> [String] {
+        let shown = releases.map { $0.browseId ?? $0.title }
+        return Array((shown + before.filter { !shown.contains($0) }).prefix(300))
     }
 }
 

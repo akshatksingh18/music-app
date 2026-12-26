@@ -227,6 +227,15 @@ final class ScreenTests: ScreenCase {
         keep("Online playlist")
         choose("Title", from: sort)
         for part in 1...2 { app.swipeUp(); keep("Online playlist by title, part \(part)") }
+        choose("Select songs", from: pageMenu)
+        let more = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'More for '")).firstMatch
+        bring(more)
+        app.windows.firstMatch.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 160, dy: more.frame.midY)).tap()
+        expect(app.staticTexts["1 picked"], "a tap picks the song")
+        keep("Online playlist, picking")
+        tap(app.buttons["Save to liked songs"].firstMatch, "Save to liked songs")
+        tap(app.buttons["Done selecting"].firstMatch, "the bar's ✕")
+        expectGone(app.staticTexts["1 picked"], "picking is over")
     }
 
     /// The YouTube Music page takes touches: a web view made too early in the launch crashes on

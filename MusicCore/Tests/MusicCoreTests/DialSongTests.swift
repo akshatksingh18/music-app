@@ -25,6 +25,15 @@ final class DialSongTests: XCTestCase {
         XCTAssertEqual(Mixes.speedDial(kept: nine, history: history, now: now), nine)
     }
 
+    func testKeptSongsMoveAndLeave() {
+        var library = LocalLibrary()
+        for id in ["a", "b", "c"] { library.toggleDial(song(id)) }
+        library.moveDial(from: IndexSet(integer: 0), to: 3)
+        XCTAssertEqual(library.dialSongs.map(\.videoId), ["b", "c", "a"])
+        library.removeDial(at: IndexSet([0, 2, 9]))
+        XCTAssertEqual(library.dialSongs.map(\.videoId), ["c"])
+    }
+
     func testSurvivesSavingAndMerging() throws {
         var library = LocalLibrary()
         library.toggleDial(song("a"))
@@ -45,5 +54,7 @@ final class DialSongTests: XCTestCase {
         XCTAssertEqual(days.map { $0.entries.map(\.id) }, [[0, 1], [2], [3]])
         XCTAssertEqual(days.first?.id, calendar.startOfDay(for: noon))
         XCTAssertTrue(HistoryDay.days(of: []).isEmpty)
+        let found = HistoryDay.days(of: history, find: "h13", calendar: calendar)
+        XCTAssertEqual(found.map { $0.entries.map(\.id) }, [[2]], "a found play keeps its place in the whole")
     }
 }

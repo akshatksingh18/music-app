@@ -23,7 +23,8 @@ struct LocalPlaylistView: View {
     @State private var noting: String?
     @State private var newNote = ""
     @State private var filter = ""
-    @State var order: Order = .custom
+    /// Kept for each playlist.
+    @AppStorage var order: Order
     @State var downloadedOnly = false
     /// An artist chip picked: only their songs show.
     @State var artist: String?
@@ -39,6 +40,11 @@ struct LocalPlaylistView: View {
     @State var pickingCover = false
     @State private var coverPick: PhotosPickerItem?
     @State private var scrolled = false
+
+    init(id: UUID) {
+        self.id = id
+        _order = AppStorage(wrappedValue: .custom, "sort.\(id.uuidString)")
+    }
 
     /// The Note swipe for a song: opens its note to write or change.
     private func noteAction(_ item: MediaItem, in playlist: LocalPlaylist) -> (() -> Void)? {
@@ -259,10 +265,10 @@ struct LocalPlaylistView: View {
         let offsets = IndexSet(playlist.items.indices.filter { selection.contains(playlist.items[$0].id) })
         return SongPickBar(picked: playlist.items.filter { selection.contains($0.id) }, name: playlist.name,
                            playlistId: id, removeLabel: "Remove",
-                           move: movable ? { toTop in library.movePicked(offsets, inPlaylist: id, toTop: toTop) } : nil) {
+                           move: movable ? { toTop in library.movePicked(offsets, inPlaylist: id, toTop: toTop) } : nil, remove: {
             library.removeItems(at: offsets, fromPlaylist: id)
             selection = []
-        }
+        })
     }
 
     /// A photo cropped to a 600-pixel square JPEG.

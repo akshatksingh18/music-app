@@ -14,13 +14,21 @@ struct CollectionView: View {
     @State private var page: CollectionPage?
     @State private var problem: String?
     @State private var find = ""
-    /// A playlist's sort: its songs show and play this way.
-    @State private var order: Order = .own
+    /// A playlist's sort, kept for it: its songs show and play this way.
+    @AppStorage private var order: Order
+    /// Select songs: rows pick instead of playing, for the actions bar.
+    @State private var picking = false
+    @State private var picked = Set<String>()
     @State private var scrolled = false
     @ScaledMetric(relativeTo: .title2) private var titleSize: CGFloat = 24
 
     /// Lists this long get a find field.
     private static let findFrom = 15
+
+    init(item: MediaItem) {
+        self.item = item
+        _order = AppStorage(wrappedValue: .own, "sort.\(item.browseId ?? "")")
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -38,8 +46,14 @@ struct CollectionView: View {
                     let shown = Array(page.tracks.enumerated()).filter { $0.element.matches(find) }
                     ForEach(shown, id: \.offset) { index, track in
                         TrackRow(
-                            track: track, inAlbum: page.kind == .album
-                        ) { music.play(track: index, of: page, browseId: item.browseId) }
+                            track: track, inAlbum: page.kind == .album, picked: picking ? picked.contains(track.id) : nil
+                        ) {
+                            if picking {
+                                picked.formSymmetricDifference([track.id])
+                            } else {
+                                music.play(track: index, of: page, browseId: item.browseId)
+                            }
+                        }
                     }
                     if page.tracks.isEmpty {
                         Text("This list has no songs to show.").foregroundStyle(.secondary).padding(.vertical, 30)
@@ -57,8 +71,11 @@ struct CollectionView: View {
             .padding(.bottom, 24)
         }
         }
+        .safeAreaInset(edge: .top) {
+            if picking, let page { SongPickBar(picked: pickedSongs(page), name: page.title, done: { endPicking() }) }
+        }
         .artworkTint(page.flatMap { MediaItem(kind: .album, title: "", thumbnail: $0.thumbnail).artwork(size: 600) })
-        .listTitleBar(page?.title ?? item.title, after: (page?.tracks.count ?? 0) >= Self.findFrom ? 350 : 300, scrolled: $scrolled, source: page.map(source), play: sorted.map { page in
+        .listTitleBar(page?.title ?? item.title, after: (page?.tracks.count ?? 0) >= Self.findFrom ? 350 : 300, scrolled: $scrolled, keepsBar: picking, source: page.map(source), play: picking ? nil : sorted.map { page in
             return { music.play(track: 0, of: page, browseId: item.browseId) }
         })
         .task { if page == nil { await load() } }
@@ -76,6 +93,18 @@ struct CollectionView: View {
         }
         page.playsOwnTracks = true
         return page
+    }
+
+    private func endPicking() {
+        picking = false
+        picked = []
+    }
+
+    /// The songs picked, in the order shown, with the album's name and cover on an album's.
+    private func pickedSongs(_ page: CollectionPage) -> [MediaItem] {
+        var chosen = sorted ?? page
+        chosen.tracks = chosen.tracks.filter { picked.contains($0.id) }
+        return music.downloadTracks(of: chosen)
     }
 
     private func source(_ page: CollectionPage) -> PlaySource {
@@ -129,7 +158,12 @@ struct CollectionView: View {
                     OfflineGroup(id: $0, title: page.title, kind: page.kind,
                                  ids: page.tracks.compactMap(\.videoId), completeList: page.continuation == nil)
                 })
-                OptionsButton(OptionHead(playable)) { ItemActions(item: playable) } label: { MoreLabel() }.accessibilityLabel("More")
+                OptionsButton(OptionHead(playable)) {
+                    Button(picking ? "Done selecting" : "Select songs", systemImage: "checkmark.circle") {
+                        if picking { endPicking() } else { picking = true }
+                    }
+                    ItemActions(item: playable)
+                } label: { MoreLabel() }.accessibilityLabel("More")
                 Spacer()
                 ShuffleButton {
                     music.shuffle(list: page.tracks, name: page.title, source: item.browseId.map { page.listItem(browseId: $0) })
@@ -138,7 +172,7 @@ struct CollectionView: View {
             }
             .disabled(page.tracks.isEmpty)
             .padding(.top, 4)
-            if page.kind != .album, page.tracks.count >= Self.findFrom {
+            if page.kind != .album, page.tracks.count >= Self.findFrom || order != .own {
                 OptionsButton("Sort") {
                     ChoiceRows(all: Order.allCases, picked: $order) { $0.rawValue }
                 } label: {
@@ -209,6 +243,8 @@ private struct ArtistLine: View {
 private struct TrackRow: View {
     let track: MediaItem
     let inAlbum: Bool
+    /// While songs are picked: whether this one is; nil otherwise.
+    var picked: Bool?
     let action: () -> Void
     @Environment(PlayerController.self) private var player
     @Environment(LibraryStore.self) private var library
@@ -217,6 +253,12 @@ private struct TrackRow: View {
         HStack(spacing: 12) {
             Button(action: action) {
                 HStack(spacing: 12) {
+                    if let picked {
+                        Image(systemName: picked ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(picked ? Color.appAccent : .secondary)
+                            .font(.title3)
+                            .accessibilityHidden(true)
+                    }
                     if !inAlbum { Artwork(url: track.thumbnail, size: 48, corner: 4) }
                     VStack(alignment: .leading, spacing: 2) {
                         PlayingTitle(track).lineLimit(1)
@@ -234,6 +276,7 @@ private struct TrackRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.tap)
+            .accessibilityAddTraits(picked == true ? .isSelected : [])
             SongMoreButton(item: track)
         }
         .padding(.vertical, 8)

@@ -7,6 +7,8 @@ import UIKit
 enum DemoLibrary {
     static func writeIfAsked() {
         guard ProcessInfo.processInfo.arguments.contains("-demo") else { return }
+        let defaults = UserDefaults.standard
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("sort.") { defaults.removeObject(forKey: key) }
         do {
             let library = library(now: Date())
             try JSONEncoder().encode(library).write(to: LibraryStore.fileURL, options: .atomic)

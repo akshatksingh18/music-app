@@ -12,7 +12,7 @@ struct LikedSongsList: View {
     @Environment(PlayerController.self) private var player
     @Environment(AppScreens.self) private var screens
     @State private var filter = ""
-    @State private var order: Order = .recent
+    @AppStorage("sort.liked") private var order: Order = .recent
     @State private var downloadedOnly = false
     @State private var notPlayedOnly = false
     /// An artist chip picked: only their liked songs show.
@@ -75,11 +75,11 @@ struct LikedSongsList: View {
             }
             if picking {
                 SongPickBar(picked: liked.filter { picked.contains($0.id) }, name: "Liked songs",
-                            removeLabel: "Remove from liked songs", done: { picking = false; picked = [] }) {
+                            removeLabel: "Remove from liked songs", done: { picking = false; picked = [] }, remove: {
                     if picked.count == all.count { picking = false }
                     library.unlike(liked.filter { picked.contains($0.id) })
                     picked = []
-                }
+                })
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .padding(.top, 8)
             }

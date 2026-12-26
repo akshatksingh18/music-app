@@ -149,6 +149,7 @@ private extension View {
         case .artistSongs(let name): ArtistSongsView(name: name)
         case .collection(let item): CollectionView(item: item)
         case .history: HistoryView()
+        case .whatsNew: WhatsNewView()
         case .localPlaylist(let id): LocalPlaylistView(id: id)
         case .smartPlaylist(let id): SmartPlaylistView(id: id)
         case .bookmarks: BookmarksView()

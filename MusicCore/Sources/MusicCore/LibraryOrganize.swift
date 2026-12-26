@@ -130,11 +130,7 @@ extension LocalLibrary {
 
     /// Reorders the pins (Edit pins), as a list's drag does.
     public mutating func movePins(from source: IndexSet, to destination: Int) {
-        let picked = source.filter { pins.indices.contains($0) }.sorted()
-        let moving = picked.map { pins[$0] }
-        let above = picked.filter { $0 < destination }.count
-        for index in picked.reversed() { pins.remove(at: index) }
-        pins.insert(contentsOf: moving, at: Swift.min(Swift.max(0, destination - above), pins.count))
+        pins.reorder(from: source, to: destination)
     }
 
     /// Unpins the pins at `offsets` (Edit pins).
@@ -180,5 +176,16 @@ extension LocalLibrary {
             results.lists.append(item)
         }
         return results
+    }
+}
+
+extension Array {
+    /// Moves the elements at `source` as a list's drag does.
+    mutating func reorder(from source: IndexSet, to destination: Int) {
+        let picked = source.filter { indices.contains($0) }.sorted()
+        let moving = picked.map { self[$0] }
+        let above = picked.filter { $0 < destination }.count
+        for index in picked.reversed() { remove(at: index) }
+        insert(contentsOf: moving, at: Swift.min(Swift.max(0, destination - above), count))
     }
 }

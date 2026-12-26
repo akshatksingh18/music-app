@@ -8,6 +8,7 @@ struct HomeView: View {
     @Environment(PlayerController.self) private var player
     @Environment(AppScreens.self) private var screens
 
+    @State private var editingDial = false
     @State private var width: CGFloat = 390
     @State private var shelves: [Shelf] = []
     /// YouTube Music's mood chips over Home, and the one picked (Home shows only its shelves).
@@ -99,7 +100,14 @@ struct HomeView: View {
         case .madeForYou: MadeForYouShelf()
         case .newReleases:
             if !music.releases.isEmpty {
-                ShelfView(shelf: Shelf(title: "New from artists you follow", items: music.releases, style: .cards))
+                SectionHeader(title: "New from artists you follow") {
+                    Button("Show all") { screens.open(.whatsNew) }
+                }
+                SideShelf {
+                    ForEach(music.releases.prefix(20)) { item in
+                        ItemCard(item: item) { screens.openOrPlay(item, music) }
+                    }
+                }
             }
         case .accountShelves: ForEach(shelves) { ShelfView(shelf: $0) }
         case .yourPlaylists: yourPlaylists
@@ -201,7 +209,17 @@ struct HomeView: View {
         let songs = library.library.playable(Mixes.speedDial(kept: kept, history: library.library.history, now: Date()))
         let shown = max(songs.count / 3 * 3, kept.count)
         if shown > 0 {
-            SectionHeader("Speed dial")
+            SectionHeader(title: "Speed dial") {
+                if !library.library.dialSongs.isEmpty {
+                    Button("Edit") { editingDial = true }.accessibilityLabel("Edit Speed dial")
+                }
+            }
+            .sheet(isPresented: $editingDial) {
+                EditOrderView(title: "Edit Speed dial", items: { library.library.dialSongs },
+                              move: { library.moveDial(from: $0, to: $1) }, remove: { library.removeDial(at: $0) }) {
+                    "\($0) of \(LocalLibrary.dialLimit) songs kept, shown first. Drag to reorder; delete to let one go."
+                }
+            }
             let side = max(((width - 32 - 24) / 3).rounded(.down), 80)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 3), alignment: .leading, spacing: 16) {
                 ForEach(songs.prefix(shown)) { item in
