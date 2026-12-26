@@ -90,6 +90,7 @@ extension LocalPlaylistView {
             Label("Share song list", systemImage: "square.and.arrow.up")
         }
         .optionShare()
+        Button("Share as picture", systemImage: "photo") { screens.open(.songCard(.phoneList(playlist))) }
         ShareLink(item: CSVFile(name: playlist.name, content: .songs(playlist.items)), preview: SharePreview(playlist.name + ".csv")) {
             Label("Export as CSV", systemImage: "tablecells")
         }

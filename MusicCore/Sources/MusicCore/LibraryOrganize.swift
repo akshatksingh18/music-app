@@ -1,5 +1,31 @@
 import Foundation
 
+/// Sorting Library's one list of everything.
+public enum LibraryOrder: String, CaseIterable, Sendable {
+    case recents = "Recents", name = "Name", creator = "Creator"
+
+    /// Pinned lists (`pinned`, by ID) come first; `rank` is each ID's place among the last played.
+    /// By creator, your own playlists come before the rest and an artist is their own creator.
+    public func sorted(_ items: [MediaItem], pinned: Set<String>, rank: [String: Int]) -> [MediaItem] {
+        func before(_ a: String, _ b: String) -> Bool { a.localizedStandardCompare(b) == .orderedAscending }
+        func creator(_ item: MediaItem) -> String {
+            if item.browseId?.hasPrefix("phone:") == true { return "" }
+            return item.kind == .artist ? item.title : AlbumOrder.artist(of: item)
+        }
+        return items.sorted { a, b in
+            let first = a.browseId ?? a.id, second = b.browseId ?? b.id
+            if pinned.contains(first) != pinned.contains(second) { return pinned.contains(first) }
+            switch self {
+            case .recents: return (rank[first] ?? .max) < (rank[second] ?? .max)
+            case .name: return before(a.title, b.title)
+            case .creator:
+                let one = creator(a), two = creator(b)
+                return one == two ? before(a.title, b.title) : before(one, two)
+            }
+        }
+    }
+}
+
 /// Sorting saved albums in Library.
 public enum AlbumOrder: String, CaseIterable, Sendable {
     case saved = "Recently saved", title = "Title", artist = "Artist"
@@ -22,7 +48,7 @@ public enum AlbumOrder: String, CaseIterable, Sendable {
     /// An album's artist: its own field, else the first part of its subtitle ("Album • Artist • 2024").
     static func artist(of album: MediaItem) -> String {
         if !album.artist.isEmpty { return album.artist }
-        let parts = album.subtitle.components(separatedBy: " • ").filter { !["Album", "EP", "Single"].contains($0) }
+        let parts = album.subtitle.components(separatedBy: " • ").filter { !["Album", "EP", "Single", "Playlist"].contains($0) }
         return parts.first ?? album.subtitle
     }
 }

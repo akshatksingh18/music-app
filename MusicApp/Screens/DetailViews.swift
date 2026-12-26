@@ -34,8 +34,7 @@ struct CollectionView: View {
                     let shown = Array(page.tracks.enumerated()).filter { $0.element.matches(find) }
                     ForEach(shown, id: \.offset) { index, track in
                         TrackRow(
-                            track: track, inAlbum: page.kind == .album,
-                            isCurrent: track.videoId != nil && track.videoId == player.state.videoId
+                            track: track, inAlbum: page.kind == .album
                         ) { music.play(track: index, of: page, browseId: item.browseId) }
                     }
                     if page.tracks.isEmpty {
@@ -183,7 +182,6 @@ private struct ArtistLine: View {
 private struct TrackRow: View {
     let track: MediaItem
     let inAlbum: Bool
-    let isCurrent: Bool
     let action: () -> Void
     @Environment(PlayerController.self) private var player
     @Environment(LibraryStore.self) private var library
@@ -194,7 +192,7 @@ private struct TrackRow: View {
                 HStack(spacing: 12) {
                     if !inAlbum { Artwork(url: track.thumbnail, size: 48, corner: 4) }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(track.title).lineLimit(1).foregroundStyle(isCurrent ? Color.appAccent : .primary)
+                        PlayingTitle(track).lineLimit(1)
                         HStack(spacing: 4) {
                             DownloadMark(videoId: track.videoId)
                             Text(track.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)

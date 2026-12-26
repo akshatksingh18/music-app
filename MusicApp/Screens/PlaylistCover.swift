@@ -35,11 +35,16 @@ struct PlaylistCover: View {
         return image
     }
 
+    /// The first four different artworks.
+    static func artworks(of items: [MediaItem], large: Bool) -> [URL] {
+        var seen = Set<URL>()
+        return Array(items.compactMap { large ? $0.artwork(size: 400) : $0.thumbnail }.filter { seen.insert($0).inserted }.prefix(4))
+    }
+
     @ViewBuilder
     private var artworks: some View {
-        var seen = Set<URL>()
         // Big on the playlist's own page, so from bigger pictures.
-        let art = Array(items.compactMap { size > 120 ? $0.artwork(size: 400) : $0.thumbnail }.filter { seen.insert($0).inserted }.prefix(4))
+        let art = Self.artworks(of: items, large: size > 120)
         if art.count == 4 {
             let half = size / 2
             VStack(spacing: 0) {

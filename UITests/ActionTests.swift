@@ -139,6 +139,8 @@ final class ActionTests: ScreenCase {
         openLibrary()
         choose("Name", from: app.buttons["Recents"].firstMatch)
         keep("Library, by name")
+        choose("Creator", from: app.buttons["Name"].firstMatch)
+        keep("Library, by creator")
         choose("New playlist", from: app.buttons["Add"].firstMatch)
         answer("Fresh", "Create")
         expect(app.navigationBars["Fresh"], "the new playlist opens")
@@ -330,7 +332,7 @@ final class ActionTests: ScreenCase {
     func testTimerAndSpeed() {
         tap(miniPlayer, "mini player")
         let sleep = app.buttons["Sleep timer"].firstMatch
-        for option in ["15 minutes", "Add 10 minutes", "After 3 songs", "One more song"] {
+        for option in ["5 minutes", "Add 10 minutes", "After 3 songs", "One more song"] {
             choose(option, from: sleep)
             wait(for: [expectation(for: NSPredicate(format: "value == 'On'"), evaluatedWith: sleep)], timeout: 5)
         }

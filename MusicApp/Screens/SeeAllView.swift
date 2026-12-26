@@ -8,7 +8,6 @@ struct SeeAllView: View {
     let shelf: Shelf
     @Environment(MusicService.self) private var music
     @Environment(AppScreens.self) private var screens
-    @Environment(PlayerController.self) private var player
     @State private var shelves: [Shelf]?
     @State private var problem: String?
 
@@ -42,7 +41,7 @@ struct SeeAllView: View {
             PlayShuffleButtons(list: songs, name: shelf.title)
                 .padding(.top, 12)
             ForEach(Array(shown.items.enumerated()), id: \.offset) { _, item in
-                ItemRow(item: item, isCurrent: item.videoId != nil && item.videoId == player.state.videoId, showsDuration: true) {
+                ItemRow(item: item, showsDuration: true) {
                     if item.isTrack, let index = songs.firstIndex(of: item) {
                         music.play(list: songs, startingAt: index, name: shelf.title)
                     } else {

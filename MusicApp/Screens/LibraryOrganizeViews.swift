@@ -31,7 +31,7 @@ struct PinnedRow: View {
                     Button { screens.openOrPlay(item, music) } label: {
                         VStack(alignment: item.kind == .artist ? .center : .leading, spacing: 6) {
                             Artwork(url: item.thumbnail, size: 96, corner: 6, circle: item.kind == .artist)
-                            Text(item.title).font(.caption).lineLimit(1)
+                            PlayingTitle(item).font(.caption).lineLimit(1)
                         }
                         .frame(width: 96)
                     }
@@ -102,7 +102,7 @@ struct PhonePlaylistRow: View {
 
     var body: some View {
         NavigationLink(value: Route.localPlaylist(playlist.id)) {
-            LibraryEntry(title: playlist.name, subtitle: subtitle, side: side, pinned: playlist.pinned) {
+            LibraryEntry(title: playlist.name, subtitle: subtitle, side: side, pinned: playlist.pinned, source: PlaySource(list: .phoneList(playlist))) {
                 PlaylistCover(items: playlist.items, cover: playlist.cover, size: $0)
             }
         }
@@ -242,7 +242,7 @@ struct LibrarySearchView: View {
                 Section("Your playlists") {
                     ForEach(results.playlists) { playlist in
                         NavigationLink(value: Route.localPlaylist(playlist.id)) {
-                            LibraryRow(title: playlist.name, subtitle: (playlist.folder.map { "In \($0) · " } ?? "") + "\(MusicService.songs(playlist.items.count))") {
+                            LibraryRow(title: playlist.name, subtitle: (playlist.folder.map { "In \($0) · " } ?? "") + "\(MusicService.songs(playlist.items.count))", source: PlaySource(list: .phoneList(playlist))) {
                                 PlaylistCover(items: playlist.items, cover: playlist.cover, size: 48)
                             }
                         }

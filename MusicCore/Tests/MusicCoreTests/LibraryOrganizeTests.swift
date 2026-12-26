@@ -85,6 +85,18 @@ final class LibraryOrganizeTests: XCTestCase {
                        "Band A, then Band B's albums by title")
     }
 
+    func testLibrarySortsByRecentsNameOrCreatorWithPinsFirst() {
+        let items = [album("a", "Zeta", subtitle: "Album • Band B • 2024"), album("phone:1", "Running", subtitle: "Your playlist"),
+                     MediaItem(kind: .artist, title: "Band A", browseId: "b"), album("c", "Beta", subtitle: "Playlist • Band B • 20 songs"),
+                     album("phone:2", "Pinned", subtitle: "Your playlist")]
+        func titles(_ order: LibraryOrder) -> [String] {
+            order.sorted(items, pinned: ["phone:2"], rank: ["c": 0, "a": 1, "b": 2, "phone:1": 3]).map(\.title)
+        }
+        XCTAssertEqual(titles(.recents), ["Pinned", "Beta", "Zeta", "Band A", "Running"])
+        XCTAssertEqual(titles(.name), ["Pinned", "Band A", "Beta", "Running", "Zeta"])
+        XCTAssertEqual(titles(.creator), ["Pinned", "Running", "Band A", "Beta", "Zeta"], "yours, then by whose it is")
+    }
+
     func testSearchFindsSongsPlaylistsAndListsOnce() {
         var library = LocalLibrary()
         let shared = song("v1", "Night Drive", album: "Roads")

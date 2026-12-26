@@ -179,7 +179,7 @@ struct QueueView: View {
         } else {
             Section {
                 ForEach(recent) { item in
-                    ItemRow(item: item) {
+                    ItemRow(item: item, isCurrent: false) {
                         music.playNext(item)
                         history = false
                     }
@@ -196,7 +196,7 @@ struct QueueView: View {
                 let rows = QueueRow.rows(items)
                 ForEach(drag.shown(rows, in: .queued)) { row in
                     HStack(spacing: 4) {
-                        ItemRow(item: row.item, showsMore: false) {
+                        ItemRow(item: row.item, isCurrent: false, showsMore: false) {
                             if editMode.isEditing {
                                 selection.formSymmetricDifference([row.id])
                             } else {
@@ -314,7 +314,7 @@ struct QueueView: View {
         let item = row.item
         let last = rows.count - 1
         return HStack(spacing: 4) {
-            ItemRow(item: item, showsMore: false) { if !editMode.isEditing { music.playAfter(at: row.index, item: item) } }
+            ItemRow(item: item, isCurrent: false, showsMore: false) { if !editMode.isEditing { music.playAfter(at: row.index, item: item) } }
             // Smart shuffle's suggestions: + keeps one in the list.
             if music.upNext.isSuggested(item) {
                 if music.canKeepSuggestions {

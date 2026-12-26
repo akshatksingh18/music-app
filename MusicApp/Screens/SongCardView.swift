@@ -2,11 +2,12 @@ import MusicCore
 import SwiftUI
 import UIKit
 
-/// Share as picture (a song's menu): the song as a card, its cover, title and artist on a dark
-/// shade of the cover's colour, for a story or a chat. Made on the phone; nothing is sent until
-/// Akshat shares it.
+/// Share as picture (every song's, list's and artist's menu): a card with the cover, title and
+/// artist on a dark shade of the cover's colour, for a story or a chat. Made on the phone;
+/// nothing is sent until Akshat shares it.
 struct SongCardView: View {
     let item: MediaItem
+    @Environment(LibraryStore.self) private var library
     @State private var artwork: UIImage?
     @State private var background = Color(red: 0, green: 0.16, blue: 0.16)
     /// The card as an image, once its cover loaded (or has none).
@@ -17,7 +18,7 @@ struct SongCardView: View {
             VStack(spacing: 24) {
                 card
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Card preview: \(item.title) by \(item.artist)")
+                    .accessibilityLabel("Card preview: \(item.title), \(line)")
                 if let picture {
                     let image = Image(uiImage: picture)
                     ShareLink(item: image, preview: SharePreview(item.title, image: image)) {
@@ -40,11 +41,48 @@ struct SongCardView: View {
     }
 
     private var card: SongCard {
-        SongCard(title: item.title, artist: item.artist.isEmpty ? item.subtitle : item.artist, artwork: artwork, background: background)
+        SongCard(title: item.title, artist: line, artwork: artwork, background: background, circle: item.kind == .artist)
+    }
+
+    /// Under the title: whose it is, or how long a phone playlist is.
+    private var line: String {
+        if let id = item.phonePlaylistId, let playlist = library.playlist(id) { return "Playlist • " + MusicService.songs(playlist.items.count) }
+        if item.kind == .artist { return "Artist" }
+        if item.kind == .album, !item.artist.isEmpty { return "Album • " + item.artist }
+        return item.artist.isEmpty ? item.subtitle : item.artist
+    }
+
+    /// The item's artwork; a phone playlist's photo or its four artworks, and Liked songs' heart.
+    private func cover() async -> UIImage? {
+        if item.browseId == LocalLibrary.likedListId {
+            let renderer = ImageRenderer(content: LikedCover(size: SongCard.cover, corner: 0))
+            renderer.scale = 3
+            return renderer.uiImage
+        }
+        guard let id = item.phonePlaylistId, let playlist = library.playlist(id) else {
+            // Offline only the picture seen before may be there.
+            if let large = await load(item.artwork(size: 1000)) { return large }
+            return await load(item.thumbnail)
+        }
+        if let photo = playlist.cover.flatMap(UIImage.init(data:)) { return photo }
+        let art = PlaylistCover.artworks(of: playlist.items, large: true)
+        guard art.count == 4 else { return await load(art.first) }
+        var images: [UIImage?] = []
+        for url in art { images.append(await load(url)) }
+        return UIGraphicsImageRenderer(size: CGSize(width: 1000, height: 1000)).image { _ in
+            for (index, image) in images.enumerated() {
+                image?.draw(in: CGRect(x: index % 2 * 500, y: index / 2 * 500, width: 500, height: 500))
+            }
+        }
+    }
+
+    private func load(_ url: URL?) async -> UIImage? {
+        guard let url else { return nil }
+        return await ArtworkLoader.shared.image(url, pixels: 1000)
     }
 
     private func prepare() async {
-        if let url = item.thumbnail, let image = await ArtworkLoader.shared.image(url, pixels: 1000) {
+        if let image = await cover() {
             artwork = image
             if let color = image.averageColor {
                 let shade = LyricsShare.cardColor(red: color.red, green: color.green, blue: color.blue)
@@ -63,9 +101,10 @@ struct SongCard: View {
     let artist: String
     let artwork: UIImage?
     let background: Color
+    var circle = false
 
     static let width: CGFloat = 330
-    private static let cover: CGFloat = 286
+    static let cover: CGFloat = 286
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -78,7 +117,7 @@ struct SongCard: View {
                 }
             }
             .frame(width: Self.cover, height: Self.cover)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .clipShape(circle ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: 10)))
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.system(size: 24, weight: .bold)).lineLimit(2).minimumScaleFactor(0.6)
                 Text(artist).font(.system(size: 17, weight: .medium)).opacity(0.75).lineLimit(1)

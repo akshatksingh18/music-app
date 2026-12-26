@@ -253,7 +253,7 @@ phone except YouTube Music's page and the artwork it names.
   so iOS runs them in the app's process; the extension's copy is built with `MUSIC_CONTROLS`
   and does nothing. CI ad-hoc signs both, then packages the app with the extension
   (`-controls.ipa`) and a copy without `PlugIns/`.
-- **Look** — Spotify's layout: flat black pages, teal only for what is picked, colour on covers,
+- **Look** — Spotify's layout: flat black pages, teal only for what is picked or playing, colour on covers,
   posters and browse tiles. `TileColor`
   (MusicCore) takes the strongest hue of a cover, or one kept for the name when it is grey, and
   paints it at one strength, darkened until white text has a 4.5 contrast. `CoverPaint` fills a

@@ -204,7 +204,7 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
   song: a notice gives the pause time. Turn the timer off: it stays off with the next song.
 - **Insights** in a playlist's More; its artist chips narrow the list and Play plays only those.
   A playlist that keeps its plays private also does when played from Insights.
-- **Share as picture** in a song's menu, to Photos and to Messages.
+- **Share as picture** in a song's, album's, playlist's, artist's and Liked songs' menu, to Photos and to Messages.
 - **Hide the original lines** in the lyrics' speech-bubble menu, with Pronunciation, also full screen.
 - A smart playlist with a length and Leave out songs I skip often.
 - In the queue's Edit, tapping a song's name picks it, and tapping again unpicks it.
@@ -230,7 +230,6 @@ Place, Friends playlist, Spotify Messages, Jams, Mixing and Studio. This file ow
 From a review of Spotify, Apple Music, YouTube Music and the open-source YouTube
 Music clients against `features.md`.
 
-- **No approval needed:** share an album, playlist or artist as a picture (songs have it).
 - **Needs Akshat's approval** (a new network request or dependency): Last.fm scrobbling (an
   API key and secret in the app).
 - **Checked and not possible here:** crossfade, loudness and EQ (`features.md` → Out),

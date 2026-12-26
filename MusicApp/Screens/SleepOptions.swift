@@ -6,7 +6,7 @@ struct SleepOptions: View {
     @Environment(MusicService.self) private var music
 
     var body: some View {
-        ForEach([15, 30, 45, 60, 90], id: \.self) { minutes in
+        ForEach([5, 10, 15, 30, 45, 60, 90], id: \.self) { minutes in
             Button("\(minutes) minutes") { music.setSleepTimer(.at(Date().addingTimeInterval(Double(minutes) * 60))) }
         }
         Button("End of this song") { music.setSleepTimer(.songs(1)) }

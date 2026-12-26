@@ -10,6 +10,7 @@ struct LikedSongsList: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
     @Environment(PlayerController.self) private var player
+    @Environment(AppScreens.self) private var screens
     @State private var filter = ""
     @State private var order: Order = .recent
     @State private var downloadedOnly = false
@@ -43,6 +44,7 @@ struct LikedSongsList: View {
                     Label("Share song list", systemImage: "square.and.arrow.up")
                 }
                 .optionShare()
+                Button("Share as picture", systemImage: "photo") { screens.open(.songCard(.likedList(all.count))) }
                 ShareLink(item: CSVFile(name: "Liked songs", content: .songs(all)), preview: SharePreview("Liked songs.csv")) {
                     Label("Export as CSV", systemImage: "tablecells")
                 }
@@ -89,7 +91,7 @@ struct LikedSongsList: View {
                             .font(.title3)
                             .accessibilityHidden(true)
                     }
-                    ItemRow(item: item, isCurrent: item.videoId == player.state.videoId) {
+                    ItemRow(item: item) {
                         if picking {
                             if picked.remove(item.id) == nil { picked.insert(item.id) }
                         } else {

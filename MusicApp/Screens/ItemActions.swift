@@ -151,9 +151,7 @@ struct ItemActions: View {
             Button(later ? "Remove from Listen later" : "Listen later",
                    systemImage: later ? "clock.badge.xmark" : "clock") { library.toggleLater(item) }
         }
-        if item.isTrack {
-            Button("Share as picture", systemImage: "photo") { screens.open(.songCard(item)) }
-        }
+        Button("Share as picture", systemImage: "photo") { screens.open(.songCard(item)) }
         if let link = item.shareLink {
             ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }.optionShare()
             Button("QR code", systemImage: "qrcode") { screens.open(.qrCode(item)) }

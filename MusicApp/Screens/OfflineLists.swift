@@ -89,7 +89,7 @@ struct OfflineGroupView: View {
                 }
                 .disabled(tracks.isEmpty)
                 ForEach(Array(tracks.enumerated()), id: \.offset) { index, track in
-                    ItemRow(item: track, isCurrent: track.videoId == player.state.videoId, showsDuration: true) {
+                    ItemRow(item: track, showsDuration: true) {
                         play(tracks, source, index: index)
                     }
                     .queueSwipes(track, music)

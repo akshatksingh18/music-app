@@ -5,6 +5,7 @@ import XCTest
 final class ScreenTests: ScreenCase {
     func testTabs() {
         keep("Home")
+        XCTAssertTrue(button(containing: "Night Drive, Paused").exists, "Home marks the list waiting in the player")
         XCTAssertEqual(app.webViews.count, 0, "the covered web page is hidden from VoiceOver")
         checkEnd(of: "Home")
         tap(app.buttons["Search"].firstMatch, "Search")
@@ -70,6 +71,14 @@ final class ScreenTests: ScreenCase {
         tap(share, "Share as picture")
         XCTAssertTrue(app.buttons["Share picture"].firstMatch.waitForExistence(timeout: 10), "the picture is made")
         keep("Song picture")
+        back()
+        tap(pageMenu, "More")
+        let list = app.buttons["Share as picture"].firstMatch
+        _ = list.waitForExistence(timeout: 5)
+        reach(list)
+        tap(list, "Share as picture, the playlist")
+        XCTAssertTrue(app.buttons["Share picture"].firstMatch.waitForExistence(timeout: 10), "the playlist's picture is made")
+        keep("Playlist picture")
     }
 
     func testStats() {

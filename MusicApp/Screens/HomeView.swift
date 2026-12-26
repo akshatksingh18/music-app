@@ -169,6 +169,7 @@ struct HomeView: View {
                             tileArt(item)
                             Text(item.title).font(.footnote.weight(.semibold)).lineLimit(2).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
+                            PlayingMark(item: item)
                         }
                         .foregroundStyle(.white)
                         .frame(minHeight: 48)

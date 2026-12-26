@@ -190,6 +190,14 @@ final class Downloads {
 
     func isKept(_ listId: String?) -> Bool { keptLists.contains(listId) }
 
+    /// Whether every song of a downloaded list, album or playlist is on the phone.
+    func holds(_ listId: String?) -> Bool {
+        guard let listId else { return false }
+        if let songs = keptLists.known[listId] { return !songs.isEmpty && songs.allSatisfy { contains($0) } }
+        guard let group = keptLists.collections.first(where: { $0.id == listId }) else { return false }
+        return group.completeList && group.ids.allSatisfy { contains($0) }
+    }
+
     /// Download pressed on a whole list: its songs now are known, later ones download too.
     func keepList(_ listId: String, songs: [String]) {
         keptLists.keep(listId, songs: songs)

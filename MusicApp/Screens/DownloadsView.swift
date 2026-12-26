@@ -65,7 +65,7 @@ struct DownloadsView: View {
                         SectionHeader(filter.isEmpty && order == .recent ? "Recently downloaded" : "Songs")
                     }
                     ForEach(lists && filter.isEmpty ? Array(items.prefix(8)) : items) { item in
-                        ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, showsDuration: true) {
+                        ItemRow(item: item, showsDuration: true) {
                             music.playDownloads(startingWith: item.videoId, within: items)
                         }
                     }

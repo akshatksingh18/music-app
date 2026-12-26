@@ -63,7 +63,7 @@ struct ArtistView: View {
                 }
             }
             ForEach(Array(songs.prefix(showAllLiked ? songs.count : 5).enumerated()), id: \.offset) { index, song in
-                ItemRow(item: song, isCurrent: false) { music.play(list: songs, startingAt: index, name: name) }
+                ItemRow(item: song) { music.play(list: songs, startingAt: index, name: name) }
             }
             if songs.count > 5, !showAllLiked {
                 ShowAllButton(count: songs.count) { showAllLiked = true }
@@ -86,7 +86,7 @@ struct ArtistView: View {
                         .accessibilityLabel("Play the songs by \(page.name) you play most")
                 }
                 ForEach(Array(songs.prefix(5).enumerated()), id: \.offset) { index, song in
-                    ItemRow(item: song, isCurrent: false) { music.play(list: songs, startingAt: index, name: name) }
+                    ItemRow(item: song) { music.play(list: songs, startingAt: index, name: name) }
                 }
             }
             let since = listening.firstMonth.map { " since \(MonthSummary(month: $0).title)" } ?? ""
@@ -135,7 +135,7 @@ struct ArtistView: View {
         ForEach(Array(shelf.items.prefix(5).enumerated()), id: \.offset) { index, song in
             HStack(spacing: 12) {
                 Text("\(index + 1)").font(.callout.monospacedDigit()).frame(width: 14).accessibilityHidden(true)
-                ItemRow(item: song, isCurrent: song.videoId == player.state.videoId) {
+                ItemRow(item: song) {
                     music.play(list: shelf.items, startingAt: index, name: "\(page.name): top songs")
                     music.noteSource(artist(page))
                 }

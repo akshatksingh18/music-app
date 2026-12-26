@@ -278,7 +278,8 @@ extension SectionHeader where Trailing == EmptyView {
 /// One song or list as a row: artwork, title, subtitle, and the actions menu.
 struct ItemRow: View {
     let item: MediaItem
-    var isCurrent = false
+    /// Off for a song waiting in the queue; nil: teal when it is the song or list playing.
+    var isCurrent: Bool?
     var showsDuration = false
     /// A note shown under the song (a phone playlist's Playlist Notes).
     var note: String?
@@ -304,9 +305,9 @@ struct ItemRow: View {
                 HStack(spacing: 12) {
                     Artwork(url: item.thumbnail, size: 48, corner: item.kind == .artist ? 24 : 4, circle: item.kind == .artist)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(item.title).lineLimit(1).foregroundStyle(isCurrent ? Color.appAccent : .primary)
+                        PlayingTitle(item, isCurrent: isCurrent).lineLimit(1)
                         HStack(spacing: 4) {
-                            if item.isTrack { DownloadMark(videoId: item.videoId) }
+                            if item.isTrack { DownloadMark(videoId: item.videoId) } else { ListDownloadMark(listId: item.browseId) }
                             Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                         }
                         if let note {
@@ -356,7 +357,7 @@ struct ItemCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 4) {
                 Artwork(url: item.artwork(size: 400), size: size, corner: item.kind == .artist ? size / 2 : 4, circle: item.kind == .artist)
-                Text(item.title).font(.footnote.bold()).lineLimit(1).padding(.top, 2)
+                PlayingTitle(item).font(.footnote.bold()).lineLimit(1).padding(.top, 2)
                 if showsSubtitle, !item.subtitle.isEmpty {
                     Text(item.subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.leading)
                 }

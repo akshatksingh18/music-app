@@ -4,7 +4,7 @@ import SwiftUI
 /// One feed of music. The individual filters retain their own sorts and menus.
 struct MixedLibrary: View {
     let side: CGFloat?
-    let byName: Bool
+    let order: LibraryOrder
     let account: [MediaItem]
     @Environment(LibraryStore.self) private var store
     @Environment(AppScreens.self) private var screens
@@ -19,12 +19,7 @@ struct MixedLibrary: View {
         let pinned = Set(phone.filter(\.pinned).map { LocalLibrary.phoneListId($0.id) })
         let entries = phone.map { MediaItem.phoneList($0) } + library.saved + library.followed + account
         let unique = entries.filter { seen.insert($0.browseId ?? $0.id).inserted }
-        return unique.sorted { a, b in
-            let first = a.browseId ?? a.id, second = b.browseId ?? b.id
-            if pinned.contains(first) != pinned.contains(second) { return pinned.contains(first) }
-            if byName { return a.title.localizedStandardCompare(b.title) == .orderedAscending }
-            return (rank[first] ?? .max) < (rank[second] ?? .max)
-        }
+        return order.sorted(unique, pinned: pinned, rank: rank)
     }
 
     var body: some View {
@@ -41,7 +36,8 @@ struct MixedLibrary: View {
                 PhonePlaylistRow(playlist: playlist, side: side)
             } else {
                 Button { screens.openOrPlay(item, music) } label: {
-                    LibraryEntry(title: item.title, subtitle: description(item), side: side, centered: item.kind == .artist) {
+                    LibraryEntry(title: item.title, subtitle: description(item), side: side, centered: item.kind == .artist,
+                                 source: PlaySource(list: item)) {
                         Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 5, circle: item.kind == .artist)
                     }
                 }

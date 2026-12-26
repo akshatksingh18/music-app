@@ -19,6 +19,8 @@ struct LibraryEntry<Cover: View>: View {
     var side: CGFloat?
     var centered = false
     var pinned = false
+    /// The list behind it, for the teal name while it plays and the mark once it is downloaded.
+    var source: PlaySource?
     @ViewBuilder var cover: (CGFloat) -> Cover
 
     var body: some View {
@@ -27,13 +29,16 @@ struct LibraryEntry<Cover: View>: View {
                 cover(side)
                     .accessibilityHidden(true)
                     .padding(.bottom, 6)
-                Text(title).font(.footnote.weight(.semibold)).lineLimit(1)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                PlayingTitle(title, source: source).font(.footnote.weight(.semibold)).lineLimit(1)
+                HStack(spacing: 4) {
+                    ListDownloadMark(listId: source?.list?.browseId)
+                    Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
             }
             .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
             .contentShape(Rectangle())
         } else {
-            LibraryRow(title: title, subtitle: subtitle, pinned: pinned) { cover(64) }
+            LibraryRow(title: title, subtitle: subtitle, pinned: pinned, source: source) { cover(64) }
         }
     }
 }
@@ -43,18 +48,20 @@ struct LibraryRow<Icon: View>: View {
     let subtitle: String
     /// Shows the teal pin before the line under the title.
     var pinned = false
+    var source: PlaySource?
     @ViewBuilder var icon: () -> Icon
 
     var body: some View {
         HStack(spacing: 12) {
             icon().accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).lineLimit(1)
+                PlayingTitle(title, source: source).lineLimit(1)
                 HStack(spacing: 5) {
                     if pinned {
                         Image(systemName: "pin.fill").font(.caption2).rotationEffect(.degrees(45))
                             .foregroundStyle(Color.appAccent).accessibilityLabel("Pinned")
                     }
+                    ListDownloadMark(listId: source?.list?.browseId)
                     Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                 }
             }

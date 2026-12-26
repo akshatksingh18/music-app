@@ -13,7 +13,8 @@ enum DemoLibrary {
             // Left a minute into the first song of a playlist, with the rest after it.
             let songs = library.playlists[0].items
             var upNext = UpNext()
-            upNext.startContext(Array(songs.dropFirst()), name: library.playlists[0].name, first: songs[0])
+            upNext.startContext(Array(songs.dropFirst()), name: library.playlists[0].name, first: songs[0],
+                                sourceID: LocalLibrary.phoneListId(library.playlists[0].id))
             upNext.nowPlaying(songs[0])
             UserDefaults.standard.set(try JSONEncoder().encode(upNext), forKey: "upNext")
             ResumePoint(item: songs[0], position: 61, at: Date()).save()

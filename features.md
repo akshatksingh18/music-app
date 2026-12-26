@@ -34,7 +34,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   headphones, and after iOS closed the page in the background); source, title and artist links when
   available online. An album's songs show its cover. Artwork (double tap likes with heart and haptic; swipe left
   for next, right for the song before, which the Previous button only reaches in the first three seconds), + to like (Edit or Undo), a bar that thickens while dragged,
-  shuffle, previous, a round play/pause, next, **sleep timer** (15–90 minutes, end of the song,
+  shuffle, previous, a round play/pause, next, **sleep timer** (5–90 minutes, end of the song,
   after 3 or 5 songs or the phone list; while it runs, Add 10 minutes or One more song; Settings →
   Playback & lyrics can start it by itself for songs played in chosen night hours, off by default,
   and turning it off lasts that night), output picker, share, queue, a line while a sleep timer or
@@ -99,8 +99,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - Sung lines are white, coming ones black, the sung one in the upper third; a tap jumps to a
   line. A song never shows the last one's.
 - **Share lyrics** (full screen): up to five lines in a row (the sung one first) as a
-  card with artwork, title and artist on a dark shade of its colour. A song's menu shares the
-  song itself as such a picture.
+  card with artwork, title and artist on a dark shade of its colour. The menu of a song,
+  album, playlist or artist shares it as such a picture.
 - **Timing nudge** (timed lyrics, ⋯): earlier or later in quarter seconds, kept per song.
 - **Pronunciation and Translation** (⋯ on the full-screen lyrics, kept): a second line
   under each line. Pronunciation spells other scripts in Latin letters:
@@ -149,9 +149,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 ## Library (on the phone)
 
-- **All** puts Downloads, Bookmarks and Your stats above lists, albums and artists sorted by
-  recency or name. The side drawer has them all.
-  Filter by type or Downloaded; Playlists narrows to By you or By YouTube Music. List or three-column grid is remembered. Phone playlists show
+- **All** lists playlists, albums and artists by recency, name or creator (your own first), pinned
+  ones on top.
+- **What is playing** has its name in teal in every list, card and Library row, song and list
+  alike, also paused; its Home tile ends in moving bars. A list fully downloaded has the download mark.
+- Filter by type or Downloaded; Playlists narrows to By you or By YouTube Music. List or three-column grid is remembered. Phone playlists show
   ready counts and a Downloaded filter. Offline check on phone playlists totals saved audio.
   Missing shows the gaps and queues just those songs, even offline. Cancel affects only
   requests from that check. Saved lists open offline, including partial lists.

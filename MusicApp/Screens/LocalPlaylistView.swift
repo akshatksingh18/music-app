@@ -155,7 +155,7 @@ struct LocalPlaylistView: View {
     @ViewBuilder
     private func songRows(_ playlist: LocalPlaylist, shown: [MediaItem], editable: Bool) -> some View {
         ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
-            ItemRow(item: item, isCurrent: item.videoId == player.state.videoId, note: item.videoId.flatMap { playlist.notes[$0] }) {
+            ItemRow(item: item, note: item.videoId.flatMap { playlist.notes[$0] }) {
                 // While editing, a tap picks the row; the row's button keeps it from the list.
                 if editMode.isEditing {
                     selection.formSymmetricDifference([item.id])
@@ -197,7 +197,7 @@ struct LocalPlaylistView: View {
             }
             ForEach(suggestions) { item in
                 HStack(spacing: 0) {
-                    ItemRow(item: item, isCurrent: item.videoId == player.state.videoId) {
+                    ItemRow(item: item) {
                         music.play(item, from: "Suggested for \(playlist.name)")
                     }
                     Button("Add to \(playlist.name)", systemImage: "plus.circle") {

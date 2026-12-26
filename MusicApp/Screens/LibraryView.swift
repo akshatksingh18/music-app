@@ -17,7 +17,8 @@ struct LibraryView: View {
     @State private var section: Part = .all
     /// Under Playlists: only the ones made here, or only YouTube Music's; nil for both.
     @State private var byYou: Bool?
-    @AppStorage("mixedByName") private var byName = false
+    /// All's sort; the first time, the older by-name choice.
+    @AppStorage("mixedOrder") private var mixedOrder: LibraryOrder = UserDefaults.standard.bool(forKey: "mixedByName") ? .name : .recents
     @AppStorage("playlistOrder") private var playlistOrder: PlaylistOrder = .custom
     @AppStorage("albumOrder") private var albumOrder: AlbumOrder = .saved
     /// Only phone playlists kept downloaded (Spotify's Downloaded filter); folders stay.
@@ -43,7 +44,7 @@ struct LibraryView: View {
                 switch section {
                 case .all:
                     pinnedAndLiked
-                    MixedLibrary(side: tileSide, byName: byName, account: savedPlaylists + savedAlbums)
+                    MixedLibrary(side: tileSide, order: mixedOrder, account: savedPlaylists + savedAlbums)
                 case .downloaded:
                     NavigationLink(value: Route.downloads) {
                         LibraryRow(title: "Downloads", subtitle: "\(MusicService.songs(player.downloads.songs.count)) ready") {
@@ -55,7 +56,7 @@ struct LibraryView: View {
                     if !player.downloads.songs.isEmpty {
                         SectionHeader("Ready to play")
                         ForEach(player.downloads.items) { item in
-                            ItemRow(item: item, isCurrent: player.state.videoId == item.videoId) {
+                            ItemRow(item: item) {
                                 music.playDownloads(startingWith: item.videoId)
                             }
                         }
@@ -159,9 +160,9 @@ struct LibraryView: View {
         switch section {
         case .all:
             OptionsButton("Sort by") {
-                ChoiceRows(all: [false, true], picked: $byName) { $0 ? "Name" : "Recents" }
+                ChoiceRows(all: LibraryOrder.allCases, picked: $mixedOrder) { $0.rawValue }
             } label: {
-                Label(byName ? "Name" : "Recents", systemImage: "arrow.up.arrow.down")
+                Label(mixedOrder.rawValue, systemImage: "arrow.up.arrow.down")
             }
         case .playlists where library.library.playlists.count > 1:
             OptionsButton("Sort playlists") {
@@ -201,7 +202,7 @@ struct LibraryView: View {
             .buttonStyle(.tap)
         }
         Button { screens.open(.liked) } label: {
-            LibraryRow(title: "Liked songs", subtitle: "Playlist • \(MusicService.songs(library.library.liked.count))", pinned: true) {
+            LibraryRow(title: "Liked songs", subtitle: "Playlist • \(MusicService.songs(library.library.liked.count))", pinned: true, source: PlaySource(list: .likedList(library.library.liked.count))) {
                 LikedCover(size: 64, corner: 4)
             }
         }
@@ -252,7 +253,7 @@ struct LibraryView: View {
         if byYou != true {
             ForEach(library.library.saved.filter { $0.kind != .album }) { item in
                 Button { screens.openOrPlay(item, music) } label: {
-                    LibraryEntry(title: item.title, subtitle: "Saved playlist" + (item.subtitle.isEmpty ? "" : " · \(item.subtitle)"), side: side) {
+                    LibraryEntry(title: item.title, subtitle: "Saved playlist" + (item.subtitle.isEmpty ? "" : " · \(item.subtitle)"), side: side, source: PlaySource(list: item)) {
                         Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 4)
                     }
                 }
@@ -264,7 +265,7 @@ struct LibraryView: View {
             }
             ForEach(savedPlaylists) { item in
                 Button { screens.openOrPlay(item, music) } label: {
-                    LibraryEntry(title: item.title, subtitle: "saved in YouTube Music", side: side) {
+                    LibraryEntry(title: item.title, subtitle: "saved in YouTube Music", side: side, source: PlaySource(list: item)) {
                         Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 4)
                     }
                 }
@@ -326,7 +327,7 @@ struct LibraryView: View {
             gridOrList {
                 ForEach(followed) { artist in
                     NavigationLink(value: Route.artist(artist)) {
-                        LibraryEntry(title: artist.title, subtitle: "Artist you follow", side: tileSide, centered: true) {
+                        LibraryEntry(title: artist.title, subtitle: "Artist you follow", side: tileSide, centered: true, source: PlaySource(list: artist)) {
                             Artwork(url: LibraryGrid.cover(artist, $0), size: $0, circle: true)
                         }
                     }
@@ -374,7 +375,7 @@ struct LibraryView: View {
             gridOrList {
                 ForEach(items) { item in
                     Button { screens.openOrPlay(item, music) } label: {
-                        LibraryEntry(title: item.title, subtitle: item.artist.isEmpty ? item.subtitle : item.artist, side: tileSide) {
+                        LibraryEntry(title: item.title, subtitle: item.artist.isEmpty ? item.subtitle : item.artist, side: tileSide, source: PlaySource(list: item)) {
                             Artwork(url: LibraryGrid.cover(item, $0), size: $0, corner: 4)
                         }
                     }
