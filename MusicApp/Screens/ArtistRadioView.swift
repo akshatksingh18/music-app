@@ -33,10 +33,11 @@ struct ArtistRadioView: View {
             .safeAreaInset(edge: .bottom) {
                 Button(picked.isEmpty ? "Pick up to four artists" : "Start radio") { start() }
                     .mainButton()
+                    .controlSize(.large)
                     .disabled(picked.isEmpty)
                     .padding(.vertical, 12)
                     .frame(maxWidth: .infinity)
-                    .background(.black.opacity(0.85))
+                    .background(Color.appPage)
             }
             .navigationTitle("Radio from artists")
             .navigationBarTitleDisplayMode(.inline)

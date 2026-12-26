@@ -48,7 +48,7 @@ final class FindingTests: ScreenCase {
         tap(app.buttons["Search your library"].firstMatch, "Search your library")
         let field = app.searchFields.firstMatch
         tap(field, "the search field")
-        field.typeText("count the boats")
+        field.typeText("count the boats\n")
         expect(app.staticTexts["Glass Harbour"].firstMatch, "words from the lyrics find the song")
         expect(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'till morning'")).firstMatch, "with the line they are in")
         keep("Library search, in the lyrics")

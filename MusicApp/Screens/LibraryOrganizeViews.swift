@@ -251,44 +251,46 @@ struct LibrarySearchView: View {
         let results = library.library.search(query, downloads: player.downloads.items)
         let sung = LyricsSearch.find(query, in: lyrics)
         List {
-            if !results.playlists.isEmpty {
-                Section("Your playlists") {
-                    ForEach(results.playlists) { playlist in
-                        NavigationLink(value: Route.localPlaylist(playlist.id)) {
-                            LibraryRow(title: playlist.name, subtitle: (playlist.folder.map { "In \($0) · " } ?? "") + "\(MusicService.songs(playlist.items.count))", source: PlaySource(list: .phoneList(playlist))) {
-                                PlaylistCover(items: playlist.items, cover: playlist.cover, size: 48)
+            PageRows {
+                if !results.playlists.isEmpty {
+                    Section("Your playlists") {
+                        ForEach(results.playlists) { playlist in
+                            NavigationLink(value: Route.localPlaylist(playlist.id)) {
+                                LibraryRow(title: playlist.name, subtitle: (playlist.folder.map { "In \($0) · " } ?? "") + "\(MusicService.songs(playlist.items.count))", source: PlaySource(list: .phoneList(playlist))) {
+                                    PlaylistCover(items: playlist.items, cover: playlist.cover, size: 48)
+                                }
                             }
                         }
                     }
                 }
-            }
-            if !results.smartPlaylists.isEmpty {
-                Section("Smart playlists") {
-                    ForEach(results.smartPlaylists) { smart in
-                        SmartPlaylistRow(smart: smart)
+                if !results.smartPlaylists.isEmpty {
+                    Section("Smart playlists") {
+                        ForEach(results.smartPlaylists) { smart in
+                            SmartPlaylistRow(smart: smart)
+                        }
                     }
                 }
-            }
-            if !results.lists.isEmpty {
-                Section("Albums, playlists and artists") {
-                    ForEach(results.lists) { item in
-                        ItemRow(item: item) { screens.openOrPlay(item, music) }
+                if !results.lists.isEmpty {
+                    Section("Albums, playlists and artists") {
+                        ForEach(results.lists) { item in
+                            ItemRow(item: item) { screens.openOrPlay(item, music) }
+                        }
                     }
                 }
-            }
-            if !results.songs.isEmpty {
-                Section("Songs") {
-                    ForEach(results.songs) { item in
-                        ItemRow(item: item, showsDuration: true) { music.play(item) }
-                            .queueSwipes(item, music)
+                if !results.songs.isEmpty {
+                    Section("Songs") {
+                        ForEach(results.songs) { item in
+                            ItemRow(item: item, showsDuration: true) { music.play(item) }
+                                .queueSwipes(item, music)
+                        }
                     }
                 }
-            }
-            if !sung.isEmpty {
-                Section("In the lyrics") {
-                    ForEach(sung) { found in
-                        ItemRow(item: found.item, note: "“\(found.line)”") { music.play(found.item) }
-                            .queueSwipes(found.item, music)
+                if !sung.isEmpty {
+                    Section("In the lyrics") {
+                        ForEach(sung) { found in
+                            ItemRow(item: found.item, note: "“\(found.line)”") { music.play(found.item) }
+                                .queueSwipes(found.item, music)
+                        }
                     }
                 }
             }

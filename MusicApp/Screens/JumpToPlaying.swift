@@ -28,7 +28,7 @@ final class RowsInView {
 extension View {
     /// A list's round button that scrolls to the song playing, while its row is out of sight. `row`
     /// is that row's ID in the list; nil when the song is not in it.
-    func jumpsToPlaying(_ row: AnyHashable?) -> some View {
+    func jumpsToPlaying<ID: Hashable>(_ row: ID?) -> some View {
         modifier(JumpToPlaying(row: row))
     }
 
@@ -36,13 +36,14 @@ extension View {
     func tracksInView(_ row: AnyHashable) -> some View { modifier(TrackedRow(row: row)) }
 }
 
-private struct JumpToPlaying: ViewModifier {
-    let row: AnyHashable?
+/// Scrolls by the row's own ID: a list does not find one wrapped in `AnyHashable`.
+private struct JumpToPlaying<ID: Hashable>: ViewModifier {
+    let row: ID?
     @State private var rows = RowsInView()
 
     func body(content: Content) -> some View {
         ScrollViewReader { proxy in
-            content.environment(rows).overlay(alignment: .bottomTrailing) {
+            content.environment(rows).overlay(alignment: .bottom) {
                 if let row, !rows.showsPlaying {
                     Button("Go to the song playing", systemImage: "waveform") {
                         withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(row, anchor: .center) }
@@ -54,13 +55,12 @@ private struct JumpToPlaying: ViewModifier {
                     .background(Color.surface, in: Circle())
                     .shadow(color: .black.opacity(0.5), radius: 8, y: 3)
                     .buttonStyle(.tap)
-                    .padding(.trailing, 16)
                     .padding(.bottom, 8)
                     .transition(.opacity)
                 }
             }
         }
-        .onChange(of: row, initial: true) { _, now in rows.follow(now) }
+        .onChange(of: row, initial: true) { _, now in rows.follow(now.map(AnyHashable.init)) }
         .animation(.easeOut(duration: 0.2), value: rows.showsPlaying)
     }
 }
