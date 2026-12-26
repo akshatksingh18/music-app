@@ -1,9 +1,9 @@
 # Setup
 
-Current: build 199 (0.134.1) from `d2e3311`, release `build-199`, in
-`../final-ipas/music-app/testing/`: `MusicApp-0.134.1-199-d2e3311de9e0.ipa` (SHA-256
-`f454350c…7c764ef`, staged in Downloads) and `…-controls.ipa` (`ad9237a2…5366793`), dSYM UUID
-`CB6AF8C8-F8F6-3D14-A9A3-28DC8C49890D`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51909504280)
+Current: build 200 (0.134.2) from `56905b5`, release `build-200`, in
+`../final-ipas/music-app/testing/`: `MusicApp-0.134.2-200-56905b54ccdf.ipa` (SHA-256
+`8c6595d3…a4d281f`, staged in Downloads) and `…-controls.ipa` (`5b3f8d7c…685f5d5`), dSYM UUID
+`EE432385-A658-3F04-A777-6373151B75E8`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51909504280)
 passed with 433 MusicCore tests, 67 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51899404015)
 passed for the main pages, the library pages, menus and options, in separate runs, and for an artist and the player online.
 The downloaded archives match the draft checksums. Build 198 on the spare iPhone (iOS 27.3.1): the
