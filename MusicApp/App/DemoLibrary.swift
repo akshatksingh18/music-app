@@ -17,6 +17,8 @@ enum DemoLibrary {
                                 sourceID: LocalLibrary.phoneListId(library.playlists[0].id))
             upNext.nowPlaying(songs[0])
             UserDefaults.standard.set(try JSONEncoder().encode(upNext), forKey: "upNext")
+            PlayingFrom(name: library.playlists[0].name, list: MediaItem(kind: .playlist, title: library.playlists[0].name,
+                                                                         browseId: LocalLibrary.phoneListId(library.playlists[0].id))).save()
             ResumePoint(item: songs[0], position: 61, at: Date()).save()
         } catch {
             fatalError("The demo library was not written: \(error)")
