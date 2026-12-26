@@ -297,7 +297,8 @@ phone except YouTube Music's page and the artwork it names.
   release, and only if the queue is still the one shown. The bars carry a UIKit pan of their
   own, which the list, the sheet and iOS's hold to reorder wait for.
 - **Overlays on the phone:** a notice (`UndoToast`) comes and goes with an animation tied to its
-  value, uses `.tap` buttons and a shape that keeps missed taps. Pictures that fill and clip set
+  value, uses `.tap` buttons and a shape that keeps missed taps; a list's round button
+  (`JumpToPlaying`) stays in place and only fades. Else iOS shows them but lets taps through. Pictures that fill and clip set
   their `contentShape`; clipping alone leaves the cut-off part taking taps.
 - `ListeningDock` preserves tab stacks. Queue returns to its caller. Each sheet hosts song actions.
   `SongMembership` saves or undoes a draft in one write. Search combines local matches with

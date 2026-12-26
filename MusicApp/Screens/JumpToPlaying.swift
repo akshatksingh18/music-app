@@ -42,29 +42,32 @@ private struct JumpToPlaying<ID: Hashable>: ViewModifier {
     @State private var rows = RowsInView()
 
     func body(content: Content) -> some View {
+        let shows = row != nil && !rows.showsPlaying
         ScrollViewReader { proxy in
             content.environment(rows).overlay(alignment: .bottom) {
-                if let row, !rows.showsPlaying {
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(row, anchor: .center) }
-                    } label: {
-                        Label("Go to the song playing", systemImage: "waveform")
-                            .labelStyle(.iconOnly)
-                            .font(.headline)
-                            .foregroundStyle(Color.appAccent)
-                            .frame(width: 44, height: 44)
-                            .background(Color.surface, in: Circle())
-                            .contentShape(Circle())
-                    }
-                    .shadow(color: .black.opacity(0.5), radius: 8, y: 3)
-                    .buttonStyle(.tap)
-                    .padding(.bottom, 8)
-                    .transition(.opacity)
+                Button {
+                    guard let row else { return }
+                    withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(row, anchor: .center) }
+                } label: {
+                    Label("Go to the song playing", systemImage: "waveform")
+                        .labelStyle(.iconOnly)
+                        .font(.headline)
+                        .foregroundStyle(Color.appAccent)
+                        .frame(width: 44, height: 44)
+                        .background(Color.surface, in: Circle())
+                        .shadow(color: .black.opacity(0.5), radius: 8, y: 3)
                 }
+                .buttonStyle(.tap)
+                .padding(.bottom, 8)
+                // Always there, only seen when needed: one that came and went with a transition
+                // showed on the phone but let its taps through to the song behind.
+                .opacity(shows ? 1 : 0)
+                .allowsHitTesting(shows)
+                .accessibilityHidden(!shows)
+                .animation(.easeOut(duration: 0.2), value: shows)
             }
         }
         .onChange(of: row, initial: true) { _, now in rows.follow(now.map(AnyHashable.init)) }
-        .animation(.easeOut(duration: 0.2), value: rows.showsPlaying)
     }
 }
 
