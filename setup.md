@@ -3,8 +3,8 @@
 Current: build 209 (0.139.2) from `52f5a6e`, release `build-209`, in
 `../final-ipas/music-app/testing/`: `MusicApp-0.139.2-209-52f5a6ed1856.ipa` (SHA-256
 `6b821877…bff50c0`, staged in Downloads) and `…-controls.ipa` (`7e1903c9…cf2a106`), dSYM UUID
-`D35F8BFF-2923-3F3B-B294-CF6005F0B3D5`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/52010042878)
-passed with 458 MusicCore tests, 68 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/52000084900)
+`D35F8BFF-2923-3F3B-B294-CF6005F0B3D5`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/52016573233)
+passed with 458 MusicCore tests, 68 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/52012203365)
 passed for the main pages, the library pages, menus and options, in separate runs, and for an artist and the player online.
 The downloaded archives match the draft checksums. On the spare iPhone (iOS 27.3.1) swipes on the
 artwork, mini player and car mode change the song, also late in one and over a button. Passed there on build 207: repeating a part of a streamed and a downloaded song, also at 1.5× and in the background, a radio from two artists, lyrics hidden, shown again and found in Library's search, and the explicit marks. On build 205: holding Next or Previous winds the song, which plays on, and a tap still skips; What's new with a followed artist's releases; songs selected on an online album play next in order; Find in history; Liked songs' sort kept across a relaunch; Edit Speed dial. On build 198: the
