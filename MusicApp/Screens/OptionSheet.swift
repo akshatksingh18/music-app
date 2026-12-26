@@ -7,6 +7,13 @@ struct OptionHead {
     var detail = ""
     var cover: URL?
     var circle = false
+    /// A phone playlist's own cover: its photo or its four artworks.
+    var playlist: LocalPlaylist?
+
+    init(_ playlist: LocalPlaylist, detail: String) {
+        self.init(playlist.name, detail: detail)
+        self.playlist = playlist
+    }
 
     init(_ title: String, detail: String = "", cover: URL? = nil, circle: Bool = false) {
         self.title = title
@@ -74,7 +81,11 @@ struct OptionSheet<Content: View>: View {
     private var top: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                if let cover = head.cover { Artwork(url: cover, size: 48, corner: 4, circle: head.circle) }
+                if let playlist = head.playlist {
+                    PlaylistCover(items: playlist.items, cover: playlist.cover, size: 48)
+                } else if let cover = head.cover {
+                    Artwork(url: cover, size: 48, corner: 4, circle: head.circle)
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(head.title).font(.body.weight(.medium)).lineLimit(1)
                     if !head.detail.isEmpty {

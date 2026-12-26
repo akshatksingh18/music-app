@@ -24,7 +24,7 @@ extension LocalPlaylistView {
                 }
                 .accessibilityLabel("Sort and filter")
             }
-            OptionsButton(OptionHead(playlist.name, detail: "Name & details", cover: playlist.items.first?.thumbnail)) {
+            OptionsButton(OptionHead(playlist, detail: "Name & details")) {
                 naming(playlist)
             } label: { ActionChip(title: "Name & details", icon: "pencil") }
             if downloadedOnly {

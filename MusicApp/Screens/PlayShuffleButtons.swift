@@ -13,13 +13,21 @@ struct PlayShuffleButtons<Options: View>: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
 
+    private var head: OptionHead {
+        let songs = MusicService.songs(list.count)
+        guard let playlist = source?.phonePlaylistId.flatMap({ library.playlist($0) }) else {
+            return OptionHead(name, detail: songs, cover: list.first?.thumbnail)
+        }
+        return OptionHead(playlist, detail: songs)
+    }
+
     var body: some View {
         let playable = library.library.playable(list)
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 18) {
                 PeekCover(url: list.first?.thumbnail)
                 DownloadButton(tracks: list, listId: source?.browseId).disabled(list.isEmpty)
-                OptionsButton(OptionHead(name, detail: MusicService.songs(list.count), cover: list.first?.thumbnail)) {
+                OptionsButton(head) {
                     options()
                     Group {
                         if source?.browseId?.hasPrefix("phone:") ?? false {

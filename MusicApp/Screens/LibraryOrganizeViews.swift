@@ -107,7 +107,7 @@ struct PhonePlaylistRow: View {
             }
         }
         .buttonStyle(.plain)
-        .holdOptions(OptionHead(playlist.name, detail: MusicService.songs(playlist.items.count), cover: playlist.items.first?.thumbnail)) {
+        .holdOptions(OptionHead(playlist, detail: MusicService.songs(playlist.items.count))) {
             Button("Play", systemImage: "play.fill") { music.playLocalPlaylist(playlist.id, shuffled: false) }
             Button("Shuffle", systemImage: "shuffle") { music.playLocalPlaylist(playlist.id, shuffled: true) }
             Button(playlist.pinned ? "Unpin" : "Pin to top", systemImage: playlist.pinned ? "pin.slash" : "pin") {
