@@ -80,7 +80,7 @@ is in `MusicCore`, a package tested on Linux in CI.
 - **Pages and extras:** album and playlist pages (`MPREb_…`/`VL…` browse,
   `CatalogParser.collection`), artist pages (`UC…`, `CatalogParser.artist`), lyrics and
   Related (the `next` response's `MPLYt…` and `MPTRt…` tabs, then their browse pages; Related
-  as shelves, cached per song) and radio tunings (`RadioTuning`, `MusicService.tune`). Each new song's
+  as shelves, cached per song), song credits (`MPTC…` browse, `CatalogParser.credits`) and radio tunings (`RadioTuning`, `MusicService.tune`). Each new song's
   `next` response gives its menu, lyrics, Related and links. Stats and mixes come from history
   (`ListeningStats`, `Mixes`); `AppScreens` keeps each tab's path.
 - **Discovery:** playlist suggestions are `next` requests with the seed song's radio

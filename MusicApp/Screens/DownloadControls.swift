@@ -96,7 +96,12 @@ struct DownloadingSection: View {
             VStack(alignment: .leading, spacing: 8) {
                 SectionHeader(title: "Downloading") {
                     if downloader.isActive {
-                        Button("Cancel all", role: .destructive) { downloader.cancelAll() }.font(.subheadline)
+                        HStack(spacing: 20) {
+                            Button(downloader.paused ? "Resume" : "Pause") { downloader.paused.toggle() }
+                                .accessibilityLabel(downloader.paused ? "Resume downloads" : "Pause downloads")
+                            Button("Cancel all", role: .destructive) { downloader.cancelAll() }
+                        }
+                        .font(.subheadline)
                     }
                 }
                 if downloader.isActive {
@@ -155,8 +160,8 @@ struct DownloadingSection: View {
             }
             .padding(.bottom, 16)
             // Downloading stops in the background, so the phone stays awake while this shows it.
-            .onAppear { UIApplication.shared.isIdleTimerDisabled = downloader.isActive }
-            .onChange(of: downloader.isActive) { _, active in UIApplication.shared.isIdleTimerDisabled = active }
+            .onAppear { UIApplication.shared.isIdleTimerDisabled = downloader.isActive && !downloader.paused }
+            .onChange(of: downloader.isActive && !downloader.paused) { _, active in UIApplication.shared.isIdleTimerDisabled = active }
             .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         }
     }

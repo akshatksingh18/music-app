@@ -146,6 +146,7 @@ extension LocalLibrary {
         for item in other.privateSongs where !isPrivateSong(item.videoId) && privateSongs.count < Self.privateSongLimit {
             privateSongs.append(item)
         }
+        for item in other.dialSongs where !isInDial(item.videoId) { toggleDial(item) }
         for item in other.later where !isLater(item) { later.append(item) }
         if later.count > Self.laterLimit { later.removeFirst(later.count - Self.laterLimit) }
         for item in other.pins where !isPinned(item) && pins.count < Self.pinLimit { pins.append(item) }

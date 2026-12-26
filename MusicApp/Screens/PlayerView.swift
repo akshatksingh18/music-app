@@ -19,6 +19,9 @@ struct PlayerView: View {
     @State private var heartFlash = false
     /// How far the artwork is pulled sideways (in screen widths), and the songs changed by it (for the haptic).
     @State private var artworkPull: CGFloat = 0
+    /// The song whose cover was swiped in: it stays there until its own artwork is the player's.
+    @State private var arrived: MediaItem?
+    @State private var slideBack: Task<Void, Never>?
     @State private var swipes = 0
     /// Scrolled down to the cards: the song and Play stay at the top.
     @State private var atCards = false
@@ -169,15 +172,25 @@ struct PlayerView: View {
     private func artwork(_ state: PlaybackState) -> some View {
         GeometryReader { geometry in
             let side = min(geometry.size.width, geometry.size.height)
-            Artwork(url: music.resumeSong.map { music.resumeCover(of: $0) } ?? state.artworkURL, size: side, corner: 8)
+            Artwork(url: cover(state), size: side, corner: 8)
+                // The covers before and after wait one screen away (the page's margins between them).
+                .overlay {
+                    let beside = music.neighbours
+                    let step = geometry.size.width + 48
+                    if let item = beside.previous { Artwork(url: item.artwork(size: 600), size: side, corner: 8).offset(x: -step) }
+                    if let item = beside.next { Artwork(url: item.artwork(size: 600), size: side, corner: 8).offset(x: step) }
+                }
                 .shadow(color: .black.opacity(0.45), radius: 22, y: 14)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .overlay { HeartFlash(on: heartFlash) }
         }
         .aspectRatio(1, contentMode: .fit)
         .contentShape(Rectangle())
-        .visualEffect { [pull = artworkPull] cover, frame in cover.offset(x: frame.size.width * pull * 0.6) }
-        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: artworkPull)
+        .visualEffect { [pull = artworkPull] cover, frame in cover.offset(x: (frame.size.width + 48) * pull) }
+        .onChange(of: state.videoId) { _, _ in
+            slideBack?.cancel()
+            artworkPull = 0
+        }
         .onTapGesture(count: 2) { likeFromArtwork() }
         .gesture(artworkSwipe)
         .accessibilityElement()
@@ -187,20 +200,46 @@ struct PlayerView: View {
         .accessibilityAction(named: "Previous") { music.skipToPrevious() }
     }
 
-    /// Swipe the artwork left for the next song, right for the previous one (as Spotify); a
+    private func cover(_ state: PlaybackState) -> URL? {
+        if let song = music.resumeSong { return music.resumeCover(of: song) }
+        if let arrived, arrived.videoId == state.videoId, let url = arrived.artwork(size: 600) { return url }
+        return state.artworkURL
+    }
+
+    /// Swipe the artwork left for the next song, right for the previous one, their covers sliding
+    /// in beside it (as Spotify); with none known it only gives a little. A
     /// short or slanted swipe does nothing. It starts only sideways: a gesture that took any drag
     /// kept fast flicks from the page's own scrolling and pull-down.
     private var artworkSwipe: DirectedPan {
         DirectedPan(way: .sideways) { state, moved, _ in
             switch state {
-            case .began, .changed: artworkPull = moved
+            case .began, .changed:
+                slideBack?.cancel()
+                artworkPull = moved * (beside(moved) == nil ? 0.5 : 1)
             default:
-                artworkPull = 0
-                guard state == .ended, !player.state.adShowing, player.state.videoId != nil, abs(moved) > 0.2 else { return }
+                let changes = state == .ended && !player.state.adShowing && player.state.videoId != nil && abs(moved) > 0.2
+                let incoming = changes ? beside(moved) : nil
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.9)) {
+                    artworkPull = incoming == nil ? 0 : moved < 0 ? -1 : 1
+                }
+                guard changes else { return }
+                if incoming != nil {
+                    arrived = incoming
+                    // The song's own change puts the cover in place; without one it slides back.
+                    slideBack = Task {
+                        try? await Task.sleep(for: .seconds(4))
+                        guard !Task.isCancelled else { return }
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.9)) { artworkPull = 0 }
+                    }
+                }
                 if moved < 0 { music.skipToNext() } else { music.swipeToPrevious() }
                 swipes += 1
             }
         }
+    }
+
+    private func beside(_ moved: CGFloat) -> MediaItem? {
+        moved < 0 ? music.neighbours.next : music.neighbours.previous
     }
 
     /// A double tap on the artwork likes the song (never unlikes it) and flashes a heart.

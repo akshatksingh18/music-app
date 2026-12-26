@@ -8,6 +8,7 @@ import SwiftUI
 final class SongActions {
     var saving: MediaItem?
     var options: MediaItem?
+    var credits: MediaItem?
 }
 
 @MainActor
@@ -18,6 +19,7 @@ private struct SongSheets: ViewModifier {
         content
             .environment(actions)
             .sheet(item: $actions.saving) { item in SaveSongView(item: item) }
+            .sheet(item: $actions.credits) { item in SongCreditsView(item: item) }
             .sheet(item: $actions.options) { item in
                 SongOptions(item: item) { EmptyView() }.environment(actions)
             }

@@ -3,8 +3,9 @@ import Foundation
 extension Mixes {
     /// Home's Speed dial (YouTube Music's): the songs gone back to lately, for one tap. Over 30
     /// days, each play counts half as much per week ago, so this week's favourites lead where On
-    /// repeat ranks by plays alone; played twice or more, most recently played first on a tie.
-    public static func speedDial(history: [Play], now: Date, limit: Int = 9) -> [MediaItem] {
+    /// repeat ranks by plays alone; played twice or more, most recently played first on a tie. The
+    /// songs kept there (`dialSongs`) come first.
+    public static func speedDial(kept: [MediaItem] = [], history: [Play], now: Date, limit: Int = 9) -> [MediaItem] {
         let cutoff = now.addingTimeInterval(-30 * 86_400)
         var scores: [String: (score: Double, plays: Int, last: Date, item: MediaItem)] = [:]
         for play in history where play.at >= cutoff && play.at <= now {
@@ -19,10 +20,11 @@ extension Mixes {
                 scores[id] = (weight, 1, play.at, play.item)
             }
         }
-        return scores.values
-            .filter { $0.plays >= 2 }
+        let stays = Set(kept.compactMap(\.videoId))
+        let played = scores.values
+            .filter { $0.plays >= 2 && !($0.item.videoId.map(stays.contains) ?? true) }
             .sorted { $0.score != $1.score ? $0.score > $1.score : $0.last > $1.last }
-            .prefix(limit)
             .map { $0.item }
+        return Array((kept + played).prefix(limit))
     }
 }

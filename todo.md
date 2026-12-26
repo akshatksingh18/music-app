@@ -34,6 +34,10 @@ Compare the phone with the Spotify app (look only).
   a downloaded song after installing a new build over the old one.
 - Shelves and chips slide to both screen edges and line up with the picture on the left. Speed dial
   fills the width. Pick of the day and Your week open; long press still shows the song's menu.
+- Swipe the player's artwork: the next or last cover follows the finger and stays, with no flash.
+- Pause downloads, close and reopen the app: still paused; Resume carries on.
+- Sort a long YouTube Music playlist by title, play one: the next song follows in that order.
+- Song credits on a song and on a music video (none there).
 - Large text and VoiceOver on posters, the week card and Library's three shortcuts.
 
 ## Listening flows

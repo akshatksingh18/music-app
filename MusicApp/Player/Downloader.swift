@@ -23,6 +23,14 @@ final class Downloader {
     var fetchingWholeFile = false
     /// Why the queue is not moving (offline, in the background), if it is not.
     private(set) var waitingReason: String?
+    /// Paused by its button, kept across launches until resumed or the queue is empty.
+    var paused = UserDefaults.standard.bool(forKey: "downloadsPaused") {
+        didSet {
+            guard paused != oldValue else { return }
+            UserDefaults.standard.set(paused, forKey: "downloadsPaused")
+            conditionsChanged()
+        }
+    }
 
     let webView: WKWebView
     @ObservationIgnored let capture = OfflineTest(storageKey: "downloadTakes", folderName: "DownloadTakes")
@@ -193,6 +201,7 @@ final class Downloader {
         save()
         if wasActive { stopPage() }
         waitingReason = nil
+        paused = false
         unload()
         log?("Downloads: queue cancelled")
     }
@@ -234,6 +243,7 @@ final class Downloader {
         guard state.current == nil else { return }
         guard !state.waiting.isEmpty else {
             waitingReason = nil
+            paused = false
             unload()
             return
         }

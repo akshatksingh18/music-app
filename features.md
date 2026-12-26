@@ -33,7 +33,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   last song at the place it was left and Play before anything plays (also from the lock screen and
   headphones, and after iOS closed the page in the background); source, title and artist links when
   available online. An album's songs show its cover. Artwork (double tap likes with heart and haptic; swipe left
-  for next, right for the song before, which the Previous button only reaches in the first three seconds), + to like (Edit or Undo), a bar that thickens while dragged,
+  for next, right for the song before, their covers sliding in beside it, which the Previous button only reaches in the first three seconds), + to like (Edit or Undo), a bar that thickens while dragged,
   shuffle, previous, a round play/pause, next, **sleep timer** (5–90 minutes, end of the song,
   after 3 or 5 songs or the phone list; while it runs, Add 10 minutes or One more song; Settings →
   Playback & lyrics can start it by itself for songs played in chosen night hours, off by default,
@@ -44,14 +44,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   (picture, audience, Follow, bio; opens their page), Explore (their songs, mix and similar
   artists) and Related music (Show all: YouTube Music's Related tab).
 - **Lists from the phone** (liked songs, phone playlists, saved lists) play like an app's own:
-  Previous goes back a song (restarts after 3 s), Shuffle turns on (accent colour) and mixes the rest, off returns to the list's order after the song playing, for any queue; Repeat all
+  Previous goes back a song (restarts after 3 s), Shuffle turns on (accent colour) and mixes the rest, off returns to the list's order after the song playing, for any queue (queue ⋯ → **Shuffle again**: another random order); Repeat all
   restarts it (a shuffled list in a new order each time round). Shuffles spread each artist's songs apart (none back to back unless one artist
   has most of the list). **Smart shuffle** (sparkles beside Shuffle on liked songs and phone
   playlists, kept): a suggested song after every three (radios of its first three songs, up
   to 30, none in the list); the queue marks them, + adds one, Repeat all skips them.
 - **Downloads:** Download in a song's menu, on album and playlist pages, and in Liked songs and
   phone playlists (cancel or remove there). Downloads has Lists and Songs, ready counts, speed,
-  the queue, why it waits, Cancel all, Try again. Play follows the song filter and sort.
+  the queue, why it waits, Pause and Resume (kept until resumed), Cancel all, Try again. Play follows the song filter and sort.
   Downloaded groups play local files even online. A hidden muted page fetches each song's whole
   file in about 1 s (⚡), else plays it at up to 16× (app open, online; counts a play); it waits
   for Wi-Fi (unless Downloads & storage allows mobile data) and 1 GB free. Lists download new
@@ -101,6 +101,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Share lyrics** (full screen): up to five lines in a row (the sung one first) as a
   card with artwork, title and artist on a dark shade of its colour. The menu of a song,
   album, playlist or artist shares it as such a picture.
+- **Song credits** (a song's menu, online): who performed, wrote and produced it, from YouTube Music.
 - **Timing nudge** (timed lyrics, ⋯): earlier or later in quarter seconds, kept per song.
 - **Other lyrics** (⋯, or the card when none were found): every version LRCLIB has for the title
   and artist, with its length, album and first lines. The one picked is kept for that song.
@@ -117,7 +118,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   downloads first (Play, Shuffle, the latest twelve, Show all); then eight tiles (lists played
   lately, then Liked songs, playlists, saved lists, artists; long press removes a played one,
   Undo), Made for you, Speed dial (nine songs gone back to lately, recent plays weighing more; tap plays with
-  radio; whole rows of three), Pick of the day (a card in its cover's colour; a liked song a day, ones unplayed for 14 days first), Listen later
+  radio; whole rows of three; **Keep in Speed dial** in a song's menu holds it there, first), Pick of the day (a card in its cover's colour; a liked song a day, ones unplayed for 14 days first), Listen later
   (cards; Show all), Recently played, Your week, Your month (in a month's first week, last
   month's minutes, top artist and song; long press plays or shares), New from
   artists you follow (about a year of albums and singles), the account's shelves (song lists as
@@ -137,7 +138,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   An artist result can be followed in the list. A pasted YouTube or YouTube Music link offers its
   song, album, playlist or artist instead.
 - **Album and playlist pages:** artwork, artist link, year, length and your plays, download,
-  save and ⋯, Shuffle, Play, the track list (up to 5,000; Find from 15 tracks), the shelves
+  save and ⋯, Shuffle, Play, the track list (up to 5,000; Find from 15 tracks, and in a playlist Sort: title, artist, album; it plays in that order), the shelves
   under it. An album plays and downloads its own recordings, never the music videos' sound (songs
   already downloaded or liked as a video stay). Its menu anywhere: Play next and Add to queue for all (up to 500), Add songs to
   playlist (or a new one named after it), Like all songs.

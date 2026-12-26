@@ -1,7 +1,8 @@
 import Foundation
 import MusicCore
 
-/// Keeping songs and artists out: hiding, not suggesting, snoozing, private plays, Listen later.
+/// Keeping songs and artists out: hiding, not suggesting, snoozing, private plays, Listen later and
+/// Speed dial's kept songs.
 extension LibraryStore {
     func isHidden(_ videoId: String?) -> Bool { library.isHidden(videoId) }
 
@@ -50,6 +51,15 @@ extension LibraryStore {
     func toggleLater(_ item: MediaItem) {
         let added = update { $0.toggleLater(item) }
         notify(added ? "Added \(item.title) to Listen later" : "Removed \(item.title) from Listen later")
+    }
+
+    /// Keeps a song in Home's Speed dial or lets it go, saying which.
+    func toggleDial(_ item: MediaItem) {
+        let kept = library.isInDial(item.videoId)
+        guard update({ $0.toggleDial(item) }) else {
+            return notify("Speed dial already keeps \(LocalLibrary.dialLimit) songs. Remove one first.")
+        }
+        notify(kept ? "Speed dial no longer keeps \(item.title)" : "Kept \(item.title) in Speed dial")
     }
 
     func toggleUnsuggestedArtist(_ name: String, id: String?, thumbnail: URL? = nil) {

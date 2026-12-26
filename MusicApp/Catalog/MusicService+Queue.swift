@@ -15,6 +15,12 @@ extension MusicService {
         pageOwnsQueue ? queuePage?.upcoming.map(\.item) ?? [] : upNext.context
     }
 
+    /// The songs before and after the one playing, for the covers beside the player's.
+    var neighbours: (previous: MediaItem?, next: MediaItem?) {
+        guard resumeSong == nil, !player.state.adShowing, player.state.videoId != nil else { return (nil, nil) }
+        return (upNext.isPhoneList ? upNext.previous.last : queuePage?.earlier.last?.item, upNext.queued.first ?? afterQueue.first)
+    }
+
     /// The radio's tunings for the queue's chips; empty for other lists.
     var tunings: [RadioTuning] {
         if pageOwnsQueue { return queuePage?.tunings ?? [] }
@@ -92,6 +98,14 @@ extension MusicService {
             return
         }
         shuffleRest()
+    }
+
+    /// Shuffle again: the rest in another random order; off still brings the list's own back.
+    func shuffleAgain() {
+        guard upNext.isShuffled else { return }
+        upNext.shuffleContext()
+        syncUpNext()
+        library.notify("Shuffled again")
     }
 
     private func shuffleRest() {

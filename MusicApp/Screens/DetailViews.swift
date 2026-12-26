@@ -4,6 +4,8 @@ import SwiftUI
 /// An album or playlist from YouTube Music: artwork, title, Play and Shuffle, its tracks, and
 /// the shelves YouTube Music puts under them.
 struct CollectionView: View {
+    enum Order: String, CaseIterable { case own = "Playlist order", title = "Title", artist = "Artist", album = "Album" }
+
     let item: MediaItem
     @Environment(MusicService.self) private var music
     @Environment(PlayerController.self) private var player
@@ -12,6 +14,8 @@ struct CollectionView: View {
     @State private var page: CollectionPage?
     @State private var problem: String?
     @State private var find = ""
+    /// A playlist's sort: its songs show and play this way.
+    @State private var order: Order = .own
     @State private var scrolled = false
     @ScaledMetric(relativeTo: .title2) private var titleSize: CGFloat = 24
 
@@ -22,7 +26,7 @@ struct CollectionView: View {
         ScrollViewReader { proxy in
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                if let page {
+                if let page = sorted {
                     let findable = page.tracks.count >= Self.findFrom
                     if findable {
                         FindField(prompt: "Find in \(page.kind == .album ? "album" : "playlist")", text: $find)
@@ -54,10 +58,24 @@ struct CollectionView: View {
         }
         }
         .artworkTint(page.flatMap { MediaItem(kind: .album, title: "", thumbnail: $0.thumbnail).artwork(size: 600) })
-        .listTitleBar(page?.title ?? item.title, after: (page?.tracks.count ?? 0) >= Self.findFrom ? 350 : 300, scrolled: $scrolled, source: page.map(source), play: page.map { page in
+        .listTitleBar(page?.title ?? item.title, after: (page?.tracks.count ?? 0) >= Self.findFrom ? 350 : 300, scrolled: $scrolled, source: page.map(source), play: sorted.map { page in
             return { music.play(track: 0, of: page, browseId: item.browseId) }
         })
         .task { if page == nil { await load() } }
+    }
+
+    /// The page with its songs in the order picked. YouTube Music would play its own order, so a
+    /// sorted list plays from the phone.
+    private var sorted: CollectionPage? {
+        guard var page, order != .own else { return page }
+        switch order {
+        case .own: break
+        case .title: page.tracks = page.tracks.sortedByTitle()
+        case .artist: page.tracks = page.tracks.sortedByArtist()
+        case .album: page.tracks = page.tracks.sortedBy(\.album)
+        }
+        page.playsOwnTracks = true
+        return page
     }
 
     private func source(_ page: CollectionPage) -> PlaySource {
@@ -120,6 +138,15 @@ struct CollectionView: View {
             }
             .disabled(page.tracks.isEmpty)
             .padding(.top, 4)
+            if page.kind != .album, page.tracks.count >= Self.findFrom {
+                OptionsButton("Sort") {
+                    ChoiceRows(all: Order.allCases, picked: $order) { $0.rawValue }
+                } label: {
+                    ActionChip(title: order == .own ? "Sort" : order.rawValue, icon: "arrow.up.arrow.down")
+                }
+                .accessibilityLabel("Sort songs")
+                .padding(.top, 6)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 8)

@@ -193,15 +193,18 @@ struct HomeView: View {
     }
 
     /// Speed dial (YouTube Music's): up to nine songs gone back to lately, three to a row in
-    /// whole rows; a tap plays one with its radio, a long press opens its menu.
+    /// whole rows; a tap plays one with its radio, a long press opens its menu. Songs kept there
+    /// (their menu's Keep in Speed dial) come first and always show.
     @ViewBuilder
     private var speedDial: some View {
-        let songs = library.library.playable(Mixes.speedDial(history: library.library.history, now: Date()))
-        if songs.count >= 3 {
+        let kept = library.library.playable(library.library.dialSongs)
+        let songs = library.library.playable(Mixes.speedDial(kept: kept, history: library.library.history, now: Date()))
+        let shown = max(songs.count / 3 * 3, kept.count)
+        if shown > 0 {
             SectionHeader("Speed dial")
             let side = max(((width - 32 - 24) / 3).rounded(.down), 80)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), alignment: .leading, spacing: 16) {
-                ForEach(songs.prefix(songs.count / 3 * 3)) { item in
+                ForEach(songs.prefix(shown)) { item in
                     ItemCard(item: item, size: side) { music.play(item, from: "Speed dial") }
                 }
             }

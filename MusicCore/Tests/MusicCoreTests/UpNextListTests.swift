@@ -49,6 +49,17 @@ final class UpNextListTests: XCTestCase {
         XCTAssertEqual(ids(upNext.context), "cdefgh")
     }
 
+    func testShufflingAgainKeepsTheSongsAndTheListsOwnOrder() {
+        var upNext = radio(after: "cdefghijklmnopqrstuv")
+        upNext.shuffleContext()
+        let first = ids(upNext.context)
+        upNext.shuffleContext()
+        XCTAssertNotEqual(ids(upNext.context), first)
+        XCTAssertEqual(Set(ids(upNext.context)), Set(first))
+        upNext.unshuffleContext()
+        XCTAssertEqual(ids(upNext.context), "cdefghijklmnopqrstuv")
+    }
+
     func testShuffleOffCarriesOnAfterTheSongPlaying() {
         var upNext = radio()
         upNext.shuffleContext()

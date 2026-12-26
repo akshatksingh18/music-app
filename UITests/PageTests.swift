@@ -52,6 +52,7 @@ final class PageTests: ScreenCase {
         back()
         for page in ["Listening history", "Downloads", "Listen later", "Bookmarks", "Hidden", "Recently deleted"] {
             openDrawer(page)
+            if page == "Listening history" { expect(app.staticTexts["Yesterday"].firstMatch, "the history is by day") }
             keep(page)
             if page == "Downloads" {
                 let storage = app.buttons["Storage"].firstMatch

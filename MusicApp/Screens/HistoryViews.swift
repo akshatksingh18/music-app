@@ -1,10 +1,9 @@
 import MusicCore
 import SwiftUI
 
-/// History: every song played in the last 90 days, newest first. Swipe left to remove a play;
-/// the menu clears it all or starts a private session. Hidden (Akshat found it repeats Home's
-/// Recently played): nothing opens it now; plays are still recorded for stats and mixes, and
-/// Settings → Your library clears them.
+/// Listening history, from the side drawer: every song played in the last 90 days by day (as
+/// Spotify), newest first. Swipe left to remove a play; the menu clears it all or starts a private
+/// session.
 struct HistoryView: View {
     @Environment(MusicService.self) private var music
     @Environment(LibraryStore.self) private var library
@@ -18,11 +17,16 @@ struct HistoryView: View {
                 if music.isPrivate {
                     PrivateSessionBanner().listRowSeparator(.hidden)
                 }
-                ForEach(Array(plays.enumerated()), id: \.offset) { index, play in
-                    ItemRow(item: play.item) { music.play(list: items, startingAt: index, name: "History") }
-                        .queueSwipes(play.item, music)
+                ForEach(HistoryDay.days(of: plays)) { day in
+                    Text(name(of: day.id)).font(.title3.bold())
+                        .padding(.top, 20).padding(.bottom, 4)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(day.entries) { entry in
+                        ItemRow(item: entry.play.item) { music.play(list: items, startingAt: entry.id, name: "History") }
+                            .queueSwipes(entry.play.item, music)
+                    }
+                    .onDelete { places in library.removePlays(at: IndexSet(places.map { day.entries[$0].id })) }
                 }
-                .onDelete { library.removePlays(at: $0) }
             }
         }
         .listStyle(.plain)
@@ -47,6 +51,13 @@ struct HistoryView: View {
         } message: {
             Text("Stats, Recently played and the mixes start again from nothing. Likes and playlists stay. A library backup can bring the history back.")
         }
+    }
+
+    /// "Today", "Yesterday", "Thursday 24 December".
+    private func name(of day: Date) -> String {
+        if Calendar.current.isDateInToday(day) { return "Today" }
+        if Calendar.current.isDateInYesterday(day) { return "Yesterday" }
+        return day.formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
 }
 

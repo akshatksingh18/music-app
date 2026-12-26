@@ -83,6 +83,8 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
     public var unsuggestedArtists: [MediaItem] = []
     /// Songs whose plays stay private, newest first (`LocalLibrary+PrivateSongs.swift`).
     public var privateSongs: [MediaItem] = []
+    /// Songs kept in Home's Speed dial, in the order kept (`LocalLibrary+DialSongs.swift`).
+    public var dialSongs: [MediaItem] = []
     /// Listen later: songs, albums and playlists to get to, oldest first; each leaves once played.
     public var later: [MediaItem] = []
     /// Songs left before they counted as a play, newest first, for 90 days (`Skips.swift`).
@@ -123,6 +125,7 @@ public struct LocalLibrary: Codable, Equatable, Sendable {
         unsuggested = container.lossyArray(of: MediaItem.self, forKey: .unsuggested)
         unsuggestedArtists = container.lossyArray(of: MediaItem.self, forKey: .unsuggestedArtists)
         privateSongs = container.lossyArray(of: MediaItem.self, forKey: .privateSongs)
+        dialSongs = container.lossyArray(of: MediaItem.self, forKey: .dialSongs)
         later = container.lossyArray(of: MediaItem.self, forKey: .later)
         skips = container.lossyArray(of: Play.self, forKey: .skips)
         smartPlaylists = container.lossyArray(of: SmartPlaylist.self, forKey: .smartPlaylists)

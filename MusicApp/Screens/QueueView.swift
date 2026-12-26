@@ -87,6 +87,9 @@ struct QueueView: View {
                     if !history, !music.upNext.queued.isEmpty {
                         Button("Edit queue", systemImage: "checkmark.circle") { withAnimation { editMode = .active } }
                     }
+                    if !history, music.upNext.isShuffled, music.upNext.context.count > 2 {
+                        Button("Shuffle again", systemImage: "shuffle") { music.shuffleAgain() }
+                    }
                     Button("Save as playlist", systemImage: "text.badge.plus") {
                         name = music.playingFrom ?? "Queue"
                         naming = true

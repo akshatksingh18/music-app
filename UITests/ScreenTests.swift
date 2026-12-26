@@ -175,6 +175,9 @@ final class ScreenTests: ScreenCase {
         shuffle.tap()
         wait(for: [expectation(for: NSPredicate(format: "value == 'On'"), evaluatedWith: shuffle)], timeout: 5)
         keep("Queue, shuffled")
+        choose("Shuffle again", from: app.buttons["Queue options"].firstMatch)
+        keep("Queue, shuffled again")
+        XCTAssertEqual(shuffle.value as? String, "On")
         shuffle.tap()
         wait(for: [expectation(for: NSPredicate(format: "value == 'Off'"), evaluatedWith: shuffle)], timeout: 5)
         XCTAssertLessThan(app.staticTexts["Small Hours"].firstMatch.frame.minY, app.staticTexts["Northbound"].firstMatch.frame.minY,
@@ -208,6 +211,22 @@ final class ScreenTests: ScreenCase {
             app.swipeUp()
             keep("Player, online part \(part)")
         }
+    }
+
+    /// A long playlist of YouTube Music's, sorted (signed out; pictures only until it is open).
+    func testOnlinePlaylist() {
+        tap(app.buttons["Search"].firstMatch, "Search")
+        tap(app.textFields.firstMatch, "the search field")
+        app.textFields.firstMatch.typeText("80s hits\n")
+        tap(app.buttons["Playlists"].firstMatch, "Playlists")
+        let list = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] '80s' AND label CONTAINS[c] 'playlist'")).firstMatch
+        guard list.waitForExistence(timeout: 30) else { return keep("Online playlist, no results") }
+        list.tap()
+        let sort = app.buttons["Sort songs"].firstMatch
+        guard sort.waitForExistence(timeout: 30) else { return keep("Online playlist, not loaded or short") }
+        keep("Online playlist")
+        choose("Title", from: sort)
+        for part in 1...2 { app.swipeUp(); keep("Online playlist by title, part \(part)") }
     }
 
     /// The YouTube Music page takes touches: a web view made too early in the launch crashes on

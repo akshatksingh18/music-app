@@ -113,7 +113,21 @@ final class ActionTests: ScreenCase {
         pick("Add to queue")
         pick("Listen later")
         pick("Remove from Listen later")
+        pick("Keep in Speed dial")
+        pick("Remove from Speed dial")
+        pick("Keep in Speed dial")
         keep("Playlist, a song's options tried")
+        pick("Song credits")
+        expect(app.navigationBars["Song credits"], "the credits open")
+        Thread.sleep(forTimeInterval: 6)
+        keep("Song credits")
+        tap(app.buttons["Close"].firstMatch, "Close")
+        tap(app.buttons["Home"].firstMatch, "Home")
+        let dial = app.staticTexts["Speed dial"].firstMatch
+        reach(dial)
+        expect(dial, "Home has the Speed dial")
+        app.swipeUp(velocity: .slow)
+        keep("Home, a song kept in Speed dial")
     }
 
     func testHidingSongs() {

@@ -75,6 +75,15 @@ struct ItemActions: View {
                 }
             }
             Button("Start radio", systemImage: "dot.radiowaves.left.and.right") { music.startRadio(item) }
+            if item.videoId != nil {
+                let inDial = library.library.isInDial(item.videoId)
+                Button(inDial ? "Remove from Speed dial" : "Keep in Speed dial", systemImage: inDial ? "pin.slash" : "pin") {
+                    library.toggleDial(item)
+                }
+                if music.player.canStream {
+                    Button("Song credits", systemImage: "person.text.rectangle") { actions.credits = item }
+                }
+            }
             let hidden = library.isHidden(item.videoId)
             if !hidden, item.videoId != nil, !library.library.isUnsuggested(item.videoId), music.player.canStream {
                 Button("Grow Discover from this", systemImage: "sparkles") {
