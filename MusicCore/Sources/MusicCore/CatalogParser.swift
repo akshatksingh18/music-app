@@ -278,7 +278,8 @@ public enum CatalogParser {
             parts.removeLast()
         }
 
-        var item = MediaItem(kind: .unknown, title: title, subtitle: parts.joined(separator: " • "), thumbnail: thumbnail(value), duration: duration)
+        var item = MediaItem(kind: .unknown, title: title, subtitle: parts.joined(separator: " • "), thumbnail: thumbnail(value), duration: duration,
+                             isExplicit: isExplicit(value) ? true : nil)
         classify(&item, endpoint: endpoint)
         if let play = dict(dict(dict(dict(value["thumbnailOverlay"] ?? value["overlay"])?["musicItemThumbnailOverlayRenderer"])?["content"])?["musicPlayButtonRenderer"])?["playNavigationEndpoint"] {
             if let list = string(dict(dict(play)?["watchPlaylistEndpoint"])?["playlistId"]) { item.playlistId = list }
@@ -295,6 +296,13 @@ public enum CatalogParser {
         item.artistId = item.kind == .artist ? item.browseId : links.artist
         if item.isTrack { item.albumId = links.album ?? extraAlbumId }
         return item
+    }
+
+    /// The E beside a song or album: among a row's badges, or a card's under its title.
+    static func isExplicit(_ value: [String: Any]) -> Bool {
+        ((array(value["badges"]) ?? []) + (array(value["subtitleBadges"]) ?? [])).contains {
+            string(dict(dict(dict($0)?["musicInlineBadgeRenderer"])?["icon"])?["iconType"]) == "MUSIC_EXPLICIT_BADGE"
+        }
     }
 
     /// A row nothing could open (a song without its video, an album without its page) is
@@ -346,6 +354,6 @@ public enum CatalogParser {
             kind: type == nil || type == "MUSIC_VIDEO_TYPE_ATV" ? .song : .video,
             title: title, subtitle: artist, artist: artist, album: album, thumbnail: thumbnail(video),
             videoId: videoId, playlistId: string(watch?["playlistId"]), duration: seconds(text(video["lengthText"])),
-            artistId: links.artist, albumId: links.album)
+            artistId: links.artist, albumId: links.album, isExplicit: isExplicit(video) ? true : nil)
     }
 }

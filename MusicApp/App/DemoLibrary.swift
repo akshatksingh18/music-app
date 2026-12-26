@@ -5,7 +5,7 @@ import UIKit
 /// A made-up library for the simulator screen test (`UITests/`, launched with `-demo`): fictional
 /// songs with drawn covers. Never compiled into a device build.
 enum DemoLibrary {
-    static func writeIfAsked() {
+    @MainActor static func writeIfAsked() {
         guard ProcessInfo.processInfo.arguments.contains("-demo") else { return }
         let defaults = UserDefaults.standard
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("sort.") { defaults.removeObject(forKey: key) }
@@ -22,6 +22,10 @@ enum DemoLibrary {
             PlayingFrom(name: library.playlists[0].name, list: MediaItem(kind: .playlist, title: library.playlists[0].name,
                                                                          browseId: LocalLibrary.phoneListId(library.playlists[0].id))).save()
             ResumePoint(item: songs[0], position: 61, at: Date()).save()
+            // Made-up lyrics, only where a test asks: the others look at a song without any.
+            let sung = ProcessInfo.processInfo.arguments.contains("-demolyrics")
+            LyricsChoices.set(sung ? MusicService.SongLyrics(plain: "Lanterns drift along the quay\nWe count the boats till morning\nGlass on the water, glass in the rain",
+                                                             source: "Made up for the test") : nil, for: songs[0].videoId ?? "")
         } catch {
             fatalError("The demo library was not written: \(error)")
         }
@@ -40,7 +44,8 @@ enum DemoLibrary {
         let songs = titles.enumerated().map { index, title in
             MediaItem(kind: .song, title: title, artist: artists[index % 4 == 3 ? 3 + index % 3 : index % 3],
                       album: "Album \(index % 8 + 1)", thumbnail: covers[index % covers.count],
-                      videoId: String(format: "demo%07d", index), duration: Double(150 + index * 23 % 240))
+                      videoId: String(format: "demo%07d", index), duration: Double(150 + index * 23 % 240),
+                      isExplicit: index % 5 == 1 ? true : nil)
         }
         var library = LocalLibrary()
         library.liked = Array(songs.prefix(18))

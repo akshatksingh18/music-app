@@ -46,6 +46,18 @@ struct PlayingMark: View {
     }
 }
 
+/// The E before the line under an explicit song's or album's name.
+struct ExplicitMark: View {
+    @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = 14
+
+    var body: some View {
+        Text("E").font(.system(size: side * 0.65, weight: .bold)).foregroundStyle(.black)
+            .frame(width: side, height: side)
+            .background(Color.white.opacity(0.65), in: RoundedRectangle(cornerRadius: 2))
+            .accessibilityLabel("Explicit")
+    }
+}
+
 /// Before the line under a list's name: its songs are on the phone.
 struct ListDownloadMark: View {
     let listId: String?

@@ -94,6 +94,7 @@ struct PlayerView: View {
             controls(state)
             bottomRow
             statusLine
+            RepeatPartChip()
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 12)
@@ -148,6 +149,7 @@ struct PlayerView: View {
                 ShareLink(item: link) { Label("Share from \(formatTime(position))", systemImage: "square.and.arrow.up") }.optionShare()
             }
         }
+        RepeatPartOption()
         OptionMenu("Sleep timer", systemImage: "moon.zzz") { SleepOptions() }
         OptionMenu("Speed: \(PlaybackSpeed.label(player.speed))", systemImage: "gauge.with.dots.needle.67percent") {
             ChoiceRows(all: PlaybackSpeed.choices, picked: Binding(get: { player.speed }, set: { player.setSpeed($0) })) {
@@ -302,7 +304,7 @@ struct PlayerView: View {
             let shown = scrubbing ?? min(left?.position ?? player.position(at: context.date), length)
             VStack(spacing: 0) {
                 PlayerScrubber(position: shown, length: length, enabled: left == nil && state.duration > 0 && !state.adShowing,
-                               scrubbing: $scrubbing) { player.control(.seek($0)) }
+                               part: player.part.map { $0.start...max($0.end ?? shown, $0.start) }, scrubbing: $scrubbing) { player.control(.seek($0)) }
                 HStack {
                     Text(formatTime(shown))
                     Spacer()

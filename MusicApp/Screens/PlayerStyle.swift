@@ -112,6 +112,8 @@ struct PlayerScrubber: View {
     let position: Double
     let length: Double
     let enabled: Bool
+    /// The part being repeated, in teal.
+    var part: ClosedRange<Double>?
     @Binding var scrubbing: Double?
     let seek: (Double) -> Void
 
@@ -123,6 +125,10 @@ struct PlayerScrubber: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.white.opacity(0.22))
                 Capsule().fill(Color.white).frame(width: width * fraction)
+                if let part, length > 0 {
+                    let start = min(part.lowerBound / length, 1), end = min(part.upperBound / length, 1)
+                    Rectangle().fill(Color.appAccent).frame(width: max(width * (end - start), 3)).offset(x: width * start)
+                }
             }
             .frame(height: active ? 10 : 4)
             // Spotify's dot at the place, hidden while dragged (the thick bar shows it then).

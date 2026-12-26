@@ -18,7 +18,7 @@ extension Color {
 final class AppScreens {
     enum Tab: Hashable { case home, search, library }
     /// What Create makes: the question or sheet open for it.
-    enum Making: Hashable { case playlist, smartPlaylist, importing }
+    enum Making: Hashable { case playlist, smartPlaylist, radio, importing }
 
     var tab: Tab = .home
     var homePath: [Route] = []
@@ -309,6 +309,7 @@ struct ItemRow: View {
                         PlayingTitle(item, isCurrent: isCurrent).lineLimit(1)
                         HStack(spacing: 4) {
                             if item.isTrack { DownloadMark(videoId: item.videoId) } else { ListDownloadMark(listId: item.browseId) }
+                            if item.isExplicit == true { ExplicitMark() }
                             Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                         }
                         if let note {

@@ -101,6 +101,9 @@ final class PlayerController {
     /// SponsorBlock's parts to skip, by video, for this session (`PlayerController+Skips`).
     @ObservationIgnored var skipCache: [String: [SkipSegment]] = [:]
     @ObservationIgnored var skipTask: Task<Void, Never>?
+    /// The part of the song played over and over (`PlayerController+Part`).
+    var part: RepeatPart?
+    @ObservationIgnored var partTask: Task<Void, Never>?
     @ObservationIgnored var restorePoint: RestorePoint?
     @ObservationIgnored var pendingRestore: RestorePoint?
     @ObservationIgnored var pendingSeek: (videoId: String, position: Double)?
@@ -457,24 +460,6 @@ final class PlayerController {
             place = seekHold.position(reported: place, videoId: state.videoId, playing: state.isPlaying, speed: speed, at: date)
         }
         return state.duration > 0 ? min(place, state.duration) : place
-    }
-
-    /// The message a page script error carries, or the error's own description.
-    static func describe(_ error: Error) -> String {
-        let info = (error as NSError).userInfo
-        guard let message = info["WKJavaScriptExceptionMessage"] as? String else { return error.localizedDescription }
-        return message.hasPrefix("Error: ") ? String(message.dropFirst(7)) : message
-    }
-
-    enum PageError: LocalizedError {
-        case noAnswer, loading, notOpen
-        var errorDescription: String? {
-            switch self {
-            case .noAnswer: "The page did not answer"
-            case .loading: "YouTube Music is still loading"
-            case .notOpen: "YouTube Music is not open"
-            }
-        }
     }
 
     func call(_ name: String, value: Double = 0) {

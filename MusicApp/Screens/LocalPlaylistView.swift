@@ -86,6 +86,7 @@ struct LocalPlaylistView: View {
                 }
             }
             .listStyle(.plain)
+            .jumpsToPlaying(editMode.isEditing || showingMissing ? nil : shown.first { music.isNow($0) }?.id)
             }
             .environment(\.editMode, $editMode)
             .safeAreaInset(edge: .top) {
@@ -170,6 +171,7 @@ struct LocalPlaylistView: View {
                 }
             }
             .tag(item.id)
+            .tracksInView(item.id)
             .opacity(library.isBlocked(item) ? 0.45 : 1)
             .queueSwipes(item, music, note: noteAction(item, in: playlist))
         }

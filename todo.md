@@ -21,6 +21,11 @@ Compare the phone with the Spotify app (look only).
   intro, streamed and downloaded; the next one follows by itself, also locked. Close the app
   mid-album and reopen: the album is named in the player and marked on its page, and Resume goes on.
 - Lyrics ⋯ → Other lyrics: pick another version, reopen the app, go back to the usual one.
+- Player ⋯ → Repeat a part: start and end it; it goes back each time, streamed and downloaded, also
+  locked and at 1.5×. It ends with its cross and with the next song.
+- Create → Radio from artists with two artists: songs of both kinds come.
+- Lyrics ⋯ → Wrong lyrics: hide them, then Show them again; Library search finds a downloaded song by
+  a line of it.
 - Paste a YouTube Music song and playlist link into Search: the song plays, the playlist opens.
 - Create (+) opens and closes its card; New playlist opens the new playlist.
 - A playlist, album, artist and Liked songs: big picture on top; scrolled, the name and Play sit in

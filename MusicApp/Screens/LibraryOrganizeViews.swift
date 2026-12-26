@@ -245,9 +245,11 @@ struct LibrarySearchView: View {
     @Environment(PlayerController.self) private var player
     @Environment(AppScreens.self) private var screens
     @State private var query = ""
+    @State private var lyrics: [LyricsSearch.Song] = []
 
     var body: some View {
         let results = library.library.search(query, downloads: player.downloads.items)
+        let sung = LyricsSearch.find(query, in: lyrics)
         List {
             if !results.playlists.isEmpty {
                 Section("Your playlists") {
@@ -282,14 +284,23 @@ struct LibrarySearchView: View {
                     }
                 }
             }
+            if !sung.isEmpty {
+                Section("In the lyrics") {
+                    ForEach(sung) { found in
+                        ItemRow(item: found.item, note: "“\(found.line)”") { music.play(found.item) }
+                            .queueSwipes(found.item, music)
+                    }
+                }
+            }
         }
         .listStyle(.plain)
+        .task { lyrics = await music.lyricsOnPhone() }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Songs, playlists, albums, artists")
         .overlay {
             if query.trimmingCharacters(in: .whitespaces).isEmpty {
                 ContentUnavailableView("Search your library", systemImage: "magnifyingglass",
-                                       description: Text("Liked songs, playlists and folders, downloads, saved albums and artists you follow."))
-            } else if results.isEmpty {
+                                       description: Text("Liked songs, playlists and folders, downloads and words from their lyrics, saved albums and artists you follow."))
+            } else if results.isEmpty, sung.isEmpty {
                 ContentUnavailableView.search(text: query)
             }
         }

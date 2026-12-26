@@ -34,6 +34,16 @@ final class CatalogParserTests: XCTestCase {
         XCTAssertNil(plain.picture)
     }
 
+    func testExplicitSongsAndAlbumsAreMarked() throws {
+        let songs = CatalogParser.shelves(in: try fixture("search-songs"))[0].items
+        XCTAssertEqual(songs.filter { $0.isExplicit == true }.count, 5)
+        XCTAssertNil(songs[0].isExplicit)
+        let albums = try XCTUnwrap(CatalogParser.artist(in: try fixture("artist"))).shelves.flatMap(\.items)
+        XCTAssertTrue(albums.contains { $0.kind == .album && $0.isExplicit == true }, "a card's badge is under its title")
+        let old = try JSONDecoder().decode(MediaItem.self, from: Data(#"{"kind":"song","title":"A","subtitle":"","artist":"","album":""}"#.utf8))
+        XCTAssertNil(old.isExplicit, "a library saved before still reads")
+    }
+
     func testSongShelfIsRowsWithArtistAlbumAndDuration() throws {
         let shelves = CatalogParser.shelves(in: try fixture("search-songs"))
         XCTAssertEqual(shelves.count, 1)

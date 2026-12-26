@@ -73,6 +73,12 @@ struct LyricsScreen: View {
                 if item?.videoId != nil, LRCLIBClient.isEnabled, player.canStream {
                     Button("Other lyrics", systemImage: "text.magnifyingglass") { picking = true }
                 }
+                if let id = item?.videoId, lyrics != nil {
+                    Button("Wrong lyrics: hide them", systemImage: "eye.slash") {
+                        music.hideLyrics(true, for: id)
+                        dismiss()
+                    }
+                }
             } label: {
                 Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44).contentShape(Rectangle())
             }

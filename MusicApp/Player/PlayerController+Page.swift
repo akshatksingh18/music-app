@@ -138,6 +138,24 @@ extension PlayerController {
         return state
     }
 
+    /// The message a page script error carries, or the error's own description.
+    static func describe(_ error: Error) -> String {
+        let info = (error as NSError).userInfo
+        guard let message = info["WKJavaScriptExceptionMessage"] as? String else { return error.localizedDescription }
+        return message.hasPrefix("Error: ") ? String(message.dropFirst(7)) : message
+    }
+
+    enum PageError: LocalizedError {
+        case noAnswer, loading, notOpen
+        var errorDescription: String? {
+            switch self {
+            case .noAnswer: "The page did not answer"
+            case .loading: "YouTube Music is still loading"
+            case .notOpen: "YouTube Music is not open"
+            }
+        }
+    }
+
     func updateState(_ reported: PlaybackState) {
         var new = withAlbumCover(reported)
         if new.repeatMode != repeatMode {
@@ -205,6 +223,7 @@ extension PlayerController {
             record("Resumed at \(Int(pending.position)) s")
         }
         trackListening(new, now: now)
+        followPart()
         if settings.keepPlayedSongs { offline.observe(new) }
         nowPlaying.update(new)
     }

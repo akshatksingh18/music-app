@@ -358,7 +358,7 @@ phone except YouTube Music's page and the artwork it names.
 | `MusicApp/Catalog/ArtworkLoader.swift` | Artwork in memory and on disk |
 | `MusicApp/Catalog/LRCLIBClient.swift`, `Scrobbler.swift`, `AccountSyncer.swift` | The LRCLIB lyrics request, the ListenBrainz sender, account sync |
 | `MusicApp/Screens/` | Shared components and player styles, the item and picked-songs menus (`ItemActions`, `ListActions`), one file per screen or Settings section |
-| `MusicApp/Player/PlayerController.swift` | Owns the web view, connection and commands; `+Background` (keep-alive, watchdog), `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads), `+Skips` (SponsorBlock), `+Speed` (speed and pitch) |
+| `MusicApp/Player/PlayerController.swift` | Owns the web view, connection and commands; `+Background` (keep-alive, watchdog), `+Page` (scripts, rules, page messages), `+Audio` (lock screen, audio session), `+Saved` (playing downloads), `+Skips` (SponsorBlock), `+Speed` (speed and pitch), `+Part` (repeating a part) |
 | `MusicApp/Player/PageScripts.swift` | Page files: the app's own or newer tested ones from GitHub |
 | `MusicApp/Player/KeepAlive.swift` | The silent loop that keeps the app running |
 | `MusicApp/Player/NowPlayingCenter.swift` | Lock-screen info, artwork and remote commands |

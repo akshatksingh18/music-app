@@ -31,9 +31,16 @@ struct LyricsPreviewCard: View {
             } else if let text = lyrics == nil ? message : "Instrumental" {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(text).foregroundStyle(Color.white.opacity(0.8))
-                    if item?.videoId != nil, LRCLIBClient.isEnabled, player.canStream {
-                        Button("Other lyrics") { picking = true }.font(.footnote.bold()).buttonStyle(.tap)
+                    HStack(spacing: 24) {
+                        if let id = item?.videoId, LyricsChoices.isHidden(id) {
+                            Button("Show them again") { music.hideLyrics(false, for: id) }
+                        }
+                        if item?.videoId != nil, LRCLIBClient.isEnabled, player.canStream {
+                            Button("Other lyrics") { picking = true }
+                        }
                     }
+                    .font(.footnote.bold())
+                    .buttonStyle(.tap)
                 }
             } else {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
@@ -63,7 +70,9 @@ struct LyricsPreviewCard: View {
             // Another song came on meanwhile: these are not its lyrics.
             guard !Task.isCancelled, (music.nowPlayingItem ?? music.resumeSong)?.videoId == item.videoId else { return }
             lyrics = found
-            if lyrics == nil { message = "No lyrics found for this song." }
+            if lyrics == nil {
+                message = LyricsChoices.isHidden(item.videoId) ? "Lyrics are hidden for this song." : "No lyrics found for this song."
+            }
         } catch {
             guard !Task.isCancelled else { return }
             message = "Lyrics did not load: \(PlayerController.describe(error))"

@@ -22,11 +22,13 @@ public struct MediaItem: Codable, Hashable, Sendable, Identifiable {
     /// The pages of the song's artist and album, when YouTube Music links them.
     public var artistId: String?
     public var albumId: String?
+    /// Marked explicit by YouTube Music; nil in a library saved before the app read it.
+    public var isExplicit: Bool?
 
     public init(
         kind: ItemKind, title: String, subtitle: String = "", artist: String = "", album: String = "",
         thumbnail: URL? = nil, videoId: String? = nil, playlistId: String? = nil, browseId: String? = nil,
-        duration: TimeInterval? = nil, artistId: String? = nil, albumId: String? = nil
+        duration: TimeInterval? = nil, artistId: String? = nil, albumId: String? = nil, isExplicit: Bool? = nil
     ) {
         self.kind = kind
         self.title = title
@@ -40,6 +42,7 @@ public struct MediaItem: Codable, Hashable, Sendable, Identifiable {
         self.duration = duration
         self.artistId = artistId
         self.albumId = albumId
+        self.isExplicit = isExplicit
     }
 
     public var id: String { videoId ?? playlistId ?? browseId ?? "\(kind.rawValue):\(title)" }

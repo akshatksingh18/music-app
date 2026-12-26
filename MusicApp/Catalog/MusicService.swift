@@ -114,6 +114,8 @@ final class MusicService {
         var plain: String?
         var source: String
         var instrumental = false
+        /// Kept with a song whose lyrics are not shown (`LyricsChoices`).
+        var hidden: Bool?
     }
     @ObservationIgnored var sleepTask: Task<Void, Never>?
     /// When the page last finished loading; nil while it loads.
@@ -353,8 +355,8 @@ final class MusicService {
     /// YouTube Music's text, else LRCLIB's plain text. Nil when neither has any.
     func songLyrics(for item: MediaItem) async throws -> SongLyrics? {
         guard let videoId = item.videoId else { return nil }
+        if let chosen = LyricsChoices.all[videoId] { return chosen.hidden == true ? nil : chosen }
         if let cached = songLyricsCache[videoId] { return cached }
-        if let chosen = LyricsChoices.all[videoId] { return chosen }
         // A downloaded song's lyrics were kept with it, so they show offline too.
         if let data = player.downloads.lyricsData(of: videoId), let kept = try? JSONDecoder().decode(SongLyrics.self, from: data) {
             songLyricsCache[videoId] = kept

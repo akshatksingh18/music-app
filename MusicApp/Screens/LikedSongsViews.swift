@@ -5,6 +5,8 @@ import SwiftUI
 struct LikedSongsList: View {
     /// Its own page, scrolled past the find field at first; nil inside Library.
     var page: ScrollViewProxy?
+    /// Whether a filter leaves songs out, told to that page.
+    var narrowed: Binding<Bool>?
     enum Order: String, CaseIterable { case recent = "Recently liked", title = "Title", artist = "Artist", plays = "Most played", played = "Recently played" }
 
     @Environment(MusicService.self) private var music
@@ -35,6 +37,7 @@ struct LikedSongsList: View {
                 if let page { Text("Liked songs").font(.title.bold()).padding(.top, 24).modifier(HiddenFind(proxy: page, hides: true)) }
                 Text(liked.lengthSummary).font(.footnote).foregroundStyle(.secondary)
             }
+            .onChange(of: liked.count) { _, now in narrowed?.wrappedValue = now < library.library.playable(all).count }
             PlayShuffleButtons(list: liked, name: artist.map { "Liked songs: \($0)" } ?? "Liked songs", source: .likedList(all.count)) {
                 Button(picking ? "Done selecting" : "Select songs", systemImage: "checkmark.circle") {
                     picking.toggle()
@@ -100,6 +103,7 @@ struct LikedSongsList: View {
                     }
                 }
                 .accessibilityAddTraits(picking && picked.contains(item.id) ? .isSelected : [])
+                .tracksInView(item.id)
             }
         }
     }
@@ -123,16 +127,18 @@ struct LikedSongsPage: View {
     @Environment(LibraryStore.self) private var library
     @Environment(MusicService.self) private var music
     @State private var scrolled = false
+    @State private var narrowed = false
 
     var body: some View {
         let liked = library.library.playable(library.library.liked)
         let source = MediaItem.likedList(library.library.liked.count)
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) { LikedSongsList(page: proxy) }
+                LazyVStack(alignment: .leading, spacing: 0) { LikedSongsList(page: proxy, narrowed: $narrowed) }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 24)
             }
+            .jumpsToPlaying(narrowed ? nil : liked.first { music.isNow($0) }?.id)
         }
         // Its cover's indigo from the top, as Spotify's list has a colour of its own.
         .topFade(Color(red: 0.24, green: 0.2, blue: 0.56))

@@ -35,6 +35,7 @@ struct SmartPlaylistView: View {
                     Section {
                         ForEach(Array(songs.enumerated()), id: \.element.id) { index, item in
                             ItemRow(item: item) { music.play(list: songs, startingAt: index, name: smart.name) }
+                                .tracksInView(item.id)
                         }
                     } footer: {
                         if songs.isEmpty { Text("No songs match these rules yet.") }
@@ -42,6 +43,7 @@ struct SmartPlaylistView: View {
                 }
             }
             .listStyle(.plain)
+            .jumpsToPlaying(songs.first { music.isNow($0) }?.id)
             .artworkTint(songs.first?.artwork(size: 600))
             .listTitleBar(smart.name, after: ListPageHeader<EmptyView, EmptyView>.end, scrolled: $scrolled, source: PlaySource(name: smart.name),
                           play: songs.isEmpty ? nil : { music.play(list: songs, startingAt: 0, name: smart.name) })

@@ -54,6 +54,7 @@ struct CollectionView: View {
                                 music.play(track: index, of: page, browseId: item.browseId)
                             }
                         }
+                        .tracksInView(index)
                     }
                     if page.tracks.isEmpty {
                         Text("This list has no songs to show.").foregroundStyle(.secondary).padding(.vertical, 30)
@@ -70,6 +71,9 @@ struct CollectionView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+        .jumpsToPlaying(picking ? nil : sorted.flatMap { page in
+            page.tracks.firstIndex { music.isNow($0) && $0.matches(find) }
+        })
         }
         .safeAreaInset(edge: .top) {
             if picking, let page { SongPickBar(picked: pickedSongs(page), name: page.title, done: { endPicking() }) }
@@ -264,6 +268,7 @@ private struct TrackRow: View {
                         PlayingTitle(track).lineLimit(1)
                         HStack(spacing: 4) {
                             DownloadMark(videoId: track.videoId)
+                            if track.isExplicit == true { ExplicitMark() }
                             Text(track.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                         }
                     }

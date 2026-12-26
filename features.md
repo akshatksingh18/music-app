@@ -11,12 +11,14 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   Hidden, Recently deleted and Settings. The mini player, a muted shade of the artwork, shows
   progress, plays, saves, picks the output, swipes to skip and holds a menu (Open queue, the
   song's options). **Create** (+ in the tab bar, or Library's +) makes a playlist or smart
-  playlist, or imports. **Options** (every ⋯, sort button and long press) come up from the bottom
+  playlist, starts a **radio from up to four artists** with songs on the phone, or imports. **Options** (every ⋯, sort button and long press) come up from the bottom
   as a sheet: the cover and name, then full-width rows, the picked one ticked.
 - **Ads removed** in four layers (`architecture.md`); switchable to compare.
 - **Audio only:** the page's player uses its lowest video quality, since no video shows.
 - **Speed** (player menu): 0.75–2×; Only for this song keeps a speed for that song alone (300
   kept); Pitch follows speed (kept) gives sped-up or slowed sound.
+- **Repeat a part** (player ⋯): marks its start; the chip under the controls ends it, then the part
+  plays over and over, teal on the bar, until stopped or another song plays.
 - **Plays locked, in other apps or across app switches:** music stopped by the page or iOS plays
   again by itself; Akshat's pauses, calls and unplugging stay paused, and after a call only
   music that was playing resumes. Settings, each on by default: **Resume on reconnect**
@@ -105,6 +107,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Timing nudge** (timed lyrics, ⋯): earlier or later in quarter seconds, kept per song.
 - **Other lyrics** (⋯, or the card when none were found): every version LRCLIB has for the title
   and artist, with its length, album and first lines. The one picked is kept for that song.
+- **Wrong lyrics: hide them** (⋯): none show for that song; the card shows them again.
 - **Pronunciation and Translation** (⋯ on the full-screen lyrics, kept): a second line
   under each line. Pronunciation spells other scripts in Latin letters:
   Hindi, Punjabi, Gujarati, Telugu and Kannada as people type them ("pyaar"), Japanese by its readings, the rest with
@@ -157,6 +160,9 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **All** lists playlists, albums and artists by recency, name or creator (your own first), pinned
   ones on top.
+- **Go to the song playing:** in Liked songs, playlists and albums, a round button while its row is
+  out of sight.
+- **E** marks explicit songs and albums; songs saved before the app read it, and Downloads, show none.
 - **What is playing** has its name in teal in every list, card and Library row, song and list
   alike, also paused; its Home tile ends in moving bars. A list fully downloaded has the download mark.
 - Filter by type or Downloaded; Playlists narrows to By you or By YouTube Music. List or three-column grid is remembered. Phone playlists show
@@ -202,7 +208,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 - **Finding songs:** Library's search and Find in a list take words in any order across title,
   artist and album, without accents; when nothing matches, a letter or two wrong still finds it
   (words of 4+ letters). The Search tab does the same for the phone's songs when offline.
-- **Search, folders, pins:** Library's search finds songs (liked, playlists, downloads, played
+- **Search, folders, pins:** Library's search finds songs by words from their lyrics too (downloads'
+  and picked ones: two words, or one of four letters), songs (liked, playlists, downloads, played
   lately), playlists, folders, saved albums and followed artists. A playlist's long press
   files it in a folder (rename or remove; its playlists stay; Play, Shuffle or Download its
   songs as one list, also on a long press, without private playlists). Up to 20 albums,

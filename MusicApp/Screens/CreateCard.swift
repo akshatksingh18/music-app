@@ -1,8 +1,9 @@
 import MusicCore
 import SwiftUI
 
-/// Create's card, over the page and above the player (Spotify's): a new playlist, a smart playlist
-/// or an import. The tab bar's Create and Library's + open it; a tap beside it closes it.
+/// Create's card, over the page and above the player (Spotify's): a new playlist, a smart
+/// playlist, a radio from several artists or an import. The tab bar's Create and Library's + open
+/// it; a tap beside it closes it.
 struct CreateCard: View {
     @Environment(AppScreens.self) private var screens
 
@@ -15,6 +16,7 @@ struct CreateCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 row("New playlist", "Put songs together yourself", "music.note.list", .playlist)
                 row("New smart playlist", "Rules pick the songs and keep it fresh", "wand.and.stars", .smartPlaylist)
+                row("Radio from artists", "One radio from up to four of your artists", "dot.radiowaves.left.and.right", .radio)
                 row("Import from Spotify or CSV", "Bring your playlists and likes here", "square.and.arrow.down", .importing)
             }
             .padding(.vertical, 8)
@@ -76,6 +78,7 @@ private struct CreateSheets: ViewModifier {
                 }
             }
             .sheet(isPresented: shows(.smartPlaylist)) { SmartPlaylistForm(smart: SmartPlaylist(name: "")) }
+            .sheet(isPresented: shows(.radio)) { ArtistRadioView() }
             .sheet(isPresented: shows(.importing)) { SpotifyImportView() }
     }
 
