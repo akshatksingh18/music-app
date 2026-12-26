@@ -160,8 +160,8 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
 
 - **All** lists playlists, albums and artists by recency, name or creator (your own first), pinned
   ones on top.
-- **Go to the song playing:** in Liked songs, playlists and albums, a round button while its row is
-  out of sight.
+- **Go to the song playing:** in Liked songs, playlists and albums, a button in the bar while its
+  row is out of sight.
 - **E** marks explicit songs and albums; songs saved before the app read it, and Downloads, show none.
 - **What is playing** has its name in teal in every list, card and Library row, song and list
   alike, also paused; its Home tile ends in moving bars. A list fully downloaded has the download mark.
