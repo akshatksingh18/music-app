@@ -221,9 +221,10 @@ final class ActionTests: ScreenCase {
 
     func testDrawerSwipe() {
         let page = app.windows.firstMatch
-        func drag(from: CGFloat, to: CGFloat, at y: CGFloat) {
+        func drag(from: CGFloat, to: CGFloat, at y: CGFloat, holding: TimeInterval = 0) {
             page.coordinate(withNormalizedOffset: CGVector(dx: from, dy: y))
-                .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: to, dy: y)))
+                .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: to, dy: y)),
+                       withVelocity: .default, thenHoldForDuration: holding)
         }
         let inside = app.buttons["Listening history"].firstMatch
         for tab in ["Home", "Search", "Your Library"] {
@@ -235,8 +236,8 @@ final class ActionTests: ScreenCase {
             drag(from: 0.8, to: 0.1, at: inside.frame.midY / page.frame.height)
             expectGone(inside, "a swipe left closes it")
             XCTAssertTrue(app.buttons["Menu"].firstMatch.isHittable, "and opens no page from \(tab)")
-            // Too short to mean it.
-            drag(from: 0.3, to: 0.42, at: 0.5)
+            // Too short to mean it, and at rest when let go: not a flick.
+            drag(from: 0.3, to: 0.42, at: 0.5, holding: 0.3)
             expectGone(inside, "a short swipe on \(tab) opens nothing")
         }
         // A row of chips scrolled along goes back first.

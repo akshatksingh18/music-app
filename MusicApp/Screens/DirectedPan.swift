@@ -2,11 +2,11 @@ import SwiftUI
 import UIKit
 
 /// A one-finger drag that starts one way: it opens and closes the side drawer and pulls the
-/// player down. A press it takes over is cancelled, and scrolling waits to hear whether the drag
+/// player down, or sideways to change the song. A press it takes over is cancelled, and scrolling waits to hear whether the drag
 /// is its own. Told are the state, the way moved and the speed, in screen widths (or heights),
-/// positive its own way.
+/// positive its own way (sideways: to the right).
 struct DirectedPan: UIGestureRecognizerRepresentable {
-    enum Way { case right, left, down }
+    enum Way { case right, left, down, sideways }
 
     let way: Way
     var allowed: () -> Bool = { true }
@@ -45,7 +45,7 @@ struct DirectedPan: UIGestureRecognizerRepresentable {
             // A flick over in a moment has moved before it has a speed.
             let speed = pan.velocity(in: nil)
             let drag = speed == .zero ? pan.translation(in: nil) : speed
-            let along = way.along(drag)
+            let along = way == .sideways ? abs(drag.x) : way.along(drag)
             guard along > 0, along > abs(way == .down ? drag.x : drag.y) * 1.5 else { return false }
             // A row of cards or a page scrolled along goes back to its start first.
             var view = window.hitTest(pan.location(in: window), with: nil)
@@ -65,7 +65,7 @@ struct DirectedPan: UIGestureRecognizerRepresentable {
 private extension DirectedPan.Way {
     func along(_ point: CGPoint) -> CGFloat {
         switch self {
-        case .right: point.x
+        case .right, .sideways: point.x
         case .left: -point.x
         case .down: point.y
         }
@@ -76,7 +76,7 @@ private extension DirectedPan.Way {
         let inset = scroll.adjustedContentInset
         switch self {
         case .right: return scroll.contentSize.width > scroll.bounds.width + 1 && scroll.contentOffset.x > 1 - inset.left
-        case .left: return false
+        case .left, .sideways: return false
         case .down: return scroll.contentSize.height > scroll.bounds.height + 1 && scroll.contentOffset.y > 1 - inset.top
         }
     }

@@ -71,7 +71,7 @@ class ScreenCase: XCTestCase {
             app.swipeUp(velocity: .fast)
             let end = pageEnd()
             // Shelves still arriving from YouTube Music make the page longer: carry on below them.
-            if end == last, end <= miniPlayer.frame.minY + 1 { break }
+            if end == last, end <= miniPlayer.frame.minY + 1, !app.activityIndicators.firstMatch.exists { break }
             last = end
         }
         keep("\(page), end")
