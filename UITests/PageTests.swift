@@ -58,7 +58,7 @@ final class PageTests: ScreenCase {
                 let find = app.textFields["Find in history"].firstMatch
                 tap(find, "Find in history")
                 find.typeText("marigold\n")
-                expectGone(app.staticTexts["Glass Harbour"].firstMatch, "only the songs found show")
+                expectGone(app.staticTexts["Northbound"].firstMatch, "only the songs found show")
                 keep("Listening history, searched")
             }
             if page == "Downloads" {
