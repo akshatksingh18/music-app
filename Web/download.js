@@ -27,7 +27,27 @@ const MusicAppDownload = (() => {
     return index < 0 || index === RATES.length - 1 ? 1 : RATES[index + 1];
   }
 
+  // iOS lets one audible page play: a moment of sound here stops the song Akshat is listening to.
+  // So every play starts muted, an ad's too, and nothing the page does unmutes it.
+  function silence(win, api) {
+    const proto = win.HTMLMediaElement.prototype;
+    const muted = Object.getOwnPropertyDescriptor(proto, 'muted');
+    if (muted && muted.set) {
+      Object.defineProperty(proto, 'muted', {
+        ...muted,
+        set: api.disguise(function setMuted() { muted.set.call(this, true); }, muted.set),
+      });
+    }
+    const nativePlay = proto.play;
+    // Not called `play`: a named function expression sees its own name.
+    proto.play = api.disguise(function silentPlay() {
+      this.muted = true;
+      return nativePlay.apply(this, arguments);
+    }, nativePlay);
+  }
+
   function install(win, api) {
+    silence(win, api);
     const doc = win.document;
     let target = RATES[0];
     let resets = 0;

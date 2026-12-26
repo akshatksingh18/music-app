@@ -3,8 +3,8 @@
 Current: build 201 (0.135.0) from `5c74408`, release `build-201`, in
 `../final-ipas/music-app/testing/`: `MusicApp-0.135.0-201-5c74408770df.ipa` (SHA-256
 `f5e1c6e4…4a1340d`, staged in Downloads) and `…-controls.ipa` (`6eaaac5b…ac12522`), dSYM UUID
-`2C9B4230-152C-3EC1-B6C5-2BF371D59E76`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51913491123)
-passed with 433 MusicCore tests, 67 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51912936713)
+`2C9B4230-152C-3EC1-B6C5-2BF371D59E76`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51919614709)
+passed with 434 MusicCore tests, 67 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51916943651)
 passed for the main pages, the library pages, menus and options, in separate runs, and for an artist and the player online.
 The downloaded archives match the draft checksums. On the spare iPhone (iOS 27.3.1) swipes on the
 artwork, mini player and car mode change the song, also late in one and over a button. Passed there on build 198: the

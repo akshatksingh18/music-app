@@ -500,6 +500,29 @@ test('the downloader page mutes, speeds up, steps down when refused and reports 
   assert.deepEqual(JSON.parse(JSON.stringify(result)), [[true, 16], 8, 16, true, 'ended', ['downloadRate:16', 'downloadEnded:null']]);
 });
 
+test('the downloader page never plays a moment of sound, which would stop the music', () => {
+  const context = vm.createContext({});
+  context.window = context;
+  vm.runInContext(FAKE_PAGE + `
+    window.__musicAppConfig = { downloader: true };
+    Object.defineProperty(HTMLMediaElement.prototype, 'muted', {
+      configurable: true, enumerable: true,
+      get() { return Boolean(this.silent); }, set(value) { this.silent = value; },
+    });
+    const nativePlay = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { this.silentAtPlay = this.muted; return nativePlay.call(this); };
+  `, context, { filename: 'fake-page.js' });
+  for (const file of ['core.js', 'background.js', 'download.js']) vm.runInContext(read(file), context, { filename: file });
+  const result = vm.runInContext(`
+    const media = new HTMLMediaElement();
+    media.play();
+    const started = [media.plays, media.silentAtPlay];
+    media.muted = false;
+    [...started, media.muted]
+  `, context);
+  assert.deepEqual(Array.from(result), [1, true, true]);
+});
+
 // The downloader page's script with the last timers kept, to run by hand.
 function loadDownloadPage() {
   const context = vm.createContext({});
