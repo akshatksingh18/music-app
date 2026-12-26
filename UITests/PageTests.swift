@@ -143,6 +143,18 @@ final class PageTests: ScreenCase {
         }
     }
 
+    /// The card of a song without lyrics leads to the versions to pick from.
+    func testOtherLyrics() {
+        tap(miniPlayer, "mini player")
+        let other = app.buttons["Other lyrics"].firstMatch
+        XCTAssertTrue(other.waitForExistence(timeout: 30), "a song without lyrics offers other versions")
+        tap(other, "Other lyrics")
+        expect(app.navigationBars["Other lyrics"].firstMatch, "the versions open")
+        Thread.sleep(forTimeInterval: 4)
+        keep("Other lyrics")
+        tap(app.buttons["Close"].firstMatch, "Close")
+    }
+
     /// A pasted link names what it opens instead of being searched for.
     func testPastedLink() {
         tap(app.buttons["Search"].firstMatch, "Search")
