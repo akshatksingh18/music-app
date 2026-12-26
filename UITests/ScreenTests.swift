@@ -177,7 +177,7 @@ final class ScreenTests: ScreenCase {
         tap(app.buttons["Search"].firstMatch, "Search")
         tap(app.textFields.firstMatch, "the search field")
         app.textFields.firstMatch.typeText("daft punk\n")
-        let open = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Daft Punk' AND label CONTAINS 'Artist'")).firstMatch
+        let open = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Daft Punk' AND (label CONTAINS 'Artist' OR label CONTAINS 'audience')")).firstMatch
         guard open.waitForExistence(timeout: 30) else { return keep("Online, no results") }
         open.tap()
         guard app.staticTexts["Popular"].firstMatch.waitForExistence(timeout: 30) else { return keep("Artist, not loaded") }
