@@ -45,14 +45,17 @@ private struct JumpToPlaying<ID: Hashable>: ViewModifier {
         ScrollViewReader { proxy in
             content.environment(rows).overlay(alignment: .bottom) {
                 if let row, !rows.showsPlaying {
-                    Button("Go to the song playing", systemImage: "waveform") {
+                    Button {
                         withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(row, anchor: .center) }
+                    } label: {
+                        Label("Go to the song playing", systemImage: "waveform")
+                            .labelStyle(.iconOnly)
+                            .font(.headline)
+                            .foregroundStyle(Color.appAccent)
+                            .frame(width: 44, height: 44)
+                            .background(Color.surface, in: Circle())
+                            .contentShape(Circle())
                     }
-                    .labelStyle(.iconOnly)
-                    .font(.headline)
-                    .foregroundStyle(Color.appAccent)
-                    .frame(width: 44, height: 44)
-                    .background(Color.surface, in: Circle())
                     .shadow(color: .black.opacity(0.5), radius: 8, y: 3)
                     .buttonStyle(.tap)
                     .padding(.bottom, 8)
