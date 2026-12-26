@@ -45,29 +45,31 @@ private struct JumpToPlaying<ID: Hashable>: ViewModifier {
         let shows = row != nil && !rows.showsPlaying
         ScrollViewReader { proxy in
             content.environment(rows).overlay(alignment: .bottom) {
-                Button {
-                    guard let row else { return }
-                    withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(row, anchor: .center) }
-                } label: {
-                    Label("Go to the song playing", systemImage: "waveform")
-                        .labelStyle(.iconOnly)
-                        .font(.headline)
-                        .foregroundStyle(Color.appAccent)
-                        .frame(width: 44, height: 44)
-                        .background(Color.surface, in: Circle())
-                        .shadow(color: .black.opacity(0.5), radius: 8, y: 3)
+                // In and out with an animation tied to its own value, as `UndoToast`: otherwise iOS
+                // shows it on the phone but lets its taps through to the song behind.
+                ZStack {
+                    if let row, shows { button(to: row, proxy).transition(.opacity) }
                 }
-                .buttonStyle(.tap)
-                .padding(.bottom, 8)
-                // Always there, only seen when needed: one that came and went with a transition
-                // showed on the phone but let its taps through to the song behind.
-                .opacity(shows ? 1 : 0)
-                .allowsHitTesting(shows)
-                .accessibilityHidden(!shows)
                 .animation(.easeOut(duration: 0.2), value: shows)
             }
         }
         .onChange(of: row, initial: true) { _, now in rows.follow(now.map(AnyHashable.init)) }
+    }
+
+    private func button(to row: ID, _ proxy: ScrollViewProxy) -> some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(row, anchor: .center) }
+        } label: {
+            Label("Go to the song playing", systemImage: "waveform")
+                .labelStyle(.iconOnly)
+                .font(.headline)
+                .foregroundStyle(Color.appAccent)
+                .frame(width: 44, height: 44)
+                .background(Color.surface, in: Circle())
+                .shadow(color: .black.opacity(0.5), radius: 8, y: 3)
+        }
+        .buttonStyle(.tap)
+        .padding(.bottom, 8)
     }
 }
 
