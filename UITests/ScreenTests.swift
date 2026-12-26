@@ -44,8 +44,8 @@ final class ScreenTests: ScreenCase {
         _ = pageMenu
         tap(app.buttons["Edit"].firstMatch, "Edit")
         app.swipeUp()
-        // Not the first song: the mini player names that one too.
-        tap(app.staticTexts["Marigold"].firstMatch, "a song to pick")
+        // One in the middle of the screen after the swipe, clear of the bars and the mini player.
+        tap(app.staticTexts["Echo Street"].firstMatch, "a song to pick")
         XCTAssertFalse(app.staticTexts["Pick songs"].exists, "tapping a song's name picks it")
         keep("Playlist, editing")
         tap(app.navigationBars.buttons["Done"].firstMatch, "Done")
