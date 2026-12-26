@@ -19,7 +19,7 @@ public enum MusicLink: Hashable, Sendable {
         func valid(_ id: String) -> Bool { id.count > 2 && id.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") } }
         let path = parts.path.split(separator: "/").map(String.init)
         if path.first == "playlist", let id = parts.queryItems?.first(where: { $0.name == "list" })?.value, valid(id) {
-            self = .list(MediaItem(kind: .playlist, title: "Playlist", browseId: "VL" + id, playlistId: id))
+            self = .list(MediaItem(kind: .playlist, title: "Playlist", playlistId: id, browseId: "VL" + id))
         } else if path.count == 2, ["browse", "channel"].contains(path[0]), valid(path[1]) {
             let id = path[1]
             if id.hasPrefix("MPREb_") {
