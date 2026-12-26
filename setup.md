@@ -3,13 +3,15 @@
 Current: build 202 (0.135.1) from `31164d1`, release `build-202`, in
 `../final-ipas/music-app/testing/`: `MusicApp-0.135.1-202-31164d1f7886.ipa` (SHA-256
 `a3772c8e…04adee2`, staged in Downloads) and `…-controls.ipa` (`6cebec4f…68dc5d2`), dSYM UUID
-`2C9B4230-152C-3EC1-B6C5-2BF371D59E76`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51919614709)
-passed with 434 MusicCore tests, 67 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51916943651)
+`2C9B4230-152C-3EC1-B6C5-2BF371D59E76`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51922935886)
+passed with 434 MusicCore tests, 68 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51916943651)
 passed for the main pages, the library pages, menus and options, in separate runs, and for an artist and the player online.
 The downloaded archives match the draft checksums. On the spare iPhone (iOS 27.3.1) swipes on the
 artwork, mini player and car mode change the song, also late in one and over a button. Passed there on build 198: the
 side drawer swipes, the player closed by a slow pull and a quick flick, Pause and resume on
-an album, Pause on an artist, a playlist and Liked songs, the name in the player, the notices, category colours and Search's title.
+an album, Pause on an artist, a playlist and Liked songs, the name in the player, the notices, category colours and Search's title. Passed there
+on build 202: five downloads started while a song plays, which keeps playing. On build 201: the marks on the album playing,
+pictures of an album and an artist, and a 5-minute sleep timer.
 
 Installed build 185 (0.125.0, `8dc365e`) remains recoverable from draft `build-185`
 (plain SHA-256 `639c4a9e…126d7f3`, controls `78882e53…68de6e2`, dSYM
