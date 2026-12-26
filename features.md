@@ -33,7 +33,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   last song at the place it was left and Play before anything plays (also from the lock screen and
   headphones, and after iOS closed the page in the background); source, title and artist links when
   available online. An album's songs show its cover. Artwork (double tap likes with heart and haptic; swipe left
-  for next, right for previous), + to like (Edit or Undo), a bar that thickens while dragged,
+  for next, right for the song before, which the Previous button only reaches in the first three seconds), + to like (Edit or Undo), a bar that thickens while dragged,
   shuffle, previous, a round play/pause, next, **sleep timer** (15–90 minutes, end of the song,
   after 3 or 5 songs or the phone list; while it runs, Add 10 minutes or One more song; Settings →
   Playback & lyrics can start it by itself for songs played in chosen night hours, off by default,

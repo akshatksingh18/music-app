@@ -70,7 +70,7 @@ struct CarModeView: View {
         .gesture(
             DragGesture(minimumDistance: 40).onEnded { drag in
                 guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
-                if drag.translation.width < 0 { music.skipToNext() } else { music.skipToPrevious() }
+                if drag.translation.width < 0 { music.skipToNext() } else { music.swipeToPrevious() }
                 tapped += 1
             }
         )

@@ -198,7 +198,7 @@ struct PlayerView: View {
             default:
                 artworkPull = 0
                 guard state == .ended, !player.state.adShowing, player.state.videoId != nil, abs(moved) > 0.2 else { return }
-                if moved < 0 { music.skipToNext() } else { music.skipToPrevious() }
+                if moved < 0 { music.skipToNext() } else { music.swipeToPrevious() }
                 swipes += 1
             }
         }

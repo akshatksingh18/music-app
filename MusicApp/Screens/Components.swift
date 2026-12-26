@@ -85,7 +85,8 @@ final class AppScreens {
         retaps[picked, default: 0] += 1
     }
 
-    /// Pushes a page on the tab in front, closing the player first when it is open.
+    /// Pushes a page on the tab in front, unless it is the one showing, closing the player first
+    /// when it is open.
     func open(_ route: Route) {
         showDockQueue = false
         playerAfterQueue = false
@@ -94,9 +95,9 @@ final class AppScreens {
         showRelated = false
         showPlayer = false
         switch tab {
-        case .home: homePath.append(route)
-        case .search: searchPath.append(route)
-        case .library: libraryPath.append(route)
+        case .home: if homePath.last?.samePage(as: route) != true { homePath.append(route) }
+        case .search: if searchPath.last?.samePage(as: route) != true { searchPath.append(route) }
+        case .library: if libraryPath.last?.samePage(as: route) != true { libraryPath.append(route) }
         }
     }
 
@@ -194,6 +195,15 @@ enum Route: Hashable {
     case madeForYou
     /// Settings, searched for the text when there is some.
     case settings(String)
+
+    /// The same page, though its item came from elsewhere (the player, a card) with other details.
+    func samePage(as other: Route) -> Bool {
+        switch (self, other) {
+        case (.artist(let one), .artist(let two)), (.collection(let one), .collection(let two)):
+            one.browseId == two.browseId
+        default: self == other
+        }
+    }
 }
 
 /// Artwork from YouTube Music, or a plain tile while it loads or when there is none. Images

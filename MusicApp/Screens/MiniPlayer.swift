@@ -81,7 +81,7 @@ struct MiniPlayer: View {
             DragGesture(minimumDistance: 30).onEnded { drag in
                 guard music.resumeSong == nil, abs(drag.translation.width) > 60,
                       abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
-                if drag.translation.width < 0 { music.skipToNext() } else { music.skipToPrevious() }
+                if drag.translation.width < 0 { music.skipToNext() } else { music.swipeToPrevious() }
                 swipes += 1
             }
         )

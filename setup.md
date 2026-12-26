@@ -3,12 +3,12 @@
 Current: build 198 (0.134.0) from `0445053`, release `build-198`, in
 `../final-ipas/music-app/testing/`: `MusicApp-0.134.0-198-0445053fd1bb.ipa` (SHA-256
 `957376c9…a0330a4`, staged in Downloads) and `…-controls.ipa` (`c27de6be…a717f23`), dSYM UUID
-`7E8E2136-CF6F-3780-99E2-D207AF1C69B2`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51880802015)
-passed with 433 MusicCore tests, 67 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51877925062)
-passed for the queue, Liked songs, picking and hiding songs, bookmarks, the library pages and the player, in separate runs.
+`7E8E2136-CF6F-3780-99E2-D207AF1C69B2`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51904930745)
+passed with 433 MusicCore tests, 67 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51899404015)
+passed for the main pages, the library pages, menus and options, in separate runs, and for an artist and the player online.
 The downloaded archives match the draft checksums. Installed on the spare iPhone (iOS 27.3.1), where the
-queue drag, notice buttons (Undo, Edit), Show lyrics, selecting in Liked songs and the empty Downloads and
-Hidden pages passed. Installed on the main iPhone too, not checked there.
+side drawer swipes, the player closed by a slow pull and a quick flick, the artwork swipe to the next song, Pause and resume on
+an album, Pause on an artist, a playlist and Liked songs, the name in the player, the notices, category colours and Search's title passed.
 
 Installed build 185 (0.125.0, `8dc365e`) remains recoverable from draft `build-185`
 (plain SHA-256 `639c4a9e…126d7f3`, controls `78882e53…68de6e2`, dSYM

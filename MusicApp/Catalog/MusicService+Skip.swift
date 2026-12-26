@@ -23,18 +23,27 @@ extension MusicService {
         }
     }
 
-    /// Previous from the app's own buttons and swipes.
+    /// Previous from the app's own buttons: past three seconds it restarts the song.
     func skipToPrevious() {
         if resumeSong != nil { resume() } else { player.control(.previous) }
     }
 
+    /// A swipe on the artwork, mini player or car mode: the song before, however far this one is (as Spotify).
+    func swipeToPrevious() {
+        if resumeSong != nil { resume() } else { goToPreviousSong() }
+    }
+
     /// Previous goes back to the skipped song; it moves to where it was once it plays, and the
-    /// skip leaves Songs you skip. Previous after three seconds only restarts the song playing,
-    /// so that comes first.
+    /// skip leaves Songs you skip.
     private func undoSkip(videoId: String, at position: Double, skippedAt: Date) {
         library.forgetSkip(of: videoId, since: skippedAt)
         guard player.state.videoId != videoId else { return }
         player.pendingSeek = (videoId, SkipUndo.resumePosition(position))
+        goToPreviousSong()
+    }
+
+    /// Previous after three seconds only restarts the song playing, so that comes first.
+    private func goToPreviousSong() {
         guard player.position(at: Date()) > 3 else {
             player.control(.previous)
             return
