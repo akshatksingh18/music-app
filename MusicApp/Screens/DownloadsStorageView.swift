@@ -1,8 +1,8 @@
 import MusicCore
 import SwiftUI
 
-/// Downloads → Storage: the space downloads take, per downloaded phone list (Liked songs, phone
-/// playlists, On repeat) and the rest, the phone's free space, and removing downloads not
+/// Downloads → Storage: the space downloads take, per downloaded list (Liked songs, phone
+/// playlists, On repeat, albums and playlists) and the rest, the phone's free space, and removing downloads not
 /// played in 90 days.
 struct DownloadsStorageView: View {
     @Environment(MusicService.self) private var music
@@ -19,8 +19,13 @@ struct DownloadsStorageView: View {
 
     var body: some View {
         let lists = downloads.keptLists
-        let inLists = Set(lists.listIds.flatMap { lists.known[$0] ?? [] })
-        let other = Set(downloads.songs.map(\.videoId)).subtracting(inLists)
+        let saved = Set(downloads.songs.map(\.videoId))
+        // An album or online playlist keeps its songs' IDs from when it was downloaded.
+        let collections = lists.collections.filter { group in
+            !lists.listIds.contains(group.id) && !group.ready(in: saved).isEmpty
+        }
+        let inLists = Set(lists.listIds.flatMap { lists.known[$0] ?? [] }).union(collections.flatMap(\.ids))
+        let other = saved.subtracting(inLists)
         let stale = unplayed
         List {
             Section {
@@ -29,10 +34,13 @@ struct DownloadsStorageView: View {
                     LabeledContent("Free on this phone", value: DownloadsView.size(Int(free)))
                 }
             }
-            if !lists.listIds.isEmpty || !other.isEmpty {
+            if !lists.listIds.isEmpty || !collections.isEmpty || !other.isEmpty {
                 Section("By list") {
                     ForEach(lists.listIds, id: \.self) { listId in
                         usageRow(name(of: listId), downloads.library.usage(of: lists.known[listId] ?? []))
+                    }
+                    ForEach(collections) { group in
+                        usageRow(group.title, downloads.library.usage(of: Set(group.ids)))
                     }
                     if !other.isEmpty {
                         usageRow("Other downloads", downloads.library.usage(of: other))

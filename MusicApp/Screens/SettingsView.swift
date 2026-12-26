@@ -208,7 +208,7 @@ struct SettingsView: View {
             let today = player.adTally.counts(on: Date())
             LabeledContent("Ads removed today", value: "\(today.removed)")
             LabeledContent("Ads that still started today", value: "\(today.played)")
-            NavigationLink("Tests and log") { TestPanel(player: player).aboveDock() }
+            NavigationLink("Tests and log") { TestPanel(player: player).appPage().aboveDock() }
             Button("Reload the page") { player.reload() }
             LabeledContent("Version", value: PlayerController.versionText)
         } footer: {

@@ -28,7 +28,7 @@ struct DownloadsView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text("\(Self.size(downloads.totalBytes)) on this phone").font(.footnote).foregroundStyle(.secondary)
                         Spacer()
-                        NavigationLink("Storage") { DownloadsStorageView() }.font(.footnote)
+                        NavigationLink("Storage") { DownloadsStorageView().appPage().aboveDock() }.font(.footnote)
                     }
                     .padding(.bottom, 10)
                 }
