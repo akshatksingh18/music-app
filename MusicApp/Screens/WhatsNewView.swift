@@ -21,7 +21,7 @@ struct WhatsNewView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 Text("Albums and singles by the artists you follow.").font(.subheadline).foregroundStyle(.secondary)
-                    .padding(.top, 4)
+                    .padding(.top, 4).padding(.bottom, 8)
                 if !releases.isEmpty {
                     if !fresh.isEmpty {
                         SectionHeader("New")

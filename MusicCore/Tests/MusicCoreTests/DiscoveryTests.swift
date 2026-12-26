@@ -33,6 +33,7 @@ final class DiscoveryTests: XCTestCase {
         XCTAssertEqual(newest.map(\.title), ["Ma Meilleure Ennemie ft. Coldplay"])
         XCTAssertEqual(newest.first?.artist, "Coldplay")
         XCTAssertNotNil(newest.first?.browseId)
+        XCTAssertTrue(newest.allSatisfy { $0.subtitle.contains("Coldplay") && Releases.year(of: $0) == 2025 }, "a release says whose it is, and its year")
 
         let since2024 = Releases.recent(from: [page], since: 2024)
         XCTAssertEqual(Array(since2024.map(\.title).prefix(3)), ["Ma Meilleure Ennemie ft. Coldplay", "Moon Music (Full Moon Edition)", "Moon Music"])

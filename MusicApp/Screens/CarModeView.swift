@@ -45,7 +45,7 @@ struct CarModeView: View {
                     .font(.title)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                if let from = music.playingFrom {
+                if let from = music.fromName {
                     Text(from).font(.title3).foregroundStyle(.tertiary).lineLimit(1)
                 }
             }

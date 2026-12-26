@@ -74,7 +74,7 @@ struct QueueView: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(history ? "History" : "Queue").font(.title3.bold())
-                Text(history ? "Songs played before this one" : "Playing \(Text(music.playingFrom ?? "YouTube Music").foregroundStyle(.white))")
+                Text(history ? "Songs played before this one" : "Playing \(Text(music.fromName ?? "YouTube Music").foregroundStyle(.white))")
                     .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
             }
             .accessibilityElement(children: .combine)
@@ -91,7 +91,7 @@ struct QueueView: View {
                         Button("Shuffle again", systemImage: "shuffle") { music.shuffleAgain() }
                     }
                     Button("Save as playlist", systemImage: "text.badge.plus") {
-                        name = music.playingFrom ?? "Queue"
+                        name = music.fromName ?? "Queue"
                         naming = true
                     }
                 } label: { MoreLabel() }
@@ -308,7 +308,7 @@ struct QueueView: View {
     }
 
     private var nextName: String {
-        (music.pageOwnsQueue ? nil : music.upNext.contextName) ?? music.playingFrom ?? "YouTube Music"
+        (music.pageOwnsQueue ? nil : music.upNext.contextName) ?? music.fromName ?? "YouTube Music"
     }
 
     /// A song after the queued ones: swipe right for the top of the queue, left to remove it, hold

@@ -26,6 +26,8 @@ public enum Releases {
                     guard seen.insert(key).inserted, seen.insert(titleKey).inserted else { continue }
                     var release = item
                     if release.artist.isEmpty { release.artist = page.name }
+                    // An artist's page leaves their name out; among several artists the row needs it.
+                    if !release.subtitle.contains(release.artist) { release.subtitle = "\(release.artist) • \(release.subtitle)" }
                     found.append((year, order, release))
                     order += 1
                 }

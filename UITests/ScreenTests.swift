@@ -131,6 +131,8 @@ final class ScreenTests: ScreenCase {
     func testQueue() {
         openQueue()
         XCTAssertTrue(app.staticTexts["Next from: Night Drive"].waitForExistence(timeout: 10), "the list left is still there")
+        expect(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Playing Night Drive'")).firstMatch,
+               "the queue names the list left")
         keep("Queue")
         tap(app.buttons["History"].firstMatch, "History")
         expect(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'played before'")).firstMatch,

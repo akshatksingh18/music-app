@@ -66,8 +66,9 @@ struct MixedLibrary: View {
     }
 
     private func description(_ item: MediaItem) -> String {
+        if item.kind == .artist { return "Artist" }
         let detail = item.artist.isEmpty ? item.subtitle : item.artist
-        return [item.kind.rawValue.capitalized, detail].filter { !$0.isEmpty }.joined(separator: " · ")
+        return [item.kind.rawValue.capitalized, detail].filter { !$0.isEmpty }.joined(separator: " • ")
     }
 }
 
