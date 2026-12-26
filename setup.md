@@ -1,8 +1,8 @@
 # Setup
 
-Current: build 201 (0.135.0) from `5c74408`, release `build-201`, in
-`../final-ipas/music-app/testing/`: `MusicApp-0.135.0-201-5c74408770df.ipa` (SHA-256
-`f5e1c6e4…4a1340d`, staged in Downloads) and `…-controls.ipa` (`6eaaac5b…ac12522`), dSYM UUID
+Current: build 202 (0.135.1) from `31164d1`, release `build-202`, in
+`../final-ipas/music-app/testing/`: `MusicApp-0.135.1-202-31164d1f7886.ipa` (SHA-256
+`a3772c8e…04adee2`, staged in Downloads) and `…-controls.ipa` (`6cebec4f…68dc5d2`), dSYM UUID
 `2C9B4230-152C-3EC1-B6C5-2BF371D59E76`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/51919614709)
 passed with 434 MusicCore tests, 67 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/51916943651)
 passed for the main pages, the library pages, menus and options, in separate runs, and for an artist and the player online.
