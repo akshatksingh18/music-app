@@ -56,6 +56,8 @@ final class SortAndCombineTests: XCTestCase {
         XCTAssertEqual(songs.matching(" one ").compactMap(\.videoId), ["1", "3"], "album matched, spaces ignored")
         XCTAssertEqual(songs.matching("").count, 3)
         XCTAssertEqual(songs.sortedByTitle().compactMap(\.videoId), ["2", "1", "3"])
+        let quoted = songs + [MediaItem(kind: .song, title: "'Bye", videoId: "4"), MediaItem(kind: .song, title: "...", videoId: "5")]
+        XCTAssertEqual(quoted.sortedByTitle().compactMap(\.videoId), ["5", "2", "1", "4", "3"], "opening marks do not count")
         XCTAssertEqual(songs.sortedByArtist().compactMap(\.videoId), ["3", "2", "1"], "same artist: by title")
         XCTAssertEqual(songs.sortedBy(\.album).compactMap(\.videoId), ["1", "3", "2"])
     }

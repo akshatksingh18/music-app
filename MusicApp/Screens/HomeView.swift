@@ -203,7 +203,7 @@ struct HomeView: View {
         if shown > 0 {
             SectionHeader("Speed dial")
             let side = max(((width - 32 - 24) / 3).rounded(.down), 80)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), alignment: .leading, spacing: 16) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 3), alignment: .leading, spacing: 16) {
                 ForEach(songs.prefix(shown)) { item in
                     ItemCard(item: item, size: side) { music.play(item, from: "Speed dial") }
                 }

@@ -185,7 +185,7 @@ extension Array where Element == MediaItem {
     }
 
     public func sortedByTitle() -> [MediaItem] {
-        sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+        sorted { Self.order($0.title, $1.title) == .orderedAscending }
     }
 
     /// By artist, then title.
@@ -194,9 +194,18 @@ extension Array where Element == MediaItem {
     /// By a text field (artist, album), then title.
     public func sortedBy(_ key: KeyPath<MediaItem, String>) -> [MediaItem] {
         sorted {
-            let compared = $0[keyPath: key].localizedCaseInsensitiveCompare($1[keyPath: key])
-            return compared == .orderedSame ? $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending : compared == .orderedAscending
+            let compared = Self.order($0[keyPath: key], $1[keyPath: key])
+            return compared == .orderedSame ? Self.order($0.title, $1.title) == .orderedAscending : compared == .orderedAscending
         }
+    }
+
+    /// Names in order, whatever marks they open with ('With Or Without You' goes under W).
+    private static func order(_ one: String, _ other: String) -> ComparisonResult {
+        func plain(_ name: String) -> String {
+            let start = name.drop { !$0.isLetter && !$0.isNumber }
+            return start.isEmpty ? name : String(start)
+        }
+        return plain(one).localizedCaseInsensitiveCompare(plain(other))
     }
 }
 
