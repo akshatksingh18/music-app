@@ -50,8 +50,8 @@ struct UndoToast: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(.white, in: RoundedRectangle(cornerRadius: 8))
-        .shadow(color: .black.opacity(0.3), radius: 8, y: 3)
+        // On the card alone: around the whole notice, the letters cast one too.
+        .background { RoundedRectangle(cornerRadius: 8).fill(.white).shadow(color: .black.opacity(0.3), radius: 8, y: 3) }
         // A tap beside the buttons stays here instead of playing the song behind.
         .background { Color.clear.contentShape(Rectangle()).onTapGesture {}.accessibilityHidden(true) }
         .padding(.horizontal, 12)
