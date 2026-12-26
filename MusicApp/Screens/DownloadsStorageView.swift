@@ -41,7 +41,7 @@ struct DownloadsStorageView: View {
             }
             Section {
                 if stale.isEmpty {
-                    Text("Every download was played in the last \(OfflineLibrary.unplayedDays) days.")
+                    Text("Nothing to remove: every download was saved or played in the last \(OfflineLibrary.unplayedDays) days.")
                         .foregroundStyle(.secondary)
                 } else {
                     let bytes = stale.reduce(0) { $0 + $1.bytes }

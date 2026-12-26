@@ -68,6 +68,22 @@ final class IndicRomanizerTests: XCTestCase {
         XCTAssertEqual(IndicRomanizer.romanize("\u{0928}\u{095B}\u{0930}"), "nazar")
     }
 
+    func testGujaratiTeluguAndKannada() {
+        let words = [
+            "પ્રેમ": "prem",
+            "હું": "hun",
+            "ప్రేమ": "prema",
+            "నువ్వు": "nuvvu",
+            "ధ్యానం": "dhyaanam",
+            "ನನ್ನ": "nanna",
+            "ಪ್ರೀತಿ": "preeti",
+            "ప్రేమ दिल": "prema dil",
+        ]
+        for (word, spelling) in words {
+            XCTAssertEqual(IndicRomanizer.romanize(word), spelling, word)
+        }
+    }
+
     func testOnlyIndicTextIsTouched() {
         XCTAssertTrue(IndicRomanizer.applies(to: "Hello दिल"))
         XCTAssertTrue(IndicRomanizer.applies(to: "ਦਿਲ"))

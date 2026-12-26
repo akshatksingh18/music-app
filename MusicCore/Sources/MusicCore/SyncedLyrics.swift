@@ -244,6 +244,18 @@ public enum LRCLIB {
         }?.element
     }
 
+    /// Every version with words, to pick from by hand: timed first, then the closest length, whatever
+    /// the length; the same words once.
+    public static func choices(_ records: [LRCLIBRecord], duration: TimeInterval?) -> [LRCLIBRecord] {
+        let words = records.filter { $0.hasSynced || $0.hasPlain }
+        let ranked = words.enumerated().sorted { lhs, rhs in
+            let left = rank(lhs.element, duration), right = rank(rhs.element, duration)
+            return left != right ? left < right : lhs.offset < rhs.offset
+        }
+        var seen: Set<String> = []
+        return ranked.map(\.element).filter { seen.insert($0.hasSynced ? $0.syncedLyrics ?? "" : $0.plainLyrics ?? "").inserted }
+    }
+
     static func rank(_ record: LRCLIBRecord, _ duration: TimeInterval?) -> Double {
         let gap = duration.flatMap { wanted in record.duration.map { abs($0 - wanted) } } ?? 0
         return (record.hasSynced ? 0 : 100) + gap

@@ -104,7 +104,7 @@ struct PlayerView: View {
                 .frame(width: 44, height: 44)
                 .buttonStyle(.tap)
             Spacer()
-            let from = Text(music.resumeSong == nil ? music.playingFrom ?? "YouTube Music" : "Where you left off")
+            let from = Text(music.fromName ?? (music.resumeSong == nil ? "YouTube Music" : "Where you left off"))
                 .font(.footnote.bold())
             if let page = fromPage {
                 Button { screens.open(page) } label: { from.lineLimit(1).frame(minHeight: 44).contentShape(Rectangle()) }
@@ -126,10 +126,9 @@ struct PlayerView: View {
 
     /// The page of the list playing, behind its name.
     private var fromPage: Route? {
-        guard music.resumeSong == nil else { return nil }
         if let list = music.playingList { return AppScreens.route(for: list) }
         if music.upNext.usesSavedFiles { return .downloads }
-        return library.library.smartPlaylists.first { $0.name == music.playingFrom }.map { .smartPlaylist($0.id) }
+        return library.library.smartPlaylists.first { $0.name == music.fromName }.map { .smartPlaylist($0.id) }
     }
 
     private var moreIcon: some View {

@@ -72,7 +72,7 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   one), Timer, Tune and History. History shows the last twenty, newest first (tap to play next). Lengths and Ends at (only when every length is known); ⋯ → Save as playlist; **Set this queue aside** (switch back
   later, Undo). **Tune this radio** (Popular, Discover, Deep cuts, moods, genres) refills a
   radio after the song, which carries on. Queued songs and the
-  phone list playing survive closing the app (Resume carries on).
+  list playing, named and marked on its page, survive closing the app (Resume carries on).
 - **Every song's menu:** its plays and when last (90 days), play, play next, add to queue,
   radio, like, album, artist, link and QR. Queue notices open Queue. Add to playlist or the
   player’s check edits likes and lists together (New playlist, Cancel, Done, Undo). Hide or snooze holds Never
@@ -102,9 +102,11 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   card with artwork, title and artist on a dark shade of its colour. The menu of a song,
   album, playlist or artist shares it as such a picture.
 - **Timing nudge** (timed lyrics, ⋯): earlier or later in quarter seconds, kept per song.
+- **Other lyrics** (⋯, or the card when none were found): every version LRCLIB has for the title
+  and artist, with its length, album and first lines. The one picked is kept for that song.
 - **Pronunciation and Translation** (⋯ on the full-screen lyrics, kept): a second line
   under each line. Pronunciation spells other scripts in Latin letters:
-  Hindi and Punjabi as people type them ("pyaar"), Japanese by its readings, the rest with
+  Hindi, Punjabi, Gujarati, Telugu and Kannada as people type them ("pyaar"), Japanese by its readings, the rest with
   iOS's transliteration. Translation: Apple's on-device, into the phone's language.
   Hide the original lines shows only that line.
 
@@ -132,10 +134,12 @@ What the app does now, by area, and its accepted scope. How each part works: `ar
   recents (results opened, with covers, then words typed). Keeps results across tabs. Exact tool names add
   shortcuts above local matches (downloads offline). Suggestions, removable recents (Privacy
   & history), moods, genres, song, album, artist, playlist and video filters. Deduplicate by ID.
-  An artist result can be followed in the list.
+  An artist result can be followed in the list. A pasted YouTube or YouTube Music link offers its
+  song, album, playlist or artist instead.
 - **Album and playlist pages:** artwork, artist link, year, length and your plays, download,
   save and ⋯, Shuffle, Play, the track list (up to 5,000; Find from 15 tracks), the shelves
-  under it. Its menu anywhere: Play next and Add to queue for all (up to 500), Add songs to
+  under it. An album plays and downloads its own recordings, never the music videos' sound (songs
+  already downloaded or liked as a video stay). Its menu anywhere: Play next and Add to queue for all (up to 500), Add songs to
   playlist (or a new one named after it), Like all songs.
 - **Artist pages:** full-width photo, an About card (tap for the whole bio), Shuffle and Mix, Popular
   (five songs; All: the full list), albums, singles, videos, similar artists, your liked songs by them (Download,

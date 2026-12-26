@@ -10,6 +10,8 @@ struct LyricsPreviewCard: View {
     @State private var lyrics: MusicService.SongLyrics?
     @State private var message: String?
     @State private var fullScreen = false
+    @State private var picking = false
+    @Environment(PlayerController.self) private var player
     @AppStorage("lyricsExtra") private var extraMode: LyricsExtraMode = .off
     @State private var extras: [Int: String] = [:]
     @State private var extrasNote: String?
@@ -27,7 +29,12 @@ struct LyricsPreviewCard: View {
                     .buttonStyle(.tap)
                 }
             } else if let text = lyrics == nil ? message : "Instrumental" {
-                Text(text).foregroundStyle(Color.white.opacity(0.8))
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(text).foregroundStyle(Color.white.opacity(0.8))
+                    if item?.videoId != nil, LRCLIBClient.isEnabled, player.canStream {
+                        Button("Other lyrics") { picking = true }.font(.footnote.bold()).buttonStyle(.tap)
+                    }
+                }
             } else {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
@@ -39,7 +46,8 @@ struct LyricsPreviewCard: View {
                 // Clear, so the web page behind stays in the window and keeps playing.
                 .presentationBackground(.clear)
         }
-        .task(id: item?.videoId) { await load() }
+        .sheet(isPresented: $picking) { if let item { LyricsPicker(item: item) } }
+        .task(id: "\(item?.videoId ?? "")|\(music.lyricsPicked)") { await load() }
         .modifier(LyricsExtrasLoader(lyrics: lyrics, videoId: item?.videoId, mode: extraMode, extras: $extras, note: $extrasNote))
     }
 

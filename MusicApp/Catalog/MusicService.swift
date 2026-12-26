@@ -31,9 +31,11 @@ final class MusicService {
     @ObservationIgnored var tuneTask: Task<Void, Never>?
     @ObservationIgnored var refillTask: Task<Void, Never>?
     /// The list or radio the music is playing from, when the app started it.
-    var playingFrom: String?
+    var playingFrom: String? { didSet { PlayingFrom(name: playingFrom, list: nil).save() } }
     /// That list itself, for as long as `playingFrom` keeps its name (`playingList`).
     var playingSource: (name: String, list: MediaItem)?
+    /// Both as the app was last left, until something plays (`+List`).
+    @ObservationIgnored let leftFrom = PlayingFrom.load()
     /// The page's queue for the song playing, shared by the player and Queue.
     var queuePage: QueuePage?
     @ObservationIgnored private var queueRequest = UUID()
@@ -100,12 +102,14 @@ final class MusicService {
 
     @ObservationIgnored var importTask: Task<Void, Never>?
     @ObservationIgnored var importMatches: [SpotifyTrack: MediaItem] = [:]
+    /// Counts the lyrics versions picked (`+Lyrics`), so the lyrics showing load again.
+    var lyricsPicked = 0
     @ObservationIgnored private var lyricsCache: [String: Lyrics?] = [:]
-    @ObservationIgnored private var songLyricsCache: [String: SongLyrics] = [:]
+    @ObservationIgnored var songLyricsCache: [String: SongLyrics] = [:]
     @ObservationIgnored private var relatedCache: [String: [Shelf]] = [:]
 
     /// What the player shows: LRCLIB's timed lines, or plain text, with where it came from.
-    struct SongLyrics: Sendable, Codable {
+    struct SongLyrics: Sendable, Codable, Hashable {
         var synced: SyncedLyrics?
         var plain: String?
         var source: String
@@ -252,6 +256,12 @@ final class MusicService {
         let page = try await fetch("browse", ["browseId": browseId]) { CatalogParser.collection(in: $0) }
         guard var page else { throw PlayerController.PageError.noAnswer }
         if page.kind == .album {
+            // Music videos in place of songs: the album's playlist page names the recordings.
+            if page.hasVideoTracks, let list = page.playlistId,
+               let songs = try? await fetch("browse", ["browseId": "VL" + list], parse: { CatalogParser.collection(in: $0)?.tracks }) {
+                let liked = library.library.liked.compactMap(\.videoId)
+                page.takeRecordings(from: songs, keeping: Set(liked + player.downloads.songs.map(\.videoId)))
+            }
             page.tracks = downloadTracks(of: page)
             for track in page.tracks { if let id = track.videoId { player.albumCovers[id] = track.thumbnail } }
         }
@@ -293,6 +303,11 @@ final class MusicService {
         let page = try await fetch("browse", ["browseId": browseId]) { CatalogParser.artist(in: $0) }
         guard let page else { throw PlayerController.PageError.noAnswer }
         return page
+    }
+
+    /// One song by its video ID.
+    func song(_ videoId: String) async throws -> MediaItem? {
+        try await fetch("next", ["videoId": videoId, "isAudioOnly": true]) { CatalogParser.queue(in: $0)?.entries.first { $0.item.videoId == videoId }?.item }
     }
 
     /// What YouTube Music suggests for the text typed so far.
@@ -339,6 +354,7 @@ final class MusicService {
     func songLyrics(for item: MediaItem) async throws -> SongLyrics? {
         guard let videoId = item.videoId else { return nil }
         if let cached = songLyricsCache[videoId] { return cached }
+        if let chosen = LyricsChoices.all[videoId] { return chosen }
         // A downloaded song's lyrics were kept with it, so they show offline too.
         if let data = player.downloads.lyricsData(of: videoId), let kept = try? JSONDecoder().decode(SongLyrics.self, from: data) {
             songLyricsCache[videoId] = kept

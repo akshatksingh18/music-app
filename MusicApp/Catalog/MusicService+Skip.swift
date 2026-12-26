@@ -8,7 +8,7 @@ extension MusicService {
         // Before anything plays: on to the next song of the list left, or the last song itself.
         if resumeSong != nil {
             if upNext.next == nil { resume() } else {
-                playingFrom = upNext.contextName
+                carryOnFrom(upNext.contextName)
                 nextAfterSaved()
             }
             return

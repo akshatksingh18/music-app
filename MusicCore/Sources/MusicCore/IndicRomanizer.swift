@@ -1,22 +1,26 @@
 import Foundation
 
-/// Hindi (Devanagari) and Punjabi (Gurmukhi) lyrics in the everyday Latin spelling people type
+/// Hindi (Devanagari), Punjabi (Gurmukhi), Gujarati, Telugu and Kannada lyrics in the everyday Latin spelling people type
 /// ("pyaar", "zindagi", "aankhein"), for the lyrics' Pronunciation lines. Works on Unicode scalars
 /// (a letter and its vowel sign are one Swift Character). The silent "a" is dropped at the end of
 /// a word and between two sounded syllables (kar-na, not ka-ra-na), as Hindi speakers say it;
-/// long vowels are doubled inside a word and single at its end (teri, jeena).
+/// long vowels are doubled inside a word and single at its end (teri, jeena). Telugu and Kannada
+/// say every "a" (prema), so theirs all stay.
 public enum IndicRomanizer {
-    /// Whether text has Devanagari or Gurmukhi letters.
+    /// Whether text has letters of these scripts.
     public static func applies(to text: String) -> Bool {
         text.unicodeScalars.contains { isIndic($0.value) }
     }
 
-    /// The text with every Devanagari and Gurmukhi word spelled in Latin letters; the rest kept.
+    /// The text with every word of these scripts spelled in Latin letters; the rest kept.
     public static func romanize(_ text: String) -> String {
         var output = ""
         var word: [UInt32] = []
+        var southern = false
+        func render(_ word: [UInt32]) -> String { spell(word, southern: southern) }
         for scalar in text.unicodeScalars {
-            let value = scalar.value
+            let value = shared(scalar.value)
+            southern = value == scalar.value ? southern && !word.isEmpty : scalar.value >= 0x0C00
             if let digit = digit(value) {
                 output += render(word) + digit
                 word = []
@@ -44,17 +48,17 @@ public enum IndicRomanizer {
         var sounded: Bool { vowel != nil && !silent }
     }
 
-    private static func render(_ word: [UInt32]) -> String {
+    private static func spell(_ word: [UInt32], southern: Bool) -> String {
         guard !word.isEmpty else { return "" }
         var syllables = parse(word)
-        dropSilentA(&syllables)
+        if !southern { dropSilentA(&syllables) }
         var text = ""
         for index in syllables.indices {
             let syllable = syllables[index]
             let next = index + 1 < syllables.count ? syllables[index + 1] : nil
             let previous = index > 0 ? syllables[index - 1] : nil
             var consonant = syllable.consonant
-            if let previous, previous.vowel == nil {
+            if let previous, previous.vowel == nil, !southern {
                 if consonant == "v" { consonant = "w" }  // khwaab, swar
                 if consonant == "n", previous.consonant == "j" {  // gyaan
                     text.removeLast()
@@ -70,13 +74,14 @@ public enum IndicRomanizer {
                 case "aa": text += inside ? "aa" : "a"
                 case "ii": text += inside ? "ee" : "i"
                 case "uu": text += inside ? "oo" : "u"
-                case "e" where syllable.nasal: text += "ei"
+                case "e" where syllable.nasal && !southern: text += "ei"
                 default: text += vowel
                 }
             }
             if syllable.nasal {
                 let following = next?.consonant.first
-                text += following == "p" || following == "b" || following == "m" ? "m" : "n"
+                let closes = next == nil && southern  // dhyaanam
+                text += closes || following == "p" || following == "b" || following == "m" ? "m" : "n"
             }
             if syllable.visarga { text += "h" }
         }
@@ -138,7 +143,16 @@ public enum IndicRomanizer {
     // MARK: Letters
 
     private static func isIndic(_ value: UInt32) -> Bool {
-        (0x0900...0x097F).contains(value) || (0x0A00...0x0A7F).contains(value)
+        let value = shared(value)
+        return (0x0900...0x097F).contains(value) || (0x0A00...0x0A7F).contains(value)
+    }
+
+    /// Unicode lays Gujarati, Telugu and Kannada out as Devanagari, so each letter has its twin there.
+    private static func shared(_ value: UInt32) -> UInt32 {
+        switch value {
+        case 0x0A80...0x0AFF, 0x0C00...0x0CFF: 0x0900 + value & 0x7F
+        default: value
+        }
     }
 
     private static func digit(_ value: UInt32) -> String? {
@@ -181,6 +195,7 @@ public enum IndicRomanizer {
         0x092E: "m",
         0x092F: "y",
         0x0930: "r",
+        0x0931: "r",
         0x0932: "l",
         0x0933: "l",
         0x0935: "v",
@@ -260,9 +275,11 @@ public enum IndicRomanizer {
         0x090A: "uu",
         0x090B: "ri",
         0x090D: "e",
+        0x090E: "e",
         0x090F: "e",
         0x0910: "ai",
         0x0911: "o",
+        0x0912: "o",
         0x0913: "o",
         0x0914: "au",
         0x0A05: "a",
@@ -284,9 +301,11 @@ public enum IndicRomanizer {
         0x0942: "uu",
         0x0943: "ri",
         0x0945: "e",
+        0x0946: "e",
         0x0947: "e",
         0x0948: "ai",
         0x0949: "o",
+        0x094A: "o",
         0x094B: "o",
         0x094C: "au",
         0x0A3E: "aa",

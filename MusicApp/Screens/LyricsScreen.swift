@@ -15,6 +15,7 @@ struct LyricsScreen: View {
     @Environment(SongColors.self) private var colors
     @Environment(\.dismiss) private var dismiss
     @State private var sharing = false
+    @State private var picking = false
     @State private var showTiming = false
     @State private var scrubbing: Double?
 
@@ -39,6 +40,7 @@ struct LyricsScreen: View {
         .onAppear { UIApplication.shared.isIdleTimerDisabled = state.isPlaying }
         .onChange(of: state.isPlaying) { _, playing in UIApplication.shared.isIdleTimerDisabled = playing }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .sheet(isPresented: $picking) { if let item { LyricsPicker(item: item) } }
         .sheet(isPresented: $sharing) {
             if let lyrics {
                 LyricsShareView(lyrics: lyrics, title: music.shownTitle, artist: music.shownArtist, artworkURL: state.artworkURL)
@@ -68,12 +70,15 @@ struct LyricsScreen: View {
                     }
                     if lyrics.canShare { Button("Share lyrics", systemImage: "square.and.arrow.up") { sharing = true } }
                 }
+                if item?.videoId != nil, LRCLIBClient.isEnabled, player.canStream {
+                    Button("Other lyrics", systemImage: "text.magnifyingglass") { picking = true }
+                }
             } label: {
                 Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .tint(.white)
             .accessibilityLabel("Lyrics options")
-            .disabled(lyrics == nil)
+            .disabled(lyrics == nil && !(LRCLIBClient.isEnabled && player.canStream))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 4)

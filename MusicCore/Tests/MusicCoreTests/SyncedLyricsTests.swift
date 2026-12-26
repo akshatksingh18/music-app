@@ -21,6 +21,14 @@ final class SyncedLyricsTests: XCTestCase {
         XCTAssertNil(SyncedLyrics(lrc: "just text\nmore text"))
     }
 
+    func testChoicesKeepEveryVersionOnceTimedFirst() {
+        let plain = LRCLIBRecord(duration: 200, plainLyrics: "a")
+        let far = LRCLIBRecord(duration: 260, syncedLyrics: "[00:01.00]b")
+        let near = LRCLIBRecord(duration: 201, syncedLyrics: "[00:02.00]b")
+        let records = [plain, far, near, far, LRCLIBRecord(duration: 200, instrumental: true)]
+        XCTAssertEqual(LRCLIB.choices(records, duration: 200), [near, far, plain])
+    }
+
     func testLineIndexIsTheLastStartedLine() throws {
         let lyrics = try XCTUnwrap(SyncedLyrics(lrc: "[00:02.00]a\n[00:04.00]b\n[00:06.00]c"))
         XCTAssertNil(lyrics.lineIndex(at: 1.9))

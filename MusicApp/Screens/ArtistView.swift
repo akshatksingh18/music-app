@@ -239,8 +239,11 @@ private struct ArtistReleases: View {
                         HStack(spacing: 12) {
                             Artwork(url: release.artwork(size: 300), size: 88, corner: 4)
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(release.title).lineLimit(2).multilineTextAlignment(.leading)
-                                Text(release.subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                                PlayingTitle(release).lineLimit(2).multilineTextAlignment(.leading)
+                                HStack(spacing: 4) {
+                                    ListDownloadMark(listId: release.browseId)
+                                    Text(release.subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                                }
                             }
                             Spacer(minLength: 0)
                         }

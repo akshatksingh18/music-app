@@ -115,7 +115,7 @@ struct LyricsExtrasLoader: ViewModifier {
 
     @MainActor private static var cache: [String: [Int: String]] = [:]
 
-    private var key: String { "\(mode.rawValue)|\(videoId ?? "")|\(lyrics?.source ?? "")" }
+    private var key: String { "\(mode.rawValue)|\(videoId ?? "")|\(lyrics?.hashValue ?? 0)" }
 
     func body(content: Content) -> some View {
         content

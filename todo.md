@@ -17,6 +17,11 @@ Compare the phone with the Spotify app (look only).
 - Hold a song, card and playlist: the options sheet comes up without opening or playing it, and does
   not change height. Share, Add to playlist, Car mode and a sort each work from it.
 - Play a song from an album: its cover, not a video picture, in the player, queue and lock screen.
+- An album whose songs have videos (Daft Punk's Discovery): each song has the album's length and no video
+  intro, streamed and downloaded; the next one follows by itself, also locked. Close the app
+  mid-album and reopen: the album is named in the player and marked on its page, and Resume goes on.
+- Lyrics ⋯ → Other lyrics: pick another version, reopen the app, go back to the usual one.
+- Paste a YouTube Music song and playlist link into Search: the song plays, the playlist opens.
 - Create (+) opens and closes its card; New playlist opens the new playlist.
 - A playlist, album, artist and Liked songs: big picture on top; scrolled, the name and Play sit in
   the bar, and back to the top they leave it. White text reads on yellow and green covers.

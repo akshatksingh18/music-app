@@ -36,6 +36,13 @@ enum LRCLIBClient {
         return plainMatch
     }
 
+    /// Every version LRCLIB has under the song's title and artist, to pick from.
+    static func versions(for item: MediaItem) async throws -> [LRCLIBRecord] {
+        guard let url = LRCLIB.searchURL(title: item.title, artist: item.artist) else { return [] }
+        let records: [LRCLIBRecord]? = try await load(url)
+        return LRCLIB.choices(records ?? [], duration: item.duration)
+    }
+
     /// Decodes a 200 answer; nil for 404 (not in the database).
     private static func load<Value: Decodable>(_ url: URL) async throws -> Value? {
         let (data, response) = try await session.data(from: url)

@@ -234,7 +234,7 @@ final class ScreenTests: ScreenCase {
 
     func testPlayer() {
         tap(miniPlayer, "mini player")
-        XCTAssertTrue(app.staticTexts["Where you left off"].waitForExistence(timeout: 5), "the player offers the last song")
+        XCTAssertTrue(app.buttons["Night Drive"].firstMatch.waitForExistence(timeout: 5), "the player names the list left")
         XCTAssertFalse(app.staticTexts["Nothing playing"].exists)
         XCTAssertTrue(app.staticTexts["1:01"].exists, "at the place it was left")
         XCTAssertTrue(app.buttons["Play"].firstMatch.exists, "and shows Play, not Pause")

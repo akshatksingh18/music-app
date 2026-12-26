@@ -19,17 +19,17 @@ extension MusicService {
             let nearEnd = point.item.duration.map { point.position > $0 - 8 } ?? false
             // The phone list and queue playing when the app closed come back with their song;
             // otherwise the song plays with its radio.
+            let from = fromName ?? "Where you left off"
+            carryOnFrom(from)
             starting = point.item
             if upNext.playing?.videoId == videoId, upNext.isPhoneList || !upNext.queued.isEmpty {
                 // A phone list steps on by itself; queued songs alone come before the page's list.
                 let pageList = upNext.isPhoneList ? nil : point.playlistId ?? point.item.radioPlaylistId
                 resumeTrack(videoId, playlist: pageList, at: nearEnd ? 0 : point.position)
-                playingFrom = upNext.contextName ?? "Where you left off"
                 player.record("Resumed with \(upNext.contextName ?? "the queue") (\(upNext.queued.count + upNext.context.count) songs after)")
             } else {
                 upNext.endContext()
                 resumeTrack(videoId, playlist: point.playlistId ?? point.item.radioPlaylistId, at: nearEnd ? 0 : point.position)
-                playingFrom = "Where you left off"
             }
             syncUpNext()
             return point.item.title

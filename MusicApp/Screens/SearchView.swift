@@ -26,6 +26,8 @@ struct SearchView: View {
 
     private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var typing: Bool { term != submitted }
+    /// A pasted link opens what it names instead of being searched for.
+    private var link: MusicLink? { MusicLink(term) }
 
     private var local: LibrarySearchResults {
         let files = player.downloads.songs
@@ -83,7 +85,7 @@ struct SearchView: View {
         .task(id: request) { await loadResults() }
         .task(id: term + (player.canStream ? " online" : " offline") + submitted) {
             suggestions = SearchSuggestions()
-            guard typing, player.canStream, !term.isEmpty else { return }
+            guard typing, player.canStream, !term.isEmpty, link == nil else { return }
             let text = term
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled, let found = try? await music.suggestions(text) else { return }
@@ -101,6 +103,8 @@ struct SearchView: View {
                     run()
                 }
             } else if player.canStream { BrowseTiles(moods: moods) } else { offlineNotice(empty: false) }
+        } else if let link, player.canStream {
+            SearchLinkRow(link: link) { fieldFocused = false }
         } else {
             let shortcut = typing || filter == .all ? ListeningShortcut.match(term) : nil
             if let shortcut { SearchQuickLink(shortcut: shortcut) { fieldFocused = false } }
@@ -293,6 +297,7 @@ struct SearchView: View {
     private func run() {
         guard !term.isEmpty else { return }
         fieldFocused = false
+        guard link == nil else { return }
         if term != submitted { filter = .all }
         submitted = term
         library.recordSearch(term)

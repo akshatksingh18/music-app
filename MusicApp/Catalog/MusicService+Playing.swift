@@ -26,6 +26,19 @@ extension MusicService {
             queuePage = nil
             player.play(videoId: videoId, playlistId: item.playlistId ?? item.radioPlaylistId)
             playingFrom = context ?? "\(item.title) radio"
+        case .album where item.browseId != nil && item.playlistId != nil && player.canStream:
+            // Through its page, which knows the album's own recordings; else the list itself.
+            let before = (chosen: playAnyway, from: playingFrom)
+            Task {
+                if await playPage(item.browseId ?? "", name: context ?? item.title, shuffled: false, unless: {
+                    playAnyway != before.chosen || playingFrom != before.from
+                }) { return }
+                var list = item
+                list.browseId = nil
+                play(list, from: context)
+                noteSource(item)
+            }
+            return
         case .album, .playlist:
             guard let list = item.playlistId else {
                 if let browseId = item.browseId { Task { await playPage(browseId, name: item.title, shuffled: false) } }
@@ -102,20 +115,22 @@ extension MusicService {
         }
     }
 
-    /// Plays the tracks of an album or playlist page as a list from the phone.
+    /// Plays the tracks of an album or playlist page. `unless` is asked once the page is here:
+    /// true when something else started meanwhile, which then plays on.
     @discardableResult
-    func playPage(_ browseId: String, name: String, shuffled: Bool) async -> Bool {
+    func playPage(_ browseId: String, name: String, shuffled: Bool, unless changed: () -> Bool = { false }) async -> Bool {
         let loaded: CollectionPage?
         if shuffled {
             loaded = try? await fullCollection(browseId)
         } else {
             loaded = try? await collection(browseId)
         }
+        if changed() { return true }
         guard let page = loaded, !page.tracks.isEmpty else { return false }
         if !isPrivate { library.noteList(page.listItem(browseId: browseId)) }
         if shuffled {
             shuffle(list: page.tracks, name: name)
-        } else if let list = page.playlistId, let first = page.tracks.first?.videoId {
+        } else if !page.playsOwnTracks, let list = page.playlistId, let first = page.tracks.first?.videoId {
             upNext.endContext()
             player.play(videoId: first, playlistId: list)
             playingFrom = name
@@ -131,7 +146,7 @@ extension MusicService {
     func play(track index: Int, of page: CollectionPage, browseId: String? = nil) {
         guard page.tracks.indices.contains(index), let videoId = page.tracks[index].videoId else { return }
         if !isPrivate, let browseId { library.noteList(page.listItem(browseId: browseId)) }
-        if let list = page.playlistId {
+        if !page.playsOwnTracks, let list = page.playlistId {
             upNext.endContext()
             player.play(videoId: videoId, playlistId: list)
             playingFrom = page.title

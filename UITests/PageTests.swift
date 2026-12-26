@@ -143,6 +143,16 @@ final class PageTests: ScreenCase {
         }
     }
 
+    /// A pasted link names what it opens instead of being searched for.
+    func testPastedLink() {
+        tap(app.buttons["Search"].firstMatch, "Search")
+        let field = app.textFields.firstMatch
+        tap(field, "the search field")
+        field.typeText("music.youtube.com/playlist?list=PLdemo0000")
+        expect(app.buttons["Open this playlist"].firstMatch, "the link's playlist is offered")
+        keep("Search, a pasted link")
+    }
+
     /// A picked filter chip is not cut off at the screen's edge.
     private func checkInView(_ chip: String, file: StaticString = #filePath, line: UInt = #line) {
         let frame = app.buttons[chip].firstMatch.frame

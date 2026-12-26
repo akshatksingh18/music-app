@@ -228,9 +228,11 @@ phone except YouTube Music's page and the artwork it names.
   off to an hour; a change refused three times is skipped.
 - **LRCLIB synced lyrics:** `LRCLIBClient` asks `lrclib.net/api/get` (title, artist, album,
   length), then `/api/search`, over an ephemeral session with no cookies; `LRCLIB` builds the
-  requests, cleans video titles and picks the best match (timed first, length within 4 s), and
+  requests, cleans video titles and picks the best match (timed first, length within 4 s; a version
+  picked by hand is kept in `lyrics-choices.json`), and
   `SyncedLyrics` reads LRC. A Settings switch turns it off. Lyrics' second lines
-  (`LyricsExtras.swift`): `IndicRomanizer` for Hindi and Punjabi, else iOS transforms;
+  (`LyricsExtras.swift`): `IndicRomanizer` for Hindi, Punjabi, Gujarati, Telugu and Kannada, else iOS
+  transforms;
   translation on the phone (`TranslationSession`).
 - **Page-script updates:** after a passing build, CI publishes `Web/` with each file's SHA-256
   on the `web-scripts` branch. `PageScripts` fetches it in front at most every six hours
@@ -273,6 +275,10 @@ phone except YouTube Music's page and the artwork it names.
   page, and lost to the button under it on the mini player.
 - **The list playing:** `playingFrom` is its name and `playingSource` its page, which counts only
   while the name is the same (`MusicService+List`). A `PlaySource` tells a page's Play whether it is on.
+  Both are kept between launches (`PlayingFrom`), for the marks and the player before Resume.
+- **Album recordings:** YouTube Music's album page can name music videos for its songs, and playing its
+  list always plays those. `collection` then also reads the album's playlist page (`VL` + its list),
+  `takeRecordings` swaps the IDs, and the album plays as a phone list (`playsOwnTracks`).
 - **Album covers:** YouTube Music gives some album songs their video's picture. An album opened here
   notes its cover per song (`albumCovers`), which the player, lock screen and queue then use.
 - **Page end:** `ListeningDock` lies over the tabs and fades the page out. It measures itself, and

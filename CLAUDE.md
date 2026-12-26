@@ -24,7 +24,7 @@ Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
   (Home, Search, Library, player, car mode, queue, settings, shared components,
   `MixedLibrary`, `ButtonStyles` (every plain button uses `.tap`, main ones `mainButton()`), `PlayShuffleButtons`, `PlayingMarks`, `PlaylistAvailability`, `OfflineLists`, `OptionSheet` (every menu: the sheet, its rows, groups, choices and long press), `SongOptions`,
   `SideDrawer`, `DirectedPan`, `HomeView` with `ShelfView` and `ShownSections`, `BrowseTiles`, `SearchResultList`,
-  `LocalPlaylistOptions`, `AddSongsView`, `ArtistView`, `LyricsScreen`, `QueueRows`, `SaveSongView`, `CreateCard`, `ListTitleBar`, `PlayerSlimBar`, `PlaylistCover`, `SearchPages`, `QuickLinks`, `TileColors`, `HomeCards`, `LibraryBackupSection` and `SleepOptions`), `Player/` (web
+  `LocalPlaylistOptions`, `AddSongsView`, `ArtistView`, `LyricsScreen`, `LyricsPicker`, `QueueRows`, `SaveSongView`, `CreateCard`, `ListTitleBar`, `PlayerSlimBar`, `PlaylistCover`, `SearchPages`, `QuickLinks`, `TileColors`, `HomeCards`, `LibraryBackupSection` and `SleepOptions`), `Player/` (web
   player, bridge, lock screen, keep-alive, crash recorder, test counters, saving songs, the
   download queue and its hidden page, downloads and their player, SponsorBlock skips).
 - `Shared/` — the remote-control App Intents (play/pause, next, previous, like), compiled into
@@ -32,7 +32,7 @@ Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
 - `MusicControls/` — the Control Center and lock-screen controls extension (WidgetKit).
 - `MusicCore/` — Swift package of pure logic (playback intent, keep-alive policy, background
   watchdog, restore point, YouTube Music response parser, phone library, its backup and merge,
-  up-next, account sync, `ListeningSearch`, `ListeningShortcuts`, `SongMembership`, `OfflineGroup`, `OfflineCheck`, `TileColor`, offline takes and
+  up-next, account sync, `ListeningSearch`, `ListeningShortcuts`, `SongMembership`, `OfflineGroup`, `OfflineCheck`, `TileColor`, `AlbumRecordings`, `MusicLink`, offline takes and
   the WebM-to-CAF repackager, with `ListeningFlowTests` for the new views’ rules); its tests and anonymous
   or synthetic fixtures (`Tests/MusicCoreTests/Fixtures/`) run on Linux in CI.
 - `UITests/` — the simulator screen test: opens the screens with a made-up library

@@ -276,6 +276,9 @@ public struct CollectionPage: Hashable, Sendable {
     public var more: [Shelf]
     /// More tracks to fetch (`CatalogParser.moreTracks`); nil when all are here.
     public var continuation: String?
+    /// Its tracks took the album's own recordings (`takeRecordings`). Playing `playlistId` would
+    /// bring the music videos back, so these play as a list from the phone.
+    public var playsOwnTracks = false
 
     public init(
         kind: ItemKind, title: String, subtitle: String = "", artist: String = "", artistId: String? = nil,
