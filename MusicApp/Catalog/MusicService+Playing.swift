@@ -63,7 +63,8 @@ extension MusicService {
     func play(list: [MediaItem], startingAt index: Int, name: String, source: MediaItem? = nil,
               savedFiles: Bool = false, inOrder: Bool = true, shuffled: Bool = false, order: [MediaItem] = []) {
         var tracks = list.filter { $0.videoId != nil }
-        var index = index
+        // Songs that are not available count no place.
+        var index = list.prefix(max(0, index)).filter { $0.videoId != nil }.count
         if !player.canStream || savedFiles {
             guard tracks.indices.contains(index) else { return }
             tracks = tracks[index...].filter { player.downloads.contains($0.videoId) }
