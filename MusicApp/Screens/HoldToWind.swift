@@ -17,7 +17,11 @@ struct HoldToWindButton: View {
     @State private var held = false
 
     var body: some View {
-        Button(title, systemImage: icon) { if held { held = false } else { tap() } }
+        Button(title, systemImage: icon) {
+            // Letting go can reach here before or after the press ends; the seek is sent once either way.
+            end()
+            if held { held = false } else { tap() }
+        }
             .buttonStyle(PressStyle { pressed in if pressed { begin() } else { end() } })
             .sensoryFeedback(.impact, trigger: held) { _, now in now }
             .onDisappear { end() }
