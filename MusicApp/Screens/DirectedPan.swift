@@ -1,10 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// A one-finger drag that starts one way: it opens and closes the side drawer and pulls the
-/// player down, or sideways to change the song. A press it takes over is cancelled, and scrolling waits to hear whether the drag
-/// is its own. Told are the state, the way moved and the speed, in screen widths (or heights),
-/// positive its own way (sideways: to the right).
+/// A one-finger drag that starts one way: it opens and closes the side drawer, pulls the player
+/// down and changes the song from its artwork. A press it takes over is cancelled, and scrolling
+/// waits to hear whether the drag is its own. Told are the state, the way moved and the speed, in
+/// screen widths (or heights), positive its own way (sideways: to the right).
 struct DirectedPan: UIGestureRecognizerRepresentable {
     enum Way { case right, left, down, sideways }
 
