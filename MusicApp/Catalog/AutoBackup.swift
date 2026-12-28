@@ -9,7 +9,7 @@ enum AutoBackup {
     static let folderNameKey = "autoBackupFolderName"
     static let lastKey = "lastAutoBackup"
     static let problemKey = "autoBackupProblem"
-    static let fileName = "Music App library.json"
+    static let fileName = "Encore library.json"
     /// At most one write in this many seconds.
     static let interval: TimeInterval = 20 * 3600
 

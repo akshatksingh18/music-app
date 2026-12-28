@@ -2,7 +2,7 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-// Control Center and lock-screen controls for Music App. Each button runs one of the shared
+// Control Center and lock-screen controls for Encore. Each button runs one of the shared
 // remote actions (Shared/RemoteIntents.swift), which iOS performs in the app's own process.
 
 @main
@@ -23,7 +23,7 @@ struct PlayPauseControl: ControlWidget {
             }
         }
         .displayName("Play or Pause")
-        .description("Pauses Music App, or carries on playing.")
+        .description("Pauses Encore, or carries on playing.")
     }
 }
 
@@ -35,7 +35,7 @@ struct NextSongControl: ControlWidget {
             }
         }
         .displayName("Next Song")
-        .description("Skips to the next song in Music App.")
+        .description("Skips to the next song in Encore.")
     }
 }
 
@@ -47,7 +47,7 @@ struct PreviousSongControl: ControlWidget {
             }
         }
         .displayName("Previous Song")
-        .description("Goes back a song in Music App.")
+        .description("Goes back a song in Encore.")
     }
 }
 
@@ -59,6 +59,6 @@ struct LikeSongControl: ControlWidget {
             }
         }
         .displayName("Like Song")
-        .description("Adds the song playing in Music App to your liked songs.")
+        .description("Adds the song playing in Encore to your liked songs.")
     }
 }

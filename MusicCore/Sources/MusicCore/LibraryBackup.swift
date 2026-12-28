@@ -46,7 +46,7 @@ public struct LibraryBackup: Codable, Equatable, Sendable {
 
         public var errorDescription: String? {
             switch self {
-            case .notABackup: "That file is not a Music App library backup."
+            case .notABackup: "That file is not a Encore library backup."
             case .newerVersion: "That backup was made by a newer version of the app."
             }
         }

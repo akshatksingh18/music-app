@@ -183,7 +183,7 @@ jobs:
             gh release upload "$tag" dist/* --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              --draft --prerelease --title "Music App $version (build $build)" --notes "$notes"
+              --draft --prerelease --title "Encore $version (build $build)" --notes "$notes"
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 

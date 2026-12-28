@@ -140,8 +140,8 @@ public enum ListenBrainz {
     private static func metadata(title: String, artist: String, album: String, duration: TimeInterval?,
                                  videoId: String?, client: String) -> [String: Any] {
         var info: [String: Any] = [
-            "media_player": "Music App",
-            "submission_client": "Music App",
+            "media_player": "Encore",
+            "submission_client": "Encore",
             "submission_client_version": client,
             "music_service": "music.youtube.com",
         ]

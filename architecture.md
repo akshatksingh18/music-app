@@ -3,7 +3,7 @@
 ## How it works
 
 ```
-Music App (SwiftUI)
+Encore (SwiftUI)
   Own screens: Home, Search and Library tabs, mini and full player, queue, settings
     ^ state: track, position, playing, ad, repeat, signed in
     | events: ad data removed, ad detected, up-next started
@@ -162,7 +162,7 @@ is in `MusicCore`, a package tested on Linux in CI.
   either a backup or the app's own `library.json`; `LocalLibrary.merge` adds a backup without
   removing anything (likes appended, playlists by id, newer edit winning, plays combined within
   the usual limits). `AutoBackup` keeps the chosen folder as a security-scoped bookmark and, at
-  most once in 20 hours, writes `Music App library.json` there through `NSFileCoordinator` on
+  most once in 20 hours, writes `Encore library.json` there through `NSFileCoordinator` on
   going to the background.
 - **Spotify import** reads the export files on the phone (`SpotifyExport`), then searches
   YouTube Music per song through the page (no Spotify request), 0.25 s apart, in a

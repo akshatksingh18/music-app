@@ -133,12 +133,12 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
   tap Resume: the song carries on, the queued song comes next, then the playlist; sleep timer
   After 3 songs pauses at the end of the third, End of <list> at the list's last song; a
   song's menu starts with its play count; Downloads → Storage lists space per list and removes
-  downloads not played in 90 days; "Play my downloads in Music App" in airplane mode; an
+  downloads not played in 90 days; "Play my downloads in Encore" in airplane mode; an
   album's menu: Play next, Add to queue, Add songs to playlist, Like all songs (each with a
   notice); Find on a long playlist; long-press the mini player for the song's menu; Forgotten
   favourites on Home; an artist page lists your liked songs by them; sleep timer Add 10
   minutes and One more song; Stats → Top songs → Save as playlist; Remove duplicates and Share
-  song list on a playlist and Liked songs; "Play my <artist> songs in Music App"; leave an
+  song list on a playlist and Liked songs; "Play my <artist> songs in Encore"; leave an
   hour-long mix halfway, play another song, then the mix again: it carries on (and shows
   −15/+30 s); play a playlist in order, stop part way, reopen it: Continue: <song>; sort
   Library's playlists; an artist's liked songs Download; Stats → Months (after a month
@@ -168,10 +168,10 @@ Compare the phone with `mockups/listening-flows.html` and `mockups/shorter-paths
   out of Recently played; Privacy & history → Clear listening history; Stats shows Your
   week and the listening clock; Save as playlist from the queue; import a Spotify export (or
   one playlist file) and check the misses.
-- **Siri and backup:** "Play my liked songs in Music App" (also with the app closed); Shortcuts
-  lists Music App's actions and Play playlist lists the phone playlists; icon quick actions
+- **Siri and backup:** "Play my liked songs in Encore" (also with the app closed); Shortcuts
+  lists Encore's actions and Play playlist lists the phone playlists; icon quick actions
   Resume and Shuffle liked songs; Back up to Files saves a file and Restore reports "already
-  here"; Automatic backup to an iCloud Drive folder writes "Music App library.json".
+  here"; Automatic backup to an iCloud Drive folder writes "Encore library.json".
 
 ## 3. Control Center controls
 

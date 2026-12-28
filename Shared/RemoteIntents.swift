@@ -10,7 +10,7 @@ import MusicCore
 
 struct PlayPauseIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play or Pause Music"
-    static let description = IntentDescription("Pauses Music App, or carries on playing.")
+    static let description = IntentDescription("Pauses Encore, or carries on playing.")
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -23,7 +23,7 @@ struct PlayPauseIntent: AudioPlaybackIntent {
 
 struct NextSongIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Next Song"
-    static let description = IntentDescription("Skips to the next song in Music App.")
+    static let description = IntentDescription("Skips to the next song in Encore.")
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -36,7 +36,7 @@ struct NextSongIntent: AudioPlaybackIntent {
 
 struct PreviousSongIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Previous Song"
-    static let description = IntentDescription("Goes back a song in Music App, or to the start of this one.")
+    static let description = IntentDescription("Goes back a song in Encore, or to the start of this one.")
 
     @MainActor
     func perform() async throws -> some IntentResult {

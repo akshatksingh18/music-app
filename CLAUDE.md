@@ -1,4 +1,4 @@
-# Music App
+# Encore
 
 Akshat's personal iPhone music app: YouTube Music without ads, in a Spotify-style app. It
 runs YouTube Music's own web player inside the app, removes the ads and keeps playing in the
@@ -60,6 +60,8 @@ Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
   `mockups/listening-ui.js` for shared icons, sample music and screen components.
 - `mockups/tidy-tiles.html` — Home, Search and Your Library beside a colourful pass: tiles, page end and
   colour strength, built with Colour posters and Fade. Uses the same shared CSS and script.
+- `mockups/app-icon.html` — four original icon and name options; built: Encore, in
+  `MusicApp/Assets.xcassets`, drawn by `scripts/make-icon.py`.
 - `mockups/spotify-match.html` — every main page of build 194 beside a full Spotify layout, thirteen
   pages, both phones interactive, with switches for colour, player and the top-left button; built
   with teal, the cover-colour player and the round picture with its side drawer. `spotify-match.js` holds the pages and notes, `spotify-match-parts.js` the

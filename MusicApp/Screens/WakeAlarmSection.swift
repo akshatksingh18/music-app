@@ -95,7 +95,7 @@ struct WakeAlarmSection: View {
             alarmDays = WakeTime.text(of: days)
             message = nil
         } catch WakeAlarm.Problem.notAllowed {
-            message = "Alarms are not allowed: turn them on in Settings → Apps → Music App."
+            message = "Alarms are not allowed: turn them on in Settings → Apps → Encore."
         } catch {
             message = "The alarm could not be set: \(error.localizedDescription)"
         }

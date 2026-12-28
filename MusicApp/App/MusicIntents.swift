@@ -29,7 +29,7 @@ func readyModel() async throws -> AppModel {
 
 struct PlayLikedSongsIntent: AppIntent {
     static let title: LocalizedStringResource = "Play Liked Songs"
-    static let description = IntentDescription("Plays the songs you liked in Music App.")
+    static let description = IntentDescription("Plays the songs you liked in Encore.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Shuffle", default: true)
@@ -74,7 +74,7 @@ struct PlayLikedArtistIntent: AppIntent {
 
 struct PlayPlaylistIntent: AppIntent {
     static let title: LocalizedStringResource = "Play Playlist"
-    static let description = IntentDescription("Plays one of your playlists in Music App.")
+    static let description = IntentDescription("Plays one of your playlists in Encore.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Playlist")

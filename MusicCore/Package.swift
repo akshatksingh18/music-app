@@ -1,5 +1,5 @@
 // swift-tools-version:5.9
-// Pure playback logic for Music App, kept free of UIKit and WebKit so it is tested on Linux.
+// Pure playback logic for Encore, kept free of UIKit and WebKit so it is tested on Linux.
 import PackageDescription
 
 let package = Package(

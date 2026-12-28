@@ -80,6 +80,8 @@ def check(app: Path, controls: bool) -> None:
     info = plistlib.loads((app / "Info.plist").read_bytes())
     if info.get("CFBundleIdentifier") != BUNDLE_ID:
         fail(f"bundle ID is {info.get('CFBundleIdentifier')!r}, expected {BUNDLE_ID}")
+    if info.get("CFBundleIcons", {}).get("CFBundlePrimaryIcon", {}).get("CFBundleIconName") != "AppIcon" or not (app / "Assets.car").is_file():
+        fail("the app icon is missing")
     if "audio" not in info.get("UIBackgroundModes", []):
         fail("Info.plist lacks UIBackgroundModes audio")
     for name in FORBIDDEN:

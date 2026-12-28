@@ -31,7 +31,7 @@ songs, cover photos and the Next line await the checks in `todo.md`.
 
 ## Identity
 
-- Display name `Music App`. Source bundle ID `com.akshat.personal.musicapp`; the signer may add a
+- Display name `Encore`; the project, repository and file names stay `MusicApp`. Source bundle ID `com.akshat.personal.musicapp`; the signer may add a
   team suffix. Record the final signed ID only in local, untracked notes.
 - Version and build: `project.yml`. Every new IPA gets a new build number.
 
@@ -89,7 +89,7 @@ songs, cover photos and the Next line await the checks in `todo.md`.
 - Sideloadly error "Fake2 Anisette is disabled after a crash": its Apple sign-in helper crashed
   once and stays off, so every install fails. Gear button → *Recover* → Yes, keep Anisette on
   *Auto*, then Start again; no Patreon or Remote Anisette is needed.
-- Free signing allows three apps at once: FlowState, WHOOP and Music App fill all three. The
+- Free signing allows three apps at once: FlowState, WHOOP and Encore fill all three. The
   limit counts every free-signed app on the phone, whichever Apple ID signed it, so a second
   Apple ID adds App ID registrations (ten a week each) but no slots; an extension appears to take
   a slot of its own. Install the plain IPA until a slot is free (WHOOP removed once FlowState
@@ -101,7 +101,7 @@ songs, cover photos and the Next line await the checks in `todo.md`.
 
 1. Install `MusicApp-…ipa` from Downloads\IPAs with Sideloadly (same Apple ID as WHOOP), keep
    automatic refresh on, and say when it is installed so that copy is cleared.
-2. Open Music App, sign in on the page with the spare Google account.
+2. Open Encore, sign in on the page with the spare Google account.
 3. Run the open checks in `todo.md`. Tests and log is in Settings → About & diagnostics
    (directly in Settings through build 185). Each panel section names its passing condition.
 4. Report the counters (and the log, if something failed); no screenshot of account details.
@@ -119,7 +119,7 @@ lock-screen code):
 
 ## Recognize and play (Shortcut)
 
-A Shortcut that names the song playing around you, then plays it in Music App. Recognition is
+A Shortcut that names the song playing around you, then plays it in Encore. Recognition is
 Apple's (Shazam), run by Shortcuts, not the app; the app only gets the title and artist.
 
 1. Shortcuts → + → **Recognize Music** (Shazam). In its options, turn off *Show When Run* if you
@@ -128,7 +128,7 @@ Apple's (Shazam), run by Shortcuts, not the app; the app only gets the title and
    "No match" and **Stop This Shortcut**.
 3. Inside the If: **Get Details of Shazam Media** → *Title*, then a second one → *Artist*.
 4. **Text**: *Title* *Artist* (a space between).
-5. Music App → **Search and Play**, with *Song* set to that Text.
+5. Encore → **Search and Play**, with *Song* set to that Text.
 6. Name it "What's playing" and, if you like, put it on the Action button, the lock screen
    (Shortcuts widget or Control Center → Shortcut) or say "Hey Siri, what's playing".
 

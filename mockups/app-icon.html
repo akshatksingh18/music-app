@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App icon and name: four options</title>
+<style>
+body{margin:0;background:#0b0d0d;color:#eef3f1;font:16px/1.45 system-ui,sans-serif;padding:28px}
+h1{font-size:26px;margin:0 0 4px}p{color:#a5b0ac;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{background:#161a19;border-radius:18px;padding:18px}
+.card h2{margin:14px 0 2px;font-size:21px}.card p{margin:0 0 14px;font-size:14px;min-height:60px}
+svg{display:block}.big svg{width:100%;max-width:220px;border-radius:22.5%}
+.row{display:flex;gap:12px;background:linear-gradient(140deg,#355069,#7a4a63);border-radius:14px;padding:12px}
+.row div{text-align:center;font-size:11px;width:62px}.row svg{width:60px;height:60px;border-radius:22.5%;margin:0 auto 5px}
+small{display:block;color:#a5b0ac;margin:0 0 6px}
+</style></head><body>
+<h1>App icon and name</h1><p>Four original marks. Each is shown large, then at Home Screen size: normal, dark and tinted.</p>
+<div class="grid" id="g"></div>
+<script>
+// f = background, a = main shape, b = second shape
+const marks={
+ Tealwave:{say:"One thick ribbon that rises and falls, like a melody. Calm and simple.",draw:(a,b)=>
+  `<path d="M-10 66C18 66 22 30 44 30S70 70 110 46V110H-10Z" fill="${b}"/><path d="M-10 66C18 66 22 30 44 30S70 70 110 46" fill="none" stroke="${a}" stroke-width="13"/>`},
+ Encore:{say:"A play button with its echo behind it: one more time. Reads as music at once.",draw:(a,b)=>
+  `<g stroke-linejoin="round" stroke-width="9"><path d="M50 30 80 50 50 70Z" fill="${b}" stroke="${b}"/><path d="M26 27 60 50 26 73Z" fill="${a}" stroke="${a}"/></g>`},
+ Undertone:{say:"A bold U that holds a single note dot: the low sound under everything.",draw:(a,b)=>
+  `<path d="M26 24V49a24 24 0 0 0 48 0V24" fill="none" stroke="${a}" stroke-width="14" stroke-linecap="round"/><circle cx="50" cy="36" r="9.5" fill="${b}"/>`},
+ Loopa:{say:"Two linked rings, a song that comes round again. The most playful.",draw:(a,b)=>
+  `<g fill="none" stroke-width="9"><circle cx="36.5" cy="50" r="19" stroke="${a}"/><circle cx="63.5" cy="50" r="19" stroke="${b}"/><path d="M36.5 31A19 19 0 0 1 55.5 50" stroke="${a}"/></g>`}};
+const svg=(n,f,a,b)=>`<svg viewBox="0 0 100 100" role="img" aria-label="${n}"><rect width="100" height="100" fill="${f}"/>${marks[n].draw(a,b)}</svg>`;
+const look={Tealwave:["#0f2f2b","#36d3b0","#1b5f53"],Encore:["#36d3b0","#0c1f1c","#1f8f78"],Undertone:["#101413","#36d3b0","#f4fbf8"],Loopa:["#123f38","#36d3b0","#f4fbf8"]};
+g.innerHTML=Object.keys(marks).map((n,i)=>`<div class="card"><div class="big">${svg(n,...look[n])}</div><h2>${i+1}. ${n}</h2><p>${marks[n].say}</p><small>On the Home Screen</small><div class="row">
+<div>${svg(n,...look[n])}${n}</div><div>${svg(n,"#0b0d0d","#36d3b0",n=="Undertone"||n=="Loopa"?"#f4fbf8":"#1f7463")}${n}</div><div>${svg(n,"#1c1c1e","#e4e4e6","#7d7d82")}${n}</div></div></div>`).join("");
+</script></body></html>

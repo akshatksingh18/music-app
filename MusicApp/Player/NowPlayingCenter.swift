@@ -74,7 +74,7 @@ final class NowPlayingCenter {
 
     private func publish(_ state: PlaybackState) {
         var info: [String: Any] = [
-            MPMediaItemPropertyTitle: state.adShowing ? "Skipping an ad" : (state.title.isEmpty ? "Music App" : state.title),
+            MPMediaItemPropertyTitle: state.adShowing ? "Skipping an ad" : (state.title.isEmpty ? "Encore" : state.title),
             MPMediaItemPropertyArtist: state.artist,
             MPMediaItemPropertyAlbumTitle: state.album,
             MPMediaItemPropertyPlaybackDuration: state.duration,
