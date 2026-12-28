@@ -3,11 +3,11 @@
 Current: build 210 (0.140.0) from `228acba`, release `build-210`, in
 `../final-ipas/music-app/testing/`: `MusicApp-0.140.0-210-228acba433b3.ipa` (SHA-256
 `7768ae5c…2009200`, staged in Downloads) and `…-controls.ipa` (`7801e2a8…0366494`), dSYM UUID
-`84B5BB14-B860-3336-98EE-83F7E1F24220`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/52016573233)
-passed with 458 MusicCore tests, 68 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/52012203365)
+`84B5BB14-B860-3336-98EE-83F7E1F24220`; [CI](https://github.com/akshatksingh18/music-app/actions/runs/52201423431)
+passed with 458 MusicCore tests, 68 web tests, the Apple decoder check and both IPA checks; the simulator [screen test](https://github.com/akshatksingh18/music-app/actions/runs/52200654079)
 passed for the main pages, the library pages, menus and options, in separate runs, and for an artist and the player online.
 The downloaded archives match the draft checksums. On the spare iPhone (iOS 27.3.1) swipes on the
-artwork, mini player and car mode change the song, also late in one and over a button. Passed there on build 209: the bar's button back to the song playing, on an album. On build 207: repeating a part of a streamed and a downloaded song, also at 1.5× and in the background, a radio from two artists, lyrics hidden, shown again and found in Library's search, and the explicit marks. On build 205: holding Next or Previous winds the song, which plays on, and a tap still skips; What's new with a followed artist's releases; songs selected on an online album play next in order; Find in history; Liked songs' sort kept across a relaunch; Edit Speed dial. On build 198: the
+artwork, mini player and car mode change the song, also late in one and over a button. Passed there on build 210: the Encore name and icon on the Home Screen, with history and sign-in kept by the update. On build 209: the bar's button back to the song playing, on an album. On build 207: repeating a part of a streamed and a downloaded song, also at 1.5× and in the background, a radio from two artists, lyrics hidden, shown again and found in Library's search, and the explicit marks. On build 205: holding Next or Previous winds the song, which plays on, and a tap still skips; What's new with a followed artist's releases; songs selected on an online album play next in order; Find in history; Liked songs' sort kept across a relaunch; Edit Speed dial. On build 198: the
 side drawer swipes, the player closed by a slow pull and a quick flick, Pause and resume on
 an album, Pause on an artist, a playlist and Liked songs, the name in the player, the notices, category colours and Search's title. Passed there
 on build 204: covers sliding in on an artwork swipe, a YouTube Music playlist sorted by title and played in that order,
