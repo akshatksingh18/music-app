@@ -8,6 +8,10 @@ xcuserdata/
 *.dSYM.zip
 dist/
 
+# Android
+.gradle/
+*.apk
+
 # Generated project (XcodeGen)
 *.xcodeproj/
 *.xcworkspace/

@@ -5,6 +5,11 @@ on:
     paths-ignore:
       - "**.md"
       - "mockups/**"
+      # The Android app has its own workflow.
+      - "android/**"
+      - "scripts/sign-apk.py"
+      - "scripts/android-screens.py"
+      - ".github/workflows/android.yml"
       # The docs check has its own workflow; changing it needs no app build.
       - "scripts/check-docs.py"
       - ".github/workflows/docs.yml"
