@@ -25,7 +25,12 @@ def nodes():
         text = adb("exec-out", "uiautomator", "dump", "/dev/tty")
         start, end = text.find("<?xml"), text.rfind("</hierarchy>")
         if start >= 0 and end > 0:
-            found = list(tree.fromstring(text[start:end + 12]).iter("node"))
+            screen = tree.fromstring(text[start:end + 12])
+            # The hidden YouTube Music page lies under the app's screens; its buttons are not the app's.
+            for node in list(screen.iter("node")):
+                for page in [child for child in node if child.get("class") == "android.webkit.WebView"]:
+                    node.remove(page)
+            found = list(screen.iter("node"))
             # The emulator's own "isn't responding" message, never this app's.
             late = next((node.get("text") for node in found if "isn't responding" in node.get("text", "")), "")
             if not late or "Encore" in late:
@@ -113,12 +118,12 @@ shot("results")
 tap("Songs", exact=True)
 time.sleep(5)
 shot("songs")
-tap("Get Lucky", exact=False, last=True)
+tap("Get Lucky (feat", exact=False)
 time.sleep(20)
 shot("mini-player")
 state = playing()
 print("Playing:", state.groups() if state else "no media session")
-tap("Get Lucky", exact=False, last=True)
+tap("Get Lucky", exact=False, last=True, otherwise=(400, 2120))
 time.sleep(5)
 shot("player")
 adb("shell", "input", "swipe", "500", "1900", "500", "700", "400")

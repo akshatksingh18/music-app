@@ -110,6 +110,7 @@ private fun SignInCard() = Row(Modifier.padding(top = 16.dp).fillMaxWidth().back
     Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Words("Sign in to YouTube Music", 16, FontWeight.Bold)
         Words("With the spare account: Home becomes yours, and Your Library shows its saved albums and playlists. Likes and playlists in this app work without it.", 13, color = Look.dim, lines = 6)
+        Spacer(Modifier.height(2.dp))
         Solid("Sign in") { Ui.page = true }
     }
 }

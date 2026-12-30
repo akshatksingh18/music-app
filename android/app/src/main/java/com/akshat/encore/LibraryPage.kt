@@ -93,7 +93,7 @@ private fun LibraryRow(item: Item) = Row(Modifier.fillMaxWidth().tap(hold = { Ui
     Column(Modifier.padding(start = 12.dp)) {
         Words(item.title, 16, color = if (isNow(item)) Look.accent else Color.White)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (item.browseId == Store.LIKED || Store.isPinned(item)) Icon(Icons.Rounded.PushPin, null, Modifier.size(14.dp).rotate(45f), Look.accent)
+            if (item.browseId == Store.LIKED || Store.isPinned(item)) Icon(Icons.Rounded.PushPin, null, Modifier.padding(end = 4.dp).size(14.dp).rotate(45f), Look.accent)
             val detail = if (item.kind == Kind.artist) "" else item.subtitle.ifEmpty { item.artist }
             Words(listOf(kindName(item), detail).filter { it.isNotEmpty() }.joinToString(" • "), 13, color = Look.dim)
         }
