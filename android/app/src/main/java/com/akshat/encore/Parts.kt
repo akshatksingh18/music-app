@@ -216,6 +216,7 @@ fun <T> load(vararg keys: Any?, work: suspend () -> T): Loaded<T> {
     var turn by remember { mutableIntStateOf(0) }
     var value by remember(*keys) { mutableStateOf<T?>(null) }
     var problem by remember(*keys) { mutableStateOf<String?>(null) }
+    LaunchedEffect(Page.recovered) { if (problem != null) turn++ }
     LaunchedEffect(*keys, turn) {
         problem = null
         try { value = work() } catch (stopped: kotlinx.coroutines.CancellationException) {

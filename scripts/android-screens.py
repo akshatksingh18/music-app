@@ -90,7 +90,7 @@ def playing():
 adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 adb("logcat", "-c")
 adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
-home = wait("Sign in to YouTube Music", 60)
+home = wait("Sign in to YouTube Music", 90)
 time.sleep(12)
 shot("home")
 if not home:

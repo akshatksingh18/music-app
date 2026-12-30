@@ -1,6 +1,7 @@
 package com.akshat.encore
 
 import android.os.Bundle
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
@@ -154,7 +155,10 @@ private fun Screen() {
         Page.web?.let { web ->
             Box(Modifier.fillMaxSize().zIndex(if (Ui.page) 5f else 0f).background(Look.page).then(if (Ui.page) Modifier.safeDrawingPadding().padding(top = 48.dp) else Modifier)) {
                 key(web) {
-                    AndroidView({ context -> FrameLayout(context).apply { (web.parent as? ViewGroup)?.removeView(web); addView(web, FrameLayout.LayoutParams(-1, -1)) } }, Modifier.fillMaxSize())
+                    AndroidView({ context -> FrameLayout(context).apply { (web.parent as? ViewGroup)?.removeView(web); addView(web, FrameLayout.LayoutParams(-1, -1)) } }, Modifier.fillMaxSize()) {
+                        // Behind the app's screens a screen reader must not read it.
+                        it.importantForAccessibility = if (Ui.page) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                    }
                 }
             }
         }

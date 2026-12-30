@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.MutableContextWrapper
+import android.net.ConnectivityManager
+import android.net.Network
 import android.net.Uri
 import android.view.View
 import android.webkit.CookieManager
@@ -15,6 +17,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.webkit.WebViewCompat
@@ -22,6 +25,7 @@ import androidx.webkit.WebViewFeature
 import java.io.ByteArrayInputStream
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import org.json.JSONArray
 import org.json.JSONObject
@@ -44,6 +48,11 @@ object Page {
     /** Whether the page has gone somewhere to go back from (Google's sign-in). */
     var canGoBack by mutableStateOf(false)
         private set
+    /** Counts the times the page came back after not opening, so what failed loads again. */
+    var recovered by mutableIntStateOf(0)
+        private set
+    private var failed = false
+    private var watching = false
     private var host: MutableContextWrapper? = null
     private val answers = HashMap<Int, CompletableDeferred<String>>()
     private var asked = 0
@@ -90,6 +99,18 @@ object Page {
         WebViewCompat.addDocumentStartJavaScript(view, source, origins)
         web = view
         view.loadUrl(ORIGIN)
+        reopenWhenOnline()
+    }
+
+    /** Opened without internet, the page opens by itself once there is some. */
+    private fun reopenWhenOnline() {
+        if (watching) return
+        watching = true
+        Encore.app.getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                Encore.scope.launch { delay(1500); if (problem != null && web != null) reload() }
+            }
+        })
     }
 
     fun reload() {
@@ -168,8 +189,10 @@ object Page {
                 if (ok == "true") {
                     ready = true
                     problem = null
+                    if (failed) { failed = false; recovered++ }
                     Player.pageReady()
                 } else {
+                    failed = true
                     problem = "YouTube Music did not open. Check the connection and try again."
                 }
             }
