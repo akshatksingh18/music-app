@@ -97,8 +97,8 @@ songs, cover photos and the Next line await the checks in `todo.md`.
 
 ## Install and test
 
-1. Install `MusicApp-…ipa` from Downloads\IPAs with Sideloadly (same Apple ID as WHOOP), keep
-   automatic refresh on, and say when it is installed so that copy is cleared.
+1. Install `MusicApp-…ipa` from Downloads\IPAs with IPA Installer (it installs a staged build
+   by itself), and say when it is installed so that copy is cleared.
 2. Open Encore, sign in on the page with the spare Google account.
 3. Run the open checks in `todo.md`. Tests and log is in Settings → About & diagnostics
    (directly in Settings through build 185). Each panel section names its passing condition.
