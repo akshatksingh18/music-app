@@ -25,6 +25,8 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.*
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -53,12 +55,12 @@ fun SearchPage() {
         if (!searching) Row(Modifier.padding(start = 16.dp).height(48.dp), verticalAlignment = Alignment.CenterVertically) { MenuButton(); Words("Search", 24, FontWeight.Bold) }
         val ink = if (searching) Color.White else Color.Black
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).height(44.dp).background(if (searching) Look.surface else Color.White, RoundedCornerShape(if (searching) 22.dp else 6.dp)).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).height(44.dp).background(if (searching) Look.surface else Color.White, RoundedCornerShape(if (searching) 22.dp else 6.dp)).pointerInput(Unit) { detectTapGestures { focus.requestFocus() } }.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Search, null, Modifier.size(22.dp), ink)
                 Box(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                     if (text.isEmpty()) Words("What do you want to listen to?", 15, FontWeight.Medium, ink.copy(alpha = 0.6f))
                     BasicTextField(
-                        text, { text = it; if (it.trim() != sent) sent = "" }, Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { if (it.isFocused) searching = true },
+                        text, { text = it; if (it.trim() != sent) sent = "" }, Modifier.fillMaxWidth().semantics { contentDescription = "What do you want to listen to?" }.focusRequester(focus).onFocusChanged { if (it.isFocused) searching = true },
                         singleLine = true, textStyle = TextStyle(ink, 15.sp, FontWeight.Medium), cursorBrush = SolidColor(Look.accent),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { run(text) }),
                     )

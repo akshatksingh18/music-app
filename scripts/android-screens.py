@@ -56,12 +56,14 @@ def wait(label, seconds=20, **how):
             return place
         time.sleep(1)
     problems.append(f"'{label}' did not show")
-    print("MISSING", label)
+    print("MISSING", label, "| on screen:", " · ".join((node.get("text") or node.get("content-desc"))[:24] for node in nodes() if node.get("text") or node.get("content-desc"))[:700])
+    shot("missing-" + re.sub(r"\W+", "-", label.lower()).strip("-"))
     return None
 
 
-def tap(label, seconds=20, **how):
-    place = wait(label, seconds, **how)
+def tap(label, seconds=12, otherwise=None, **how):
+    """Presses what has this label, or a known place on the 1080 x 2400 screen when nothing has it."""
+    place = wait(label, seconds, **how) or otherwise
     if place:
         adb("shell", "input", "tap", *map(str, place))
         time.sleep(1.5)
@@ -100,7 +102,7 @@ shot("home-further")
 tap("Search", last=True)
 time.sleep(15)
 shot("search")
-tap("What do you want to listen to?")
+tap("What do you want to listen to?", otherwise=(540, 330))
 adb("shell", "input", "text", "daft%spunk%sget%slucky")
 time.sleep(4)
 shot("suggestions")
@@ -168,12 +170,12 @@ if tap("New playlist"):
     shot("playlist")
 tap("Home")
 tap("Home")
-if tap("Menu"):
+if tap("Menu", otherwise=(83, 190)):
     shot("drawer")
     if tap("Settings"):
         shot("settings")
         back()
-if tap("Menu") and tap("Your stats"):
+if tap("Menu", otherwise=(83, 190)) and tap("Your stats"):
     shot("stats")
 log = adb("logcat", "-d")
 (out / "log.txt").write_text("\n".join(line for line in log.splitlines() if re.search(r"Encore|AndroidRuntime|chromium|cr_", line))[-200000:], encoding="utf-8")
