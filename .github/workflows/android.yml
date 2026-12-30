@@ -1,0 +1,93 @@
+name: Android
+
+# The Android app: parser tests, the release APK, then its pages in an emulator. This repository is
+# public, so the APK is kept only encrypted to the certificate whose key is on Akshat's computer,
+# where `scripts/sign-apk.py` signs it.
+on:
+  push:
+    paths:
+      - "android/**"
+      - "Web/**"
+      - "scripts/sign-apk.py"
+      - "scripts/android-screens.py"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_VERSION: "8.11.1"
+  GRADLE_SHA256: f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6
+
+jobs:
+  build:
+    name: Test and build the APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+      - name: Get Gradle
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/gradle.zip" \
+            "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip"
+          echo "$GRADLE_SHA256  $RUNNER_TEMP/gradle.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+      - name: Test and build
+        working-directory: android
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          "$RUNNER_TEMP/gradle-${GRADLE_VERSION}/bin/gradle" --no-daemon --console=plain testReleaseUnitTest assembleRelease
+      - name: Check the signing script with a throwaway key
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography==46.0.3
+          apk=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          python3 scripts/sign-apk.py key "$RUNNER_TEMP/key.pem" "$RUNNER_TEMP/certificate.pem"
+          python3 scripts/sign-apk.py sign "$RUNNER_TEMP/key.pem" "$RUNNER_TEMP/certificate.pem" "$apk" "$RUNNER_TEMP/test.apk"
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)"
+          "$tools/zipalign" -c -P 16 4 "$RUNNER_TEMP/test.apk"
+          "$tools/apksigner" verify --verbose "$RUNNER_TEMP/test.apk"
+          "$tools/aapt2" dump badging "$RUNNER_TEMP/test.apk" | grep -E "^package|^uses-permission|Sdk"
+          mkdir -p kept
+          openssl cms -encrypt -binary -aes-256-cbc -outform DER -in "$apk" -out kept/encore.apk.cms android/certificate.pem
+          mv "$RUNNER_TEMP/test.apk" "$HOME/test.apk"
+      - uses: actions/upload-artifact@v6.0.0
+        with:
+          name: encore-android
+          path: kept/encore.apk.cms
+          retention-days: 7
+          if-no-files-found: error
+      - name: Start the emulator
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          image="system-images;android-35;google_apis;x86_64"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          manager="$ANDROID_HOME/cmdline-tools/latest/bin"
+          (yes || true) | "$manager/sdkmanager" --install "$image" emulator platform-tools > /dev/null
+          echo no | "$manager/avdmanager" create avd --name phone --package "$image" --device pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -memory 4096 -cores 4 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          adb shell settings put global window_animation_scale 0
+          adb shell input keyevent 82
+          adb install "$HOME/test.apk"
+      - name: Open the pages
+        run: python3 scripts/android-screens.py shots
+      - uses: actions/upload-artifact@v6.0.0
+        if: always()
+        with:
+          name: android-screens
+          path: shots
+          retention-days: 3
+          if-no-files-found: ignore
