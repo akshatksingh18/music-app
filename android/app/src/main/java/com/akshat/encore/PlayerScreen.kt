@@ -33,6 +33,7 @@ import androidx.compose.foundation.gestures.*
 import kotlinx.coroutines.*
 import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import kotlin.math.abs
 
 /** The song playing, full screen in its cover's colour, with its lyrics and artist under it. */
