@@ -123,6 +123,13 @@ object Page {
         web?.evaluateJavascript("window.__musicApp && ($script);", null)
     }
 
+    /** What the page says about a song that does not start. */
+    suspend fun why(): JSONObject? {
+        val answer = CompletableDeferred<String>()
+        (web ?: return null).evaluateJavascript("window.__encoreWhy && window.__encoreWhy()") { answer.complete(it) }
+        return kotlinx.coroutines.withTimeoutOrNull(5000) { runCatching { JSONObject(answer.await()) }.getOrNull() }
+    }
+
     fun command(name: String, value: Double? = null) = run("window.__musicApp.command('$name'${value?.let { ", $it" } ?: ""})")
 
     /** YouTube Music's answer to one of the requests its own page makes. */

@@ -75,6 +75,13 @@ def tap(label, seconds=12, otherwise=None, **how):
     return place
 
 
+def swiped(label):
+    """Presses an option further down a sheet."""
+    adb("shell", "input", "swipe", "500", "2000", "500", "900", "300")
+    time.sleep(1.5)
+    return tap(label)
+
+
 def shot(name):
     global count
     count += 1
@@ -123,6 +130,7 @@ time.sleep(20)
 shot("mini-player")
 state = playing()
 print("Playing:", state.groups() if state else "no media session")
+print("\n".join(line for line in adb("logcat", "-d", "-s", "Encore").splitlines() if "Not started" in line))
 tap("Get Lucky", exact=False, last=True, otherwise=(400, 2120))
 time.sleep(5)
 shot("player")
@@ -137,9 +145,10 @@ if tap("Open queue"):
     back()
 if tap("More", last=True):
     shot("options")
-    if tap("Go to artist", 5):
+    if swiped("Go to artist"):
         time.sleep(8)
         shot("artist")
+    else:
         back()
 if find("Close"):
     tap("Close")

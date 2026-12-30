@@ -142,6 +142,22 @@ object Player {
         Page.run("window.__musicApp.play(${JSONObject().putOpt("videoId", video).putOpt("playlistId", playlist)})")
         offerNext()
         keep()
+        watchStart()
+    }
+
+    private var watch: Job? = null
+
+    /** A song that has not started after a while says why instead of loading for ever. */
+    private fun watchStart() {
+        val at = askedAt
+        watch?.cancel()
+        watch = Encore.scope.launch {
+            delay(15_000)
+            if (at != askedAt || (duration > 0 && place > 0)) return@launch
+            val why = Page.why() ?: return@launch
+            android.util.Log.i("Encore", "Not started: $why")
+            why.str("reason")?.takeIf { why.str("status") != "OK" && it.isNotEmpty() }?.let { Notice.show("YouTube Music: $it", "Open") { Ui.page = true } }
+        }
     }
 
     /** Tells the page which song follows, so it changes on time even with the screen off. */
