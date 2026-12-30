@@ -249,3 +249,12 @@ Music clients against `features.md`.
   Apple ID allows on the phone (a second Apple ID adds none) and Sideloadly may strip Watch
   apps; a Watch app needs another slot or the paid Developer Program. The Watch's Now Playing
   already works.
+
+## 7. Android
+
+- On the phone: install, sign-in with the spare account, an hour locked, lock-screen and headphone
+  buttons, restoring the iPhone's backup.
+- Still only on the iPhone: downloads and offline, SponsorBlock, scrobbling, account sync, smart
+  playlists, Spotify import, bookmarks, snooze, repeat a part, car mode, wake-up alarm, lyrics
+  sharing and picking, playlist folders, covers and notes, What's new, month and year reviews, the
+  radio from several chosen artists, tuning, home-screen and Quick Settings controls.

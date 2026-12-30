@@ -134,3 +134,17 @@ Apple's (Shazam), run by Shortcuts, not the app; the app only gets the title and
 
 It needs a connection and microphone access for Shortcuts (asked the first time). Search and
 play takes YouTube Music's top song for the text, so a cover or live version can come first.
+
+## Android
+
+- Package `com.akshat.encore`, Android 8 or newer, version in `android/app/build.gradle.kts`; every
+  APK for the phone gets a higher `versionCode`. Work happens on the `android/first` branch.
+- `.github/workflows/android.yml` runs the parser tests, builds the release APK and opens its pages
+  in an emulator (screenshots kept three days). The unsigned APK is kept seven days, encrypted to
+  `android/certificate.pem`, because anyone signed in to GitHub can fetch a public repository's artifacts.
+- The key is `local/android/key.pem`, in the local-only vault; a lost key means uninstalling. To make
+  the APK: `gh run download <run> -n encore-android -D local/android`, then
+  `openssl cms -decrypt -binary -inform DER -in local/android/encore.apk.cms -inkey local/android/key.pem -out local/android/unsigned.apk`,
+  then `python scripts/sign-apk.py sign local/android/key.pem android/certificate.pem local/android/unsigned.apk <out>.apk`.
+- On the phone: copy the APK over, open it from Files, allow that app to install unknown apps, then
+  set Encore's battery use to Unrestricted. Never share the APK.

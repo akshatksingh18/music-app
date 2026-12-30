@@ -335,6 +335,23 @@ phone except YouTube Music's page and the artwork it names.
 - **Reference:** Kaset (`sozercan/kaset`, MIT), a macOS client of the same design; its parser
   approach and search params are credited.
 
+## Android
+
+`android/` is a second app over the same page, not a port of the Swift: Kotlin and Compose screens
+that match the iPhone's, with `Web/` packed in unchanged.
+
+- `android.js` runs first and gives the scripts what Android's WebView lacks: the `webkit` message
+  channel (over `WebViewCompat.addWebMessageListener`, YouTube Music's origin only) and a Media
+  Session to read names from. `blocklist.json` is applied in `shouldInterceptRequest`.
+- The web view never hears that its window is hidden, and `PlaybackService` (foreground, media
+  playback) holds the wake lock, media session and notification. Closing the screen moves the web
+  view out of it; the music goes on.
+- `Parser` is `CatalogParser` in Kotlin, tested on the same fixtures: a change to one needs the
+  other. `Store` writes the iPhone's backup format and carries along fields it does not show.
+- The web view keeps its own user agent, so Google may refuse the sign-in; everything but the
+  account's own lists works without it.
+- Outside requests: YouTube Music, its artwork and LRCLIB only.
+
 ## Rejected
 
 - **Spotless or a fork:** stream extraction; needs Rust, ffmpeg and a heavier macOS build.
