@@ -25,7 +25,14 @@ def nodes():
         text = adb("exec-out", "uiautomator", "dump", "/dev/tty")
         start, end = text.find("<?xml"), text.rfind("</hierarchy>")
         if start >= 0 and end > 0:
-            return list(tree.fromstring(text[start:end + 12]).iter("node"))
+            found = list(tree.fromstring(text[start:end + 12]).iter("node"))
+            # The emulator's own "isn't responding" message, never this app's.
+            late = next((node.get("text") for node in found if "isn't responding" in node.get("text", "")), "")
+            if not late or "Encore" in late:
+                return found
+            print("Closed:", late)
+            left, top, right, bottom = map(int, re.findall(r"\d+", next(n for n in found if n.get("text") == "Wait").get("bounds")))
+            adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
         time.sleep(1)
     return []
 
@@ -78,11 +85,15 @@ def playing():
     return re.search(r"state=PlaybackState \{state=(\w+)[^}]*position=(\d+)", part)
 
 
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 adb("logcat", "-c")
 adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
-wait("Sign in to YouTube Music", 90)
+home = wait("Sign in to YouTube Music", 60)
 time.sleep(12)
 shot("home")
+if not home:
+    print("\n".join(node.get("text") for node in nodes() if node.get("text")))
+    sys.exit("Home did not open")
 adb("shell", "input", "swipe", "500", "1600", "500", "500", "400")
 time.sleep(3)
 shot("home-further")

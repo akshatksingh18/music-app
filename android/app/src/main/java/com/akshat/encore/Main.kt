@@ -26,6 +26,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -289,7 +291,7 @@ fun Me(size: androidx.compose.ui.unit.Dp) = Box(
 ) { Words("M", (size.value * 0.44f).toInt(), FontWeight.Bold, Color.Black) }
 
 @Composable
-fun MenuButton() = Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = "Menu") { Ui.drawer = true }, Alignment.CenterStart) { Me(32.dp) }
+fun MenuButton() = Box(Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = "Menu" }.clickable { Ui.drawer = true }, Alignment.CenterStart) { Me(32.dp) }
 
 @Composable
 private fun Drawer() {
