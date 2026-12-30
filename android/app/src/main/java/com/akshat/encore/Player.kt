@@ -152,9 +152,14 @@ object Player {
         val at = askedAt
         watch?.cancel()
         watch = Encore.scope.launch {
-            delay(15_000)
-            if (at != askedAt || (duration > 0 && place > 0)) return@launch
-            val why = Page.why() ?: return@launch
+            // The page can take a while to answer; a refusal is looked for during the first minute.
+            var why = JSONObject()
+            for (turn in 1..4) {
+                delay(15_000)
+                if (at != askedAt || (duration > 0 && place > 0)) return@launch
+                why = Page.why() ?: continue
+                if (why.str("status").let { it != null && it.isNotEmpty() && it != "OK" }) break
+            }
             android.util.Log.i("Encore", "Not started: $why")
             why.str("reason")?.takeIf { why.str("status") != "OK" && it.isNotEmpty() }?.let {
                 // Refused: it waits like a song left off, ready to press again, and keeps nothing awake.

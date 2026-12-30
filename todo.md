@@ -252,7 +252,7 @@ Music clients against `features.md`.
 
 ## 7. Android
 
-- On the phone: install, sign-in with the spare account, an hour locked, lock-screen and headphone
+- On the phone: install, a song that plays (never tested), sign-in with the spare account, an hour locked, lock-screen and headphone
   buttons, restoring the iPhone's backup.
 - Still only on the iPhone: downloads and offline, SponsorBlock, scrobbling, account sync, smart
   playlists, Spotify import, bookmarks, snooze, repeat a part, car mode, wake-up alarm, lyrics

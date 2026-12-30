@@ -137,6 +137,10 @@ play takes YouTube Music's top song for the text, so a cover or live version can
 
 ## Android
 
+Current: 0.1.0 (code 1), from `a79db1a`, SHA-256 `cef3bf6b…3bce246`, sent to Akshat; the
+[emulator run](https://github.com/akshatksingh18/music-app/actions/runs/52830557439) opened every page. No
+song has played yet: YouTube asks the runner's address to prove it is not a bot, so playing needs the phone.
+
 - Package `com.akshat.encore`, Android 8 or newer, version in `android/app/build.gradle.kts`; every
   APK for the phone gets a higher `versionCode`. Work happens on the `android/first` branch.
 - `.github/workflows/android.yml` runs the parser tests, builds the release APK and opens its pages
