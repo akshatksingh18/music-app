@@ -79,13 +79,11 @@ songs, cover photos and the Next line await the checks in `todo.md`.
 
 ## Signing and install
 
-- Free Apple Personal Team; no entitlements are needed, so Sideloadly and Impactor both work.
-- **Signer: Sideloadly**, with its automatic refresh, the setup WHOOP already uses (daemon at
-  Windows sign-in, Wi-Fi sync; `guides/IOS_SIDELOAD.md` on the archived `akshatksingh18/whoop` repository).
-  A music app is used daily, and a lapsed seven-day signature means no music, so the refresh
-  that already works for WHOOP wins over Impactor's manual re-sign; Impactor stays only for
-  FlowState, which needs it for HealthKit. Default automatic bundle ID; record the final signed
-  ID only in local, untracked notes. Fallback: Impactor (`../flowstate/setup.md`).
+- Free Apple Personal Team; no entitlements are needed, so any free signer works.
+- **Signer: IPA Installer** (`../ipa-installer/`), which installs each staged build and renews it before
+  the seven-day signature lapses. Never start Sideloadly's daemon: its automatic refresh puts its own
+  old file over the installed build. Default automatic bundle ID; record the final signed ID only in
+  local, untracked notes. Fallback: Impactor (`../flowstate/setup.md`).
 - Sideloadly error "Fake2 Anisette is disabled after a crash": its Apple sign-in helper crashed
   once and stays off, so every install fails. Gear button → *Recover* → Yes, keep Anisette on
   *Auto*, then Start again; no Patreon or Remote Anisette is needed.
