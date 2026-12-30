@@ -156,7 +156,13 @@ object Player {
             if (at != askedAt || (duration > 0 && place > 0)) return@launch
             val why = Page.why() ?: return@launch
             android.util.Log.i("Encore", "Not started: $why")
-            why.str("reason")?.takeIf { why.str("status") != "OK" && it.isNotEmpty() }?.let { Notice.show("YouTube Music: $it", "Open") { Ui.page = true } }
+            why.str("reason")?.takeIf { why.str("status") != "OK" && it.isNotEmpty() }?.let {
+                // Refused: it waits like a song left off, ready to press again, and keeps nothing awake.
+                now?.let { song -> left = song; leftAt = 0.0 }
+                starting = null; playing = false
+                listener?.invoke()
+                Notice.show("YouTube Music: $it", "Open") { Ui.page = true }
+            }
         }
     }
 

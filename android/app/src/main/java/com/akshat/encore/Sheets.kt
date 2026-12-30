@@ -94,7 +94,7 @@ private fun Options(item: Item) {
         if (!playing) { OptionRow("Play next", Icons.AutoMirrored.Rounded.PlaylistPlay) { act { Player.playNext(listOf(item)) } }; OptionRow("Add to queue", Icons.AutoMirrored.Rounded.QueueMusic) { act { Player.addToQueue(listOf(item)) } } }
         OptionRow("Go to song radio", Icons.Rounded.Radio) { act { Player.play(item) } }
         if (item.albumId != null) OptionRow("Go to album", Icons.Rounded.Album) { act { Ui.open(Route.List(Item(Kind.album, item.album, artist = item.artist, browseId = item.albumId))) } }
-        if (item.artistId != null) OptionRow("Go to artist", Icons.Rounded.Person) { act { Ui.open(Route.ArtistPage(Item(Kind.artist, item.artist, browseId = item.artistId))) } }
+        if (item.artist.isNotEmpty()) OptionRow("Go to artist", Icons.Rounded.Person) { act { Ui.openArtist(item) } }
         if (playing) OptionRow("Speed: ${if (Player.speed == 1f) "Normal" else "${Player.speed}×"}", Icons.Rounded.Speed) { act { Ui.speeding = true } }
         val hidden = Store.isHidden(item)
         OptionRow(if (hidden) "Play this song again" else "Hide this song", Icons.Rounded.VisibilityOff) { act { Store.toggleHidden(item); if (!hidden) { Notice.show("Hidden: it will be skipped", "Undo") { Store.toggleHidden(item) }; if (playing) Player.skipNext() } } }

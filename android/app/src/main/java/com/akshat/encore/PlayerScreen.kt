@@ -68,7 +68,7 @@ fun PlayerScreen() {
                     Row(Modifier.padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Words(song.title, 24, FontWeight.Bold, modifier = Modifier.basicMarquee().tap { song.albumId?.let { Ui.open(Route.List(Item(Kind.album, song.album, artist = song.artist, browseId = it))) } })
-                            Words(if (Player.ad) "Skipping an ad…" else song.artist, 16, FontWeight.Medium, Color(0xBFFFFFFF), modifier = Modifier.tap { song.artistId?.let { Ui.open(Route.ArtistPage(Item(Kind.artist, song.artist, browseId = it))) } }.padding(vertical = 3.dp))
+                            Words(if (Player.ad) "Skipping an ad…" else song.artist, 16, FontWeight.Medium, Color(0xBFFFFFFF), modifier = Modifier.tap { Ui.openArtist(song) }.padding(vertical = 3.dp))
                         }
                         SaveButton(song, Look.accent, 30.dp)
                     }

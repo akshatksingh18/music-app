@@ -111,6 +111,16 @@ object Ui {
         }
     }
 
+    /** A song's artist, found by name when YouTube Music gives no link (often with several artists). */
+    fun openArtist(song: Item) {
+        song.artistId?.let { return open(Route.ArtistPage(Item(Kind.artist, song.artist, browseId = it))) }
+        if (song.artist.isEmpty()) return
+        Encore.scope.launch {
+            val artist = runCatching { Music.search(song.artist, Filter.Artists) }.getOrNull()?.firstOrNull { it.kind == Kind.artist && it.browseId != null }
+            if (artist != null) open(Route.ArtistPage(artist)) else Notice.show("This artist did not load")
+        }
+    }
+
     fun openAll(shelf: Shelf) {
         val link = shelf.more
         when {
