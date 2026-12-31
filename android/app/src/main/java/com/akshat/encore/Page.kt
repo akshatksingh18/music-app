@@ -68,35 +68,23 @@ object Page {
         if (web == null) create(wrapper)
     }
 
+    /** Started from outside the app (alarm, tile, widget), before any screen. */
+    fun attachIfNeeded() { if (web == null) attach(Encore.app) }
+
     fun detach(activity: Context) {
         if (host?.baseContext === activity) host?.baseContext = Encore.app
     }
 
-    @SuppressLint("SetJavaScriptEnabled", "RequiresFeature")
     private fun create(context: Context) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             problem = "Update Android System WebView in the Play Store, then open Encore again."
             return
         }
         val view = PlayingWebView(context)
-        view.setBackgroundColor(0xFF121212.toInt())
-        view.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            mediaPlaybackRequiresUserGesture = false
-            allowFileAccess = false
-            allowContentAccess = false
-        }
-        CookieManager.getInstance().setAcceptThirdPartyCookies(view, true)
+        prepare(view)
         view.webViewClient = Client()
         view.webChromeClient = WebChromeClient()
-        val origins = setOf(ORIGIN)
-        WebViewCompat.addWebMessageListener(view, "encoreNative", origins) { _, message, _, isMainFrame, _ ->
-            if (isMainFrame) message.data?.let { runCatching { receive(JSONObject(it)) } }
-        }
-        val config = "window.__musicAppConfig = { adRemoval: true, version: '${BuildInfo.version}' };"
-        val source = (listOf(asset("android.js"), config) + scripts.map { asset("$it.js") }).joinToString("\n;\n")
-        WebViewCompat.addDocumentStartJavaScript(view, source, origins)
+        script(view, "window.__musicAppConfig = { adRemoval: ${Encore.prefs.getBoolean("adRemoval", true)}, version: '${BuildInfo.version}' };", scripts, "", ::receive)
         web = view
         view.loadUrl(ORIGIN)
         reopenWhenOnline()
@@ -112,6 +100,13 @@ object Page {
             }
         })
     }
+
+    /** The page's last lines, for the log in Settings; kept only while the app runs. */
+    val log = androidx.compose.runtime.mutableStateListOf<String>()
+    fun note(text: String) { android.util.Log.i("Encore", "Page: $text"); log.add(java.time.LocalTime.now().withNano(0).toString() + "  " + text); if (log.size > 200) log.removeAt(0) }
+
+    /** Ad removal changed: the page opens again with the new setting. */
+    fun remake() { web?.let { (it.parent as? android.view.ViewGroup)?.removeView(it); it.destroy() }; web = null; ready = false; host?.let { create(it) } }
 
     fun reload() {
         problem = null
@@ -160,13 +155,56 @@ object Page {
             }
             "state" -> Player.report(message)
             "event" -> Player.event(message.str("name") ?: "", message.opt("detail"))
-            "log" -> android.util.Log.i("Encore", "Page: ${message.str("text")}")
+            "log" -> note(message.str("text") ?: "")
         }
     }
 
-    private fun asset(name: String) = Encore.app.assets.open(name).bufferedReader().use { it.readText() }
+    /** The page's own file, or a newer tested one kept from GitHub. */
+    private fun asset(name: String) = PageScripts.text(name) ?: Encore.app.assets.open(name).bufferedReader().use { it.readText() }
 
-    private class Client : WebViewClient() {
+    /** Whether the app shows, which its own background work waits for. */
+    var front = false
+
+    /** A second page of the same session for `Fetcher`, always muted; it reports when it is ready. */
+    @SuppressLint("RequiresFeature")
+    fun downloadPage(tell: (JSONObject) -> Unit): PlayingWebView? {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return null
+        val view = PlayingWebView(host ?: return null)
+        prepare(view)
+        view.webViewClient = object : Client() {
+            override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) = tell(JSONObject().put("type", "page").put("ready", false))
+            override fun onPageFinished(view: WebView, url: String) { if (Uri.parse(url).host == "music.youtube.com") tell(JSONObject().put("type", "page").put("ready", true)) }
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) { if (request.isForMainFrame) tell(JSONObject().put("type", "page").put("ready", false).put("problem", "the page did not load")) }
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean { tell(JSONObject().put("type", "page").put("ready", false).put("problem", "Android ended the page")); Fetcher.rest(); return true }
+        }
+        val more = listOf("offline", "download", "sabrlib", "sabrtest", "wholefile")
+        script(view, "window.__musicAppConfig = { adRemoval: true, version: '${BuildInfo.version}', downloader: true, wholeFile: true };", scripts + more, "window.__musicApp && window.__musicApp.setBackground(false);", tell)
+        return view
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun prepare(view: WebView) {
+        view.setBackgroundColor(0xFF121212.toInt())
+        view.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            allowFileAccess = false
+            allowContentAccess = false
+        }
+        CookieManager.getInstance().setAcceptThirdPartyCookies(view, true)
+    }
+
+    @SuppressLint("RequiresFeature")
+    private fun script(view: WebView, config: String, names: List<String>, last: String, tell: (JSONObject) -> Unit) {
+        val origins = setOf(ORIGIN)
+        WebViewCompat.addWebMessageListener(view, "encoreNative", origins) { _, message, _, isMainFrame, _ ->
+            if (isMainFrame) message.data?.let { runCatching { tell(JSONObject(it)) }.onFailure { failed -> android.util.Log.w("Encore", "A page message was not read", failed) } }
+        }
+        WebViewCompat.addDocumentStartJavaScript(view, (listOf(asset("android.js"), config) + names.map { asset("$it.js") } + last).joinToString("\n;\n"), origins)
+    }
+
+    private open class Client : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
             val url = request.url.toString()
             return if (blocked.any { it.containsMatchIn(url) }) WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0))) else null

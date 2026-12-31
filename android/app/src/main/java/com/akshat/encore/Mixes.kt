@@ -1,16 +1,18 @@
 package com.akshat.encore
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.pow
 
 /** Lists made on the phone from what was played, with the iPhone app's rules. */
 object Mixes {
     data class Mix(val title: String, val subtitle: String, val hue: Double, val items: List<Item>, val radio: Item? = null, val shuffled: Boolean = false)
 
-    private fun ago(days: Long) = Instant.now().minus(days, ChronoUnit.DAYS)
+    fun ago(days: Long) = Instant.now().minus(days, ChronoUnit.DAYS)
 
     fun counted(plays: List<Play>): List<Pair<Item, Int>> =
         plays.groupBy { it.item.id }.map { (_, same) -> same.first().item to same.size }.sortedByDescending { it.second }
@@ -33,6 +35,7 @@ object Mixes {
         val repeat = counted(month).filter { it.second >= 2 }.map { it.first }.take(30)
         if (repeat.size >= 3) mixes += Mix("On repeat", "${repeat.size} songs you play most", 345.0, repeat)
         if (liked.size > 25) mixes += Mix("Recently liked", "Your 25 newest likes", 322.0, liked.take(25))
+        if (Suggest.discover.isNotEmpty()) mixes += Mix("Discover", "New songs for you, every week", 285.0, Suggest.discover)
         val hues = listOf(192.0, 262.0, 8.0, 168.0)
         topArtists(month).take(4).forEachIndexed { index, (artist, plays) ->
             val seed = counted(plays).first().first
@@ -42,13 +45,40 @@ object Mixes {
         val lately = history.filter { it.at >= ago(14) }.map { it.item.id }.toSet()
         val again = counted(history.filter { it.at < ago(14) && it.item.id !in lately }).map { it.first }.take(30)
         if (again.size >= 3) mixes += Mix("Rediscover", "Played before, not lately", 214.0, again, shuffled = true)
+        val recent = month.map { it.item.videoId }.toSet()
+        val forgotten = liked.drop(20).filter { it.videoId !in recent }
+        if (forgotten.size >= 5) mixes += Mix("Forgotten favourites", "Liked, but not played in a month", 36.0, forgotten.shuffled(kotlin.random.Random(LocalDate.now().toEpochDay())).take(50))
+        val months = Listening.months()
+        for (years in 1L..5L) {
+            val then = months.firstOrNull { it.month == Month.key(Instant.now().atZone(ZoneId.systemDefault()).minusYears(years).toInstant()) && it.songs.isNotEmpty() } ?: continue
+            mixes += Mix(if (years == 1L) "A year ago" else "$years years ago", "What you played this month then", 130.0 + years * 20, then.songs.map { it.first })
+        }
+        val finds = Listening.newSongs(history, 30)
+        if (finds.size >= 5) mixes += Mix("New finds", "First heard in the last 30 days", 82.0, finds.map { it.first }.take(50))
         return mixes
     }
 
-    fun speedDial(history: List<Play>): List<Item> =
-        counted(history.filter { it.at >= ago(30) }).filter { it.second >= 2 }.map { it.first }.take(9).let { it.take(it.size / 3 * 3) }
+    /** Songs gone back to lately, recent plays weighing more; the ones kept there come first. */
+    fun speedDial(history: List<Play>, kept: List<Item> = emptyList(), now: Instant = Instant.now()): List<Item> {
+        val stays = kept.map { it.videoId }.toSet()
+        val played = history.filter { it.at >= now.minus(30, ChronoUnit.DAYS) && it.item.videoId !in stays }.groupBy { it.item.id }.values.filter { it.size >= 2 }
+            .sortedByDescending { plays -> plays.sumOf { 0.5.pow(ChronoUnit.SECONDS.between(it.at, now) / (7 * 86_400.0)) } }.map { it.first().item }
+        return (kept + played).take(9)
+    }
+
+    /** A liked song a day, ones not played for two weeks first. */
+    fun pickOfDay(liked: List<Item>, history: List<Play>, day: LocalDate = LocalDate.now()): Item? {
+        val songs = liked.filter { it.videoId != null }.distinctBy { it.videoId }.sortedBy { it.videoId }
+        if (songs.size < 5) return null
+        val today = day.atStartOfDay(ZoneId.systemDefault()).toInstant()
+        val recent = history.filter { it.at < today && it.at >= today.minus(14, ChronoUnit.DAYS) }.map { it.item.videoId }.toSet()
+        val pool = songs.filter { it.videoId !in recent }.takeIf { it.size >= 2 } ?: songs
+        var z = day.toEpochDay().toULong() + 0x9E3779B97F4A7C15uL
+        z = (z xor (z shr 30)) * 0xBF58476D1CE4E5B9uL; z = (z xor (z shr 27)) * 0x94D049BB133111EBuL; z = z xor (z shr 31)
+        return pool[(z % pool.size.toULong()).toInt()]
+    }
 
     fun recent(history: List<Play>, count: Int): List<Item> = history.asSequence().map { it.item }.distinctBy { it.id }.take(count).toList()
 
-    fun minutes(plays: List<Play>): Int = (plays.sumOf { it.item.duration ?: 200.0 } / 60).toInt()
+    fun minutes(plays: List<Play>): Int = (plays.sumOf { it.item.duration ?: 210.0 } / 60).toInt()
 }

@@ -46,7 +46,7 @@ fun SearchPage() {
     val term = text.trim()
     fun run(words: String) {
         text = words; sent = words.trim(); filter = Filter.All; focuses.clearFocus()
-        if (sent.isNotEmpty() && Encore.prefs.getBoolean("rememberSearches", true)) Store.noteSearch(sent)
+        if (sent.isNotEmpty() && Encore.prefs.getBoolean("rememberSearches", true)) { if (!Extras.privateSession) Store.noteSearch(sent) }
     }
     fun close() { text = ""; sent = ""; searching = false; focuses.clearFocus() }
     BackHandler(searching) { close() }
@@ -72,13 +72,26 @@ fun SearchPage() {
         when {
             term.isEmpty() && !searching -> Browse()
             term.isEmpty() -> Recents { run(it) }
-            sent != term -> Suggest(term) { run(it) }
+            sent != term || Rules.link(term) != null -> Hints(term) { run(it) }
             else -> Found(sent, filter) { filter = it }
         }
     }
 }
 
-private fun openFound(item: Item) { Store.noteFound(item); Ui.openOrPlay(item) }
+/** Pages found by their exact name. */
+private val shortcuts = listOf("Settings" to Route.Settings, "Your stats" to Route.Stats, "Stats" to Route.Stats, "Listening history" to Route.History, "History" to Route.History, "Listen later" to Route.Later, "Hidden" to Route.Hidden, "Liked songs" to Route.Liked) +
+    listOf("Downloads", "Bookmarks", "Wake-up alarm", "Recently deleted", "What's new", "Import").map { it to Route.More(it) }
+
+/** A result; a song pulled right plays next, and an artist can be followed at once. */
+@Composable
+private fun Swiped(item: Item) {
+    @Composable fun Body() = ItemRow(item, trailing = {
+        if (item.kind == Kind.artist && item.browseId != null) Store.isFollowed(item).let { on -> Pill(if (on) "Following" else "Follow", on) { Store.toggleFollow(item) } }
+    }) { openFound(item) }
+    if (item.isTrack) SwipeRow({ Player.playNext(listOf(item)) }) { Body() } else Body()
+}
+
+private fun openFound(item: Item) { if (!Extras.privateSession && Encore.prefs.getBoolean("rememberSearches", true)) Store.noteFound(item); Ui.openOrPlay(item) }
 
 @Composable
 private fun Recents(run: (String) -> Unit) = LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = dockSpace)) {
@@ -94,13 +107,20 @@ private fun Recents(run: (String) -> Unit) = LazyColumn(contentPadding = Padding
 }
 
 @Composable
-private fun Suggest(term: String, run: (String) -> Unit) {
+private fun Hints(term: String, run: (String) -> Unit) {
     var found by remember { mutableStateOf(Suggestions()) }
     LaunchedEffect(term) { delay(250); runCatching { Music.suggestions(term) }.getOrNull()?.let { found = it } }
-    val mine = (Store.liked + Store.playlists.flatMap { it.items }).distinctBy { it.id }.filter { it.matches(term) }.take(4)
+    val mine = remember(term, Store.liked, Store.playlists, Downloads.saved) { Rules.find((Store.liked + Store.playlists.flatMap { it.items } + Downloads.saved.map { it.item } + Mixes.recent(Store.history, 200)).distinctBy { it.id }, term).filter { !Downloads.offline || Downloads.contains(it.videoId) }.take(if (Downloads.offline) 60 else 4) }
+    val lists = remember(term, Store.playlists, Store.smart) { (Store.playlists.map { it.asItem } + Store.smart.map { it.asItem } + Store.saved + Store.followed).filter { it.matches(term) }.take(3) }
+    val tools = shortcuts.filter { it.first.equals(term, true) }
+    val link = Rules.link(term)
+    val linked = load(term) { link?.let { if (it.isTrack) Music.song(it.videoId!!) ?: it else it } }
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = dockSpace)) {
-        if (mine.isNotEmpty()) item { Header("In your library") }
-        items(mine) { ItemRow(it) { openFound(it) } }
+        if (link != null) { item { Header("From the link") }; item { (linked.value ?: link).let { ItemRow(it) { openFound(it) } } } }
+        items(tools) { (title, route) -> Row(Modifier.fillMaxWidth().tap { Ui.open(route) }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = Look.accent); Words("Open $title", 15, FontWeight.Medium, modifier = Modifier.padding(start = 12.dp)) } }
+        if (mine.isNotEmpty() || lists.isNotEmpty()) item { Header(if (Downloads.offline) "On this phone" else "In your library") }
+        items(lists) { ItemRow(it) { openFound(it) } }
+        items(mine) { Swiped(it) }
         items(found.queries) { words ->
             Row(Modifier.fillMaxWidth().tap { run(words) }.padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Search, null, tint = Look.dim)
@@ -127,14 +147,14 @@ private fun Found(words: String, filter: Filter, pick: (Filter) -> Unit) {
             results?.top?.let { top -> item { Header("Top result"); TopResult(top) } }
             for ((kind, title) in listOf(Kind.song to "Songs", Kind.artist to "Artists", Kind.album to "Albums", Kind.playlist to "Playlists", Kind.video to "Videos")) {
                 val found = results?.rest?.get(kind) ?: continue
-                item { Header(title, if (kind == Kind.video) null else "Show all") { pick(Filter.entries.first { it.title == title }) } }
-                items(found.take(4)) { ItemRow(it) { openFound(it) } }
+                item { Header(title, "Show all") { pick(Filter.entries.first { it.title == title }) } }
+                items(found.take(4)) { Swiped(it) }
             }
         }
     } else {
         val some = load(words, filter) { Music.search(words, filter) }
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = dockSpace)) {
-            items(some.value ?: emptyList()) { ItemRow(it) { openFound(it) } }
+            items(some.value ?: emptyList()) { Swiped(it) }
             if (some.value == null) item { some.problem?.let { Problem(it, some.again) } ?: Loading() }
             else if (some.value.isEmpty()) item { Words("No matches.", color = Look.dim, modifier = Modifier.padding(vertical = 30.dp)) }
         }

@@ -89,7 +89,9 @@ data class Artist(
     val songsBrowseId: String?, val shelves: List<Shelf>, val about: String,
 )
 
-data class Queue(val playlistId: String?, val items: List<Item>, val lyricsId: String?, val relatedId: String?)
+data class Queue(val playlistId: String?, val items: List<Item>, val lyricsId: String?, val relatedId: String?, val tunings: List<Tuning> = emptyList())
+/** A kind of radio to change to. */
+data class Tuning(val title: String, val playlistId: String, val params: String?, val on: Boolean)
 data class Suggestions(val queries: List<String> = emptyList(), val items: List<Item> = emptyList())
 
 /** The search filters with the request values YouTube Music's own app sends. */
@@ -99,6 +101,7 @@ enum class Filter(val title: String, val params: String?) {
     Artists("Artists", "EgWKAQIgAWoMEA4QChADEAQQCRAF"),
     Albums("Albums", "EgWKAQIYAWoMEA4QChADEAQQCRAF"),
     Playlists("Playlists", "EgWKAQIoAWoMEA4QChADEAQQCRAF"),
+    Videos("Videos", null),
 }
 
 // Reading helpers: a missing or odd field gives null, never an error.

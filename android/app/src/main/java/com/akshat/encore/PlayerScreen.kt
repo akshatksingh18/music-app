@@ -65,6 +65,7 @@ fun PlayerScreen() {
                 }
                 Artwork(song)
                 Column {
+                    PartChip()
                     Row(Modifier.padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Words(song.title, 24, FontWeight.Bold, modifier = Modifier.basicMarquee().tap { song.albumId?.let { Ui.open(Route.List(Item(Kind.album, song.album, artist = song.artist, browseId = it))) } })
@@ -75,9 +76,10 @@ fun PlayerScreen() {
                     Scrubber()
                     Controls()
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val status = Player.sleepAt?.let { "Sleep at " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(it) } ?: if (Player.sleepAfterSong) "Sleep after this song" else null
+                        val status = Player.sleepAt?.let { "Sleep at " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(it) } ?: when { Player.sleepAfterSong -> "Sleep after this song"; Player.sleepSongs > 1 -> "Sleep after ${Player.sleepSongs} songs"; Extras.privateSession -> "Private session"; song.videoId in Player.suggested -> "Suggested"; else -> null }
                         Box(Modifier.weight(1f)) { if (status != null) Box(Modifier.background(Look.chip, CircleShape).padding(horizontal = 12.dp, vertical = 5.dp)) { Words(status, 12, FontWeight.SemiBold) } }
                         val context = LocalContext.current
+                        IconTap(Icons.Rounded.Devices, "Choose where it plays", size = 21.dp) { pickOutput(context) }
                         IconTap(Icons.Rounded.Share, "Share", size = 21.dp) { context.startActivity(Player.shareLink(song)) }
                         IconTap(Icons.AutoMirrored.Rounded.QueueMusic, "Open queue") { Ui.queue = true }
                     }
@@ -85,7 +87,16 @@ fun PlayerScreen() {
             }
             LyricsCard(song, card)
             ArtistCard(song)
+            ExploreCard(song)
             Spacer(Modifier.navigationBarsPadding().height(24.dp))
+        }
+        val past = with(LocalDensity.current) { scroll.value > (tall * 0.75f).toPx() }
+        AnimatedVisibility(past, enter = fadeIn(), exit = fadeOut()) {
+            Row(Modifier.fillMaxWidth().background(card).statusBarsPadding().height(56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconTap(Icons.Rounded.KeyboardArrowDown, "Close", size = 30.dp) { Ui.player = false }
+                Column(Modifier.weight(1f).padding(horizontal = 6.dp).tap { scope.launch { scroll.animateScrollTo(0) } }) { Words(song.title, 14, FontWeight.Bold); Words(song.artist, 12, color = Look.onTile) }
+                IconTap(if (Player.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (Player.playing) "Pause" else "Play", size = 32.dp) { Player.toggle() }
+            }
         }
     }
 }
@@ -106,7 +117,7 @@ private fun Artwork(song: Item) {
                     scope.launch {
                         if (abs(moved) > size.width * 0.2f) {
                             pull.animateTo(if (moved < 0) -step else step)
-                            if (moved < 0) Player.skipNext() else Player.skipPrevious(true)
+                            if (moved < 0) Player.next() else Player.skipPrevious(true)
                             delay(4000)
                         }
                         pull.animateTo(0f)
@@ -123,7 +134,7 @@ private fun Artwork(song: Item) {
 }
 
 @Composable
-private fun Scrubber() {
+fun Scrubber() {
     var place by remember { mutableDoubleStateOf(Player.position) }
     var held by remember { mutableStateOf<Float?>(null) }
     LaunchedEffect(Player.playing, Player.now?.id) { while (true) { place = Player.position; delay(if (Player.playing) 100 else 500) } }
@@ -150,68 +161,21 @@ private fun Scrubber() {
 
 @Composable
 private fun Controls() = Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-    IconTap(Icons.Rounded.Shuffle, "Shuffle", if (Player.shuffled) Look.accent else Color.White, 26.dp) { Player.toggleShuffle() }
-    IconTap(Icons.Rounded.SkipPrevious, "Previous", size = 42.dp, box = 52.dp) { Player.skipPrevious() }
+    // A long mix goes back and on by seconds in place of shuffle and the timer.
+    val long = Player.length >= 1200
+    if (long) IconTap(Icons.Rounded.Replay, "Back 15 seconds", size = 26.dp) { Player.seek((Player.position - 15).coerceAtLeast(0.0)) }
+    else IconTap(Icons.Rounded.Shuffle, "Shuffle", if (Player.shuffled) Look.accent else Color.White, 26.dp) { Player.toggleShuffle() }
+    WindTap(Icons.Rounded.SkipPrevious, "Previous", -5.0, 42.dp, 52.dp) { Player.skipPrevious() }
     WhitePlay(64.dp)
-    IconTap(Icons.Rounded.SkipNext, "Next", size = 42.dp, box = 52.dp) { Player.skipNext() }
-    IconTap(Icons.Rounded.Bedtime, "Sleep timer", if (Player.sleepAt != null || Player.sleepAfterSong) Look.accent else Color.White) { Ui.sleeping = true }
+    WindTap(Icons.Rounded.SkipNext, "Next", 5.0, 42.dp, 52.dp) { Player.next() }
+    if (long) IconTap(Icons.Rounded.Forward30, "Forward 30 seconds", size = 26.dp) { Player.seek((Player.position + 30).coerceAtMost(Player.length - 1)) } else
+    IconTap(Icons.Rounded.Bedtime, "Sleep timer", if (Player.sleeps) Look.accent else Color.White) { Ui.sleeping = true }
 }
 
 @Composable
 fun WhitePlay(size: Dp) = Box(Modifier.size(size).clip(CircleShape).background(Color.White).clickable { Player.toggle() }, Alignment.Center) {
     if (Player.starting != null) CircularProgressIndicator(Modifier.size(size * 0.4f), Color.Black, 3.dp)
     else Icon(if (Player.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (Player.playing) "Pause" else "Play", Modifier.size(size * 0.6f), Color.Black)
-}
-
-@Composable
-private fun LyricsCard(song: Item, card: Color) {
-    var words by remember(song.videoId) { mutableStateOf<Music.Lyrics?>(null) }
-    var asked by remember(song.videoId) { mutableStateOf(false) }
-    LaunchedEffect(song.videoId) { delay(700); words = Music.lyrics(song); asked = true }
-    val shown = words
-    Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(lerp(card, Color.White, 0.18f)).tap { if (shown != null) Ui.lyrics = true }.padding(16.dp)) {
-        Words("Lyrics preview", 16, FontWeight.Bold, modifier = Modifier.padding(bottom = 10.dp))
-        if (shown == null) Words(if (asked) "No lyrics found for this song." else "Looking for lyrics…", 16, FontWeight.Medium, Look.onTile)
-        else {
-            val at = if (shown.lines.isEmpty()) -1 else currentLine(shown.lines)
-            val lines = if (shown.lines.isEmpty()) shown.plain.lines().filter { it.isNotBlank() } else shown.lines.map { it.text }
-            val from = (at - 1).coerceAtLeast(0)
-            lines.drop(from).take(5).forEachIndexed { index, line -> Words(line.ifEmpty { "♪" }, 20, FontWeight.Bold, if (at < 0 || from + index == at) Color.White else Color(0x80FFFFFF), 2, Modifier.padding(vertical = 4.dp)) }
-            Words("Show lyrics", 13, FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
-        }
-    }
-    if (Ui.lyrics && shown != null) LyricsScreen(song, shown, card)
-}
-
-@Composable
-private fun currentLine(lines: List<Music.Line>): Int {
-    var at by remember(lines) { mutableIntStateOf(-1) }
-    LaunchedEffect(lines) { while (true) { at = lines.indexOfLast { it.time <= Player.position + 0.2 }; delay(150) } }
-    return at
-}
-
-@Composable
-private fun LyricsScreen(song: Item, lyrics: Music.Lyrics, card: Color) = androidx.compose.ui.window.Dialog(
-    { Ui.lyrics = false }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-) {
-    val at = currentLine(lyrics.lines)
-    val list = rememberLazyListState()
-    val moving by list.interactionSource.collectIsDraggedAsState()
-    var following by remember { mutableStateOf(true) }
-    LaunchedEffect(moving) { if (moving) following = false else { delay(3000); following = true } }
-    LaunchedEffect(at, following) { if (at >= 0 && following) list.animateScrollToItem(at, -500) }
-    Column(Modifier.fillMaxSize().background(lerp(card, Color.Black, 0.1f)).safeDrawingPadding()) {
-        Row(Modifier.padding(horizontal = 8.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).padding(start = 12.dp)) { Words(song.title, 15, FontWeight.Bold); Words(song.artist, 13, color = Look.onTile) }
-            IconTap(Icons.Rounded.KeyboardArrowDown, "Close lyrics", size = 30.dp) { Ui.lyrics = false }
-        }
-        LazyColumn(Modifier.weight(1f), list, PaddingValues(20.dp)) {
-            if (lyrics.lines.isEmpty()) item { Words(lyrics.plain, 22, FontWeight.Bold, lines = 1000) }
-            itemsIndexed(lyrics.lines) { index, line -> Words(line.text.ifEmpty { "♪" }, 25, FontWeight.Bold, if (index == at) Color.White else if (index < at) Color(0xB3FFFFFF) else Color(0x73000000), 5, Modifier.fillMaxWidth().tap { Player.seek(line.time) }.padding(vertical = 8.dp)) }
-            item { Words("Lyrics from ${lyrics.source}", 12, color = Look.onTile, modifier = Modifier.padding(top = 20.dp)) }
-        }
-        Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) { Scrubber(); WhitePlay(56.dp) }
-    }
 }
 
 @Composable

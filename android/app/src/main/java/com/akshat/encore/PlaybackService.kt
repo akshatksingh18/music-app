@@ -32,21 +32,32 @@ class PlaybackService : Service() {
     private var coverJob: Job? = null
     private var shown = ""
     private val unplugged = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = Player.pause()
+        override fun onReceive(context: Context, intent: Intent) { if (Player.playing) { Player.pause(); unpluggedAt = System.currentTimeMillis() } }
+    }
+    /** When headphones went away while playing; back within ten minutes, the music goes on. */
+    private var unpluggedAt = 0L
+    private val devices = object : android.media.AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out android.media.AudioDeviceInfo>) {
+            val ears = added.any { it.isSink && it.type in listOf(3, 4, 8, 11, 22, 26, 27) } // Wired, Bluetooth and USB headphones.
+            if (!ears || Player.playing || System.currentTimeMillis() - unpluggedAt > 600_000 || !Encore.prefs.getBoolean("resumeOnReconnect", true)) return
+            unpluggedAt = 0
+            Encore.scope.launch { kotlinx.coroutines.delay(1500); Player.resume() }
+        }
     }
 
     override fun onBind(intent: Intent?) = null
 
     override fun onCreate() {
         super.onCreate()
+        Page.attachIfNeeded()
         val channel = NotificationChannel(CHANNEL, "Playing now", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) }
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         session = MediaSession(this, "Encore").apply {
             setCallback(object : MediaSession.Callback() {
                 override fun onPlay() = Player.resume()
-                override fun onPause() = Player.pause()
+                override fun onPause() { unpluggedAt = 0; Player.pause() }
                 override fun onStop() = Player.pause()
-                override fun onSkipToNext() = Player.skipNext()
+                override fun onSkipToNext() = Player.next()
                 override fun onSkipToPrevious() = Player.skipPrevious()
                 override fun onSeekTo(position: Long) = Player.seek(position / 1000.0)
                 override fun onCustomAction(action: String, extras: Bundle?) { if (action == LIKE) like() }
@@ -59,13 +70,14 @@ class PlaybackService : Service() {
         wifi = applicationContext.getSystemService(WifiManager::class.java)
             ?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "encore:playing")?.apply { setReferenceCounted(false) }
         registerReceiver(unplugged, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
-        Player.listener = { refresh() }
+        getSystemService(AudioManager::class.java).registerAudioDeviceCallback(devices, null)
+        Player.listener = { refresh(); PhoneControls.refresh() }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             "toggle" -> Player.toggle()
-            "next" -> Player.skipNext()
+            "next" -> Player.next()
             "previous" -> Player.skipPrevious()
             LIKE -> like()
         }
@@ -137,6 +149,7 @@ class PlaybackService : Service() {
     override fun onDestroy() {
         Player.listener = null
         unregisterReceiver(unplugged)
+        getSystemService(AudioManager::class.java).unregisterAudioDeviceCallback(devices)
         wake?.release()
         wifi?.release()
         session.release()

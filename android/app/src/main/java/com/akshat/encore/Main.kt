@@ -9,9 +9,12 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -50,6 +53,8 @@ sealed interface Route {
     data class List(val item: Item) : Route
     data class ArtistPage(val item: Item) : Route
     data class Phone(val id: String) : Route
+    data class Smart(val id: String) : Route
+    data class More(val page: String, val arg: String = "") : Route
     data object Liked : Route
     data object History : Route
     data object Stats : Route
@@ -68,7 +73,7 @@ object Ui {
     var tab by mutableStateOf(Tab.Home)
     private val paths = Tab.entries.associateWith { mutableStateListOf<Route>() }
     var options by mutableStateOf<Item?>(null)
-    var saving by mutableStateOf<Item?>(null)
+    var saving by mutableStateOf<List<Item>?>(null)
     var player by mutableStateOf(false)
     var queue by mutableStateOf(false)
     var drawer by mutableStateOf(false)
@@ -84,7 +89,16 @@ object Ui {
     var lyrics by mutableStateOf(false)
 
     data class Asking(val title: String, val text: String, val action: String, val run: () -> Unit)
-    data class Naming(val title: String, val start: String, val done: (String) -> Unit)
+    data class Naming(val title: String, val start: String, val label: String = "Name", val lines: Int = 1, val done: (String) -> Unit)
+    data class Choice(val title: String, val icon: ImageVector? = null, val on: Boolean = false, val run: () -> Unit)
+
+    /** One more sheet, and one more page over everything, for what has no place of its own. */
+    var sheet by mutableStateOf<(@Composable ColumnScope.() -> Unit)?>(null)
+    var full by mutableStateOf<(@Composable () -> Unit)?>(null)
+
+    fun choose(title: String, choices: List<Choice>) {
+        sheet = { SheetTitle(title); for (one in choices) OptionRow(one.title, one.icon, one.on) { sheet = null; one.run() } }
+    }
 
     val path get() = paths.getValue(tab)
 
@@ -96,13 +110,14 @@ object Ui {
     }
 
     fun open(route: Route) {
-        player = false; queue = false; drawer = false; create = false
+        player = false; queue = false; drawer = false; create = false; sheet = null; full = null; lyrics = false
         if (path.lastOrNull() != route) path.add(route)
     }
 
     fun openOrPlay(item: Item) {
         when {
             item.browseId == Store.LIKED -> open(Route.Liked)
+            item.browseId?.startsWith("phone:smart:") == true -> open(Route.Smart(item.browseId.removePrefix("phone:smart:")))
             item.browseId?.startsWith("phone:") == true -> open(Route.Phone(item.browseId.removePrefix("phone:")))
             item.kind == Kind.artist && item.browseId != null -> open(Route.ArtistPage(item))
             item.kind == Kind.album && item.browseId != null -> open(Route.List(item))
@@ -117,7 +132,7 @@ object Ui {
         song.artistId?.let { return open(Route.ArtistPage(Item(Kind.artist, song.artist, browseId = it))) }
         if (song.artist.isEmpty()) return
         Encore.scope.launch {
-            val artist = runCatching { Music.search(song.artist, Filter.Artists) }.getOrNull()?.firstOrNull { it.kind == Kind.artist && it.browseId != null }
+            val artist = runCatching { Music.search(Rules.mainArtist(song), Filter.Artists) }.getOrNull()?.firstOrNull { it.kind == Kind.artist && it.browseId != null }
             if (artist != null) open(Route.ArtistPage(artist)) else Notice.show("This artist did not load")
         }
     }
@@ -131,10 +146,10 @@ object Ui {
         }
     }
 
-    fun newPlaylist(with: Item? = null) {
+    fun newPlaylist(with: List<Item> = emptyList()) {
         naming = Naming("New playlist", "") { name ->
-            val list = Store.create(name, listOfNotNull(with))
-            if (with == null) open(Route.Phone(list.id)) else Notice.show("Added to ${list.name}")
+            val list = Store.create(name, with)
+            if (with.isEmpty()) open(Route.Phone(list.id)) else Notice.show("Added to ${list.name}")
         }
     }
 }
@@ -144,12 +159,26 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         Page.attach(this)
+        Files.host = this
+        come(intent)
         setContent {
             MaterialTheme(darkColorScheme(primary = Look.accent, background = Look.page, surface = Look.sheet, onPrimary = Color.Black)) { Screen() }
         }
     }
 
+    override fun onNewIntent(intent: android.content.Intent) { super.onNewIntent(intent); come(intent) }
+
+    override fun onStart() { super.onStart(); Page.front = true; AccountSync.start(); Scrobbler.flush(); lifecycleScope.launch { PageScripts.look() } }
+    override fun onStop() { Page.front = false; AutoBackup.run(); super.onStop() }
+
+    /** Opened from a shortcut, the widget or a shared link. */
+    private fun come(intent: android.content.Intent?) {
+        PhoneControls.act(intent?.action ?: return, intent)
+        setIntent(android.content.Intent(this, MainActivity::class.java))
+    }
+
     override fun onDestroy() {
+        if (Files.host === this) Files.host = null
         Page.web?.let { (it.parent as? ViewGroup)?.removeView(it) }
         Page.detach(this)
         super.onDestroy()
@@ -172,6 +201,9 @@ private fun Screen() {
                     }
                 }
             }
+        }
+        Fetcher.web?.let { web ->
+            Box(Modifier.size(320.dp, 568.dp).zIndex(0f)) { key(web) { AndroidView({ context -> FrameLayout(context).apply { (web.parent as? ViewGroup)?.removeView(web); addView(web, FrameLayout.LayoutParams(-1, -1)); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS } }, Modifier.fillMaxSize()) } }
         }
         Box(Modifier.fillMaxSize().zIndex(1f).background(Look.page)) {
             Pages()
@@ -257,7 +289,7 @@ private fun MiniPlayer() {
             .pointerInput(Unit) {
                 var moved = 0f
                 detectHorizontalDragGestures(onDragStart = { moved = 0f }, onDragEnd = {
-                    if (moved < -size.width * 0.15f) Player.skipNext() else if (moved > size.width * 0.15f) Player.skipPrevious(true)
+                    if (moved < -size.width * 0.15f) Player.next() else if (moved > size.width * 0.15f) Player.skipPrevious(true)
                 }) { _, by -> moved += by }
             },
     ) {
@@ -266,7 +298,7 @@ private fun MiniPlayer() {
                 Cover(song?.artwork(200), 40.dp)
                 Column(Modifier.padding(start = 8.dp)) {
                     Words(song?.title ?: "Nothing playing", 13, FontWeight.Bold)
-                    val line = when { Player.ad -> "Skipping an ad…"; song == null -> "Pick something to play"; Player.left != null -> "Resume · ${song.artist}"; else -> song.artist }
+                    val line = when { Player.ad -> "Skipping an ad…"; song == null -> "Pick something to play"; Player.left != null -> "Resume · ${song.artist}"; Extras.privateSession -> "Private · ${song.artist}"; else -> song.artist }
                     Words(line, 12, color = Look.onTile)
                 }
             }
@@ -284,7 +316,7 @@ private fun MiniPlayer() {
 fun SaveButton(song: Item, savedTint: Color, size: androidx.compose.ui.unit.Dp) {
     val saved = Store.isSavedSong(song.videoId)
     IconTap(if (saved) Icons.Rounded.CheckCircle else Icons.Rounded.AddCircleOutline, if (saved) "Edit saved playlists" else "Save to Liked songs", if (saved) savedTint else Color.White, size) {
-        if (saved) Ui.saving = song else { Store.setLiked(song, true); Notice.show("Added to Liked songs", "Change") { Ui.saving = song } }
+        if (saved) Ui.saving = listOf(song) else { Store.setLiked(song, true); Notice.show("Added to Liked songs", "Change") { Ui.saving = listOf(song) } }
     }
 }
 
@@ -319,18 +351,22 @@ private fun Drawer() {
             Modifier.padding(end = 39.dp).fillMaxSize().background(Color(0xFF1A1A1A)).pointerInput(Unit) {
                 var moved = 0f
                 detectHorizontalDragGestures(onDragStart = { moved = 0f }, onDragEnd = { if (moved < -size.width * 0.2f) Ui.drawer = false }) { _, by -> moved += by }
-            }.safeDrawingPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+            }.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Row(Modifier.padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Me(48.dp)
                 Column(Modifier.padding(start = 12.dp)) { Words("My music", 20, FontWeight.Bold); Words("On this phone", 13, color = Look.dim) }
             }
             Line()
-            DrawerRow("Your stats", Icons.Rounded.BarChart, Route.Stats)
-            DrawerRow("Listening history", Icons.Rounded.History, Route.History)
-            DrawerRow("Listen later", Icons.Rounded.Schedule, Route.Later, Store.later.size)
+            val off = ShownParts.hidden("menu")
+            for ((title, icon, route, count) in listOf(
+                DrawerItem("What's new", Icons.Rounded.NewReleases, Route.More("What's new"), WhatsNew.unseen), DrawerItem("Your stats", Icons.Rounded.BarChart, Route.Stats, 0), DrawerItem("Downloads", Icons.Rounded.Download, Route.More("Downloads"), Downloads.count),
+                DrawerItem("Listen later", Icons.Rounded.Schedule, Route.Later, Store.later.size), DrawerItem("Bookmarks", Icons.Rounded.Bookmark, Route.More("Bookmarks"), Store.bookmarks.size), DrawerItem("Wake-up alarm", Icons.Rounded.Alarm, Route.More("Wake-up alarm"), 0),
+                DrawerItem("Recently deleted", Icons.Rounded.DeleteOutline, Route.More("Recently deleted"), Store.deleted.size),
+            )) if (title !in off) DrawerRow(title, icon, route, count)
             Line()
-            DrawerRow("Hidden", Icons.Rounded.VisibilityOff, Route.Hidden, Store.hidden.size)
+            DrawerRow("Listening history", Icons.Rounded.History, Route.History)
+            DrawerRow("Hidden", Icons.Rounded.VisibilityOff, Route.Hidden, Store.hidden.size + Store.snoozed.size + Store.hiddenArtists.size)
             DrawerRow("Settings", Icons.Rounded.Settings, Route.Settings)
         }
     }
@@ -338,6 +374,9 @@ private fun Drawer() {
 
 @Composable
 fun Line() = Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().height(1.dp).background(Color(0x1AFFFFFF)))
+
+private data class DrawerItem(val title: String, val icon: ImageVector, val route: Route, val count: Int)
+val drawerParts = listOf("What's new", "Your stats", "Downloads", "Listen later", "Bookmarks", "Wake-up alarm", "Recently deleted")
 
 @Composable
 private fun DrawerRow(title: String, icon: ImageVector, route: Route, count: Int = 0) =
@@ -354,11 +393,9 @@ private fun CreateCard() {
         Box(Modifier.fillMaxSize().background(Color(0x80000000)).clickable(remember { MutableInteractionSource() }, null) { Ui.create = false }, Alignment.BottomCenter) {
             Column(Modifier.navigationBarsPadding().padding(start = 8.dp, end = 8.dp, bottom = 132.dp).fillMaxWidth().background(Look.surface, RoundedCornerShape(20.dp)).padding(vertical = 8.dp)) {
                 CreateRow("New playlist", "Put songs together yourself", Icons.Rounded.QueueMusic) { Ui.newPlaylist() }
-                val artists = Store.followed.size + Mixes.topArtists(Store.history.take(500)).size
-                CreateRow("Radio from your artists", if (artists == 0) "Play some music first" else "A mix that starts with one of them", Icons.Rounded.Radio, artists > 0) {
-                    val mix = Mixes.all(Store.history, Store.liked).filter { it.radio != null }.randomOrNull()
-                    if (mix != null) Player.play(mix.radio!!, mix.title) else Store.followed.randomOrNull()?.let { Ui.openOrPlay(it) }
-                }
+                CreateRow("Smart playlist", "Fills itself from rules you choose", Icons.Rounded.AutoAwesome) { Ui.open(Route.More("Rules")) }
+                CreateRow("Radio from artists you choose", "A mix of up to four artists", Icons.Rounded.Radio) { Ui.open(Route.More("Artist radio")) }
+                CreateRow("Import", "Spotify, or a CSV or M3U file", Icons.Rounded.FileOpen) { Ui.open(Route.More("Import")) }
             }
         }
     }

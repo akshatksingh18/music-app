@@ -34,6 +34,7 @@ object Look {
     val chip = Color(0x1FFFFFFF)
     val dim = Color(0x99EBEBF5)
     val onTile = Color(0xD1FFFFFF)
+    val warn = Color(0xFFFF6B6B)
 }
 
 /** Vivid colours taken from artwork, a port of `TileColor.swift`. */

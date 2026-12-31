@@ -14,6 +14,8 @@ class Encore : Application() {
         app = this
         runCatching { HttpResponseCache.install(File(cacheDir, "pictures"), 150L * 1024 * 1024) }
         Store.load(filesDir)
+        Downloads.load()
+        PhoneControls.start()
     }
 
     companion object {

@@ -48,7 +48,7 @@ object Music {
     suspend fun moods(): List<MoodGroup> = ask("browse", browse("FEmusic_moods_and_genres"), 600) { Parser.moods(it) }
     suspend fun shelves(id: String, params: String?): List<Shelf> = ask("browse", browse(id, params)) { Parser.shelves(it) }
     suspend fun search(text: String): Results = ask("search", JSONObject().put("query", text)) { Parser.search(it) }
-    suspend fun search(text: String, filter: Filter): List<Item> =
+    suspend fun search(text: String, filter: Filter): List<Item> = if (filter == Filter.Videos) search(text).rest[Kind.video] ?: emptyList() else
         ask("search", JSONObject().put("query", text).putOpt("params", filter.params)) { root -> Parser.items(root).distinctBy { it.id } }
     suspend fun suggestions(text: String): Suggestions = ask("music/get_search_suggestions", JSONObject().put("input", text)) { Parser.suggestions(it) }
     suspend fun artist(id: String): Artist = ask("browse", browse(id)) { Parser.artist(it) ?: throw PageError("This artist's page did not load.") }
@@ -70,8 +70,14 @@ object Music {
 
     private data class More(val items: List<Item>, val next: String?)
 
-    suspend fun queue(videoId: String, playlistId: String?): Queue? =
-        ask("next", JSONObject().put("videoId", videoId).putOpt("playlistId", playlistId).put("isAudioOnly", true), 5) { Asked(Parser.queue(it)) }.queue
+    suspend fun queue(videoId: String, playlistId: String?, params: String? = null): Queue? =
+        ask("next", JSONObject().put("videoId", videoId).putOpt("playlistId", playlistId).putOpt("params", params).put("isAudioOnly", true), 5) { Asked(Parser.queue(it)) }.queue
+
+    /** The song's own details, as a pasted link gives only its video. */
+    suspend fun song(videoId: String): Item? = queue(videoId, null)?.items?.firstOrNull { it.videoId == videoId }
+
+    suspend fun credits(videoId: String): List<Pair<String, List<String>>> = ask("browse", browse("MPTC$videoId")) { Parser.credits(it) }
+    suspend fun related(videoId: String): List<Shelf> = queue(videoId, null)?.relatedId?.let { shelves(it, null) } ?: emptyList()
 
     private data class Asked<T>(val queue: T?)
 
@@ -80,47 +86,68 @@ object Music {
         runCatching { ask("browse", browse(id), 10) { root -> Parser.items(root).filter { it.kind == Kind.playlist || it.kind == Kind.album } } }.getOrDefault(emptyList())
     }.distinctBy { it.listKey }
 
+    /** A list's answers, part by part, always asked anew: account sync must not act on a kept page. */
+    suspend fun pages(id: String, each: (JSONObject) -> Unit) {
+        var body = browse(id)
+        var last: String? = null
+        for (part in 0 until 60) {
+            val answer = Page.request("browse", body)
+            each(answer)
+            val token = Parser.anyToken(answer)
+            if (token == null || token == last) return
+            last = token
+            body = JSONObject().put("continuation", token)
+            delay(400)
+        }
+    }
+
+    /** Songs liked in the signed-in account, newest first. */
+    suspend fun accountLikes(): List<Item> {
+        val found = mutableListOf<Item>()
+        pages("VLLM") { answer -> found += Parser.collection(answer)?.tracks?.ifEmpty { null } ?: Parser.moreTracks(answer).let { (items, _) -> items } }
+        return found
+    }
+
     // Lyrics
 
     data class Line(val time: Double, val text: String)
-    data class Lyrics(val lines: List<Line>, val plain: String, val source: String)
+    data class Lyrics(val lines: List<Line>, val plain: String, val source: String) {
+        val texts: List<String> get() = if (lines.isNotEmpty()) lines.map { it.text } else plain.lines()
+    }
+    data class Version(val title: String, val artist: String, val album: String, val length: Double, val lyrics: Lyrics)
 
     /**
      * Lyrics from LRCLIB, as in the iPhone app: it is sent only the song's title, artist, album and
-     * length, and can be turned off in Settings. Without a match, YouTube Music's own plain lyrics.
+     * length, and can be turned off in Settings. Without timed ones, YouTube Music's own plain lyrics.
      */
     suspend fun lyrics(song: Item): Lyrics? {
         val id = song.videoId ?: return null
+        LyricsKept.pick(id)?.let { return it }
+        Downloads.lyrics(id)?.let { return it }
         val key = "lyrics|$id"
         (kept[key]?.second as? Lyrics)?.let { return it }
-        val found = lrclib(song) ?: runCatching {
+        val fits = versions(song).filter { song.duration == null || it.length <= 0 || abs(it.length - song.duration) <= 8 }.map { it.lyrics }
+        val found = fits.firstOrNull { it.lines.isNotEmpty() } ?: runCatching {
             val page = queue(id, null)?.lyricsId ?: return@runCatching null
             Parser.lyrics(Page.request("browse", browse(page)))?.let { Lyrics(emptyList(), it, "YouTube Music") }
-        }.getOrNull()
+        }.getOrNull() ?: fits.firstOrNull()
         if (found != null) kept[key] = System.currentTimeMillis() to found
         return found
     }
 
-    private suspend fun lrclib(song: Item): Lyrics? {
-        if (!Encore.prefs.getBoolean("syncedLyrics", true) || song.artist.isEmpty()) return null
+    /** Every version LRCLIB has for a song. */
+    suspend fun versions(song: Item): List<Version> {
+        if (!Encore.prefs.getBoolean("syncedLyrics", true) || song.artist.isEmpty()) return emptyList()
         // "Song (Official Video)" is not how the database names it.
         val title = song.title.replace(Regex("\\s*[(\\[](official|lyric|audio|video|visuali[sz]er|remaster|hd|4k)[^)\\]]*[)\\]]", RegexOption.IGNORE_CASE), "")
         val url = Uri.parse("https://lrclib.net/api/search").buildUpon()
-            .appendQueryParameter("track_name", title).appendQueryParameter("artist_name", song.artist.substringBefore(" & ").substringBefore(", ")).build()
-        val records = withContext(Dispatchers.IO) {
-            runCatching {
-                val connection = URL(url.toString()).openConnection() as HttpURLConnection
-                connection.connectTimeout = 8000
-                connection.readTimeout = 8000
-                connection.setRequestProperty("User-Agent", "MusicApp/${BuildInfo.version} (personal use)")
-                try { if (connection.responseCode == 200) JSONArray(connection.inputStream.bufferedReader().readText()).list() else emptyList() } finally { connection.disconnect() }
-            }.getOrDefault(emptyList())
-        }.filterIsInstance<JSONObject>()
-        // The recording whose length fits, timed lyrics before plain ones.
-        val fits = records.filter { song.duration == null || abs(it.optDouble("duration", 0.0) - song.duration) <= 8 }
-        fits.firstNotNullOfOrNull { record -> record.str("syncedLyrics")?.let { lines(it) }?.takeIf { it.isNotEmpty() } }
-            ?.let { return Lyrics(it, it.joinToString("\n") { line -> line.text }, "LRCLIB") }
-        return fits.firstNotNullOfOrNull { it.str("plainLyrics")?.ifBlank { null } }?.let { Lyrics(emptyList(), it, "LRCLIB") }
+            .appendQueryParameter("track_name", title).appendQueryParameter("artist_name", Rules.mainArtist(song)).build()
+        val records = Web.get(url.toString())?.let { runCatching { JSONArray(it).list() }.getOrNull() } ?: return emptyList()
+        return records.filterIsInstance<JSONObject>().mapNotNull { record ->
+            val timed = record.str("syncedLyrics")?.let { lines(it) } ?: emptyList()
+            val plain = if (timed.isNotEmpty()) timed.joinToString("\n") { it.text } else record.str("plainLyrics") ?: ""
+            if (plain.isBlank()) null else Version(record.str("trackName") ?: "", record.str("artistName") ?: "", record.str("albumName") ?: "", record.optDouble("duration", 0.0), Lyrics(timed, plain, "LRCLIB"))
+        }
     }
 
     private val stamp = Regex("\\[(\\d+):(\\d+(?:\\.\\d+)?)]")

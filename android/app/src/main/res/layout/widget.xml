@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_back" android:gravity="center_vertical" android:orientation="horizontal" android:padding="10dp">
+    <ImageView android:id="@+id/cover" android:layout_width="52dp" android:layout_height="52dp" android:contentDescription="Cover" android:scaleType="centerCrop" android:src="@drawable/note_icon" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="Encore" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" />
+        <TextView android:id="@+id/artist" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="Pick something to play" android:textColor="#B3FFFFFF" android:textSize="13sp" />
+    </LinearLayout>
+    <ImageButton android:id="@+id/previous" android:layout_width="40dp" android:layout_height="48dp" android:background="@null" android:contentDescription="Previous" android:src="@android:drawable/ic_media_previous" />
+    <ImageButton android:id="@+id/play" android:layout_width="44dp" android:layout_height="48dp" android:background="@null" android:contentDescription="Play or pause" android:src="@android:drawable/ic_media_play" />
+    <ImageButton android:id="@+id/next" android:layout_width="40dp" android:layout_height="48dp" android:background="@null" android:contentDescription="Next" android:src="@android:drawable/ic_media_next" />
+</LinearLayout>

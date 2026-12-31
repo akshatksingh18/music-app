@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The iPhone build whose page scripts this app carries (project.yml's CURRENT_PROJECT_VERSION when they last changed). -->
+    <integer name="scripts_build">210</integer>
+</resources>

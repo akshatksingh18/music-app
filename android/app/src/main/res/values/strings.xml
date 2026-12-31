@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_search">Search</string>
+    <string name="shortcut_resume">Resume</string>
+    <string name="shortcut_shuffle">Shuffle liked songs</string>
+    <string name="shortcut_mix">Mix for now</string>
+</resources>

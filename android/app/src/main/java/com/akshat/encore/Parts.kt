@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
@@ -140,13 +141,14 @@ fun isNow(item: Item) = item.videoId != null && item.isTrack && Player.now?.vide
 fun ItemRow(item: Item, cover: Boolean = true, number: Int? = null, more: Boolean = true, trailing: @Composable () -> Unit = {}, action: () -> Unit) {
     val now = isNow(item)
     Row(
-        Modifier.fillMaxWidth().tap(hold = { Ui.options = item }, action = action).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
+        Modifier.fillMaxWidth().tap(hold = { Ui.options = item }, action = action).padding(vertical = 6.dp).then(if (Downloads.offline && item.isTrack && !Downloads.contains(item.videoId)) Modifier.alpha(0.4f) else Modifier), verticalAlignment = Alignment.CenterVertically,
     ) {
         if (number != null) Words("$number", 14, color = Look.dim, modifier = Modifier.width(30.dp))
         if (cover) { ItemCover(item, 48.dp); Spacer(Modifier.width(12.dp)) }
         Column(Modifier.weight(1f)) {
             Words(item.title, 15, color = if (now) Look.accent else Color.White)
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (item.isTrack && Downloads.contains(item.videoId)) Icon(Icons.Rounded.DownloadDone, "Downloaded", Modifier.padding(end = 4.dp).size(14.dp), Look.accent)
                 if (item.explicit) ExplicitMark()
                 val line = if (item.isTrack) item.artist.ifEmpty { item.subtitle } else item.subtitle.ifEmpty { kindName(item) }
                 Words(line, 13, color = Look.dim)
@@ -187,8 +189,8 @@ fun ShelfPart(shelf: Shelf) {
 
 /** A flat browse tile with a tilted cover, as in Search. */
 @Composable
-fun Tile(title: String, brush: Brush, height: Dp, coverSide: Dp, cover: String?, modifier: Modifier, action: () -> Unit) {
-    Box(modifier.height(height).clip(RoundedCornerShape(6.dp)).background(brush).clickable(onClick = action)) {
+fun Tile(title: String, brush: Brush, height: Dp, coverSide: Dp, cover: String?, modifier: Modifier, hold: (() -> Unit)? = null, action: () -> Unit) {
+    Box(modifier.height(height).clip(RoundedCornerShape(6.dp)).background(brush).tap(hold = hold, action = action)) {
         Words(title, 16, FontWeight.Bold, lines = 2, modifier = Modifier.padding(start = 12.dp, top = 10.dp, end = if (cover == null) 12.dp else coverSide * 0.8f))
         if (cover != null) Box(Modifier.align(Alignment.BottomEnd).offset(coverSide * 0.2f, coverSide * 0.06f).rotate(22f).shadow(6.dp)) { Cover(cover, coverSide) }
     }

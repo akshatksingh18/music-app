@@ -90,10 +90,29 @@ object Parser {
                 ?: wrapper?.path("playlistPanelVideoWrapperRenderer", "primaryRenderer", "playlistPanelVideoRenderer")
             video?.let { queueItem(it) }
         }
-        return Queue(panel.str("playlistId"), songs, tab("MPLYt", root), tab("MPTRt", root))
+        return Queue(panel.str("playlistId"), songs, tab("MPLYt", root), tab("MPTRt", root), tunings(root))
     }
 
     fun lyrics(root: Any?): String? = first("musicDescriptionShelfRenderer", root)?.let { text(it.opt("description")) }?.ifEmpty { null }
+
+    fun tunings(root: Any?): List<Tuning> {
+        val found = mutableListOf<Tuning>()
+        walk(root) { key, chip ->
+            if (key != "chipCloudChipRenderer") return@walk false
+            val watch = chip.path("navigationEndpoint", "queueUpdateCommand", "fetchContentsCommand", "watchEndpoint")
+            val title = text(chip.opt("text")); val list = watch?.str("playlistId")
+            if (list != null && title.isNotEmpty() && found.none { it.title == title }) found += Tuning(title, list, watch.str("params"), chip.optBoolean("isSelected"))
+            true
+        }
+        return found
+    }
+
+    /** Who made a song: each role with its names. */
+    fun credits(root: Any?): List<Pair<String, List<String>>> = first("dismissableDialogRenderer", root)?.arr("sections")?.mapNotNull { section ->
+        val content = (section as? JSONObject)?.obj("dismissableDialogContentSectionRenderer")
+        val names = text(content?.opt("subtitle")).lines().map { it.trim() }.filter { it.isNotEmpty() }
+        text(content?.opt("title")).takeIf { it.isNotEmpty() && names.isNotEmpty() }?.to(names)
+    } ?: emptyList()
 
     fun moods(root: Any?): List<MoodGroup> {
         val groups = mutableListOf<MoodGroup>()
@@ -361,6 +380,15 @@ object Parser {
 
     private fun itemToken(entries: List<Any?>): String? = entries.reversed().firstNotNullOfOrNull {
         (it as? JSONObject)?.path("continuationItemRenderer", "continuationEndpoint", "continuationCommand")?.str("token")
+    }
+
+    /** The token of a song list's next part, wherever the answer holds it. */
+    fun anyToken(value: Any?): String? = when (value) {
+        is JSONArray -> value.list().firstNotNullOfOrNull { anyToken(it) }
+        is JSONObject -> (value.obj("musicPlaylistShelfRenderer") ?: value.path("continuationContents", "musicPlaylistShelfContinuation"))?.let { shelfToken(it) }
+            ?: value.path("appendContinuationItemsAction")?.let { itemToken(it.arr("continuationItems")) }
+            ?: value.keys().asSequence().filter { it != "responseContext" }.toList().firstNotNullOfOrNull { anyToken(value.opt(it)) }
+        else -> null
     }
 
     private fun nextToken(entries: List<Any?>): String? = entries.firstNotNullOfOrNull { (it as? JSONObject)?.obj("nextContinuationData")?.str("continuation") }

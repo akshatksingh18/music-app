@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="search" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_search">
+        <intent android:action="com.akshat.encore.SEARCH" android:targetPackage="com.akshat.encore" android:targetClass="com.akshat.encore.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="resume" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_resume">
+        <intent android:action="com.akshat.encore.RESUME" android:targetPackage="com.akshat.encore" android:targetClass="com.akshat.encore.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="shuffle" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_shuffle">
+        <intent android:action="com.akshat.encore.SHUFFLE" android:targetPackage="com.akshat.encore" android:targetClass="com.akshat.encore.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="mix" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_mix">
+        <intent android:action="com.akshat.encore.MIX" android:targetPackage="com.akshat.encore" android:targetClass="com.akshat.encore.MainActivity" />
+    </shortcut>
+</shortcuts>
