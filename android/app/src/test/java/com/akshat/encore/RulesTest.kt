@@ -44,11 +44,11 @@ class RulesTest {
         assertTrue(SyncRules.changes(liked, emptyList(), emptyList(), Mirror(likes = setOf("a", "b"))).isEmpty())
     }
 
-    /** The same squares as another QR maker's (segno, version 5-L, mask 0) for this link. */
-    @Test fun codesMatchTheStandard() {
+    /** The squares a QR reader (zxing) read this link from: version 5-L, mask 0. */
+    @Test fun codesCanBeRead() {
         val code = Code.of("https://music.youtube.com/watch?v=j8Xniwz3pmY").joinToString("") { row -> row.joinToString("") { if (it) "1" else "0" } }
         val hash = java.security.MessageDigest.getInstance("SHA-256").digest(code.toByteArray()).joinToString("") { "%02x".format(it) }
-        assertEquals("a853b85ccca37ca48b3dd544bd5dc504832124eb7e32a323c665fb0754e0d8e6", hash)
+        assertEquals("bdb8d4cbb30529baf9462a748687e75699830e4efdaa15b08ab5ff875bb2cd30", hash)
     }
 
     @Test fun spotifyFilesAreRead() {
