@@ -75,13 +75,37 @@ jobs:
           "$tools/aapt2" dump badging "$RUNNER_TEMP/test.apk" | grep -E "^package|^uses-permission|Sdk"
           mkdir -p kept
           openssl cms -encrypt -binary -aes-256-cbc -outform DER -in "$apk" -out kept/encore.apk.cms android/certificate.pem
-          mv "$RUNNER_TEMP/test.apk" "$HOME/test.apk"
       - uses: actions/upload-artifact@v6.0.0
         with:
           name: encore-android
           path: kept/encore.apk.cms
           retention-days: 7
           if-no-files-found: error
+
+  screens:
+    name: Open the pages (${{ matrix.tour }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        tour: [new, library]
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v5.0.1
+        with:
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          key: android-apk-${{ hashFiles('android/**', 'Web/**', 'MusicCore/Tests/MusicCoreTests/Fixtures/**') }}
+          fail-on-cache-miss: true
+      - name: Sign with a throwaway key
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography==46.0.3
+          python3 scripts/sign-apk.py key "$RUNNER_TEMP/key.pem" "$RUNNER_TEMP/certificate.pem"
+          python3 scripts/sign-apk.py sign "$RUNNER_TEMP/key.pem" "$RUNNER_TEMP/certificate.pem" android/app/build/outputs/apk/release/app-release-unsigned.apk "$HOME/test.apk"
       - name: Start the emulator and install the app
         run: |
           set -euo pipefail
@@ -111,11 +135,11 @@ jobs:
           adb shell input keyevent 82
           adb install "$HOME/test.apk"
       - name: Open the pages
-        run: python3 scripts/android-screens.py shots
+        run: python3 scripts/android-screens.py shots ${{ matrix.tour }}
       - uses: actions/upload-artifact@v6.0.0
         if: always()
         with:
-          name: android-screens
+          name: android-screens-${{ matrix.tour }}
           path: shots
           retention-days: 3
           if-no-files-found: ignore

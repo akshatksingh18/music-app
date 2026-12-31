@@ -252,9 +252,10 @@ Music clients against `features.md`.
 
 ## 7. Android
 
-- On the phone: install, a song that plays (never tested), sign-in with the spare account, an hour locked, lock-screen and headphone
-  buttons, restoring the iPhone's backup.
-- Still only on the iPhone: downloads and offline, SponsorBlock, scrobbling, account sync, smart
-  playlists, Spotify import, bookmarks, snooze, repeat a part, car mode, wake-up alarm, lyrics
-  sharing and picking, playlist folders, covers and notes, What's new, month and year reviews, the
-  radio from several chosen artists, tuning, home-screen and Quick Settings controls.
+Every feature of the iPhone app is built; the library starts empty there (Akshat's choice). The emulator
+cannot play from YouTube, so these need the phone:
+
+- A song that plays, and an hour of it with the phone locked; lock-screen and headphone buttons.
+- Sign-in with the spare account, then account sync.
+- A download, then the same song in flight mode; pause and resume of the queue; Keep songs played to the end.
+- SponsorBlock on a video, the wake-up alarm, the widget, the Quick Settings tile and the icon's shortcuts.

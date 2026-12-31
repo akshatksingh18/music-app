@@ -27,7 +27,7 @@ Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
   `LocalPlaylistOptions`, `AddSongsView`, `ArtistView`, `LyricsScreen`, `LyricsPicker`, `QueueRows`, `SaveSongView`, `SongCreditsView`, `WhatsNewView`, `HoldToWind`, `CreateCard`, `ListTitleBar`, `PlayerSlimBar`, `PlaylistCover`, `SearchPages`, `QuickLinks`, `TileColors`, `HomeCards`, `LibraryBackupSection`, `JumpToPlaying`, `RepeatPartViews`, `ArtistRadioView` and `SleepOptions`), `Player/` (web
   player, bridge, lock screen, keep-alive, crash recorder, test counters, saving songs, the
   download queue and its hidden page, downloads and their player, SponsorBlock skips).
-- `android/` — the Android app (Kotlin, Jetpack Compose): the iPhone app's screens over the same
+- `android/` — the Android app (Kotlin, Jetpack Compose): the iPhone app's screens and features over the same
   page scripts (`Web/`) and backup file. `Page` hosts the hidden page, `Player` the queue,
   `PlaybackService` background play and the lock screen, `Store` the library, `Parser` the
   catalogue (tested on MusicCore's fixtures); the other files are screens. `certificate.pem` is

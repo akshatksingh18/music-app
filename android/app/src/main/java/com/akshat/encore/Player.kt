@@ -1,6 +1,5 @@
 package com.akshat.encore
 
-import android.content.Intent
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,15 +37,15 @@ object Player {
     private var leftAt = 0.0
     private var seekTo = 0.0
 
-    var queued by mutableStateOf(listOf<Item>()); private set
-    var context by mutableStateOf(listOf<Item>()); private set
+    var queued by mutableStateOf(listOf<Item>()); internal set
+    var context by mutableStateOf(listOf<Item>()); internal set
     private var whole = listOf<Item>()
-    private var order: List<Item>? = null
+    internal var order: List<Item>? = null
     private var before = listOf<Item>()
     var from by mutableStateOf<String?>(null); private set
     var fromList by mutableStateOf<Item?>(null); private set
-    var radio by mutableStateOf<Queue?>(null); private set
-    var shuffled by mutableStateOf(false); private set
+    var radio by mutableStateOf<Queue?>(null); internal set
+    var shuffled by mutableStateOf(false); internal set
     var repeat by mutableStateOf("off"); private set
     var speed by mutableStateOf(1f); private set
 
@@ -62,7 +61,7 @@ object Player {
     /** For the notification and lock screen. */
     var listener: (() -> Unit)? = null
     /** Songs Smart shuffle added to the list playing. */
-    var suggested by mutableStateOf(setOf<String>()); private set
+    var suggested by mutableStateOf(setOf<String>()); internal set
     /** The last songs left, newest last. */
     val passed: List<Item> get() = before
 
@@ -326,12 +325,6 @@ object Player {
         keep()
     }
 
-    fun changeSpeed(value: Float, onlyThis: Boolean = Extras.songSpeed(now) != null) {
-        Extras.keepSpeed(now, value, onlyThis)
-        if (!onlyThis) Encore.prefs.edit().putFloat("speed", value).apply()
-        applySpeed(value)
-    }
-
     fun applySpeed(value: Float = Extras.songSpeed(now) ?: Encore.prefs.getFloat("speed", 1f)) {
         speed = value
         SavedPlayer.speed(value)
@@ -353,68 +346,6 @@ object Player {
     fun sleepAfter(songs: Int) { sleepUntil(null); sleepSongs = songs }
     fun sleepLonger() { sleepAt?.let { sleepUntil(it + 600_000L) } ?: run { if (sleepSongs > 0) sleepSongs++ } }
 
-    // Queue
-
-    fun playNext(items: List<Item>) { queued = (items.filter { it.videoId != null } + queued).take(500); changed(); Notice.show("Playing next") }
-    fun addToQueue(items: List<Item>) { queued = (queued + items.filter { it.videoId != null }).take(500); changed(); Notice.show("Added to queue") }
-    fun unqueue(index: Int) { queued = queued.filterIndexed { at, _ -> at != index }; changed() }
-    fun moveQueued(index: Int, by: Int) {
-        val to = index + by
-        if (to !in queued.indices) return
-        queued = queued.toMutableList().apply { add(to, removeAt(index)) }
-        changed()
-    }
-    fun clearQueue() = undoable("Queue cleared") { queued = emptyList() }
-
-    /** Changes the queue, offering to put it back as it was. */
-    fun undoable(text: String, edit: () -> Unit) {
-        val hand = queued; val rest = context; val more = radio
-        edit(); changed()
-        Notice.show(text, "Undo") { queued = hand; context = rest; radio = more; changed() }
-    }
-
-    private fun others(songs: List<Item>) { if (context.isNotEmpty()) context = songs else radio = radio?.let { it.copy(items = it.items.take(it.items.indexOfFirst { song -> song.videoId == now?.videoId } + 1) + songs) } }
-
-    /** Songs after this one, the queue by hand first. */
-    val coming: List<Item> get() = queued + context.ifEmpty { upcomingRadio }
-
-    fun drop(songs: Set<String>, text: String) = undoable(text) { queued = queued.filter { it.videoId !in songs }; others(context.ifEmpty { upcomingRadio }.filter { it.videoId !in songs }) }
-    fun toTop(songs: List<Item>) = undoable("Playing next") {
-        val ids = songs.map { it.videoId }.toSet()
-        others(context.ifEmpty { upcomingRadio }.filter { it.videoId !in ids }); queued = songs + queued.filter { it.videoId !in ids }
-    }
-    fun arrange(name: String, order: (List<Item>) -> List<Item>) = undoable("Queue sorted: $name") { if (queued.size > 1) queued = order(queued) else others(order(context.ifEmpty { upcomingRadio })) }
-    fun moveComing(song: Item, by: Int) {
-        if (queued.any { it === song }) return moveQueued(queued.indexOfFirst { it === song }, by)
-        val rest = context.ifEmpty { upcomingRadio }.toMutableList()
-        val at = rest.indexOfFirst { it === song }; val to = at + by
-        if (at < 0 || to !in rest.indices) return
-        rest.add(to, rest.removeAt(at)); others(rest); changed()
-    }
-    fun shuffleAgain() { val rest = context.ifEmpty { upcomingRadio }; if (rest.size > 1) { if (order == null) order = listOfNotNull(now) + rest; context = Rules.spread(rest); shuffled = true; changed(); Notice.show("Shuffled again") } }
-
-    /** Smart shuffle: suggestions from the radios of the list's first three songs. */
-    fun smartShuffle(list: List<Item>, name: String, source: Item?) {
-        shuffle(list, name, source)
-        val mine = source
-        Encore.scope.launch {
-            val picks = Suggest.from(list.shuffled().take(3), list.mapNotNull { it.videoId }.toSet(), 30)
-            if (fromList != mine || picks.isEmpty()) return@launch
-            val (mixed, added) = Rules.mixIn(context, picks)
-            context = mixed; suggested = added; changed()
-        }
-    }
-    fun keepSuggestion(song: Item) { suggested = suggested - setOfNotNull(song.videoId) }
-
-    /** Another kind of this radio after the song, which carries on. */
-    fun tune(tuning: Tuning) {
-        val id = now?.videoId ?: return
-        Encore.scope.launch {
-            val new = runCatching { Music.queue(id, tuning.playlistId, tuning.params) }.getOrNull() ?: return@launch Notice.show("The radio did not change")
-            undoable("Radio: ${tuning.title}") { context = emptyList(); radio = new; context = new.items.filter { it.videoId != id } }
-        }
-    }
-
     // Set aside
 
     var aside by mutableStateOf(runCatching { JSONObject(Encore.prefs.getString("aside", null) ?: "") }.getOrNull()); private set
@@ -428,7 +359,7 @@ object Player {
         keep()
     }
 
-    private fun changed() { offerNext(); keep() }
+    internal fun changed() { offerNext(); keep() }
 
     /** The song heard long enough to count, kept on the phone at its end when Settings asks for that. */
     private var finished: Item? = null
@@ -563,6 +494,4 @@ object Player {
         queued = items("queued"); context = items("context"); whole = listOfNotNull(left) + context
         from = state.str("from"); fromList = Item.from(state.obj("list")); repeat = state.str("repeat") ?: "off"
     }
-
-    fun shareLink(song: Item) = Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Share.link(song)), null)
 }

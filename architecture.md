@@ -350,7 +350,12 @@ that match the iPhone's, with `Web/` packed in unchanged.
   other. `Store` writes the iPhone's backup format and carries along fields it does not show.
 - The web view keeps its own user agent, so Google may refuse the sign-in; everything but the
   account's own lists works without it.
-- Outside requests: YouTube Music, its artwork and LRCLIB only.
+- `Fetcher` keeps a second, muted web view for downloads (`offline.js`, `wholefile.js`, `sabrtest.js`); the
+  files play in `SavedPlayer`, Android's MediaPlayer, under the same queue, notification and lock screen.
+- `PageScripts` takes newer page scripts from the `web-scripts` branch, checked by hash, as on the iPhone;
+  `res/values/integers.xml` names the build its own copy is from.
+- Outside requests are the iPhone app's: YouTube Music, its artwork, LRCLIB, SponsorBlock, ListenBrainz once
+  connected, and the page scripts.
 
 ## Rejected
 

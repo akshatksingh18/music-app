@@ -44,11 +44,18 @@ class RulesTest {
         assertTrue(SyncRules.changes(liked, emptyList(), emptyList(), Mirror(likes = setOf("a", "b"))).isEmpty())
     }
 
-    /** The code is read back by its own rules: finder squares in three corners and a fixed size. */
-    @Test fun codesAreSquareWithTheirCorners() {
-        val code = Code.of("https://music.youtube.com/watch?v=j8Xniwz3pmY")
-        assertTrue(code.all { it.size == code.size })
-        val last = code.size - 7
-        for ((y, x) in listOf(0 to 0, 0 to last, last to 0)) for (at in 0..6) assertTrue(code[y][x + at] && code[y + 6][x + at] && code[y + at][x] && code[y + at][x + 6] && code[y + 3][x + 3])
+    /** The same squares as another QR maker's (segno, version 5-L, mask 0) for this link. */
+    @Test fun codesMatchTheStandard() {
+        val code = Code.of("https://music.youtube.com/watch?v=j8Xniwz3pmY").joinToString("") { row -> row.joinToString("") { if (it) "1" else "0" } }
+        val hash = java.security.MessageDigest.getInstance("SHA-256").digest(code.toByteArray()).joinToString("") { "%02x".format(it) }
+        assertEquals("a853b85ccca37ca48b3dd544bd5dc504832124eb7e32a323c665fb0754e0d8e6", hash)
+    }
+
+    @Test fun spotifyFilesAreRead() {
+        val found = Import.parse("Playlist1.json", """{"playlists":[{"name":"Road","items":[{"track":{"trackName":"One","artistName":"Mira","albumName":"A"}}]}]}""")
+        assertEquals(listOf("Road"), found.lists.map { it.name })
+        assertEquals("Mira", found.lists[0].tracks[0].artist)
+        val heard = Import.parse("StreamingHistory0.json", """[{"endTime":"2025-03-01 10:15","artistName":"Mira","trackName":"One","msPlayed":180000}]""").heard.single()
+        assertEquals(listOf("One", "Mira"), listOf(heard.title, heard.artist))
     }
 }
