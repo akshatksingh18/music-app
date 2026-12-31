@@ -273,6 +273,8 @@ def scrolled(name, times=1):
 
 
 def drawer(page, name=None, scrolls=0):
+    while find("Back"):
+        back()
     if tap("Menu", otherwise=(83, 190)) and (tap(page, last=True, seconds=6) or swiped(page)):
         time.sleep(1)
         shot(name or page.lower().replace(" ", "-").replace("'", ""))
@@ -317,6 +319,7 @@ def with_library():
     time.sleep(2)
     shot("full-player")
     if tap("Open queue"):
+        time.sleep(3)
         shot("full-queue")
         back()
     tap("More", last=True)
@@ -357,6 +360,18 @@ def with_library():
         tap("Create")
         tap(choice)
         shot("create-" + choice.split()[0].lower())
+    drawer("Your stats", "stats-again")
+    if tap("More"):
+        shot("stats-more")
+        if tap("Quiz"):
+            shot("quiz")
+            back()
+    for at in range(4):
+        adb("shell", "input", "swipe", "500", "1900", "500", "500", "400")
+    if tap("Your year"):
+        shot("year")
+        back()
+    drawer("Downloads", "downloads-again")
     # Without a connection: downloaded songs still play, and the others say why not.
     adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
     time.sleep(4)

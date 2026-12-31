@@ -68,7 +68,7 @@ fun HomePage() {
             if (Downloads.offline) offline()
             if (chip == null) {
                 if ("Lists played lately" !in ShownParts.hidden("home")) item { JumpBackIn() }
-                if (!Player.loggedIn && Page.ready) item { SignInCard() }
+                if (!Player.loggedIn && Page.ready && !Downloads.offline) item { SignInCard() }
                 for (part in ShownParts.shown("home", homeParts)) item(key = "part:$part") { Column { HomePart(part, mixes) } }
             }
             items((first.value?.shelves ?: emptyList()) + more, key = { it.id }) { ShelfPart(it) }
@@ -92,7 +92,7 @@ fun Modifier.pullsDrawer() = pointerInput(Unit) {
 private fun JumpBackIn() {
     val lists = (Store.recentLists.filter { it.browseId?.startsWith("phone:") != true || it.browseId == Store.LIKED || Store.ofList(it.browseId) != null } +
         listOfNotNull(Store.likedList.takeIf { Store.liked.isNotEmpty() }) + Store.playlists.map { it.asItem } + Store.saved + Store.followed).distinctBy { it.listKey }.take(8)
-    Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(top = if (Downloads.offline) 20.dp else 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (pair in lists.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (item in pair) Row(
                 Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(4.dp)).background(Look.surface).tap(hold = { Ui.options = item }) { Ui.openOrPlay(item) }, verticalAlignment = Alignment.CenterVertically,
