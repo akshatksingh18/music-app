@@ -108,7 +108,8 @@ object Fetcher {
     private fun check(number: Int, take: Take, expected: Double, bytes: Long) {
         runCatching { take.out.close() }
         val seconds = if (take.broken || bytes > 0 && take.file.length() != bytes) 0.0 else runCatching {
-            MediaMetadataRetriever().use { it.setDataSource(take.file.path); it.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)!!.toDouble() / 1000 }
+            val file = MediaMetadataRetriever()
+            try { file.setDataSource(take.file.path); file.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)!!.toDouble() / 1000 } finally { file.release() }
         }.getOrDefault(0.0)
         if (seconds > 0 && (expected <= 0 || abs(seconds - expected) <= 3)) {
             takes.remove(number); drop(); watch?.cancel(); song = null

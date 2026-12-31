@@ -86,7 +86,7 @@ object Alarm {
     /** 1 for Monday to 7; none means once. */
     var days by mutableStateOf(Encore.prefs.getStringSet("alarmDays", emptySet())!!.map { it.toInt() }.toSet()); private set
     var list by mutableStateOf(Encore.prefs.getString("alarmList", Store.LIKED)!!); private set
-    private var ringing: Ringtone? = null
+    private var ringing by mutableStateOf<Ringtone?>(null)
 
     fun change(on: Boolean = this.on, time: LocalTime = this.time, days: Set<Int> = this.days, list: String = this.list) {
         this.on = on; this.time = time; this.days = days; this.list = list

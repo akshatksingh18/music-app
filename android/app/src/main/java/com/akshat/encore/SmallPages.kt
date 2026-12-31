@@ -62,7 +62,7 @@ fun MorePage(page: String, arg: String) = when (page) {
     "Speed dial" -> DialPage()
     "Month", "Year" -> PeriodPage(arg)
     "Quiz" -> QuizPage(arg.toIntOrNull() ?: 30)
-    "Log" -> Titled("Log") { Scrolled { if (Page.log.isEmpty()) item { Empty("Nothing reported yet.") }; items(Page.log.reversed()) { Words(it, 12, color = Look.dim, lines = 6, modifier = Modifier.padding(vertical = 3.dp)) } } }
+    "Log" -> Titled("Log") { Scrolled { if (Page.log.isEmpty()) item { Empty("Nothing reported yet.") }; items(Page.log.toList().asReversed()) { Words(it, 12, color = Look.dim, lines = 6, modifier = Modifier.padding(vertical = 3.dp)) } } }
     else -> Titled(page) {}
 }
 

@@ -32,7 +32,11 @@ android {
     sourceSets["main"].assets.srcDirs("src/main/assets", "../../Web")
     // The parser's tests read the iPhone app's fixtures.
     sourceSets["test"].resources.srcDirs("../../MusicCore/Tests/MusicCoreTests/Fixtures")
-    lint { abortOnError = false }
+    // Nothing newer than minSdk is called unguarded; other findings are not looked at.
+    lint {
+        checkOnly += "NewApi"
+        fatal += "NewApi"
+    }
 }
 
 dependencies {

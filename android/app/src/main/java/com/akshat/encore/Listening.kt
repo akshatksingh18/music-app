@@ -104,7 +104,7 @@ object Listening {
             passed += some.sortedByDescending { it.first }.map { Milestone("${grouped(it.first)} plays of ${it.second}", month.month) }
             found += passed
         }
-        return found.reversed().flatten()
+        return found.asReversed().flatten()
     }
 
     fun receipt(period: String, songs: List<Pair<Item, Int>>, plays: Int, minutes: Int): String {
