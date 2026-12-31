@@ -135,14 +135,15 @@ play takes YouTube Music's top song for the text, so a cover or live version can
 
 ## Android
 
-Current: 0.1.0 (code 1), from `a79db1a`, SHA-256 `cef3bf6b…3bce246`, sent to Akshat; the
-[emulator run](https://github.com/akshatksingh18/music-app/actions/runs/52830557439) opened every page. No
-song has played yet: YouTube asks the runner's address to prove it is not a bot, so playing needs the phone.
+Current: 0.2.0 (code 2), from `15b7ccb`, SHA-256 `0a5a80a0…b6d329`, sent to Akshat; it installs over
+0.1.0. The [emulator run](https://github.com/akshatksingh18/music-app/actions/runs/52988997362) opened every page
+and played made-up downloads one after another, with the display off and in flight mode. No YouTube song has
+played yet: YouTube asks the runner's address to prove it is not a bot, so that needs the phone.
 
 - Package `com.akshat.encore`, Android 8 or newer, version in `android/app/build.gradle.kts`; every
   APK for the phone gets a higher `versionCode`. Work happens on the `android/first` branch.
-- `.github/workflows/android.yml` runs the parser tests, builds the release APK and opens its pages
-  in an emulator (screenshots kept three days). The unsigned APK is kept seven days, encrypted to
+- `.github/workflows/android.yml` runs the unit tests, builds the release APK and opens its pages
+  in two emulators, as a new app and with a made-up library (screenshots kept three days). The unsigned APK is kept seven days, encrypted to
   `android/certificate.pem`, because anyone signed in to GitHub can fetch a public repository's artifacts.
 - The key is `local/android/key.pem`, in the local-only vault; a lost key means uninstalling. To make
   the APK: `gh run download <run> -n encore-android -D local/android`, then
