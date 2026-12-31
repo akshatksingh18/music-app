@@ -331,6 +331,16 @@ def with_library():
         back()
     if find("Close"):
         tap("Close")
+    # Song after song to the last one on the phone, some ends falling just as the app looks.
+    heard = set()
+    end = time.time() + 75
+    while time.time() < end:
+        heard.update(name for name in ("Glass Rivers", "Northern Lamps", "Copper Sky") if name in adb("shell", "dumpsys", "media_session"))
+        if "Copper Sky" in heard:
+            break
+        time.sleep(2)
+    if "Copper Sky" not in heard:
+        problems.append(f"The downloaded songs stopped after {sorted(heard)}")
     tap("Pause", last=True)
     if position()[0] == "PLAYING":
         problems.append("Pause did not pause")
@@ -366,8 +376,11 @@ def with_library():
         if tap("Quiz"):
             shot("quiz")
             back()
-    for at in range(4):
-        adb("shell", "input", "swipe", "500", "1900", "500", "500", "400")
+    for at in range(6):
+        if find("Your year"):
+            break
+        adb("shell", "input", "swipe", "500", "600", "500", "1500", "400")
+        time.sleep(1)
     if tap("Your year"):
         shot("year")
         back()

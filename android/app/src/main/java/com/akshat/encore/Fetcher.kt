@@ -129,6 +129,8 @@ object SavedPlayer {
     private var ready = false
     private var tick: Job? = null
     private var held = false
+    /** Whether it should play: MediaPlayer's own answer is already no in the moment before it says a song ended. */
+    private var wanted = false
     val active: Boolean get() = id != null
     private val audio get() = Encore.app.getSystemService(android.media.AudioManager::class.java)
     private val sound = android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build()
@@ -144,21 +146,26 @@ object SavedPlayer {
 
     fun start(song: String, file: File) {
         stop()
-        id = song
+        id = song; wanted = true
         player = android.media.MediaPlayer().apply {
             setAudioAttributes(sound)
             setWakeMode(Encore.app, android.os.PowerManager.PARTIAL_WAKE_LOCK)
-            setOnPreparedListener { if (it === player) { ready = true; play() } }
+            setOnPreparedListener { if (it === player) { ready = true; if (wanted) play() else report() } }
             setOnCompletionListener { if (it === player) Player.savedEnded() }
             setOnErrorListener { _, what, extra -> android.util.Log.i("Encore", "Saved song: $what $extra"); Notice.show("This download does not play. Remove it and download it again."); Player.savedFailed(); true }
         }
         runCatching { player!!.setDataSource(file.path); player!!.prepareAsync() }.onFailure { Player.savedFailed() }
-        tick = Encore.scope.launch { while (isActive) { delay(1000); report() } }
+        tick = Encore.scope.launch { while (isActive) { delay(1000); if (wanted) report() } }
     }
 
-    fun report() { if (ready) player?.let { one -> Player.savedReport(id ?: return, one.currentPosition / 1000.0, one.duration / 1000.0, one.isPlaying) } }
-    fun play() { if (ready && audio.requestAudioFocus(focus) == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { player?.start(); speed(Player.speed); report() } }
-    fun pause() { if (ready) runCatching { player?.pause() }; report() }
+    fun report() { if (ready) player?.let { one -> Player.savedReport(id ?: return, one.currentPosition / 1000.0, one.duration / 1000.0, wanted) } }
+    fun play() {
+        wanted = true
+        if (!ready) return
+        if (audio.requestAudioFocus(focus) == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { player?.start(); speed(Player.speed) } else wanted = false
+        report()
+    }
+    fun pause() { wanted = false; if (ready) runCatching { player?.pause() }; report() }
     fun seek(to: Double) { if (ready) player?.seekTo((to * 1000).toLong(), android.media.MediaPlayer.SEEK_CLOSEST) }
 
     /** Setting a speed starts a paused player, so it waits for the song to play. */
@@ -167,5 +174,5 @@ object SavedPlayer {
         runCatching { one.playbackParams = android.media.PlaybackParams().setSpeed(value).setPitch(if (Encore.prefs.getBoolean("pitchFollows", false)) value else 1f) }
     }
 
-    fun stop() { tick?.cancel(); id = null; ready = false; held = false; player?.release(); player = null }
+    fun stop() { tick?.cancel(); id = null; ready = false; held = false; wanted = false; player?.release(); player = null }
 }
