@@ -81,9 +81,9 @@ object Downloads {
     data class Listed(val item: Item, val songs: List<Item>)
     var lists by mutableStateOf(listOf<Listed>()); private set
     private val listFile get() = File(Encore.app.filesDir, "download-lists.json")
-    private fun setLists(all: List<Listed>) { lists = all; runCatching { listFile.writeText(JSONArray(all.map { JSONObject().put("item", it.item.toJson()).put("songs", it.songs.json()) }).toString()) } }
+    private fun keepLists(all: List<Listed>) { lists = all; runCatching { listFile.writeText(JSONArray(all.map { JSONObject().put("item", it.item.toJson()).put("songs", it.songs.json()) }).toString()) } }
     fun list(key: String): Listed? = lists.firstOrNull { it.item.listKey == key }
-    fun forgetList(key: String) = setLists(lists.filter { it.item.listKey != key })
+    fun forgetList(key: String) = keepLists(lists.filter { it.item.listKey != key })
 
     /** Songs that joined a downloaded list come too; ones removed by hand stay away, as they are known already. */
     fun follow() {
@@ -96,13 +96,13 @@ object Downloads {
             val songs = Mine.songs(list.item) ?: continue
             if (songs == list.songs) continue
             val known = list.songs.map { it.videoId }.toSet()
-            setLists(lists.map { if (it.item.listKey == list.item.listKey) Listed(it.item, songs) else it })
+            keepLists(lists.map { if (it.item.listKey == list.item.listKey) Listed(it.item, songs) else it })
             add(songs.filter { it.videoId !in known })
         }
     }
 
     fun add(items: List<Item>, name: String? = null, source: Item? = null) {
-        if (source != null) setLists(listOf(Listed(source, items)) + lists.filter { it.item.listKey != source.listKey })
+        if (source != null) keepLists(listOf(Listed(source, items)) + lists.filter { it.item.listKey != source.listKey })
         val fresh = items.filter { it.videoId != null && !contains(it.videoId) && !isQueued(it.videoId) }.distinctBy { it.videoId }
         if (name != null) Notice.show(if (fresh.isEmpty()) "$name is on this phone" else "Downloading ${songs(fresh.size)}", "Show") { Ui.open(Route.More("Downloads")) }
         if (fresh.isEmpty()) return
