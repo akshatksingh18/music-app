@@ -79,7 +79,7 @@ enum class Tab { Home, Search, Library }
 /** Which tab, page, sheet and screen shows. */
 object Ui {
     var tab by mutableStateOf(Tab.Home)
-    private val paths = Tab.entries.associateWith { mutableStateListOf<Route>() }
+    val paths = Tab.entries.associateWith { mutableStateListOf<Route>() }
     var options by mutableStateOf<Item?>(null)
     /** Where the options were opened from, for what that place adds. */
     var optionsAt by mutableStateOf(""); private set
