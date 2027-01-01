@@ -68,7 +68,8 @@ def as_new():
         back()
     if tap("More", last=True):
         shot("options")
-        if swiped("Go to artist"):
+        # Without an artist's page, as for a song that did not play, the menu names the artist.
+        if swiped("Go to artist" if find("Go to artist") else "More by Daft Punk, Pharrell Williams & Nile Rodgers"):
             time.sleep(8)
             shot("artist")
         else:
@@ -153,6 +154,9 @@ def scrolled(name, times=1):
     for at in range(times):
         adb("shell", "input", "swipe", "500", "1900", "500", "500", "500")
         time.sleep(1.2)
+        # A slow emulator can read the start of a scroll as a long press.
+        if find("Close sheet"):
+            back()
         shot(f"{name}-{at + 2}")
 
 
