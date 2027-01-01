@@ -117,7 +117,7 @@ private fun QueuedLike(item: Item) {
     val from = if (item.album.isEmpty() && item.albumId == null) emptyList() else Player.queued.filter { if (item.albumId != null) it.albumId == item.albumId else it.album.equals(item.album, true) }
     if (by.isEmpty() && from.size < 2) return
     fun drop(songs: List<Item>, end: String) = Player.undoable("Removed ${songs(songs.size)} $end from the queue") { Player.queued = Player.queued.filter { it !in songs } }
-    OptionGroup("Remove from queue", Icons.AutoMirrored.Rounded.PlaylistRemove) {
+    OptionGroup("Remove from queue", Icons.Rounded.PlaylistRemove) {
         if (by.isNotEmpty()) OptionRow("${by.size} by $artist", Icons.Rounded.Person) { drop(by, "by $artist") }
         if (from.size > 1) item.album.ifEmpty { "its album" }.let { name -> OptionRow("${from.size} from $name", Icons.Rounded.Album) { drop(from, "from $name") } }
     }
@@ -157,7 +157,7 @@ private fun HideArtist(name: String, id: String?) {
 }
 
 @Composable
-private fun ArtistActions(item: Item) {
+fun ArtistActions(item: Item) {
     HideArtist(item.title, item.browseId)
     PinRow(item)
     LaterAndShare(item)

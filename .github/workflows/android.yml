@@ -9,7 +9,7 @@ on:
       - "android/**"
       - "Web/**"
       - "scripts/sign-apk.py"
-      - "scripts/android-screens.py"
+      - "scripts/android?*.py"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
@@ -90,7 +90,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tour: [new, library]
+        tour: [new, library, pages]
     steps:
       - uses: actions/checkout@v6.0.2
         with:

@@ -42,7 +42,7 @@ fun ArtistScreen(item: Item) {
     val top = artist?.shelves?.firstOrNull { it.rows }?.items ?: emptyList()
     val play: (() -> Unit)? = if (top.isNotEmpty()) ({ Player.play(top, 0, "$name: top songs", shown) }) else artist?.shuffle?.let { one -> { Player.play(one, name) } }
     fun options() {
-        Ui.menu(shown) { artist?.radio?.let { mix -> OptionRow("$name mix", Icons.Rounded.Radio) { Player.play(mix, "$name mix") } }; ArtistRows(shown) }
+        Ui.menu(shown) { artist?.radio?.let { mix -> OptionRow("$name mix", Icons.Rounded.Radio) { Player.play(mix, "$name mix") } }; ArtistActions(shown) }
     }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(state = list, contentPadding = PaddingValues(bottom = dockSpace)) {
