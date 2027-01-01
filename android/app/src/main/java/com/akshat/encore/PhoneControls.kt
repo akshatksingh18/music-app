@@ -85,12 +85,13 @@ object Alarm {
     var time by mutableStateOf(LocalTime.ofSecondOfDay(Encore.prefs.getInt("alarmAt", 7 * 3600).toLong())); private set
     /** 1 for Monday to 7; none means once. */
     var days by mutableStateOf(Encore.prefs.getStringSet("alarmDays", emptySet())!!.map { it.toInt() }.toSet()); private set
-    var list by mutableStateOf(Encore.prefs.getString("alarmList", Store.LIKED)!!); private set
+    var list by mutableStateOf(Encore.prefs.getString("alarmList", "")!!); private set
+    var shuffle by mutableStateOf(Encore.prefs.getBoolean("alarmShuffle", false)); private set
     private var ringing by mutableStateOf<Ringtone?>(null)
 
-    fun change(on: Boolean = this.on, time: LocalTime = this.time, days: Set<Int> = this.days, list: String = this.list) {
-        this.on = on; this.time = time; this.days = days; this.list = list
-        Encore.prefs.edit().putBoolean("alarmOn", on).putInt("alarmAt", time.toSecondOfDay()).putStringSet("alarmDays", days.map { "$it" }.toSet()).putString("alarmList", list).apply()
+    fun change(on: Boolean = this.on, time: LocalTime = this.time, days: Set<Int> = this.days, list: String = this.list, shuffle: Boolean = this.shuffle) {
+        this.shuffle = shuffle; this.on = on; this.time = time; this.days = days; this.list = list
+        Encore.prefs.edit().putBoolean("alarmOn", on).putInt("alarmAt", time.toSecondOfDay()).putStringSet("alarmDays", days.map { "$it" }.toSet()).putString("alarmList", list).putBoolean("alarmShuffle", shuffle).apply()
         set()
     }
 
@@ -112,7 +113,7 @@ object Alarm {
         val here = songs.filter { Downloads.contains(it.videoId) }.ifEmpty { songs }
         PlaybackService.start(); Page.attachIfNeeded()
         Encore.scope.launch {
-            if (here.isNotEmpty()) { if (Downloads.contains(here.first().videoId)) delay(200) else kotlinx.coroutines.withTimeoutOrNull(20_000) { while (!Page.ready) delay(300) }; Player.shuffle(here, "Wake-up alarm", Mine.item(list)) }
+            if (here.isNotEmpty()) { if (Downloads.contains(here.first().videoId)) delay(200) else kotlinx.coroutines.withTimeoutOrNull(20_000) { while (!Page.ready) delay(300) }; if (shuffle) Player.shuffle(here, "Wake-up alarm", Mine.item(list)) else Player.play(here, 0, "Wake-up alarm", Mine.item(list)) }
             val from = Player.position
             delay(25_000)
             if (!Player.playing || Player.position <= from) {

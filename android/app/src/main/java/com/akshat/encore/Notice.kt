@@ -10,15 +10,15 @@ import kotlinx.coroutines.launch
 /** Shows a message from any thread. */
 fun kotlinx.coroutines.CoroutineScope.launchNotice(text: String) { launch { Notice.show(text) } }
 
-/** The short message over the player, with an action such as Undo. */
+/** The short message over the player, with an action such as Undo, and after a quick save Edit too. */
 object Notice {
-    data class Message(val text: String, val action: String?, val run: () -> Unit)
+    class Message(val text: String, val action: String?, val edit: (() -> Unit)?, val run: () -> Unit)
     var shown by mutableStateOf<Message?>(null); private set
     private var job: Job? = null
-    fun show(text: String, action: String? = null, run: () -> Unit = {}) {
-        shown = Message(text, action, run)
+    fun show(text: String, action: String? = null, edit: (() -> Unit)? = null, run: () -> Unit = {}) {
+        shown = Message(text, action, edit, run)
         job?.cancel()
-        job = Encore.scope.launch { delay(if (action == null) 2200 else 5000); shown = null }
+        job = Encore.scope.launch { delay(6000); shown = null }
     }
     fun hide() { shown = null }
 }

@@ -9,6 +9,8 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
+fun named(month: String): String = LocalDate.parse("$month-01").format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy"))
+
 /** What listening adds up to, with the iPhone app's own rules (`ListeningStats` and beside it in MusicCore). */
 object Listening {
     private val zone: ZoneId get() = ZoneId.systemDefault()
@@ -73,15 +75,29 @@ object Listening {
         return if (known.isEmpty()) emptyList() else byArtist(now).filter { Item.plain(it.first) !in known }
     }
 
-    data class Week(val minutes: Int, val before: Int, val song: Item?, val artist: String?, val newArtists: Int, val newSongs: Int, val streak: Int)
+    /** The last seven days against the seven before. */
+    data class Week(val minutes: Int, val before: Int, val song: Pair<Item, Int>?, val artist: String?, val newArtists: List<String>, val newSongs: Int, val streak: Int) { val change: Int? get() = change(minutes.toDouble(), before.toDouble()) }
     fun week(history: List<Play>): Week? {
-        val week = Instant.now().minus(7, ChronoUnit.DAYS); val last = Instant.now().minus(14, ChronoUnit.DAYS)
-        val plays = history.filter { it.at >= week }
-        if (plays.size < 5) return null
-        return Week(minutes(plays), minutes(history.filter { it.at < week && it.at >= last }), Mixes.counted(plays).first().first, byArtist(plays).firstOrNull()?.first, newArtists(history, 7).size, newSongs(history, 7).size, streak(history))
+        val (plays, earlier) = earlier(history, 7)
+        if (plays.isEmpty()) return null
+        val last = start(LocalDate.now().minusDays(13)); val known = earlier.mapNotNull { it.item.videoId }.toSet(); val names = earlier.map { it.item.artist.trim() }.toSet()
+        return Week(minutes(plays), minutes(earlier.filter { it.at >= last }), Mixes.counted(plays).firstOrNull(), byArtist(plays).firstOrNull()?.first,
+            plays.reversed().map { it.item.artist.trim() }.filter { it.isNotEmpty() && it !in names }.distinct(), if (known.isEmpty()) 0 else plays.mapNotNull { it.item.videoId }.toSet().count { it !in known }, streak(history))
     }
 
-    data class Milestone(val title: String, val month: String)
+    /** In percent; none when there was nothing before. */
+    fun change(now: Double, before: Double): Int? = if (before <= 0) null else ((now - before) / before * 100).roundToInt()
+    fun arrow(change: Int) = if (change >= 0) "▲ $change%" else "▼ ${-change}%"
+    /** A month's listening against the month before it. */
+    fun change(month: Month, months: List<Month>): Int? { val before = month.date.minusMonths(1).toString().take(7); return months.firstOrNull { it.month == before }?.let { change(month.seconds, it.seconds) } }
+
+    fun skipRate(skips: List<Play>, history: List<Play>, days: Int): Int? {
+        val from = Mixes.ago(days.toLong()); val skipped = skips.count { it.at >= from }; val all = skipped + history.count { it.at >= from }
+        return if (all < 20) null else (skipped * 100.0 / all).roundToInt()
+    }
+
+    /** [song] when it is about one. */
+    data class Milestone(val title: String, val month: String, val kind: String = "minutes", val song: Item? = null)
     fun milestones(months: List<Month>): List<Milestone> {
         var seconds = 0.0; val artists = HashMap<String, Pair<String, Int>>(); val songs = HashMap<String, Int>()
         val found = mutableListOf<List<Milestone>>()
@@ -94,14 +110,14 @@ object Listening {
                 artists[key] = first to old + plays
                 for (step in listOf(50, 100, 250, 500, 1000, 2500)) if (old < step && old + plays >= step) some += step to first
             }
-            passed += some.sortedByDescending { it.first }.map { Milestone("${grouped(it.first)} plays of ${it.second}", month.month) }
-            some.clear()
+            passed += some.sortedByDescending { it.first }.map { Milestone("${grouped(it.first)} plays of ${it.second}", month.month, "artist") }
+            val sung = mutableListOf<Pair<Int, Item>>()
             for ((song, plays) in month.songs) {
                 val old = songs[song.id] ?: 0
                 songs[song.id] = old + plays
-                for (step in listOf(25, 50, 100, 250, 500)) if (old < step && old + plays >= step) some += step to song.title
+                for (step in listOf(25, 50, 100, 250, 500)) if (old < step && old + plays >= step) sung += step to song
             }
-            passed += some.sortedByDescending { it.first }.map { Milestone("${grouped(it.first)} plays of ${it.second}", month.month) }
+            passed += sung.sortedByDescending { it.first }.map { Milestone("${grouped(it.first)} plays of ${it.second.title}", month.month, "song", it.second) }
             found += passed
         }
         return found.asReversed().flatten()

@@ -87,6 +87,9 @@ object Rules {
         return (words.contains(' ') || words.length >= 4) && " ${flat(lyrics)} ".contains(" $words")
     }
 
+    /** The line of the lyrics that has the words. */
+    fun sung(lyrics: String, query: String): String? = if (!sings(lyrics, query)) null else lyrics.lines().map { it.trim() }.let { lines -> lines.firstOrNull { sings(it, query) } ?: lines.firstOrNull { it.isNotEmpty() } }
+
     private fun near(typed: String, word: String): Boolean {
         val allowed = if (typed.length >= 8) 2 else 1
         if (typed.first() != word.first() || word.length < typed.length - allowed) return false

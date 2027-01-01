@@ -113,6 +113,8 @@ object Music {
     data class Line(val time: Double, val text: String)
     data class Lyrics(val lines: List<Line>, val plain: String, val source: String) {
         val texts: List<String> get() = if (lines.isNotEmpty()) lines.map { it.text } else plain.lines()
+        /** LRCLIB says the song has no words. */
+        val instrumental: Boolean get() = plain.isBlank()
     }
     data class Version(val title: String, val artist: String, val album: String, val length: Double, val lyrics: Lyrics)
 
@@ -130,7 +132,7 @@ object Music {
         val found = fits.firstOrNull { it.lines.isNotEmpty() } ?: runCatching {
             val page = queue(id, null)?.lyricsId ?: return@runCatching null
             Parser.lyrics(Page.request("browse", browse(page)))?.let { Lyrics(emptyList(), it, "YouTube Music") }
-        }.getOrNull() ?: fits.firstOrNull()
+        }.getOrNull() ?: fits.firstOrNull { !it.instrumental } ?: fits.firstOrNull()
         if (found != null) kept[key] = System.currentTimeMillis() to found
         return found
     }
@@ -146,7 +148,7 @@ object Music {
         return records.filterIsInstance<JSONObject>().mapNotNull { record ->
             val timed = record.str("syncedLyrics")?.let { lines(it) } ?: emptyList()
             val plain = if (timed.isNotEmpty()) timed.joinToString("\n") { it.text } else record.str("plainLyrics") ?: ""
-            if (plain.isBlank()) null else Version(record.str("trackName") ?: "", record.str("artistName") ?: "", record.str("albumName") ?: "", record.optDouble("duration", 0.0), Lyrics(timed, plain, "LRCLIB"))
+            if (plain.isBlank() && !record.optBoolean("instrumental")) null else Version(record.str("trackName") ?: "", record.str("artistName") ?: "", record.str("albumName") ?: "", record.optDouble("duration", 0.0), Lyrics(timed, plain, "LRCLIB"))
         }
     }
 

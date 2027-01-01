@@ -3,6 +3,7 @@ package com.akshat.encore
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -96,8 +97,8 @@ fun ListCover(list: Playlist, size: Dp, corner: Dp = 4.dp) {
 
 @Composable
 fun Header(title: String, action: String? = null, run: () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().padding(top = 28.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Words(title, 20, FontWeight.Bold, lines = 2, modifier = Modifier.weight(1f))
+    Row(Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Words(title, 22, FontWeight.Bold, lines = 2, modifier = Modifier.weight(1f))
         if (action != null) Words(action, 13, FontWeight.Bold, Look.dim, modifier = Modifier.tap(action = run).padding(vertical = 8.dp))
     }
 }
@@ -129,6 +130,26 @@ fun Pill(title: String, picked: Boolean, action: () -> Unit) {
     ) { Words(title, 13, FontWeight.Medium, if (picked) Color.Black else Color.White) }
 }
 
+/** A chip that opens something: an icon before its name. */
+@Composable
+fun IconPill(title: String, icon: ImageVector, label: String = title, action: () -> Unit) = Row(Modifier.height(32.dp).clip(CircleShape).background(Look.chip).clickable(onClickLabel = label, onClick = action).padding(horizontal = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+    Icon(icon, null, Modifier.padding(end = 6.dp).size(16.dp), Color.White); Words(title, 13, FontWeight.Medium)
+}
+
+/** A picked filter: a tap takes it off. */
+@Composable
+fun PickedPill(title: String, clear: () -> Unit) = Row(Modifier.height(32.dp).clip(CircleShape).background(Look.accent).clickable(onClickLabel = "Clear", onClick = clear).padding(start = 13.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Words(title, 13, FontWeight.Medium, Color.Black); Icon(Icons.Rounded.Close, null, Modifier.padding(start = 5.dp).size(14.dp), Color.Black)
+}
+
+/** The list's cover small, first in its row of buttons. */
+@Composable
+fun PeekCover(url: String?) = Box(Modifier.size(30.dp, 38.dp).clip(RoundedCornerShape(5.dp)).border(1.5.dp, Color(0x59FFFFFF), RoundedCornerShape(5.dp)), Alignment.Center) { Cover(url, 38.dp, 0.dp) }
+
+/** A row's square for an icon. */
+@Composable
+fun IconTile(icon: ImageVector, tint: Color = Color.White, size: Dp = 64.dp) = Box(Modifier.size(size).background(Look.raised, RoundedCornerShape(4.dp)), Alignment.Center) { Icon(icon, null, Modifier.size(if (size > 70.dp) size * 0.32f else 24.dp), tint) }
+
 @Composable
 fun ExplicitMark() = Box(Modifier.padding(end = 5.dp).background(Color(0x99FFFFFF), RoundedCornerShape(2.dp)).padding(horizontal = 4.dp)) {
     Words("E", 9, FontWeight.Bold, Color.Black)
@@ -136,22 +157,21 @@ fun ExplicitMark() = Box(Modifier.padding(end = 5.dp).background(Color(0x99FFFFF
 
 fun isNow(item: Item) = item.videoId != null && item.isTrack && Player.now?.videoId == item.videoId || !item.isTrack && Player.fromList?.listKey == item.listKey
 
-/** A song, list or artist as a row; the dots or a long press open its options. */
+/** A song, list or artist as a row; the dots or a long press open its options. [seconds] adds its length, [kind] what it is. */
 @Composable
-fun ItemRow(item: Item, cover: Boolean = true, number: Int? = null, more: Boolean = true, trailing: @Composable () -> Unit = {}, action: () -> Unit) {
+fun ItemRow(item: Item, cover: Boolean = true, more: Boolean = true, seconds: Boolean = false, kind: Boolean = false, hold: () -> Unit = { Ui.options = item }, trailing: @Composable () -> Unit = {}, action: () -> Unit) {
     val now = isNow(item)
     Row(
-        Modifier.fillMaxWidth().tap(hold = { Ui.options = item }, action = action).padding(vertical = 6.dp).then(if (Downloads.offline && item.isTrack && !Downloads.contains(item.videoId)) Modifier.alpha(0.4f) else Modifier), verticalAlignment = Alignment.CenterVertically,
+        Modifier.fillMaxWidth().tap(hold = hold, action = action).padding(vertical = 8.dp).then(if (Downloads.offline && item.isTrack && !Downloads.contains(item.videoId)) Modifier.alpha(0.4f) else Modifier), verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (number != null) Words("$number", 14, color = Look.dim, modifier = Modifier.width(30.dp))
         if (cover) { ItemCover(item, 48.dp); Spacer(Modifier.width(12.dp)) }
-        Column(Modifier.weight(1f)) {
-            Words(item.title, 15, color = if (now) Look.accent else Color.White)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).heightIn(min = 48.dp), Arrangement.Center) {
+            Words(item.title, 16, color = if (now) Look.accent else Color.White)
+            Row(Modifier.padding(top = 1.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (item.isTrack && Downloads.contains(item.videoId)) Icon(Icons.Rounded.DownloadDone, "Downloaded", Modifier.padding(end = 4.dp).size(14.dp), Look.accent)
                 if (item.explicit) ExplicitMark()
-                val line = if (item.isTrack) item.artist.ifEmpty { item.subtitle } else item.subtitle.ifEmpty { kindName(item) }
-                Words(line, 13, color = Look.dim)
+                val line = if (item.isTrack) item.artist.ifEmpty { item.subtitle } else item.subtitle.ifEmpty { item.artist }
+                Words(listOf(if (kind || line.isEmpty()) kindName(item) else "", line).filter { it.isNotEmpty() }.distinct().joinToString(" • ") + (item.duration?.takeIf { seconds && it > 0 }?.let { " · ${clock(it)}" } ?: ""), 13, color = Look.dim)
             }
         }
         trailing()
@@ -172,26 +192,26 @@ fun ItemCard(item: Item, size: Dp = 143.dp, line: Boolean = true, action: () -> 
 
 /** One of YouTube Music's shelves. */
 @Composable
-fun ShelfPart(shelf: Shelf) {
-    if (shelf.strapline != null && shelf.picture != null) Row(Modifier.padding(top = 32.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Cover(shelf.picture, 48.dp, round = true)
-        Column(Modifier.padding(start = 12.dp)) {
-            Words(shelf.strapline.lowercase().replaceFirstChar { it.uppercase() }, 13, color = Look.dim)
-            Words(shelf.title, 20, FontWeight.Bold)
-        }
-    } else if (shelf.rows) Header(shelf.title, "Play all") { Player.play(shelf.items, 0, shelf.title) }
-    else Header(shelf.title, if (shelf.more != null) "Show all" else null) { Ui.openAll(shelf) }
-    if (shelf.rows) {
-        shelf.items.take(4).forEachIndexed { index, item -> ItemRow(item) { if (item.isTrack) Player.play(shelf.items, index, shelf.title) else Ui.openOrPlay(item) } }
-        if (shelf.items.size > 4) Words("Show all", 13, FontWeight.Bold, Look.dim, modifier = Modifier.tap { Ui.openAll(shelf) }.padding(vertical = 10.dp))
-    } else Side(shelf.items) { item -> ItemCard(item) { Ui.openOrPlay(item) } }
+fun ShelfPart(shelf: Shelf, title: String = shelf.title) {
+    val all = if (shelf.more != null || shelf.rows && shelf.items.size > 4) "Show all" else null
+    val play = shelf.rows && shelf.items.any { it.isTrack }
+    Row(Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 12.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+        if (shelf.strapline != null && shelf.picture != null) {
+            Cover(shelf.picture, 48.dp, round = true)
+            Column(Modifier.weight(1f)) { Words(shelf.strapline.lowercase().replaceFirstChar { it.uppercase() }, 13, color = Look.dim); Words(title, 22, FontWeight.Bold) }
+        } else Words(title, 22, FontWeight.Bold, lines = 2, modifier = Modifier.weight(1f))
+        if (all != null) Words(all, 13, FontWeight.Bold, Look.dim, modifier = Modifier.tap { Ui.openAll(shelf) }.padding(vertical = 8.dp))
+        if (play) Words("Play all", 13, FontWeight.Bold, Look.dim, modifier = Modifier.tap { Player.play(shelf.items.filter { it.isTrack }, 0, title) }.padding(vertical = 8.dp))
+    }
+    if (shelf.rows) shelf.items.take(4).forEachIndexed { index, item -> ItemRow(item) { if (item.isTrack) Player.play(shelf.items, index, title) else Ui.openOrPlay(item) } }
+    else Side(shelf.items) { item -> ItemCard(item) { Ui.openOrPlay(item) } }
 }
 
 /** A flat browse tile with a tilted cover, as in Search. */
 @Composable
 fun Tile(title: String, brush: Brush, height: Dp, coverSide: Dp, cover: String?, modifier: Modifier, hold: (() -> Unit)? = null, action: () -> Unit) {
     Box(modifier.height(height).clip(RoundedCornerShape(6.dp)).background(brush).tap(hold = hold, action = action)) {
-        Words(title, 16, FontWeight.Bold, lines = 2, modifier = Modifier.padding(start = 12.dp, top = 10.dp, end = if (cover == null) 12.dp else coverSide * 0.8f))
+        Words(title, 17, FontWeight.Bold, lines = 2, modifier = Modifier.padding(start = 12.dp, top = 10.dp, end = if (cover == null) 12.dp else coverSide * 0.8f))
         if (cover != null) Box(Modifier.align(Alignment.BottomEnd).offset(coverSide * 0.2f, coverSide * 0.06f).rotate(22f).shadow(6.dp)) { Cover(cover, coverSide) }
     }
 }
@@ -209,6 +229,17 @@ fun Problem(text: String, again: () -> Unit) = Column(Modifier.fillMaxWidth().pa
 @Composable
 fun Solid(title: String, action: () -> Unit) =
     Box(Modifier.clip(CircleShape).background(Look.accent).clickable(onClick = action).padding(horizontal = 20.dp, vertical = 10.dp)) { Words(title, 14, FontWeight.Bold, Color.Black) }
+
+/** A second button beside a [Solid] one. */
+@Composable
+fun Soft(title: String, action: () -> Unit) =
+    Box(Modifier.clip(CircleShape).background(Look.chip).clickable(onClick = action).padding(horizontal = 20.dp, vertical = 10.dp)) { Words(title, 14, FontWeight.Bold) }
+
+/** One of two or three, side by side. */
+@Composable
+fun Segments(titles: List<String>, picked: Int, pick: (Int) -> Unit) = Row(Modifier.fillMaxWidth().height(36.dp).background(Look.chip, RoundedCornerShape(9.dp)).padding(2.dp)) {
+    titles.forEachIndexed { at, title -> Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(7.dp)).background(if (at == picked) Color(0xFF636366) else Color.Transparent).clickable { pick(at) }, Alignment.Center) { Words(title, 13, if (at == picked) FontWeight.Bold else FontWeight.Medium) } }
+}
 
 /** Something loaded for a page: null while it loads. */
 class Loaded<T>(val value: T?, val problem: String?, val again: () -> Unit)

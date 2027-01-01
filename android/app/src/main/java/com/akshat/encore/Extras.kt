@@ -3,6 +3,7 @@ package com.akshat.encore
 import android.net.Uri
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.net.HttpURLConnection
@@ -32,11 +33,11 @@ object Extras {
     var part by mutableStateOf<Part?>(null); private set
     private var partJob: Job? = null
 
-    fun startPart() { Player.now?.videoId?.let { part = Part(it, Player.position); Notice.show("Part starts at ${clock(Player.position)}") } }
+    fun startPart() { Player.now?.videoId?.let { part = Part(it, Player.position) } }
     fun endPart() {
         val open = part ?: return
         val end = Player.position.coerceAtMost((Player.length - 1).coerceAtLeast(0.0))
-        if (end - open.start < 2) return Notice.show("Let the part play a little longer")
+        if (end - open.start < 2) return Notice.show("Play on a little before ending the part")
         part = open.copy(end = end)
         Player.seek(open.start)
         partJob?.cancel()
@@ -108,14 +109,35 @@ object Extras {
 
     private var offFor: String? = null
     private fun nightTimer() {
-        val minutes = Encore.prefs.getInt("nightMinutes", 0)
-        if (minutes == 0 || Player.sleeps || offFor == night()) return
-        val from = Encore.prefs.getInt("nightFrom", 22); val to = Encore.prefs.getInt("nightTo", 6); val hour = LocalTime.now().hour
-        if (if (from <= to) hour in from until to else hour >= from || hour < to) { Player.sleep(minutes); Notice.show("Sleep timer: $minutes minutes") }
+        if (!Bedtime.on || Player.sleeps || offFor == night() || !Bedtime.holds(LocalTime.now().toSecondOfDay() / 60)) return
+        Player.sleep(Bedtime.minutes)
+        Notice.show("Bedtime: music pauses at ${LocalTime.now().plusMinutes(Bedtime.minutes.toLong()).format(java.time.format.DateTimeFormatter.ofPattern("h:mm a"))}", "Undo") { timerOff(); Player.sleep(null) }
     }
     /** Turning the timer off by hand lasts that night. */
     fun timerOff() { offFor = night() }
     private fun night() = LocalDate.now().minusDays(if (LocalTime.now().hour < 12) 1 else 0).toString()
+}
+
+/** The night hours in which the sleep timer starts by itself; times are minutes of the day. */
+object Bedtime {
+    var on by mutableStateOf(Encore.prefs.getBoolean("bedtime", false)); private set
+    var from by mutableStateOf(Encore.prefs.getInt("bedtimeFrom", 22 * 60)); private set
+    var until by mutableStateOf(Encore.prefs.getInt("bedtimeUntil", 5 * 60)); private set
+    var minutes by mutableStateOf(Encore.prefs.getInt("bedtimeMinutes", 45)); private set
+    fun change(on: Boolean = this.on, from: Int = this.from, until: Int = this.until, minutes: Int = this.minutes) {
+        this.on = on; this.from = from; this.until = until; this.minutes = minutes
+        Encore.prefs.edit().putBoolean("bedtime", on).putInt("bedtimeFrom", from).putInt("bedtimeUntil", until).putInt("bedtimeMinutes", minutes).apply()
+    }
+    fun holds(at: Int) = if (from <= until) at in from until until else at >= from || at < until
+}
+
+/** Today's ads: entries taken out of the page's data, and ads that started all the same. */
+object Ads {
+    private var turn by mutableIntStateOf(0)
+    private fun count(what: String) = turn.let { Encore.prefs.getString("ads:$what", null)?.split(" ")?.takeIf { it[0] == LocalDate.now().toString() }?.get(1)?.toInt() ?: 0 }
+    val removed: Int get() = count("removed")
+    val played: Int get() = count("played")
+    fun add(what: String, count: Int) { Encore.prefs.edit().putString("ads:$what", "${LocalDate.now()} ${count(what) + count}").apply(); turn++ }
 }
 
 /** Small requests outside YouTube Music, without cookies. */
@@ -141,6 +163,9 @@ object Suggest {
 
     var discover by mutableStateOf(listOf<Item>()); private set
     var basis by mutableStateOf<String?>(null); private set
+
+    /** Other picks for Discover, asked for by hand. */
+    fun renew() { Encore.scope.launch { val before = discover; refresh(again = true); Notice.show(if (discover == before) "No new picks right now" else "Discover has ${discover.size} new picks") } }
 
     /** Discover: new songs once a week from three of the month's top songs, or led by one song. */
     suspend fun refresh(lead: Item? = null, again: Boolean = false) {

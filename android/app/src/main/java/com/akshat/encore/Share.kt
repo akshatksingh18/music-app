@@ -67,6 +67,28 @@ object Share {
         }
     }
 
+    class Line(val text: String, val size: Float, val above: Int = 9, val bold: Boolean = true, val accent: Boolean = false, val alpha: Int = 255, val lines: Int = 1)
+
+    /** A black card with a teal edge and lines of text: a year, or an artist's. */
+    fun poster(lines: List<Line>): Bitmap {
+        val picture = Bitmap.createBitmap(1080, 1590, Bitmap.Config.ARGB_8888); val canvas = Canvas(picture); val pad = 72f
+        val frame = RectF(3f, 3f, 1077f, 1587f); val teal = Color.rgb(54, 211, 176)
+        canvas.drawRoundRect(frame, 60f, 60f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK })
+        canvas.drawRoundRect(frame, 60f, 60f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = teal; alpha = 153; style = Paint.Style.STROKE; strokeWidth = 6f })
+        var y = pad
+        for (line in lines) {
+            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = if (line.accent) teal else Color.WHITE; alpha = line.alpha; textSize = line.size; typeface = Typeface.create(Typeface.DEFAULT, if (line.bold) Typeface.BOLD else Typeface.NORMAL) }
+            val text = StaticLayout.Builder.obtain(line.text, 0, line.text.length, paint, (1080 - pad * 2).toInt()).setMaxLines(line.lines).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
+            y += line.above; canvas.save(); canvas.translate(pad, y); text.draw(canvas); canvas.restore(); y += text.height
+        }
+        return picture
+    }
+
+    fun code(code: Array<BooleanArray>): Bitmap = Bitmap.createBitmap((code.size + 8) * 20, (code.size + 8) * 20, Bitmap.Config.ARGB_8888).also { picture ->
+        val canvas = Canvas(picture); canvas.drawColor(Color.WHITE)
+        for (y in code.indices) for (x in code.indices) if (code[y][x]) canvas.drawRect((x + 4) * 20f, (y + 4) * 20f, (x + 5) * 20f, (y + 5) * 20f, Paint())
+    }
+
     /** The song's link as a code to scan. */
     fun link(item: Item): String = "https://music.youtube.com/" + when {
         item.videoId != null && item.isTrack -> "watch?v=${item.videoId}"

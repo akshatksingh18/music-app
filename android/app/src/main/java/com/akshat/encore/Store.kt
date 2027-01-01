@@ -113,7 +113,8 @@ object Store {
         // This phone's own copies of the fields not shown here win over the backup's.
         raw = JSONObject(library.toString()).also { all -> oldRaw.keys().forEach { all.put(it, oldRaw.get(it)) } }
         save()
-        return "Added ${songs(liked.size - before[0].size)}, ${playlists.size - oldLists.size} playlists and ${history.size - oldHistory.size} plays."
+        val added = listOf(liked.size - before[0].size, playlists.size - oldLists.size, history.size - oldHistory.size)
+        return if (added.all { it <= 0 }) "Everything in that backup is already here." else "Added ${added[0]} liked songs, ${added[1]} playlists and ${added[2]} plays."
     }
 
     private fun save() {
@@ -156,7 +157,26 @@ object Store {
         val before = liked
         liked = liked.filter { it.videoId !in ids }
         save()
-        Notice.show(if (ids.size == 1) "Removed from Liked songs" else "Removed ${songs(before.size - liked.size)}", "Undo") { liked = before; save() }
+        Notice.show(if (ids.size == 1) "Removed from liked songs" else "Removed ${songs(before.size - liked.size)} from liked songs", "Undo") { liked = before; save() }
+    }
+
+    /** What Save to chose: in Liked songs or not, the playlists [ids], and a new one called [name]. */
+    fun commit(song: Item, like: Boolean, ids: Set<String>, name: String) {
+        val id = song.videoId ?: return
+        val before = liked; val old = playlists
+        fun inside(list: Playlist) = list.items.any { it.videoId == id }
+        val changes = playlists.any { inside(it) != (it.id in ids) } || name.isNotBlank()
+        if (like == isLiked(id) && !changes) return
+        val now = Instant.now()
+        val added = name.isNotBlank() || playlists.any { it.id in ids && !inside(it) }
+        playlists = playlists.map { list -> if (inside(list) == (list.id in ids)) list else (if (list.id in ids) list.with(listOf(song)) else list.copy(items = list.items.filter { it.videoId != id })).copy(updated = now) }
+        if (name.isNotBlank()) playlists = listOf(Playlist(newId(), name.trim(), listOf(song))) + playlists
+        val likes = like || added && Encore.prefs.getBoolean("autoLike", false)
+        if (likes && !isLiked(id)) { liked = listOf(song) + liked; collect(listOf(song)) } else if (!likes) liked = liked.filter { it.videoId != id }
+        save()
+        val count = playlists.count { inside(it) }
+        val text = if (count > 0) "Saved in $count playlist${if (count == 1) "" else "s"}" + if (likes) " and Liked songs" else "" else if (likes) "Saved to Liked songs" else "Removed from your lists"
+        Notice.show(text, "Undo") { liked = before; playlists = old; save() }
     }
 
     fun setLikedOrder(items: List<Item>) { liked = items; save() }
@@ -203,7 +223,7 @@ object Store {
         bookmarks = (listOf(Bookmark(newId(), item, second, Instant.now())) + bookmarks.filterNot { it.item.videoId == item.videoId && kotlin.math.abs(it.position - second) < 5 }).take(200)
         save()
     }
-    fun deleteBookmark(mark: Bookmark) { val before = bookmarks; bookmarks = bookmarks - mark; save(); Notice.show("Bookmark deleted", "Undo") { bookmarks = before; save() } }
+    fun deleteBookmark(mark: Bookmark) { val before = bookmarks; bookmarks = bookmarks - mark; save(); Notice.show("Deleted the bookmark", "Undo") { bookmarks = before; save() } }
 
     // Lists
 
@@ -222,6 +242,7 @@ object Store {
         else pins = toggled(pins, item)
         save()
     }
+    fun orderPins(all: List<Item>) { pins = all; save() }
     fun isLater(item: Item) = later.any { it.id == item.id }
     fun toggleLater(item: Item) { later = if (isLater(item)) later.filter { it.id != item.id } else (later + item).takeLast(300); save() }
 
@@ -231,10 +252,12 @@ object Store {
         save()
     }
 
-    fun forgetList(item: Item) { val before = recentLists; recentLists = recentLists.filter { it.listKey != item.listKey }; save(); Notice.show("Removed from recents", "Undo") { recentLists = before; save() } }
+    fun forgetList(item: Item) { val before = recentLists; recentLists = recentLists.filter { it.listKey != item.listKey }; save(); Notice.show("Removed ${item.title} from Jump back in", "Undo") { recentLists = before; save() } }
 
     // Playlists
 
+    /** The pinned first. */
+    val ordered: List<Playlist> get() = playlists.sortedByDescending { it.pinned }
     val folders: List<String> get() = playlists.mapNotNull { it.folder }.distinct().sortedBy { it.lowercase() }
     fun playlist(id: String) = playlists.firstOrNull { it.id == id }
     fun ofList(browseId: String?) = browseId?.takeIf { it.startsWith("phone:") }?.let { playlist(it.removePrefix("phone:")) }
@@ -268,11 +291,12 @@ object Store {
         Notice.show("Removed ${songs(before.items.size - (playlist(id)?.items?.size ?: 0))}", "Undo") { change(id) { it.copy(items = before.items) } }
     }
 
-    fun duplicate(id: String) {
-        val at = playlists.indexOfFirst { it.id == id }.takeIf { it >= 0 } ?: return
+    fun duplicate(id: String): Playlist? {
+        val at = playlists.indexOfFirst { it.id == id }.takeIf { it >= 0 } ?: return null
         val copy = playlists[at].copy(id = newId(), name = playlists[at].name + " copy", updated = Instant.now(), pinned = false, collectsLikes = false)
         playlists = playlists.toMutableList().apply { add(at + 1, copy) }
         save()
+        return copy
     }
 
     fun combine(id: String, other: String): Playlist? {

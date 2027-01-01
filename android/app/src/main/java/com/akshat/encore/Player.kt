@@ -25,7 +25,6 @@ object Player {
     var playing by mutableStateOf(false); private set
     var ad by mutableStateOf(false); private set
     var loggedIn by mutableStateOf(false); private set
-    var adsRemoved by mutableIntStateOf(0); private set
     private var place = 0.0
     private var placeAt = 0L
 
@@ -51,8 +50,7 @@ object Player {
 
     /** When music stops: at a time (ms), or after the song. */
     var sleepAt by mutableStateOf<Long?>(null); private set
-    val sleepAfterSong: Boolean get() = sleepSongs == 1
-    val sleeps: Boolean get() = sleepAt != null || sleepSongs > 0
+    val sleeps: Boolean get() = sleepAt != null || sleepSongs > 0 || sleepEnd
     private var sleepJob: Job? = null
     private var counted: String? = null
     /** The song picked by hand, which plays even when it is hidden. */
@@ -334,11 +332,14 @@ object Player {
     /** Songs left before the music stops, counting the one playing. */
     var sleepSongs by mutableIntStateOf(0); private set
 
+    /** Until the list playing is over. */
+    var sleepEnd by mutableStateOf(false); private set
+    fun sleepAtEnd() { sleepUntil(null); sleepEnd = true }
     fun sleep(minutes: Int?) { sleepUntil(minutes?.let { System.currentTimeMillis() + it * 60_000L }) }
 
     private fun sleepUntil(at: Long?) {
         sleepJob?.cancel()
-        sleepSongs = 0
+        sleepSongs = 0; sleepEnd = false
         sleepAt = at
         if (at != null) sleepJob = Encore.scope.launch { delay(at - System.currentTimeMillis()); pause(); sleepAt = null }
     }
@@ -348,15 +349,15 @@ object Player {
 
     // Set aside
 
-    var aside by mutableStateOf(runCatching { JSONObject(Encore.prefs.getString("aside", null) ?: "") }.getOrNull()); private set
-    val asideName: String? get() = aside?.let { it.str("from") ?: Item.from(it.obj("song"))?.title }
+    /** The other queue of songs added by hand. */
+    var aside by mutableStateOf(runCatching { JSONObject(Encore.prefs.getString("aside", null) ?: "").items("songs") }.getOrDefault(emptyList())); private set
 
-    /** Keeps this queue for later, and takes back the one kept before. */
+    /** Keeps the songs added by hand for later, and takes back the ones kept before. */
     fun swapAside() {
         val back = aside
-        aside = state(); Encore.prefs.edit().putString("aside", aside.toString()).apply()
-        if (back == null) { pause(); left = null; videoId = null; title = ""; queued = emptyList(); fresh(emptyList(), null, null); Notice.show("Queue set aside") } else { pause(); videoId = null; title = ""; use(back); toggle() }
-        keep()
+        aside = queued; queued = back
+        Encore.prefs.edit().putString("aside", JSONObject().put("songs", aside.json()).toString()).apply()
+        changed()
     }
 
     internal fun changed() { offerNext(); keep() }
@@ -364,10 +365,11 @@ object Player {
     /** The song heard long enough to count, kept on the phone at its end when Settings asks for that. */
     private var finished: Item? = null
 
-    private fun songEnded() {
+    private fun songEnded(last: Boolean = queued.isEmpty() && context.isEmpty()) {
         if (skipping) { skipping = false; return }
         finished?.takeIf { Encore.prefs.getBoolean("keepPlayed", false) }?.let { Downloads.add(listOf(it)) }
         finished = null
+        if (sleepEnd && last) { sleepEnd = false; pause() }
         if (sleepSongs > 0) { sleepSongs--; if (sleepSongs == 0) pause() }
     }
 
@@ -402,8 +404,9 @@ object Player {
                 advance(id)
                 starting = song
                 askedAt = SystemClock.elapsedRealtime()
-                songEnded()
+                songEnded(false)
             }
+            "adDataRemoved" -> Ads.add("removed", (detail as? JSONObject)?.optInt("count", 1) ?: 1)
             "userPause" -> listener?.invoke()
         }
     }
@@ -422,7 +425,7 @@ object Player {
     fun report(message: JSONObject) {
         loggedIn = message.optBoolean("loggedIn")
         if (SavedPlayer.active) return
-        message.optBoolean("adShowing").let { if (it && !ad) adsRemoved++; ad = it }
+        message.optBoolean("adShowing").let { if (it && !ad) Ads.add("played", 1); ad = it }
         val id = Regex("[?&]v=([^&#]+)").find(message.str("url") ?: "")?.groupValues?.get(1)
         val name = message.str("title") ?: ""
         if (id == null && name.isEmpty()) return // Its start page, with no song.

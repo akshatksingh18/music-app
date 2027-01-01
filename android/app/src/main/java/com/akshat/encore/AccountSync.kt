@@ -117,6 +117,8 @@ object SyncRules {
 object AccountSync {
     var on by mutableStateOf(Encore.prefs.getBoolean("accountSync", false)); private set
     var status by mutableStateOf<String?>(null); private set
+    /** When everything last matched. */
+    var stepAt: java.time.LocalTime by mutableStateOf(java.time.LocalTime.now()); private set
     var problem by mutableStateOf<String?>(null); private set
     var held by mutableStateOf<String?>(null); private set
     var pending by mutableIntStateOf(0); private set
@@ -185,7 +187,7 @@ object AccountSync {
         held = if (allowed) null else SyncRules.held(changes)
         if (held != null) changes = changes.filter { !it.removes }
         pending = changes.size
-        val next = changes.firstOrNull() ?: run { status = if (held == null) "In step" else "Removals wait for you"; if (held == null) allowed = false; return 8000 }
+        val next = changes.firstOrNull() ?: run { status = if (held == null) "In step" else "Removals wait for you"; if (held == null) { allowed = false; stepAt = java.time.LocalTime.now() }; return 8000 }
         SyncRules.nextWrite(mirror.writes, now)?.let { at -> if (at - now > 60_000) status = "The day's limit is reached; it carries on later"; return (at - now).coerceIn(500, 60_000) }
         status = next.summary
         try {

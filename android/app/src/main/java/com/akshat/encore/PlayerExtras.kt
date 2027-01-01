@@ -37,27 +37,76 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.*
 
-/** Cards and pages around the player: what the song leads to, car mode, a code to scan. */
+/** Cards and pages around the player: the artist, what is like the song, car mode, a code to scan. */
 @Composable
-fun ExploreCard(song: Item) {
-    val covers = load(song.id) { delay(1200); Music.related(song.videoId ?: return@load emptyList()) }
-    val shelves = covers.value ?: return
-    if (shelves.isEmpty()) return
-    val artist = Rules.mainArtist(song)
-    Column(Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)) {
-        Header(if (artist.isEmpty()) "Explore" else "Explore $artist")
-        val cards = listOf(
-            Triple("Songs by $artist", song.thumbnail) { Ui.openArtist(song) },
-            Triple("Similar to $artist", shelves.flatMap { it.items }.firstOrNull { it.kind == Kind.artist }?.thumbnail) { Ui.open(Route.All(shelves.firstOrNull { shelf -> shelf.items.firstOrNull()?.kind == Kind.artist } ?: shelves.first())) },
-            Triple("Songs like this", shelves.flatMap { it.items }.firstOrNull { it.isTrack }?.thumbnail) { Player.play(song) },
-        )
-        Side(cards) { (title, cover, go) ->
-            Box(Modifier.size(136.dp, 200.dp).clip(RoundedCornerShape(10.dp)).background(Look.surface).tap { go() }) {
-                Cover(cover, 200.dp, 0.dp); Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.3f to Color.Transparent, 1f to Color(0xD9000000))))
-                Words(title, 14, FontWeight.Bold, lines = 3, modifier = Modifier.align(Alignment.BottomStart).padding(12.dp))
+fun PlayerCard(title: String, action: String? = null, run: () -> Unit = {}, fill: Color = Look.surface, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(fill).padding(16.dp)) {
+        Row(Modifier.padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Words(title, 17, FontWeight.Bold, modifier = Modifier.weight(1f)); if (action != null) Words(action, 15, FontWeight.SemiBold, Look.dim, modifier = Modifier.tap(action = run))
+        }
+        content()
+    }
+
+@Composable
+fun FollowChip(artist: Item) = Box(Modifier.border(1.dp, Color(0x80FFFFFF), CircleShape).clip(CircleShape).clickable { Store.toggleFollow(artist) }.padding(horizontal = 16.dp, vertical = 7.dp)) { Words(if (Store.isFollowed(artist)) "Following" else "Follow", 13, FontWeight.Bold) }
+
+/** An artist's picture with their name and audience, and the start of their bio. */
+@Composable
+fun AboutCard(name: String, detail: String, about: String, picture: String?, heading: String? = null, modifier: Modifier = Modifier, follow: @Composable () -> Unit = {}) =
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Look.surface)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(240.dp).clipToBounds(), Alignment.Center) {
+            Cover(picture, maxWidth, 0.dp)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(if (heading == null) Color.Transparent else Color(0x80000000), Color.Transparent, Color(0x73000000)))))
+            if (heading != null) Words(heading, 17, FontWeight.Bold, modifier = Modifier.align(Alignment.TopStart).padding(16.dp))
+        }
+        Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Words(name, 17, FontWeight.Bold); if (detail.isNotEmpty()) Words(detail, 13, color = Look.dim) }; follow() }
+            if (about.isNotEmpty()) Words(about, 13, color = Look.dim, lines = 3, modifier = Modifier.tap { Ui.sheet = { SheetTitle("About $name"); Words(about, 16, lines = 400, modifier = Modifier.padding(20.dp)) } })
+        }
+    }
+
+@Composable
+fun ArtistCard(song: Item) {
+    val id = song.artistId ?: return
+    val artist = load(id) { Music.artist(id) }.value
+    val item = Item(Kind.artist, artist?.name ?: song.artist, thumbnail = artist?.thumbnail, browseId = id)
+    AboutCard(item.title, artist?.detail ?: "", artist?.about ?: "", item.artwork(900), "About the artist", Modifier.tap { Ui.open(Route.ArtistPage(item)) }) { FollowChip(item) }
+    if (artist == null) return
+    val top = artist.shelves.firstOrNull { it.title == "Top songs" }?.items ?: emptyList()
+    val alike = artist.shelves.firstOrNull { it.items.firstOrNull()?.kind == Kind.artist }
+    val tiles = listOfNotNull(
+        artist.songsBrowseId?.let { songs -> Triple("Songs by ${artist.name}", top.firstOrNull()) { Ui.open(Route.List(Item(Kind.playlist, "${artist.name}: songs", browseId = songs))) } },
+        artist.radio?.let { mix -> Triple("${artist.name} mix", top.getOrNull(1)) { Player.play(mix, "${artist.name} mix") } },
+        alike?.let { Triple("Similar artists", it.items.first()) { Ui.openAll(it) } },
+    )
+    if (tiles.isNotEmpty()) PlayerCard("Explore ${artist.name}") {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            for ((title, picture, go) in tiles) Box(Modifier.weight(1f).height(170.dp).clip(RoundedCornerShape(8.dp)).background(Look.raised).tap { go() }, Alignment.Center) {
+                Cover(picture?.artwork(400), 170.dp, 0.dp); Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Color(0xCC000000))))
+                Words(title, 13, FontWeight.Bold, lines = 3, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp))
             }
         }
-        for (shelf in shelves.filter { shelf -> shelf.items.isNotEmpty() }.take(3)) ShelfPart(shelf.copy(items = shelf.items.take(12)))
+    }
+}
+
+/** Songs, playlists and artists like the song playing; Show all has every shelf. */
+@Composable
+fun RelatedCard(song: Item) {
+    val shelf = load(song.id) { delay(1200); if (Downloads.offline) emptyList() else Music.related(song.videoId ?: return@load emptyList()) }.value?.firstOrNull { it.items.isNotEmpty() }
+    PlayerCard("Related music", "Show all", { Ui.full = { Related(song) } }) {
+        if (shelf == null) Words("More like this song, from YouTube Music.", 13, color = Look.dim, lines = 2)
+        else Side(shelf.items.take(10)) { one -> ItemCard(one, 128.dp) { if (one.isTrack) Player.play(one, shelf.title) else Ui.openOrPlay(one) } }
+    }
+}
+
+@Composable
+private fun Related(song: Item) = Column(Modifier.fillMaxSize().background(Look.page).safeDrawingPadding()) {
+    Row(Modifier.height(48.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) { Words("Related to ${song.title}", 17, FontWeight.Bold, modifier = Modifier.weight(1f)); Words("Done", 16, FontWeight.Bold, Look.accent, modifier = Modifier.tap { Ui.full = null }.padding(12.dp)) }
+    val shelves = load(song.id) { Music.related(song.videoId!!) }
+    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+        if (shelves.value == null) item { shelves.problem?.let { Problem("Related did not load: $it", shelves.again) } ?: Loading() }
+        else if (shelves.value.isEmpty()) item { Empty("Nothing related. YouTube Music has no Related page for this song.") }
+        items(shelves.value ?: emptyList()) { ShelfPart(it) }
     }
 }
 
@@ -65,10 +114,11 @@ fun ExploreCard(song: Item) {
 @Composable
 fun PartChip() {
     val part = Extras.part ?: return
-    Row(Modifier.padding(top = 8.dp).background(Look.chip, CircleShape).padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Words(if (part.end == null) "Part from ${clock(part.start)}" else "Repeating ${clock(part.start)} to ${clock(part.end)}", 13, FontWeight.SemiBold)
-        if (part.end == null) Words("End here", 13, FontWeight.Bold, Look.accent, modifier = Modifier.tap { Extras.endPart() }.padding(10.dp))
-        IconTap(Icons.Rounded.Close, "Stop repeating", size = 16.dp, box = 36.dp) { Extras.stopPart() }
+    Row(Modifier.padding(top = 10.dp).background(Look.chip, CircleShape).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.Repeat, null, Modifier.padding(end = 6.dp).size(14.dp))
+        if (part.end == null) Words("Part starts at ${clock(part.start)} · Tap to end it here", 12, FontWeight.SemiBold, modifier = Modifier.tap { Extras.endPart() }.padding(vertical = 8.dp))
+        else Words("Repeating ${clock(part.start)} – ${clock(part.end)}", 12, FontWeight.SemiBold)
+        IconTap(Icons.Rounded.Close, "Stop repeating the part", size = 14.dp, box = 36.dp) { Extras.stopPart() }
     }
 }
 
@@ -89,25 +139,30 @@ fun WindTap(icon: ImageVector, label: String, by: Double, size: Dp, box: Dp, act
     }, Alignment.Center) { Icon(icon, label, Modifier.size(size), Color.White) }
 }
 
-/** Few, large controls for a phone in a holder. */
+/** Few, large controls for a phone in a holder; a swipe changes the song. */
 @Composable
 fun CarMode() {
     StayAwake()
     val song = Player.now
-    Column(Modifier.fillMaxSize().background(song?.let { Hues.card(hueOf(it.artwork(200), it.title)) } ?: Look.page).safeDrawingPadding().padding(24.dp), Arrangement.SpaceBetween, Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Words("Car mode", 17, FontWeight.Bold); IconTap(Icons.Rounded.Close, "Leave car mode", size = 34.dp, box = 56.dp) { Ui.full = null } }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Cover(song?.artwork(600), 220.dp, 10.dp)
-            Words(song?.title ?: "Nothing playing", 30, FontWeight.Bold, lines = 2, modifier = Modifier.padding(top = 24.dp))
-            Words(song?.artist ?: "", 22, color = Look.onTile)
+    Column(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) {
+        var moved = 0f
+        detectHorizontalDragGestures(onDragStart = { moved = 0f }, onDragEnd = { if (moved < -size.width * 0.1f) Player.next() else if (moved > size.width * 0.1f) Player.skipPrevious(true) }) { _, by -> moved += by }
+    }.safeDrawingPadding().padding(horizontal = 20.dp), Arrangement.SpaceBetween, Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+            IconTap(Icons.Rounded.Close, "Close car mode", size = 32.dp, box = 64.dp) { Ui.full = null }
+            if (song != null) { val liked = Store.isLiked(song.videoId); IconTap(if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (liked) "Liked" else "Like", if (liked) Look.accent else Color.White, 38.dp, 68.dp) { if (liked) Store.unlike(setOf(song.videoId!!)) else saveToLikes(song) } }
         }
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            IconTap(Icons.Rounded.SkipPrevious, "Previous", size = 64.dp, box = 92.dp) { Player.skipPrevious() }; WhitePlay(116.dp); IconTap(Icons.Rounded.SkipNext, "Next", size = 64.dp, box = 92.dp) { Player.next() }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val middle = androidx.compose.ui.text.style.TextAlign.Center
+            Text(song?.title ?: "Nothing playing", color = Color.White, fontSize = 40.sp, lineHeight = 46.sp, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = middle, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Words(if (Player.ad) "" else song?.artist ?: "", 28, color = Look.dim)
+            Player.from?.let { Words(it, 20, color = Color(0x4DEBEBF5)) }
         }
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
-            val liked = Store.isLiked(song?.videoId)
-            IconTap(if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (liked) "Unlike" else "Like", if (liked) Look.accent else Color.White, 44.dp, 76.dp) { song?.let { Store.setLiked(it, !liked) } }
-            IconTap(Icons.Rounded.Shuffle, "Shuffle Liked songs", size = 44.dp, box = 76.dp) { Player.shuffle(Store.liked, "Liked songs", Store.likedList) }
+        Row(Modifier.fillMaxWidth().height(180.dp).padding(bottom = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+            @Composable fun Big(name: String, icon: ImageVector, tint: Color, size: Dp, run: () -> Unit) = Box(Modifier.weight(1f).fillMaxHeight().clickable(onClick = run), Alignment.Center) { Icon(icon, name, Modifier.size(size), tint) }
+            Big("Previous", Icons.Rounded.SkipPrevious, Color.White, 76.dp) { Player.skipPrevious() }
+            Big(if (Player.playing) "Pause" else "Play", if (Player.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, Look.accent, 112.dp) { Player.toggle() }
+            Big("Next", Icons.Rounded.SkipNext, Color.White, 76.dp) { Player.next() }
         }
     }
 }
@@ -120,15 +175,38 @@ fun pickOutput(context: android.content.Context) {
     runCatching { context.startActivity(panel) }.onFailure { runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)) } }
 }
 
+/** A link as a code: another phone's camera opens it in YouTube Music. */
 @Composable
-fun CodePage(item: Item) {
+fun CodePage(item: Item) = Titled("QR code") {
+    val context = LocalContext.current
     val code = remember(item) { Code.of(Share.link(item)) }
-    Column(Modifier.fillMaxSize().background(Look.page).safeDrawingPadding().padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-        Canvas(Modifier.fillMaxWidth().aspectRatio(1f).background(Color.White, RoundedCornerShape(16.dp)).padding(24.dp)) {
+    Column(Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, bottom = dockSpace), Arrangement.Center, Alignment.CenterHorizontally) {
+        Canvas(Modifier.size(292.dp).background(Color.White, RoundedCornerShape(16.dp)).padding(16.dp)) {
             val side = size.width / code.size
             for (y in code.indices) for (x in code.indices) if (code[y][x]) drawRect(Color.Black, Offset(x * side, y * side), androidx.compose.ui.geometry.Size(side + 0.5f, side + 0.5f))
         }
-        Words(item.title, 20, FontWeight.Bold, lines = 2, modifier = Modifier.padding(top = 20.dp)); Words("Point another phone's camera at it", 14, color = Look.dim)
-        Spacer(Modifier.height(20.dp)); Solid("Done") { Ui.full = null }
+        Words(item.title, 17, FontWeight.Bold, lines = 2, modifier = Modifier.padding(top = 14.dp))
+        item.artist.ifEmpty { item.subtitle }.let { if (it.isNotEmpty()) Words(it, 15, color = Look.dim) }
+        Words("Point a camera at the code to open it in YouTube Music.", 13, color = Look.dim, lines = 2, modifier = Modifier.padding(vertical = 20.dp))
+        Pill("Share code", false) { Share.picture(context, item.title) { Share.code(code) } }
     }
+}
+
+/** A card with the cover, title and artist, shown before it is shared. */
+@Composable
+fun CardPage(item: Item) = Titled("Share as picture") {
+    val context = LocalContext.current
+    val picture = load(item.listKey) {
+        val list = Store.ofList(item.browseId)
+        val line = when { list != null -> "Playlist • ${songs(list.items.size)}"; item.kind == Kind.artist -> "Artist"; item.kind == Kind.album && item.artist.isNotEmpty() -> "Album • ${item.artist}"; else -> item.artist.ifEmpty { item.subtitle } }
+        val cover = if (list != null) item.copy(thumbnail = list.items.firstNotNullOfOrNull { it.thumbnail }) else item
+        Share.card(cover, emptyList(), item.title, line, cover.artwork(200)?.let { Pictures.hue(it) } ?: Hues.named(item.title))
+    }
+    Scrolled { item { Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), Arrangement.spacedBy(24.dp), Alignment.CenterHorizontally) {
+        val made = picture.value
+        if (made == null) picture.problem?.let { Problem(it, picture.again) } ?: Loading() else {
+            androidx.compose.foundation.Image(made.asImageBitmap(), "Card preview: ${item.title}", Modifier.width(330.dp).clip(RoundedCornerShape(20.dp)), contentScale = androidx.compose.ui.layout.ContentScale.FillWidth)
+            Solid("Share picture") { Share.picture(context, item.title) { made } }
+        }
+    } } }
 }

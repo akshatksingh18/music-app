@@ -25,26 +25,41 @@ object Import {
     data class Found(val lists: List<Listing> = emptyList(), val heard: List<Heard> = emptyList())
 
     var found by mutableStateOf<Found?>(null); private set
+    /** The names of the files chosen, and what one of them could not do. */
+    var files by mutableStateOf(listOf<String>()); private set
+    var problem by mutableStateOf<String?>(null); private set
     var done by mutableIntStateOf(0); private set
     var total by mutableIntStateOf(0); private set
+    var matched by mutableIntStateOf(0); private set
+    var liked by mutableIntStateOf(0); private set
+    var made by mutableIntStateOf(0); private set
+    var plays by mutableIntStateOf(0); private set
+    var months by mutableIntStateOf(0); private set
     var missing by mutableStateOf(listOf<Rules.Track>()); private set
-    var result by mutableStateOf<String?>(null); private set
-    private var job: Job? = null
-    val working: Boolean get() = job?.isActive == true
+    var working by mutableStateOf(false); private set
+    var finished by mutableStateOf(false); private set
+    var stopped by mutableStateOf(false); private set
 
-    fun read(files: List<Uri>) {
-        found = null; result = null; missing = emptyList()
+    /** Adds what the files hold to what was chosen before. */
+    fun read(chosen: List<Uri>) {
+        problem = null
         Encore.scope.launch {
-            val all = withContext(Dispatchers.IO) { files.flatMap { uri -> runCatching { texts(uri) }.getOrDefault(emptyList()) } }
-            val parsed = withContext(Dispatchers.Default) { all.map { (name, text) -> runCatching { parse(name, text) }.getOrDefault(Found()) } }
-            found = Found(parsed.flatMap { it.lists }, parsed.flatMap { it.heard })
+            for (uri in chosen) {
+                val name = withContext(Dispatchers.IO) { named(uri) }
+                val parts = withContext(Dispatchers.IO) { runCatching { texts(uri, name).map { (inside, text) -> parse(inside, text) } } }.getOrElse { problem = "$name could not be read"; null } ?: continue
+                val before = found ?: Found()
+                val lists = parts.flatMap { it.lists }; val heard = parts.flatMap { it.heard }
+                found = Found((before.lists + lists).distinct(), (before.heard + heard).distinct())
+                val line = name + if (lists.isEmpty() && heard.isEmpty()) " (nothing to import)" else ""
+                if (line !in files) files = files + line
+            }
         }
     }
 
-    private fun texts(uri: Uri): List<Pair<String, String>> {
-        val files = Encore.app.contentResolver
-        val name = files.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "Import"
-        val bytes = files.openInputStream(uri)!!.use { it.readBytes() }
+    private fun named(uri: Uri) = Encore.app.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "Import"
+
+    private fun texts(uri: Uri, name: String): List<Pair<String, String>> {
+        val bytes = Encore.app.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
         if (bytes.size > 3 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) {
             val inside = mutableListOf<Pair<String, String>>()
             ZipInputStream(bytes.inputStream()).use { zip -> while (true) { val entry = zip.nextEntry ?: break; if (!entry.isDirectory && Regex("(?i).*\\.(json|csv|m3u8?)$").matches(entry.name)) inside += entry.name.substringAfterLast('/') to zip.readBytes().decodeToString() } }
@@ -87,30 +102,28 @@ object Import {
         return null
     }
 
-    /** Looks each song up on YouTube Music; lists already made stay when it is stopped. */
-    fun start(lists: List<Listing>, history: Boolean) {
-        val heard = if (history) found?.heard ?: emptyList() else emptyList()
-        val months = heard.groupBy { Month.key(it.at) }.map { (month, plays) -> month(month, plays) }
-        val tops = months.flatMap { month -> month.songs.take(10).map { it.first } }.distinctBy { it.title to it.artist }
-        total = lists.sumOf { it.tracks.size } + tops.size; done = 0; missing = emptyList(); result = null
-        job = Encore.scope.launch {
-            var added = 0
-            for (list in lists) {
+    /** Looks each song up on YouTube Music; once stopped, what was found so far is kept. */
+    fun start() {
+        val all = found ?: return
+        val own = all.heard.groupBy { Month.key(it.at) }.map { (month, plays) -> month(month, plays) }
+        val tops = own.flatMap { month -> month.songs.take(10).map { it.first } }.distinctBy { it.title to it.artist }
+        total = all.lists.sumOf { it.tracks.size } + tops.size; done = 0; matched = 0; liked = 0; made = 0; missing = emptyList(); stopped = false; finished = false; working = true
+        plays = all.heard.size; months = own.size
+        Encore.scope.launch {
+            for (list in all.lists) {
                 val songs = mutableListOf<Item>()
-                for (track in list.tracks) { val song = match(track); if (song != null) songs += song else missing = missing + track; done++; delay(250) }
-                added += songs.size
-                if (list.likes) Store.like(songs) else Store.create(list.name, songs)
+                for (track in list.tracks) { if (stopped) break; val song = match(track); if (song != null) { songs += song; matched++ } else missing = missing + track; done++; delay(250) }
+                if (songs.isEmpty()) continue
+                if (list.likes) { val before = Store.liked.size; Store.like(songs); liked += Store.liked.size - before } else { Store.create(list.name, songs); made++ }
             }
-            if (months.isNotEmpty()) {
-                Store.importMonths(months)
-                for (song in tops) {
-                    val real = match(Rules.Track(song.title, song.artist)); done++
-                    if (real != null) Store.changeSpotifyMonths { month -> month.copy(songs = month.songs.map { if (it.first.title == song.title && it.first.artist == song.artist) real to it.second else it }) }
-                    delay(250)
-                }
+            if (own.isNotEmpty()) Store.importMonths(own)
+            for (song in tops) {
+                if (stopped) break
+                val real = match(Rules.Track(song.title, song.artist)); done++
+                if (real != null) { matched++; Store.changeSpotifyMonths { month -> month.copy(songs = month.songs.map { if (it.first.title == song.title && it.first.artist == song.artist) real to it.second else it }) } }
+                delay(250)
             }
-            result = listOfNotNull(if (lists.isNotEmpty()) "Added ${songs(added)}." else null, if (months.isNotEmpty()) "${heard.size} plays from ${months.size} months are in Your stats." else null, if (missing.isNotEmpty()) "${missing.size} were not found." else null).joinToString(" ")
-            found = null
+            working = false; finished = true; found = null; files = emptyList()
         }
     }
 
@@ -119,6 +132,7 @@ object Import {
         return Month.of(month, list)
     }
 
-    fun stop() { job?.cancel(); job = null; result = "Stopped. What was added stays."; found = null }
-    fun clear() { found = null; result = null; missing = emptyList() }
+    fun stop() { stopped = true }
+    /** Forgets what was chosen, and a finished import's result; one still running goes on. */
+    fun clear() { found = null; files = emptyList(); problem = null; if (finished) { finished = false; missing = emptyList() } }
 }

@@ -57,15 +57,14 @@ fun PlayerScreen() {
             ) { _, by -> if (scroll.value == 0 && (by > 0 || pull.value > 0)) scope.launch { pull.snapTo((pull.value + by).coerceAtLeast(0f)) } else scope.launch { scroll.scrollBy(-by) } }
         }
         Column(Modifier.verticalScroll(scroll)) {
-            Column(Modifier.heightIn(min = (tall - 52.dp).coerceAtLeast(620.dp)).statusBarsPadding().padding(horizontal = 24.dp).then(close), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.heightIn(min = (tall - 52.dp).coerceAtLeast(640.dp)).statusBarsPadding().padding(horizontal = 24.dp).then(close), verticalArrangement = Arrangement.SpaceBetween) {
                 Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconTap(Icons.Rounded.KeyboardArrowDown, "Close", size = 30.dp) { Ui.player = false }
-                    Box(Modifier.weight(1f).tap { Player.fromList?.let { Ui.openOrPlay(it) } }, Alignment.Center) { Words(Player.from ?: "YouTube Music", 13, FontWeight.Bold) }
-                    IconTap(Icons.Rounded.MoreHoriz, "More") { Ui.options = song }
+                    Box(Modifier.weight(1f).tap { Player.fromList?.let { Ui.openOrPlay(it) } }, Alignment.Center) { Words(Player.from?.takeIf { Player.left == null } ?: if (Player.left != null) "Where you left off" else "YouTube Music", 13, FontWeight.Bold) }
+                    IconTap(Icons.Rounded.MoreHoriz, "More") { Ui.optionsOf(song, "player") }
                 }
                 Artwork(song)
                 Column {
-                    PartChip()
                     Row(Modifier.padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Words(song.title, 24, FontWeight.Bold, modifier = Modifier.basicMarquee().tap { song.albumId?.let { Ui.open(Route.List(Item(Kind.album, song.album, artist = song.artist, browseId = it))) } })
@@ -75,29 +74,50 @@ fun PlayerScreen() {
                     }
                     Scrubber()
                     Controls()
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val status = Player.sleepAt?.let { "Sleep at " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(it) } ?: when { Player.sleepAfterSong -> "Sleep after this song"; Player.sleepSongs > 1 -> "Sleep after ${Player.sleepSongs} songs"; Extras.privateSession -> "Private session"; song.videoId in Player.suggested -> "Suggested"; else -> null }
-                        Box(Modifier.weight(1f)) { if (status != null) Box(Modifier.background(Look.chip, CircleShape).padding(horizontal = 12.dp, vertical = 5.dp)) { Words(status, 12, FontWeight.SemiBold) } }
-                        val context = LocalContext.current
+                    val context = LocalContext.current
+                    Row(Modifier.fillMaxWidth().offset((-10).dp), verticalAlignment = Alignment.CenterVertically) {
                         IconTap(Icons.Rounded.Devices, "Choose where it plays", size = 21.dp) { pickOutput(context) }
-                        IconTap(Icons.Rounded.Share, "Share", size = 21.dp) { context.startActivity(Player.shareLink(song)) }
-                        IconTap(Icons.AutoMirrored.Rounded.QueueMusic, "Open queue") { Ui.queue = true }
+                        Spacer(Modifier.weight(1f).widthIn(min = 20.dp))
+                        Row(Modifier.offset(20.dp)) {
+                            IconTap(Icons.Rounded.IosShare, "Share", size = 21.dp) { context.startActivity(Player.shareLink(song)) }
+                            IconTap(Icons.AutoMirrored.Rounded.FormatListBulleted, "Open queue") { Ui.queue = true }
+                        }
                     }
+                    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) { StatusLine(song); PartChip() }
                 }
             }
-            LyricsCard(song, card)
-            ArtistCard(song)
-            ExploreCard(song)
+            Column(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp)) { LyricsCard(song, card); ArtistCard(song); RelatedCard(song) }
             Spacer(Modifier.navigationBarsPadding().height(24.dp))
         }
-        val past = with(LocalDensity.current) { scroll.value > (tall * 0.75f).toPx() }
-        AnimatedVisibility(past, enter = fadeIn(), exit = fadeOut()) {
-            Row(Modifier.fillMaxWidth().background(card).statusBarsPadding().height(56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconTap(Icons.Rounded.KeyboardArrowDown, "Close", size = 30.dp) { Ui.player = false }
-                Column(Modifier.weight(1f).padding(horizontal = 6.dp).tap { scope.launch { scroll.animateScrollTo(0) } }) { Words(song.title, 14, FontWeight.Bold); Words(song.artist, 12, color = Look.onTile) }
-                IconTap(if (Player.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (Player.playing) "Pause" else "Play", size = 32.dp) { Player.toggle() }
-            }
+        val past = with(LocalDensity.current) { scroll.value > 520.dp.toPx() }
+        AnimatedVisibility(past, enter = fadeIn(), exit = fadeOut()) { SlimBar(song, card) }
+    }
+}
+
+/** Scrolled down to the cards: the song, saving and Play stay at the top, with how far it is under them. */
+@Composable
+private fun SlimBar(song: Item, card: Color) {
+    var place by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(song.id) { while (true) { place = if (Player.length > 0) (Player.position / Player.length).toFloat().coerceIn(0f, 1f) else 0f; delay(1000) } }
+    Column(Modifier.fillMaxWidth().background(card).statusBarsPadding()) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) { Words(song.title, 15, FontWeight.Bold); Words(song.artist, 12, color = Look.onTile) }
+            SaveButton(song, Look.accent, 26.dp)
+            IconTap(if (Player.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (Player.playing) "Pause" else "Play", size = 30.dp) { Player.toggle() }
         }
+        Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0x33FFFFFF))) { Box(Modifier.fillMaxWidth(place).fillMaxHeight().background(Color.White)) }
+    }
+}
+
+/** Shown only while a sleep timer or a private session is on. */
+@Composable
+private fun StatusLine(song: Item) {
+    val sleep = Player.sleepAt?.let { "Sleep at " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(it) }
+        ?: when { Player.sleepEnd -> "Sleep at the end of the list"; Player.sleepSongs == 1 -> "Sleep after this song"; Player.sleepSongs > 1 -> "Sleep after ${Player.sleepSongs} songs"; else -> null }
+    val quiet = if (Extras.privateSession) "Private session" else if (Extras.keepsPrivate(song)) "Plays kept private" else null
+    if (sleep == null && quiet == null) return
+    Row(Modifier.padding(top = 4.dp).background(Look.chip, CircleShape).padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(if (sleep == null) Icons.Rounded.VisibilityOff else Icons.Rounded.Bedtime, null, Modifier.padding(end = 6.dp).size(14.dp)); Words(listOfNotNull(sleep, quiet).joinToString(" · "), 12, FontWeight.SemiBold)
     }
 }
 
@@ -123,7 +143,7 @@ private fun Artwork(song: Item) {
                         pull.animateTo(0f)
                     }
                 }, onDragCancel = { scope.launch { pull.animateTo(0f) } }) { _, by -> scope.launch { pull.snapTo(pull.value + by) } }
-            }.pointerInput(Unit) { detectTapGestures(onDoubleTap = { if (!Store.isLiked(newest.videoId)) Store.setLiked(newest, true); heart = true; scope.launch { delay(650); heart = false } }) },
+            }.pointerInput(Unit) { detectTapGestures(onDoubleTap = { saveToLikes(newest); heart = true; scope.launch { delay(650); heart = false } }) },
         ) {
             Player.previous?.let { Cover(it.artwork(600), side, 8.dp, modifier = Modifier.graphicsLayer { translationX = pull.value - step }) }
             Player.next?.let { Cover(it.artwork(600), side, 8.dp, modifier = Modifier.graphicsLayer { translationX = pull.value + step }) }
@@ -149,26 +169,29 @@ fun Scrubber() {
             }.drawBehind {
                 val y = size.height / 2; val thick = 4.dp.toPx()
                 drawLine(Color(0x4DFFFFFF), Offset(0f, y), Offset(size.width, y), thick, StrokeCap.Round)
+                Extras.part?.takeIf { length > 0 }?.let { mark -> drawLine(Look.accent, Offset(size.width * (mark.start / length).toFloat(), y), Offset(size.width * ((mark.end ?: place).coerceAtLeast(mark.start) / length).toFloat(), y), thick * 2.4f, StrokeCap.Round) }
                 drawLine(Color.White, Offset(0f, y), Offset(size.width * part, y), thick, StrokeCap.Round)
                 drawCircle(Color.White, if (held != null) 8.dp.toPx() else 5.dp.toPx(), Offset(size.width * part, y))
             },
     )
-    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         val shown = held?.let { it * length } ?: place
-        Words(clock(shown), 12, color = Color(0xA6FFFFFF)); Words("-" + clock(length - shown), 12, color = Color(0xA6FFFFFF))
+        Words(clock(shown), 12, color = Color(0xA6FFFFFF))
+        // Long mixes and talks: back 15 s or on 30 s.
+        if (length >= 1200 && !Player.ad) Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            IconTap(Icons.Rounded.Replay, "Back 15 seconds", size = 22.dp) { Player.seek((Player.position - 15).coerceAtLeast(0.0)) }
+            IconTap(Icons.Rounded.Forward30, "Forward 30 seconds", size = 22.dp) { Player.seek((Player.position + 30).coerceAtMost(Player.length - 1)) }
+        }
+        Words("-" + clock(length - shown), 12, color = Color(0xA6FFFFFF))
     }
 }
 
 @Composable
 private fun Controls() = Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-    // A long mix goes back and on by seconds in place of shuffle and the timer.
-    val long = Player.length >= 1200
-    if (long) IconTap(Icons.Rounded.Replay, "Back 15 seconds", size = 26.dp) { Player.seek((Player.position - 15).coerceAtLeast(0.0)) }
-    else IconTap(Icons.Rounded.Shuffle, "Shuffle", if (Player.shuffled) Look.accent else Color.White, 26.dp) { Player.toggleShuffle() }
+    IconTap(Icons.Rounded.Shuffle, "Shuffle", if (Player.shuffled) Look.accent else Color.White, 26.dp) { Player.toggleShuffle() }
     WindTap(Icons.Rounded.SkipPrevious, "Previous", -5.0, 42.dp, 52.dp) { Player.skipPrevious() }
     WhitePlay(64.dp)
     WindTap(Icons.Rounded.SkipNext, "Next", 5.0, 42.dp, 52.dp) { Player.next() }
-    if (long) IconTap(Icons.Rounded.Forward30, "Forward 30 seconds", size = 26.dp) { Player.seek((Player.position + 30).coerceAtMost(Player.length - 1)) } else
     IconTap(Icons.Rounded.Bedtime, "Sleep timer", if (Player.sleeps) Look.accent else Color.White) { Ui.sleeping = true }
 }
 
@@ -176,22 +199,4 @@ private fun Controls() = Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), A
 fun WhitePlay(size: Dp) = Box(Modifier.size(size).clip(CircleShape).background(Color.White).clickable { Player.toggle() }, Alignment.Center) {
     if (Player.starting != null) CircularProgressIndicator(Modifier.size(size * 0.4f), Color.Black, 3.dp)
     else Icon(if (Player.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (Player.playing) "Pause" else "Play", Modifier.size(size * 0.6f), Color.Black)
-}
-
-@Composable
-private fun ArtistCard(song: Item) {
-    val id = song.artistId ?: return
-    val page = load(id) { Music.artist(id) }
-    val artist = page.value ?: return
-    val item = Item(Kind.artist, artist.name, thumbnail = artist.thumbnail, browseId = id)
-    Column(Modifier.padding(horizontal = 12.dp).padding(top = 16.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Look.surface).tap { Ui.open(Route.ArtistPage(item)) }) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(200.dp).clipToBounds()) { Cover(item.artwork(700), maxWidth, 0.dp); Words("About the artist", 16, FontWeight.Bold, modifier = Modifier.padding(16.dp)) }
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { Words(artist.name, 17, FontWeight.Bold); Words(artist.detail, 13, color = Look.dim) }
-            Box(Modifier.border(1.dp, Color(0x80FFFFFF), CircleShape).clip(CircleShape).clickable { Store.toggleFollow(item) }.padding(horizontal = 16.dp, vertical = 7.dp)) { Words(if (Store.isFollowed(item)) "Following" else "Follow", 13, FontWeight.Bold) }
-        }
-        if (artist.about.isNotEmpty()) Words(artist.about, 13, color = Look.dim, lines = 3, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
-    }
-    val same = artist.shelves.firstOrNull { it.rows } ?: return
-    Column(Modifier.padding(horizontal = 16.dp)) { Header("More by ${artist.name}"); same.items.take(5).forEachIndexed { index, item -> ItemRow(item) { Player.play(same.items, index, artist.name) } } }
 }

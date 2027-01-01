@@ -57,6 +57,9 @@ object ShownParts {
         if (at + by !in now.indices) return
         now.add(at + by, now.removeAt(at)); put("order:$place", now)
     }
+    fun showAll(place: String) = put("hidden:$place", emptyList())
+    fun isOrdered(place: String) = list("order:$place").isNotEmpty()
+    fun resetOrder(place: String) = put("order:$place", emptyList())
 }
 
 /** New albums and singles by followed artists, looked for once a day. */
@@ -98,12 +101,22 @@ object WhatsNew {
 
 @Composable
 fun NewPage() = Titled("What's new") {
-    val fresh = remember { WhatsNew.releases.filter { WhatsNew.isNew(it) }.map { it.id }.toSet() }
-    val looked = load(Store.followed.size) { WhatsNew.refresh(); true }
-    DisposableEffect(Unit) { onDispose { WhatsNew.markSeen() } }
+    var fresh by remember { mutableStateOf(emptySet<String>()) }
+    val looked = load(Store.followed.size, Downloads.offline) { if (!Downloads.offline) WhatsNew.refresh(); true }
+    LaunchedEffect(WhatsNew.releases) { WhatsNew.releases.filter { WhatsNew.isNew(it) }.map { it.id }.toSet().let { if (it.isNotEmpty()) fresh = it }; WhatsNew.markSeen() }
+    val (new, earlier) = WhatsNew.releases.partition { it.id in fresh }
     Scrolled {
-        if (Store.followed.isEmpty()) item { Empty("Follow artists on their pages, and their new albums and singles show here.") }
-        else if (WhatsNew.releases.isEmpty()) item { if (looked.value == null && looked.problem == null) Loading() else Empty("Nothing new from the artists you follow in the last year.") }
-        items(WhatsNew.releases.sortedBy { if (it.id in fresh) 0 else 1 }) { ItemRow(it, trailing = { if (it.id in fresh) Box(Modifier.size(8.dp).background(Look.accent, CircleShape)) }) { Ui.openOrPlay(it) } }
+        item { Words("Albums and singles by the artists you follow.", 15, color = Look.dim, lines = 2, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)) }
+        if (WhatsNew.releases.isEmpty()) item {
+            when {
+                Store.followed.isEmpty() -> Words("Follow an artist from their page, and their new music shows here.", 16, color = Look.dim, lines = 3, modifier = Modifier.padding(vertical = 30.dp))
+                Downloads.offline -> Problem("New music needs a connection.", looked.again)
+                looked.problem != null -> Problem("New music did not load.", looked.again)
+                looked.value == null -> Loading()
+                else -> Words("Nothing new from them lately.", 16, color = Look.dim, modifier = Modifier.padding(vertical = 30.dp))
+            }
+        }
+        if (new.isNotEmpty()) { item { Header("New") }; items(new) { ItemRow(it) { Ui.openOrPlay(it) } }; if (earlier.isNotEmpty()) item { Header("Earlier") } }
+        items(earlier) { ItemRow(it) { Ui.openOrPlay(it) } }
     }
 }

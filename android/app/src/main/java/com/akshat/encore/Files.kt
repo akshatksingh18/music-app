@@ -29,8 +29,8 @@ object Files {
     fun folder(done: (Uri) -> Unit) = ask(ActivityResultContracts.OpenDocumentTree(), null) { uri: Uri? -> if (uri != null) done(uri) }
     fun allow(permission: String, done: (Boolean) -> Unit) = ask(ActivityResultContracts.RequestPermission(), permission, done)
 
-    fun save(name: String, type: String, saved: String, text: () -> String) = ask(ActivityResultContracts.CreateDocument(type), name) { uri: Uri? ->
-        if (uri != null) Encore.scope.launch { Notice.show(if (write(uri, text())) saved else "The file was not saved") }
+    fun save(name: String, type: String, saved: String, done: () -> Unit = {}, text: () -> String) = ask(ActivityResultContracts.CreateDocument(type), name) { uri: Uri? ->
+        if (uri != null) Encore.scope.launch { if (write(uri, text())) { done(); Notice.show(saved) } else Notice.show("The file was not saved") }
     }
 
     suspend fun write(to: Uri, text: String) = withContext(Dispatchers.IO) { runCatching { Encore.app.contentResolver.openOutputStream(to, "wt")!!.use { it.write(text.toByteArray()) } }.isSuccess }

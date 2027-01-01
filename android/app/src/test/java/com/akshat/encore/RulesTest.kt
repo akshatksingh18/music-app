@@ -32,6 +32,12 @@ class RulesTest {
         assertEquals(songs.map { it.videoId }.toSet(), Rules.spread(songs).map { it.videoId }.toSet())
     }
 
+    @Test fun lyricsAreFoundByTheirLine() {
+        val lyrics = "Walking home\nUnder silver rain tonight\nAgain"
+        assertEquals("Under silver rain tonight", Rules.sung(lyrics, "silver rain"))
+        assertNull(Rules.sung(lyrics, "golden sun"))
+    }
+
     @Test fun linksGiveTheirVideo() {
         assertEquals("j8Xniwz3pmY", Rules.videoId("https://music.youtube.com/watch?v=j8Xniwz3pmY&list=RD"))
         assertEquals("j8Xniwz3pmY", Rules.videoId("https://youtu.be/j8Xniwz3pmY?t=10"))

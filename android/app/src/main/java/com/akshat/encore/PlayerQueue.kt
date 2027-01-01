@@ -5,16 +5,28 @@ import kotlinx.coroutines.launch
 
 // Changes to what plays next, each with a way back.
 
-fun Player.playNext(items: List<Item>) { queued = (items.filter { it.videoId != null } + queued).take(500); changed(); Notice.show("Playing next") }
-fun Player.addToQueue(items: List<Item>) { queued = (queued + items.filter { it.videoId != null }).take(500); changed(); Notice.show("Added to queue") }
-fun Player.unqueue(index: Int) { queued = queued.filterIndexed { at, _ -> at != index }; changed() }
-fun Player.moveQueued(index: Int, by: Int) {
-    val to = index + by
-    if (to !in queued.indices) return
-    queued = queued.toMutableList().apply { add(to, removeAt(index)) }
+private fun Player.queueing(items: List<Item>, text: String, place: (List<Item>) -> List<Item>) {
+    val fresh = items.filter { it.videoId != null }
+    if (fresh.isEmpty()) return
+    val full = queued.size >= 500
+    if (!full) { queued = place(fresh).take(500); changed() }
+    if (Ui.queue) Notice.show(if (full) "Queue is full" else text) else Notice.show(if (full) "Queue is full" else text, "Open") { Ui.queue = true }
+}
+fun Player.playNext(items: List<Item>) = queueing(items, if (items.size == 1) "${items[0].title} plays next" else "${songs(items.size)} play next") { it + queued }
+fun Player.addToQueue(items: List<Item>) = queueing(items, if (items.size == 1) "Added ${items[0].title} to queue" else "Added ${songs(items.size)} to the queue") { queued + it }
+/** Takes the songs at these places out of the queue made by hand. */
+fun Player.removeQueued(at: List<Int>) = undoable(if (at.size == 1) "Removed ${queued.getOrNull(at[0])?.title} from the queue" else "Removed ${songs(at.size)} from the queue") { queued = queued.filterIndexed { place, _ -> place !in at } }
+fun Player.queueFirst(at: List<Int>) { val (first, rest) = queued.withIndex().partition { it.index in at }; queued = (first + rest).map { it.value }; changed() }
+fun Player.removeAfter(at: Int) { val rest = context.ifEmpty { upcomingRadio }; undoable("Removed ${rest.getOrNull(at)?.title} from the queue") { others(rest.filterIndexed { place, _ -> place != at }) } }
+/** Moves a song among those queued by hand, or among the ones after them. */
+fun Player.moveIn(hand: Boolean, from: Int, to: Int) {
+    val rest = (if (hand) queued else context.ifEmpty { upcomingRadio }).toMutableList()
+    if (from !in rest.indices || to !in rest.indices) return
+    rest.add(to, rest.removeAt(from))
+    if (hand) queued = rest else others(rest)
     changed()
 }
-fun Player.clearQueue() = undoable("Queue cleared") { queued = emptyList() }
+fun Player.clearQueue() = undoable("Cleared ${songs(queued.size)} from the queue") { queued = emptyList() }
 
 /** Changes the queue, offering to put it back as it was. */
 fun Player.undoable(text: String, edit: () -> Unit) {
@@ -28,19 +40,11 @@ private fun Player.others(songs: List<Item>) { if (context.isNotEmpty()) context
 /** Songs after this one, the queue by hand first. */
 val Player.coming: List<Item> get() = queued + context.ifEmpty { upcomingRadio }
 
-fun Player.drop(songs: Set<String>, text: String) = undoable(text) { queued = queued.filter { it.videoId !in songs }; others(context.ifEmpty { upcomingRadio }.filter { it.videoId !in songs }) }
-fun Player.toTop(songs: List<Item>) = undoable("Playing next") {
+fun Player.toTop(songs: List<Item>) = undoable(if (songs.size == 1) "${songs[0].title} plays next" else "${songs(songs.size)} play next") {
     val ids = songs.map { it.videoId }.toSet()
     others(context.ifEmpty { upcomingRadio }.filter { it.videoId !in ids }); queued = songs + queued.filter { it.videoId !in ids }
 }
 fun Player.arrange(name: String, order: (List<Item>) -> List<Item>) = undoable("Queue sorted: $name") { if (queued.size > 1) queued = order(queued) else others(order(context.ifEmpty { upcomingRadio })) }
-fun Player.moveComing(song: Item, by: Int) {
-    if (queued.any { it === song }) return moveQueued(queued.indexOfFirst { it === song }, by)
-    val rest = context.ifEmpty { upcomingRadio }.toMutableList()
-    val at = rest.indexOfFirst { it === song }; val to = at + by
-    if (at < 0 || to !in rest.indices) return
-    rest.add(to, rest.removeAt(at)); others(rest); changed()
-}
 fun Player.shuffleAgain() { val rest = context.ifEmpty { upcomingRadio }; if (rest.size > 1) { if (order == null) order = listOfNotNull(now) + rest; context = Rules.spread(rest); shuffled = true; changed(); Notice.show("Shuffled again") } }
 
 /** Smart shuffle: suggestions from the radios of the list's first three songs. */

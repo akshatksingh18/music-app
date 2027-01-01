@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.rounded.*
@@ -30,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.Alignment
@@ -39,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -62,6 +65,11 @@ sealed interface Route {
     data object Hidden : Route
     data object Settings : Route
     data object MadeForYou : Route
+    data class ArtistSongs(val name: String) : Route
+    data class Card(val item: Item) : Route
+    data class Code(val item: Item) : Route
+    data class Folder(val name: String) : Route
+    data object LibrarySearch : Route
     data class Browse(val title: String, val id: String, val params: String?, val color: Long = 0) : Route
     data class All(val shelf: Shelf) : Route
 }
@@ -73,6 +81,10 @@ object Ui {
     var tab by mutableStateOf(Tab.Home)
     private val paths = Tab.entries.associateWith { mutableStateListOf<Route>() }
     var options by mutableStateOf<Item?>(null)
+    /** Where the options were opened from, for what that place adds. */
+    var optionsAt by mutableStateOf(""); private set
+    fun optionsOf(item: Item, at: String) { optionsAt = at; options = item }
+    fun closeOptions() { options = null; optionsAt = "" }
     var saving by mutableStateOf<List<Item>?>(null)
     var player by mutableStateOf(false)
     var queue by mutableStateOf(false)
@@ -85,11 +97,12 @@ object Ui {
 
     var asking by mutableStateOf<Asking?>(null)
     var sleeping by mutableStateOf(false)
-    var speeding by mutableStateOf(false)
+    /** The playlist songs are being added to. */
+    var adding by mutableStateOf<String?>(null)
     var lyrics by mutableStateOf(false)
 
     data class Asking(val title: String, val text: String, val action: String, val run: () -> Unit)
-    data class Naming(val title: String, val start: String, val label: String = "Name", val lines: Int = 1, val done: (String) -> Unit)
+    data class Naming(val title: String, val start: String, val label: String = "Name", val lines: Int = 1, val text: String? = null, val action: String = "Save", val done: (String) -> Unit)
     data class Choice(val title: String, val icon: ImageVector? = null, val on: Boolean = false, val run: () -> Unit)
 
     /** One more sheet, and one more page over everything, for what has no place of its own. */
@@ -97,7 +110,20 @@ object Ui {
     var full by mutableStateOf<(@Composable () -> Unit)?>(null)
 
     fun choose(title: String, choices: List<Choice>) {
-        sheet = { SheetTitle(title); for (one in choices) OptionRow(one.title, one.icon, one.on) { sheet = null; one.run() } }
+        sheet = { SheetTitle(title); for (one in choices) OptionRow(one.title, one.icon, one.on) { one.run() } }
+    }
+
+    /** A sheet of options for [item], with its own rows. */
+    fun menu(item: Item, rows: @Composable ColumnScope.() -> Unit) { sheet = { OptionHead(item); rows() } }
+
+    /** The playlists to add several songs to. */
+    fun addTo(items: List<Item>, except: String? = null) {
+        val lists = Store.playlists.filter { it.id != except }
+        sheet = {
+            SheetTitle("Add ${songs(items.size)} to")
+            OptionRow("New playlist", Icons.Rounded.Add) { newPlaylist(items) }
+            for (list in lists) OptionRow(list.name) { Notice.show("Added ${songs(Store.add(list.id, items))} to ${list.name}") }
+        }
     }
 
     val path get() = paths.getValue(tab)
@@ -110,7 +136,7 @@ object Ui {
     }
 
     fun open(route: Route) {
-        player = false; queue = false; drawer = false; create = false; sheet = null; full = null; lyrics = false
+        player = false; queue = false; drawer = false; create = false; sheet = null; full = null; lyrics = false; closeOptions()
         if (path.lastOrNull() != route) path.add(route)
     }
 
@@ -127,14 +153,9 @@ object Ui {
         }
     }
 
-    /** A song's artist, found by name when YouTube Music gives no link (often with several artists). */
+    /** A song's artist; without a link, the songs found by the artist's name. */
     fun openArtist(song: Item) {
-        song.artistId?.let { return open(Route.ArtistPage(Item(Kind.artist, song.artist, browseId = it))) }
-        if (song.artist.isEmpty()) return
-        Encore.scope.launch {
-            val artist = runCatching { Music.search(Rules.mainArtist(song), Filter.Artists) }.getOrNull()?.firstOrNull { it.kind == Kind.artist && it.browseId != null }
-            if (artist != null) open(Route.ArtistPage(artist)) else Notice.show("This artist did not load")
-        }
+        if (song.artistId != null) open(Route.ArtistPage(Item(Kind.artist, song.artist, browseId = song.artistId))) else if (song.artist.isNotEmpty()) open(Route.ArtistSongs(song.artist))
     }
 
     fun openAll(shelf: Shelf) {
@@ -147,7 +168,7 @@ object Ui {
     }
 
     fun newPlaylist(with: List<Item> = emptyList()) {
-        naming = Naming("New playlist", "") { name ->
+        naming = Naming("New playlist", "", action = "Create") { name ->
             val list = Store.create(name, with)
             if (with.isEmpty()) open(Route.Phone(list.id)) else Notice.show("Added to ${list.name}")
         }
@@ -294,14 +315,16 @@ private fun MiniPlayer() {
             },
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).fillMaxHeight().tap(hold = { song?.let { Ui.options = it } }, label = "Open the player") { if (song != null) Ui.player = true }, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).fillMaxHeight().tap(hold = { song?.let { Ui.optionsOf(it, "mini") } }, label = "Open the player") { if (song != null) Ui.player = true }, verticalAlignment = Alignment.CenterVertically) {
                 Cover(song?.artwork(200), 40.dp)
                 Column(Modifier.padding(start = 8.dp)) {
                     Words(song?.title ?: "Nothing playing", 13, FontWeight.Bold)
-                    val line = when { Player.ad -> "Skipping an ad…"; song == null -> "Pick something to play"; Player.left != null -> "Resume · ${song.artist}"; Extras.privateSession -> "Private · ${song.artist}"; else -> song.artist }
+                    val line = when { Player.ad -> "Skipping an ad…"; song == null -> "Pick something to play"; Player.left != null -> if (song.artist.isEmpty()) "Resume" else "Resume · ${song.artist}"; else -> song.artist }
                     Words(line, 12, color = Look.onTile)
                 }
             }
+            val context = LocalContext.current
+            IconTap(Icons.Rounded.Devices, "Play on another device", size = 21.dp, box = 40.dp) { pickOutput(context) }
             if (song != null) {
                 SaveButton(song, Color.White, 24.dp)
                 IconTap(if (Player.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (Player.playing) "Pause" else "Play", size = 30.dp) { Player.toggle() }
@@ -316,18 +339,18 @@ private fun MiniPlayer() {
 fun SaveButton(song: Item, savedTint: Color, size: androidx.compose.ui.unit.Dp) {
     val saved = Store.isSavedSong(song.videoId)
     IconTap(if (saved) Icons.Rounded.CheckCircle else Icons.Rounded.AddCircleOutline, if (saved) "Edit saved playlists" else "Save to Liked songs", if (saved) savedTint else Color.White, size) {
-        if (saved) Ui.saving = listOf(song) else { Store.setLiked(song, true); Notice.show("Added to Liked songs", "Change") { Ui.saving = listOf(song) } }
+        if (saved) Ui.saving = listOf(song) else saveToLikes(song)
     }
 }
 
 @Composable
-private fun NoticeBar() {
+fun NoticeBar() {
     AnimatedVisibility(Notice.shown != null, enter = fadeIn(), exit = fadeOut()) {
         val shown = remember { Notice.shown } ?: return@AnimatedVisibility
         val message = Notice.shown ?: shown
         Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth().background(Color.White, RoundedCornerShape(8.dp)).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Words(message.text, 14, FontWeight.Medium, Color.Black, 2, Modifier.weight(1f))
-            message.action?.let { action -> Words(action, 14, FontWeight.Bold, Color(0xFF0B7A63), modifier = Modifier.tap { message.run(); if (Notice.shown === message) Notice.hide() }.padding(start = 12.dp)) }
+            for ((action, run) in listOfNotNull(message.edit?.let { "Edit" to it }, message.action?.let { it to message.run })) Words(action, 14, FontWeight.Bold, Color(0xFF05755E), modifier = Modifier.tap { if (Notice.shown === message) Notice.hide(); run() }.padding(start = 18.dp))
         }
     }
 }
@@ -340,43 +363,58 @@ fun Me(size: androidx.compose.ui.unit.Dp) = Box(
 @Composable
 fun MenuButton() = Box(Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = "Menu" }.clickable { Ui.drawer = true }, Alignment.CenterStart) { Me(32.dp) }
 
+/** How far the side drawer is out, from 0 to 1, following the finger. */
+private val drawerOut = androidx.compose.animation.core.Animatable(0f)
+
+/** A sideways pull on the drawer: [open] says which way it was. */
+private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.drawerDrags(scope: kotlinx.coroutines.CoroutineScope) {
+    val speed = androidx.compose.ui.input.pointer.util.VelocityTracker()
+    fun settle(open: Boolean) { if (Ui.drawer != open) Ui.drawer = open else scope.launch { drawerOut.animateTo(if (open) 1f else 0f, tween(240)) } }
+    detectHorizontalDragGestures(onDragStart = { speed.resetTracking() }, onDragCancel = { settle(Ui.drawer) }, onDragEnd = {
+        val fast = speed.calculateVelocity().x / size.width; val out = drawerOut.value
+        settle(if (Ui.drawer) !(out < 0.75f && fast < 0.5f || fast < -0.8f) else out > 0.25f && fast > -0.5f || fast > 0.8f)
+    }) { change, by -> speed.addPosition(change.uptimeMillis, change.position); scope.launch { drawerOut.snapTo((drawerOut.value + by / size.width).coerceIn(0f, 1f)) } }
+}
+
+/** A swipe right on a tab's main page pulls the drawer out. */
+@Composable
+fun Modifier.pullsDrawer(): Modifier { val scope = rememberCoroutineScope(); return pointerInput(Unit) { drawerDrags(scope) } }
+
 @Composable
 private fun Drawer() {
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Ui.drawer) { drawerOut.animateTo(if (Ui.drawer) 1f else 0f, tween(280)) }
     BackHandler(Ui.drawer) { Ui.drawer = false }
-    AnimatedVisibility(Ui.drawer, enter = fadeIn(), exit = fadeOut()) {
-        Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(remember { MutableInteractionSource() }, null) { Ui.drawer = false })
-    }
-    AnimatedVisibility(Ui.drawer, enter = slideInHorizontally { -it }, exit = slideOutHorizontally { -it }) {
-        Column(
-            Modifier.padding(end = 39.dp).fillMaxSize().background(Color(0xFF1A1A1A)).pointerInput(Unit) {
-                var moved = 0f
-                detectHorizontalDragGestures(onDragStart = { moved = 0f }, onDragEnd = { if (moved < -size.width * 0.2f) Ui.drawer = false }) { _, by -> moved += by }
-            }.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
-        ) {
+    val shown by remember { derivedStateOf { drawerOut.value > 0f } }
+    if (!shown) return
+    Box(Modifier.fillMaxSize().pointerInput(Unit) { drawerDrags(scope) }) {
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = drawerOut.value }.background(Color(0x99000000)).clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Close menu") { Ui.drawer = false })
+        Column(Modifier.padding(end = 39.dp).fillMaxSize().graphicsLayer { translationX = -size.width * (1 - drawerOut.value) }.background(Color(0xFF1A1A1A)).clickable(remember { MutableInteractionSource() }, null) {}.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(Modifier.padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Me(48.dp)
                 Column(Modifier.padding(start = 12.dp)) { Words("My music", 20, FontWeight.Bold); Words("On this phone", 13, color = Look.dim) }
             }
             Line()
             val off = ShownParts.hidden("menu")
-            for ((title, icon, route, count) in listOf(
-                DrawerItem("What's new", Icons.Rounded.NewReleases, Route.More("What's new"), WhatsNew.unseen), DrawerItem("Your stats", Icons.Rounded.BarChart, Route.Stats, 0), DrawerItem("Downloads", Icons.Rounded.Download, Route.More("Downloads"), Downloads.count),
-                DrawerItem("Listen later", Icons.Rounded.Schedule, Route.Later, Store.later.size), DrawerItem("Bookmarks", Icons.Rounded.Bookmark, Route.More("Bookmarks"), Store.bookmarks.size), DrawerItem("Wake-up alarm", Icons.Rounded.Alarm, Route.More("Wake-up alarm"), 0),
-                DrawerItem("Recently deleted", Icons.Rounded.DeleteOutline, Route.More("Recently deleted"), Store.deleted.size),
-            )) if (title !in off) DrawerRow(title, icon, route, count)
-            Line()
+            if ("Your stats" !in off) DrawerRow("Your stats", Icons.Rounded.BarChart, Route.Stats)
+            DrawerRow("What's new", Icons.Rounded.NotificationsNone, Route.More("What's new"), WhatsNew.unseen)
             DrawerRow("Listening history", Icons.Rounded.History, Route.History)
-            DrawerRow("Hidden", Icons.Rounded.VisibilityOff, Route.Hidden, Store.hidden.size + Store.snoozed.size + Store.hiddenArtists.size)
+            if ("Downloads" !in off) DrawerRow("Downloads", Icons.Outlined.DownloadForOffline, Route.More("Downloads"), Downloads.count)
+            if ("Listen later" !in off) DrawerRow("Listen later", Icons.Rounded.Schedule, Route.Later, Store.later.size)
+            if ("Bookmarks" !in off) DrawerRow("Bookmarks", Icons.Rounded.BookmarkBorder, Route.More("Bookmarks"), Store.bookmarks.size)
+            DrawerRow("Wake-up alarm", Icons.Rounded.Alarm, Route.More("Settings", "Wake-up alarm"))
+            Line()
+            DrawerRow("Hidden", Icons.Rounded.VisibilityOff, Route.Hidden, listOf(Store.hidden, Store.hiddenArtists, Store.snoozed, Store.unsuggested, Store.unsuggestedArtists, Store.privateSongs).sumOf { it.size })
+            DrawerRow("Recently deleted", Icons.Rounded.DeleteOutline, Route.More("Recently deleted"))
             DrawerRow("Settings", Icons.Rounded.Settings, Route.Settings)
         }
     }
 }
 
+val drawerParts = listOf("Downloads", "Your stats", "Listen later", "Bookmarks")
+
 @Composable
 fun Line() = Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().height(1.dp).background(Color(0x1AFFFFFF)))
-
-private data class DrawerItem(val title: String, val icon: ImageVector, val route: Route, val count: Int)
-val drawerParts = listOf("What's new", "Your stats", "Downloads", "Listen later", "Bookmarks", "Wake-up alarm", "Recently deleted")
 
 @Composable
 private fun DrawerRow(title: String, icon: ImageVector, route: Route, count: Int = 0) =
@@ -393,9 +431,9 @@ private fun CreateCard() {
         Box(Modifier.fillMaxSize().background(Color(0x80000000)).clickable(remember { MutableInteractionSource() }, null) { Ui.create = false }, Alignment.BottomCenter) {
             Column(Modifier.navigationBarsPadding().padding(start = 8.dp, end = 8.dp, bottom = 132.dp).fillMaxWidth().background(Look.surface, RoundedCornerShape(20.dp)).padding(vertical = 8.dp)) {
                 CreateRow("New playlist", "Put songs together yourself", Icons.Rounded.QueueMusic) { Ui.newPlaylist() }
-                CreateRow("Smart playlist", "Fills itself from rules you choose", Icons.Rounded.AutoAwesome) { Ui.open(Route.More("Rules")) }
-                CreateRow("Radio from artists you choose", "A mix of up to four artists", Icons.Rounded.Radio) { Ui.open(Route.More("Artist radio")) }
-                CreateRow("Import", "Spotify, or a CSV or M3U file", Icons.Rounded.FileOpen) { Ui.open(Route.More("Import")) }
+                CreateRow("New smart playlist", "Rules pick the songs and keep it fresh", Icons.Rounded.AutoAwesome) { Ui.open(Route.More("Rules")) }
+                CreateRow("Radio from artists", "One radio from up to four of your artists", Icons.Rounded.Radio) { Ui.open(Route.More("Artist radio")) }
+                CreateRow("Import from Spotify or CSV", "Bring your playlists and likes here", Icons.Rounded.FileOpen) { Ui.open(Route.More("Import")) }
             }
         }
     }

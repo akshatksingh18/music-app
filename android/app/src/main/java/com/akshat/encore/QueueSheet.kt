@@ -37,112 +37,131 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.*
 
-/** What plays next, in two parts: added by hand, then the list or radio. Rows swipe right to the top and left away. */
+/** One song in the queue: its place, and a key that stays with it as others move. */
+private data class QueueRow(val key: String, val index: Int, val item: Item)
+
+private fun rows(list: String, items: List<Item>): List<QueueRow> = rowKeys(list, items).let { keys -> items.mapIndexed { at, item -> QueueRow(keys[at], at, item) } }
+
+/** The song playing, the songs queued by hand, then what plays after them. Rows swipe right to the top and left away, and move by their bars. */
 @Composable
 fun ColumnScope.QueueSheet() {
     var editing by remember { mutableStateOf(false) }
-    var picked by remember { mutableStateOf(setOf<String>()) }
     var past by remember { mutableStateOf(false) }
-    val after = Player.context.ifEmpty { Player.upcomingRadio }
-    val coming = Player.coming
-    Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Words(if (editing && picked.isNotEmpty()) "${picked.size} selected" else "Queue", 19, FontWeight.Bold)
-            val left = (Player.length - Player.position).coerceAtLeast(0.0) + (Player.queued + Player.context).sumOf { it.duration ?: 0.0 }
-            val ends = java.time.LocalTime.now().plusSeconds((left / Player.speed).toLong()).format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT))
-            Words(if (coming.isEmpty() || Player.queued.isEmpty() && Player.context.isEmpty()) "Playing ${Player.from ?: "YouTube Music"}" else "${Rules.length(Player.queued + Player.context)} • ends $ends", 13, color = Look.dim)
+    var picked by remember { mutableStateOf(setOf<String>()) }
+    val queued = Player.queued
+    val after = Player.context.ifEmpty { Player.upcomingRadio }.take(200)
+    LaunchedEffect(queued) { picked = emptySet(); if (queued.isEmpty()) editing = false }
+    Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 4.dp)) {
+        Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
+            Words(if (past) "History" else "Queue", 20, FontWeight.Bold)
+            Words(if (past) "Songs played before this one" else "Playing ${Player.from ?: "YouTube Music"}", 13, color = Look.dim)
         }
-        if (coming.isNotEmpty()) Words(if (editing) "Done" else "Edit", 15, FontWeight.Bold, modifier = Modifier.tap { editing = !editing; picked = emptySet() }.padding(12.dp))
-        IconTap(Icons.Rounded.MoreHoriz, "Queue options") { Ui.sheet = { QueueOptions() } }
+        if (editing) Words("Done", 16, FontWeight.Bold, Look.accent, modifier = Modifier.tap { editing = false }.padding(12.dp))
+        else IconTap(Icons.Rounded.MoreHoriz, "Queue options") { Ui.sheet = { QueueOptions(past) { editing = true } } }
     }
-    LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
-        val before = Player.passed.takeLast(20)
-        if (before.isNotEmpty()) {
-            item { Row(Modifier.fillMaxWidth().tap { past = !past }.padding(vertical = 8.dp)) { Words(if (past) "Hide played songs" else "Show ${before.size} played", 13, FontWeight.Bold, Look.dim) } }
-            if (past) items(before) { Box(Modifier.alpha(0.6f)) { ItemRow(it) { Player.play(it) } } }
-        }
-        Player.now?.let { now -> item { Words("Now playing", 13, FontWeight.Bold, Look.dim); ItemRow(now, more = false) { Ui.queue = false } } }
-        @Composable
-        fun Song(song: Item, first: Boolean, last: Boolean) {
-            val id = song.videoId ?: song.id
-            SwipeRow({ Player.toTop(listOf(song)) }, { Player.drop(setOf(id), "Removed ${song.title}") }) {
-                if (editing) Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.tap { picked = if (id in picked) picked - id else picked + id }.padding(end = 10.dp)) { Tick(id in picked) }
-                    Box(Modifier.weight(1f)) { ItemRow(song, more = false, trailing = {
-                        if (!first) IconTap(Icons.Rounded.KeyboardArrowUp, "Move up", Look.dim, box = 38.dp) { Player.moveComing(song, -1) }
-                        if (!last) IconTap(Icons.Rounded.KeyboardArrowDown, "Move down", Look.dim, box = 38.dp) { Player.moveComing(song, 1) }
-                    }) { picked = if (id in picked) picked - id else picked + id } }
-                } else ItemRow(song, trailing = {
-                    if (song.videoId in Player.suggested) IconTap(Icons.Rounded.AutoAwesome, "Suggested: add to playlist", Look.accent, 18.dp, 38.dp) { Player.keepSuggestion(song); Ui.saving = listOf(song) }
-                    song.duration?.takeIf { it > 0 }?.let { Words(clock(it), 12, color = Look.dim) }
-                }) { Player.jump(song) }
+    val chosen = rows("q", queued).filter { it.key in picked }
+    if (editing) Row(Modifier.fillMaxWidth().background(Look.surface).padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Words(if (picked.isEmpty()) "Pick songs" else "${picked.size} picked", 15, FontWeight.Bold, modifier = Modifier.weight(1f))
+        IconTap(Icons.AutoMirrored.Rounded.PlaylistPlay, "Play next", if (picked.isEmpty()) Look.dim else Look.accent) { if (chosen.isNotEmpty()) Player.queueFirst(chosen.map { it.index }) }
+        IconTap(Icons.Rounded.DeleteOutline, "Remove", if (picked.isEmpty()) Look.dim else Look.warn) { if (chosen.isNotEmpty()) Player.removeQueued(chosen.map { it.index }) }
+    }
+    val mover = remember { Mover() }
+    Box(Modifier.weight(1f)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
+            if (past) {
+                val before = Mixes.recent(Store.history, 21).filter { it.videoId != Player.now?.videoId }.take(20)
+                if (before.isEmpty()) item { Empty("No previous songs yet.") }
+                items(before) { ItemRow(it) { Player.playNext(listOf(it)); past = false } }
+                return@LazyColumn
+            }
+            item(key = "now") {
+                val now = Player.now
+                if (now == null) Words(if (Player.ad) "Skipping an ad…" else "Nothing playing", 16, color = Look.dim, modifier = Modifier.padding(vertical = 12.dp))
+                else ItemRow(now, more = Player.left != null, trailing = { if (Player.left == null) WhitePlay(32.dp) }) { if (Player.left != null) Player.resume() else { Ui.queue = false; Ui.player = true } }
+            }
+            if (queued.isNotEmpty()) item(key = "queued") {
+                Row(Modifier.padding(top = 14.dp).heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Words("Next in queue • ${Rules.length(queued)}", 13, color = Look.dim, modifier = Modifier.weight(1f))
+                    if (queued.size > 1) Words("Sort", 13, modifier = Modifier.tap { sortQueue() }.padding(horizontal = 10.dp, vertical = 7.dp))
+                    Words("Clear", 13, modifier = Modifier.tap { Player.clearQueue() }.padding(vertical = 7.dp))
+                }
+            }
+            val mine = rows("q", queued)
+            items(mover.shown("q", mine), key = { it.key }) { row ->
+                fun pick() { picked = if (row.key in picked) picked - row.key else picked + row.key }
+                Box(Modifier.animateItem()) { SwipeRow(listOf(nextSwipe { Player.queueFirst(listOf(row.index)) }), removeSwipe { Player.removeQueued(listOf(row.index)) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (editing) Box(Modifier.tap { pick() }.padding(end = 10.dp)) { Tick(row.key in picked) }
+                        Box(Modifier.weight(1f)) { ItemRow(row.item, more = false) { if (editing) pick() else Player.jump(row.item) } }
+                        if (!editing) Bars(mover, "q", row.index, mine.size, row.item.title) { from, to -> Player.moveIn(true, from, to) }
+                    }
+                } }
+            }
+            val aside = Player.aside.size
+            if (!editing && (queued.isNotEmpty() || aside > 0)) item(key = "aside") {
+                Column(Modifier.padding(vertical = 10.dp)) {
+                    Row(Modifier.fillMaxWidth().tap { Player.swapAside() }.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.SwapHoriz, null, Modifier.padding(end = 10.dp), Look.accent)
+                        Words(if (aside == 0) "Set this queue aside" else if (queued.isEmpty()) "Bring back your other queue" else "Switch to your other queue", 16, color = Look.accent)
+                    }
+                    Words(if (aside == 0) "Keeps these songs for later and empties the queue." else "${songs(aside)} waiting${if (queued.isEmpty()) "" else "; these ${queued.size} take their place"}.", 13, color = Look.dim, lines = 2)
+                }
+            }
+            if (after.isNotEmpty()) item(key = "after") { Words("Next from: ${Player.from ?: "YouTube Music"} • ${Rules.length(after)}", 13, color = Look.dim, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)) }
+            val rest = rows("a", after)
+            items(mover.shown("a", rest), key = { it.key }) { row ->
+                Box(Modifier.animateItem()) { SwipeRow(listOf(nextSwipe { Player.toTop(listOf(row.item)) }), removeSwipe { Player.removeAfter(row.index) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { ItemRow(row.item, more = false) { if (!editing) Player.jump(row.item) } }
+                        if (row.item.videoId in Player.suggested) {
+                            val list = Store.ofList(Player.fromList?.browseId)
+                            if (list != null) IconTap(Icons.Rounded.AddCircleOutline, "Add to ${list.name}", Look.accent) { Player.keepSuggestion(row.item); Store.add(list.id, listOf(row.item)); Notice.show("Added to ${list.name}") }
+                            else Icon(Icons.Rounded.AutoAwesome, "Suggested", Modifier.size(18.dp), Look.accent)
+                        }
+                        if (!editing) Bars(mover, "a", row.index, rest.size, row.item.title) { from, to -> Player.moveIn(false, from, to) }
+                    }
+                } }
+            }
+            if (Player.context.isNotEmpty() && Player.radio == null && Player.repeat == "off" && Player.length > 0) item(key = "ends") {
+                val left = (Player.length - Player.position).coerceAtLeast(0.0) + (queued + Player.context).sumOf { it.duration ?: 0.0 }
+                Words("Ends at ${java.time.LocalTime.now().plusSeconds((left / Player.speed).toLong()).format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT))}", 13, color = Look.dim, modifier = Modifier.padding(vertical = 8.dp))
             }
         }
-        if (Player.queued.isNotEmpty()) item { Header("Next in queue", "Clear") { Player.clearQueue() } }
-        itemsIndexed(Player.queued) { index, song -> Song(song, index == 0, index == Player.queued.lastIndex) }
-        if (after.isNotEmpty()) item {
-            Header("Next from: ${Player.from ?: "YouTube Music"}")
-            val kinds = Player.radio?.tunings ?: emptyList()
-            if (kinds.isNotEmpty() && Player.fromList == null) LazyRow(Modifier.wide(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(kinds) { kind -> Pill(kind.title, kind.on) { if (!kind.on) Player.tune(kind) } } }
-        }
-        itemsIndexed(after.take(200)) { index, song -> Song(song, index == 0, index == after.lastIndex) }
+        Box(Modifier.align(Alignment.BottomCenter)) { NoticeBar() }
     }
-    if (editing && picked.isNotEmpty()) {
-        val chosen = coming.filter { it.videoId in picked }
-        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), Arrangement.SpaceEvenly) {
-            QueueTool("Play next", Icons.AutoMirrored.Rounded.PlaylistPlay, false) { Player.toTop(chosen); picked = emptySet() }
-            QueueTool("Add to list", Icons.Rounded.AddCircleOutline, false) { Ui.saving = chosen; picked = emptySet() }
-            QueueTool("Remove", Icons.Rounded.Delete, false) { Player.drop(picked, "Removed ${songs(picked.size)}"); picked = emptySet() }
-        }
-    } else Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), Arrangement.SpaceEvenly) {
+    if (!editing) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), Arrangement.spacedBy(8.dp)) {
         QueueTool("Shuffle", Icons.Rounded.Shuffle, Player.shuffled) { Player.toggleShuffle() }
         QueueTool("Repeat", if (Player.repeat == "one") Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, Player.repeat != "off") { Player.cycleRepeat() }
         QueueTool("Timer", Icons.Rounded.Bedtime, Player.sleeps) { Ui.sleeping = true }
+        val kinds = if (Downloads.offline) emptyList() else Player.radio?.tunings ?: emptyList()
+        QueueTool("Tune", Icons.Rounded.Tune, false, kinds.size > 1) { Ui.choose("Tune this radio", kinds.map { kind -> Ui.Choice(kind.title, on = kind.on) { if (!kind.on) Player.tune(kind) } }) }
+        QueueTool("History", Icons.Rounded.Schedule, past) { past = !past; editing = false }
     }
 }
 
+private fun sortQueue() = Ui.choose("Sort what is next in queue", listOfNotNull(
+    Ui.Choice("Shuffle", Icons.Rounded.Shuffle) { Player.arrange("Shuffled") { it.shuffled() } }.takeIf { Player.queued.size > 2 },
+) + listOf<Pair<String, (List<Item>) -> List<Item>>>(
+    "Title" to { Rules.sorted(it, Rules.Sort.Title) }, "Artist" to { Rules.sorted(it, Rules.Sort.Artist) }, "Albums together" to { all -> all.groupBy { Item.plain(it.album) }.values.flatten() },
+    "Shortest first" to { all -> all.sortedBy { it.duration ?: 1e9 } }, "Longest first" to { all -> all.sortedByDescending { it.duration ?: 0.0 } }, "Reverse" to { it.reversed() },
+).map { (name, order) -> Ui.Choice(name) { Player.arrange(name, order) } })
+
 @Composable
-private fun QueueOptions() {
-    fun act(run: () -> Unit) { Ui.sheet = null; run() }
-    val coming = Player.coming
+private fun QueueOptions(past: Boolean, edit: () -> Unit) {
     SheetTitle("Queue")
-    OptionRow("Save as playlist", Icons.AutoMirrored.Rounded.PlaylistAdd) { act { val songs = listOfNotNull(Player.now) + coming; Ui.naming = Ui.Naming("Save queue as playlist", Player.from ?: "Queue") { Store.create(it, songs.distinctBy { song -> song.id }); Notice.show("Saved in Your Library") } } }
-    if (coming.size > 1) {
-        OptionRow("Shuffle again", Icons.Rounded.Shuffle) { act { Player.shuffleAgain() } }
-        OptionRow("Sort", Icons.Rounded.SwapVert) { act { Ui.choose("Sort the queue", listOf<Pair<String, (List<Item>) -> List<Item>>>(
-            "Title" to { Rules.sorted(it, Rules.Sort.Title) }, "Artist" to { Rules.sorted(it, Rules.Sort.Artist) }, "Albums together" to { songs -> songs.groupBy { Item.plain(it.album) }.values.flatten() },
-            "Shortest first" to { songs -> songs.sortedBy { it.duration ?: 1e9 } }, "Reverse" to { it.reversed() },
-        ).map { (name, order) -> Ui.Choice(name) { Player.arrange(name, order) } }) } }
-        val artists = coming.groupBy { Rules.mainArtist(it) }.filter { it.key.isNotEmpty() && it.value.size > 1 }.toList().sortedByDescending { it.second.size }.take(12)
-        val albums = coming.groupBy { it.album }.filter { it.key.isNotEmpty() && it.value.size > 1 }.toList().sortedByDescending { it.second.size }.take(12)
-        if (artists.isNotEmpty() || albums.isNotEmpty()) OptionRow("Remove an artist or album", Icons.Rounded.RemoveCircleOutline) { act { Ui.choose("Remove from the queue", (artists + albums).map { (name, songs) -> Ui.Choice("$name (${songs.size})") { Player.drop(songs.mapNotNull { it.videoId }.toSet(), "Removed $name") } }) } }
-    }
-    if (Player.queued.isNotEmpty()) OptionRow("Clear songs you added", Icons.Rounded.ClearAll) { act { Player.clearQueue() } }
-    if (Player.now != null) OptionRow(Player.asideName?.let { "Swap with $it" } ?: "Set this queue aside", Icons.Rounded.SwapHoriz, detail = "Keeps the song, its place and what is next for later") { act { Player.swapAside() } }
-}
-
-@Composable
-private fun QueueTool(title: String, icon: ImageVector, on: Boolean, action: () -> Unit) = Column(Modifier.width(92.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = action).padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-    Icon(icon, null, tint = if (on) Look.accent else Color.White); Words(title, 12, color = if (on) Look.accent else Color.White, modifier = Modifier.padding(top = 4.dp))
-}
-
-/** A row pulled right for one thing and left for another. */
-@Composable
-fun SwipeRow(right: (() -> Unit)?, left: (() -> Unit)? = null, rightIcon: ImageVector = Icons.AutoMirrored.Rounded.PlaylistPlay, content: @Composable () -> Unit) {
-    val pull = remember { Animatable(0f) }
-    val scope = rememberCoroutineScope()
-    val goRight by rememberUpdatedState(right); val goLeft by rememberUpdatedState(left)
-    Box(Modifier.fillMaxWidth().pointerInput(Unit) {
-        detectHorizontalDragGestures(onDragEnd = {
-            val moved = pull.value
-            if (moved > size.width * 0.25f) goRight?.invoke() else if (moved < -size.width * 0.25f) goLeft?.invoke()
-            scope.launch { pull.animateTo(0f) }
-        }, onDragCancel = { scope.launch { pull.animateTo(0f) } }) { _, by ->
-            val next = pull.value + by
-            if (next > 0 && goRight != null || next < 0 && goLeft != null) scope.launch { pull.snapTo(next.coerceIn(-size.width * 0.4f, size.width * 0.4f)) }
+    if (!past && Player.queued.isNotEmpty()) OptionRow("Edit queue", Icons.Rounded.CheckCircleOutline, action = edit)
+    if (!past && Player.shuffled && Player.context.size > 2) OptionRow("Shuffle again", Icons.Rounded.Shuffle) { Player.shuffleAgain() }
+    OptionRow("Save as playlist", Icons.AutoMirrored.Rounded.PlaylistAdd) {
+        Ui.naming = Ui.Naming("Save queue as playlist", Player.from ?: "Queue", text = "The song playing and everything after it, as a playlist on this phone.") { name ->
+            Store.create(name.ifBlank { "Queue" }, (listOfNotNull(Player.now) + Player.coming).distinctBy { it.id }); Notice.show("Saved in Library")
         }
-    }) {
-        if (pull.value != 0f) Icon(if (pull.value > 0) rightIcon else Icons.Rounded.Delete, null, Modifier.align(if (pull.value > 0) Alignment.CenterStart else Alignment.CenterEnd), Look.accent)
-        Box(Modifier.graphicsLayer { translationX = pull.value }) { content() }
     }
+}
+
+@Composable
+private fun RowScope.QueueTool(title: String, icon: ImageVector, on: Boolean, enabled: Boolean = true, action: () -> Unit) = Column(
+    Modifier.weight(1f).heightIn(min = 56.dp).alpha(if (enabled) 1f else 0.4f).clip(RoundedCornerShape(6.dp)).background(Look.chip).clickable(enabled, onClick = action).padding(vertical = 6.dp), Arrangement.Center, Alignment.CenterHorizontally,
+) {
+    val tint = if (on) Look.accent else Color.White
+    Icon(icon, null, Modifier.size(24.dp), tint); Words(title, 11, color = tint, modifier = Modifier.padding(top = 4.dp))
 }
