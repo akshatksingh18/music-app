@@ -135,9 +135,9 @@ play takes YouTube Music's top song for the text, so a cover or live version can
 
 ## Android
 
-Current: 0.2.0 (code 2), from `15b7ccb`, SHA-256 `0a5a80a0…b6d329`, sent to Akshat; it installs over
-0.1.0. The [emulator run](https://github.com/akshatksingh18/music-app/actions/runs/52988997362) opened every page
-and played made-up downloads one after another, with the display off and in flight mode. No YouTube song has
+Current: 0.3.0 (code 3), from `24c7c3b`, SHA-256 `e8dbc065…9d9735`, sent to Akshat; it installs over
+any earlier one. The [emulator run](https://github.com/akshatksingh18/music-app/actions/runs/53169277916) opened every page
+and menu and played made-up downloads one after another, with the display off and in flight mode. No YouTube song has
 played yet: YouTube asks the runner's address to prove it is not a bot, so that needs the phone.
 
 - Package `com.akshat.encore`, Android 8 or newer, version in `android/app/build.gradle.kts`; every
