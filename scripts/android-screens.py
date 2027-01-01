@@ -56,9 +56,12 @@ def as_new():
     adb("shell", "input", "swipe", "500", "1900", "500", "700", "400")
     time.sleep(3)
     shot("player-cards")
-    for _ in range(3):
-        adb("shell", "input", "swipe", "500", "700", "500", "2000", "300")
-    time.sleep(1)
+    # Back up to the top: one pull more would close the player.
+    for _ in range(4):
+        if find("Close"):
+            break
+        adb("shell", "input", "swipe", "500", "1100", "500", "1700", "500")
+        time.sleep(1)
     if tap("Open queue"):
         time.sleep(4)
         shot("queue")
@@ -328,7 +331,7 @@ def menus():
         shot("insights")
         scrolled("insights", 2)
         back()
-    if tap("Add songs"):
+    if tap("Add"):
         time.sleep(3)
         shot("add-songs")
         back()
@@ -385,10 +388,10 @@ def pages():
         if tap("More", last=False):
             sheet("artist-menu")
         scrolled("artist-page", 5)
-        for _ in range(8):
-            adb("shell", "input", "swipe", "500", "600", "500", "1900", "200")
-        if seek("Popular releases"):
-            tap("Random Access Memories")
+        while find("Back"):
+            back()
+        tap("Albums", last=True)
+        if tap("Random Access Memories", 20):
             time.sleep(8)
             shot("album")
             if tap("More", last=False):
