@@ -56,7 +56,8 @@ def as_new():
     adb("shell", "input", "swipe", "500", "1900", "500", "700", "400")
     time.sleep(3)
     shot("player-cards")
-    adb("shell", "input", "swipe", "500", "700", "500", "2000", "300")
+    for _ in range(3):
+        adb("shell", "input", "swipe", "500", "700", "500", "2000", "300")
     time.sleep(1)
     if tap("Open queue"):
         time.sleep(4)
@@ -227,13 +228,14 @@ def with_library():
     if position()[0] == "PLAYING":
         problems.append("Pause did not pause")
     back()
-    tap("Heavy rotation", exact=False)
-    shot("smart")
-    if tap("More", last=True) and tap("Edit rules"):
-        shot("smart-rules")
-        scrolled("smart-rules")
+    if seek("Heavy rotation"):
+        tap("Heavy rotation")
+        shot("smart")
+        if tap("More") and tap("Edit rules"):
+            shot("smart-rules")
+            scrolled("smart-rules")
+            back()
         back()
-    back()
     drawer("Your stats", "full-stats", 6)
     drawer("Downloads", "full-downloads")
     if tap("Songs", last=True):
@@ -317,17 +319,16 @@ def menus():
     tap("Your Library")
     tap("Evening walk")
     for button in ("More", "Sort"):
-        if tap(button, last=True, exact=button == "More"):
+        if tap(button, exact=button == "More"):
             sheet("playlist-" + button.lower())
-    if tap("More", last=True) and (tap("Select songs", seconds=3) or swiped("Select songs")):
+    if tap("Edit"):
         shot("playlist-select")
         back()
-    if tap("More", last=True) and (tap("Insights", seconds=3) or swiped("Insights")):
+    if tap("More") and swiped("Insights"):
         shot("insights")
         scrolled("insights", 2)
         back()
-    if seek("Add songs", 12):
-        tap("Add songs")
+    if tap("Add songs"):
         time.sleep(3)
         shot("add-songs")
         back()
@@ -338,7 +339,7 @@ def menus():
     if hold("Glass Rivers"):
         sheet("hold-song")
     for option, wanted in (("Add to playlist", "save-to"), ("Song credits", "credits"), ("Share as picture", "card"), ("QR code", "code")):
-        if hold("Glass Rivers") and (tap(option, seconds=3) or swiped(option)):
+        if hold("Glass Rivers") and swiped(option):
             time.sleep(4)
             shot(wanted)
             back()
@@ -356,7 +357,7 @@ def pages():
     tap("Search", last=True)
     time.sleep(8)
     shot("browse")
-    if tap("Pop", seconds=25):
+    if tap("Chill", seconds=25):
         time.sleep(8)
         shot("mood")
         back()
@@ -387,7 +388,7 @@ def pages():
         for _ in range(8):
             adb("shell", "input", "swipe", "500", "600", "500", "1900", "200")
         if seek("Popular releases"):
-            tap("Discovery", exact=False)
+            tap("Random Access Memories")
             time.sleep(8)
             shot("album")
             if tap("More", last=False):
