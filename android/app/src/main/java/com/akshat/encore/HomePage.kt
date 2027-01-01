@@ -189,7 +189,7 @@ private fun YourMonth() {
 }
 
 @Composable
-private fun YourDownloads() = Column {
+private fun YourDownloads() = Column(Modifier.padding(bottom = 16.dp)) {
     val songs = Downloads.saved.map { it.item }
     Header("Your downloads", if (songs.isEmpty()) null else "Show all") { Ui.open(Route.More("Downloads")) }
     if (songs.isEmpty()) Words("Nothing downloaded yet. Download songs, albums and playlists while online to play them here without a connection.", 15, color = Look.dim, lines = 4)

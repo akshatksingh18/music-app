@@ -338,7 +338,8 @@ phone except YouTube Music's page and the artwork it names.
 ## Android
 
 `android/` is a second app over the same page, not a port of the Swift: Kotlin and Compose screens
-that match the iPhone's, with `Web/` packed in unchanged.
+that copy the iPhone's layout, menus, order and words, with `Web/` packed in unchanged. A change to an
+iPhone screen is made in both.
 
 - `android.js` runs first and gives the scripts what Android's WebView lacks: the `webkit` message
   channel (over `WebViewCompat.addWebMessageListener`, YouTube Music's origin only) and a Media

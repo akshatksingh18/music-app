@@ -227,7 +227,11 @@ private fun Screen() {
             Box(Modifier.size(320.dp, 568.dp).zIndex(0f)) { key(web) { AndroidView({ context -> FrameLayout(context).apply { (web.parent as? ViewGroup)?.removeView(web); addView(web, FrameLayout.LayoutParams(-1, -1)); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS } }, Modifier.fillMaxSize()) } }
         }
         Box(Modifier.fillMaxSize().zIndex(1f).background(Look.page)) {
-            Pages()
+            Column {
+                val strip = strip()
+                strip?.let { StatusStrip(it) }
+                Box(if (strip != null) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier) { Pages() }
+            }
             CreateCard()
             Column(Modifier.align(Alignment.BottomCenter)) { NoticeBar(); Dock() }
             AnimatedVisibility(Ui.player, enter = slideInVertically(tween(280)) { it }, exit = slideOutVertically(tween(240)) { it }) { PlayerScreen() }
@@ -243,7 +247,7 @@ private fun Screen() {
 private fun PageBar(modifier: Modifier) {
     BackHandler { if (Page.canGoBack) Page.web?.goBack() else Ui.page = false }
     Row(modifier.fillMaxWidth().background(Look.page).statusBarsPadding().height(48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Words("YouTube Music", 15, FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 8.dp))
+        Column(Modifier.weight(1f).padding(start = 8.dp)) { Words("YouTube Music page", 15, FontWeight.Bold); Words(if (Player.loggedIn) "Signed in" else "Sign in with the spare account only", 12, color = Look.dim) }
         Words("Done", 15, FontWeight.Bold, Look.accent, modifier = Modifier.tap {
             Ui.page = false
             if (android.net.Uri.parse(Page.web?.url ?: "").host != "music.youtube.com") Page.reload()
@@ -256,7 +260,16 @@ private fun Pages() {
     val holder = rememberSaveableStateHolder()
     val path = Ui.path
     BackHandler(path.isNotEmpty()) { path.removeAt(path.lastIndex) }
-    val key = "${Ui.tab}/${path.size}/${path.lastOrNull().hashCode()}"
+    fun at(tab: Tab, depth: Int) = "$tab/$depth/${Ui.paths.getValue(tab).getOrNull(depth - 1).hashCode()}"
+    val key = at(Ui.tab, path.size)
+    // A page gone back from forgets its place and search, so it opens afresh.
+    val seen = remember { mutableSetOf<String>() }
+    LaunchedEffect(key) {
+        seen += key
+        delay(400)
+        val open = Tab.entries.flatMap { tab -> (0..Ui.paths.getValue(tab).size).map { at(tab, it) } }.toSet()
+        for (gone in seen - open) { holder.removeState(gone); seen -= gone }
+    }
     AnimatedContent(key to path.lastOrNull(), transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(90)) }, label = "page") { (at, route) ->
         holder.SaveableStateProvider(at) {
             Box(Modifier.fillMaxSize().background(Look.page)) {

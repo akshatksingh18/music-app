@@ -143,7 +143,7 @@ played yet: YouTube asks the runner's address to prove it is not a bot, so that 
 - Package `com.akshat.encore`, Android 8 or newer, version in `android/app/build.gradle.kts`; every
   APK for the phone gets a higher `versionCode`. Work happens on the `android/first` branch.
 - `.github/workflows/android.yml` runs the unit tests, builds the release APK and opens its pages
-  in two emulators, as a new app and with a made-up library (screenshots kept three days). The unsigned APK is kept seven days, encrypted to
+  in four emulators, as a new app, with a made-up library, and through its menus and its pages (screenshots kept three days). The unsigned APK is kept seven days, encrypted to
   `android/certificate.pem`, because anyone signed in to GitHub can fetch a public repository's artifacts.
 - The key is `local/android/key.pem`, in the local-only vault; a lost key means uninstalling. To make
   the APK: `gh run download <run> -n encore-android -D local/android`, then

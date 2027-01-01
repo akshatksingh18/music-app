@@ -90,7 +90,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tour: [new, library, pages]
+        tour: [new, library, menus, pages]
     steps:
       - uses: actions/checkout@v6.0.2
         with:

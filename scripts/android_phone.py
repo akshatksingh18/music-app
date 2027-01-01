@@ -94,9 +94,12 @@ def seek(label, times=8, **how):
 
 def swiped(label):
     """Presses an option further down a sheet."""
-    adb("shell", "input", "swipe", "500", "2000", "500", "900", "300")
-    time.sleep(1.5)
-    return tap(label)
+    for _ in range(4):
+        if find(label):
+            break
+        adb("shell", "input", "swipe", "500", "1900", "500", "1000", "300")
+        time.sleep(1)
+    return tap(label, 2)
 
 
 def shot(name):

@@ -1,6 +1,7 @@
-"""Opens the Android app's pages in the CI emulator: `python3 scripts/android-screens.py OUT new|library|pages`.
+"""Opens the Android app's pages in the CI emulator: `python3 scripts/android-screens.py OUT new|library|menus|pages`.
 `new` is a new app, `library` one with a made-up library whose downloads are plain tones, so playing, the
-queue and offline use are tested without YouTube. `pages` opens every menu, filter and smaller page with that library. Keeps a picture of each and fails when the app crashes, a page does not open or YouTube Music's
+queue and offline use are tested without YouTube. `menus` opens every
+menu and smaller page with that library, `pages` search, artists and Settings. Keeps a picture of each and fails when the app crashes, a page does not open or YouTube Music's
 catalogue does not load. Signed out; a song that a runner's address may not play is only reported."""
 import io
 import json
@@ -341,8 +342,10 @@ def menus():
             time.sleep(4)
             shot(wanted)
             back()
-    tap("Home")
-    tap("Home")
+
+
+def pages():
+    open_filled()
     if seek("Made for you", last=True):
         place = find("Show all")
         shot("home-mixes")
@@ -394,7 +397,7 @@ def menus():
         back()
     tap("Your Library")
     drawer("Settings", "settings")
-    tap("Search settings", exact=False)
+    tap("Search settings")
     adb("shell", "input", "text", "sleep")
     time.sleep(2)
     shot("settings-search")
@@ -413,7 +416,7 @@ def menus():
         scrolled("months", 1)
 
 
-{"new": as_new, "library": with_library, "pages": menus}[sys.argv[2]]()
+{"new": as_new, "library": with_library, "menus": menus, "pages": pages}[sys.argv[2]]()
 log = adb("logcat", "-d")
 (out / "log.txt").write_text("\n".join(line for line in log.splitlines() if re.search(r"Encore|AndroidRuntime|chromium|cr_", line))[-200000:], encoding="utf-8")
 if "FATAL EXCEPTION" in log and APP in log[log.find("FATAL EXCEPTION"):][:2000]:

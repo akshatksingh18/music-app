@@ -75,9 +75,12 @@ val LocalClose = compositionLocalOf<() -> Unit> { {} }
 fun Sheet(close: () -> Unit, whole: Boolean = false, content: @Composable ColumnScope.() -> Unit) = ModalBottomSheet(
     close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = whole), containerColor = Look.sheet, contentColor = Color.White,
     dragHandle = { Box(Modifier.padding(vertical = 10.dp).size(36.dp, 5.dp).background(Color(0x4DFFFFFF), CircleShape)) },
+    properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
 ) {
+    // The sheet's own Back only makes a tall one smaller first.
+    BackHandler { close() }
     CompositionLocalProvider(LocalClose provides close) {
-        if (whole) Column(Modifier.fillMaxHeight(0.94f), content = content) else Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp), content = content)
+        if (whole) Column(Modifier.fillMaxHeight(0.94f), content = content) else Column(Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.9f).dp).verticalScroll(rememberScrollState()).padding(bottom = 16.dp), content = content)
     }
 }
 

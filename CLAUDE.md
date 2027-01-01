@@ -30,10 +30,11 @@ Daily driver in `setup.md`. Verification and phone checks in `todo.md`.
 - `android/` — the Android app (Kotlin, Jetpack Compose): the iPhone app's screens and features over the same
   page scripts (`Web/`) and backup file. `Page` hosts the hidden page, `Player` the queue,
   `PlaybackService` background play and the lock screen, `Store` the library, `Parser` the
-  catalogue (tested on MusicCore's fixtures); the other files are screens. `certificate.pem` is
+  catalogue (tested on MusicCore's fixtures); the other files are screens, one file per page or group of pages. `certificate.pem` is
   the public half of its signing key, which stays in ignored `local/android/`.
 - `scripts/sign-apk.py` — signs the APK on Akshat's computer; `scripts/android-screens.py` opens
-  the pages in an emulator; `.github/workflows/android.yml` tests, builds and keeps the APK
+  the pages in an emulator, with `android_phone.py` (pressing and pictures) and `android_library.py`
+  (the made-up library); `.github/workflows/android.yml` tests, builds and keeps the APK
   encrypted for that key.
 - `Shared/` — the remote-control App Intents (play/pause, next, previous, like), compiled into
   the app and the controls extension.
