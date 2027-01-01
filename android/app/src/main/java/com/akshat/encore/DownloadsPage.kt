@@ -107,7 +107,7 @@ fun DoneBar(part: Float) = Box(Modifier.fillMaxWidth().height(4.dp).background(L
 fun StoragePage() = Titled("Storage") {
     val groups = rememberOffline().filter { !it.tags }
     val files = Downloads.saved
-    fun size(ids: Set<String?>) = files.filter { it.item.videoId in ids }.let { "${songs(it.size)} · ${Downloads.size(it.sumOf { one -> one.bytes })}" }
+    fun size(ids: kotlin.collections.Collection<String?>) = files.filter { it.item.videoId in ids }.let { "${songs(it.size)} · ${Downloads.size(it.sumOf { one -> one.bytes })}" }
     val known = Downloads.lists.map { it.item.listKey }.toSet()
     val lists = groups.filter { it.item.listKey in known || it.item.browseId == "phone:repeat" }
     val gone = Downloads.lists.filter { one -> one.item.browseId?.startsWith("phone:") == true && Mine.songs(one.item) == null && one.songs.any { Downloads.contains(it.videoId) } }
